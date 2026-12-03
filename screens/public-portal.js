@@ -7,7 +7,9 @@
    Query rule: case-insensitive substring of the enterprise name (lo or en); when the query is digits only (spaces / dashes ignored, at least 3 digits) also a substring of the TIN.
    Numbers: X.sdCountry() (screens/summary-dashboard.js, 'admin' = nationwide): enterprises = sum of the payment donut; Complete / Overdue = payment counts 5 / 3; Suspended = overdue-duration bucket 5.
    Table rows = S.ents: name / nameEn, TIN = rvTinOf, type, prov, reg, due (while outstanding), cap, X.capBy split, paid, outstanding = cap - paid (derived), status pill. Row click -> 'publicDetail' (S.ppSel), Back returns to the results (query kept).
-   State: S.pp = { draft (typed), q (applied), hint, pg, size }. Wired in shell/render.js view() and the Login page (screens/signup.js: Home link + logo -> hero). Screen states: screens/public-portal.states.js.
+   03/12 DEC-344: 'publicStats' has two tabs - Capital payment statistics (the overview above, default) | Registration statistics (regTab: filters, 4 chips, status x enterprise-type table).
+   03/12 DEC-345: 'publicDetail' redesigned - navy band with the name(s), one registration card (regDetailCard opt.pub, each value shown once), amber Remark strip, Notes in two columns.
+   State: S.pp = { draft (typed), q (applied), hint, pg, size, st: { tab, mode, year, metric } (Statistics page) }. Wired in shell/render.js view() and the Login page (screens/signup.js: Home link + logo -> hero). Screen states: screens/public-portal.states.js.
    @vars: S, D
    @patches: bind
 */
@@ -38,7 +40,24 @@
     ppN3: ['"Years financial statements were submitted" shows only the latest financial years submitted, going back 5 years. For further checks, request the service through the RCMS system.', 'ຂໍ້ມູນ "ປີທີ່ສົ່ງງົບການເງິນ" ສະແດງສະເພາະປີງົບການເງິນຫຼ້າສຸດຍ້ອນຫຼັງ 5 ປີ ທີ່ໄດ້ມີການນຳສົ່ງ ຫາກຕ້ອງການກວດສອບຂໍ້ມູນເພີ່ມເຕີມສາມາດຂໍໃຊ້ບໍລິການຜ່ານລະບົບ RCMS.'],
     ppN4: ['"Business type in the latest financial statement" is the business type of the enterprise as stated in the latest year\'s, latest-version financial statement submitted.', 'ຂໍ້ມູນ "ປະເພດທຸລະກິດທີ່ສົ່ງງົບການເງິນປີຫຼ້າສຸດ" ຄື ປະເພດທຸລະກິດຂອງກິດຈະການຕາມທີ່ລະບຸໃນແບບນຳສົ່ງງົບການເງິນ ປີຫຼ້າສຸດ ແລະ ສະບັບຫຼ້າສຸດທີ່ໄດ້ນຳສົ່ງ.'],
     ppN5: ['"Business group" and "Business size" come from the latest year\'s, latest-version financial statement submitted, or from the registered capital when no financial statement has been submitted yet.', 'ຂໍ້ມູນ "ກຸ່ມທຸລະກິດ" ແລະ "ຂະໜາດທຸລະກິດ" ມາຈາກຂໍ້ມູນງົບການເງິນປີຫຼ້າສຸດ ແລະ ສະບັບຫຼ້າສຸດທີ່ໄດ້ນຳສົ່ງ ຫຼື ທຶນຈົດທະບຽນກໍລະນີຍັງບໍ່ນຳສົ່ງງົບການເງິນ.'],
-    ppAllStats: ['View all statistics', 'ເບິ່ງສະຖິຕິທັງໝົດ'], ppStatsSub: ['Registered capital and capital payment status of all enterprises in Lao PDR', 'ທຶນຈົດທະບຽນ ແລະ ສະຖານະການຊຳລະທຶນຂອງວິສາຫະກິດທັງໝົດໃນ ສປປ ລາວ']
+    ppAllStats: ['View all statistics', 'ເບິ່ງສະຖິຕິທັງໝົດ'], ppStatsSub: ['Registered capital and capital payment status of all enterprises in Lao PDR', 'ທຶນຈົດທະບຽນ ແລະ ສະຖານະການຊຳລະທຶນຂອງວິສາຫະກິດທັງໝົດໃນ ສປປ ລາວ'],
+    // 03/12 DEC-344: Registration statistics tab (LO texts are temporary translations, to confirm with the LO team)
+    ppTabPay: ['Capital payment statistics', 'ສະຖິຕິການຊຳລະທຶນ'], ppTabReg: ['Registration statistics', 'ສະຖິຕິການຈົດທະບຽນ'],
+    ppRegSub: ['Enterprise registrations by status and enterprise type, nationwide in Lao PDR', 'ການຈົດທະບຽນວິສາຫະກິດ ແຍກຕາມສະຖານະ ແລະ ປະເພດວິສາຫະກິດ ທົ່ວ ສປປ ລາວ'],
+    ppCmp: ['Compare by', 'ປຽບທຽບຕາມ'], ppYearly: ['Yearly', 'ລາຍປີ'], ppMonthly: ['Monthly', 'ລາຍເດືອນ'], ppYear: ['Year', 'ປີ'], ppPeriod: ['Period', 'ໄລຍະ'],
+    ppShow: ['Show data', 'ຂໍ້ມູນທີ່ສະແດງ'], ppMCount: ['No. of enterprises', 'ຈຳນວນວິສາຫະກິດ'], ppMCap: ['Registered capital (M LAK)', 'ທຶນຈົດທະບຽນ (ລ້ານກີບ)'],
+    ppStNew: ['Newly registered', 'ຈົດທະບຽນໃໝ່'], ppStAct: ['Active', 'ດຳເນີນກິດຈະການຢູ່'], ppStDis: ['Dissolved', 'ເລີກກິດຈະການ'],
+    ppStNewN: ['New in period', 'ໃໝ່ໃນໄລຍະ'], ppStActN: ['Balance at period end', 'ຍອດທ້າຍໄລຍະ'], ppStDisN: ['Closed in period', 'ປິດໃນໄລຍະ'],
+    ppKAct: ['Active enterprises', 'ວິສາຫະກິດທີ່ດຳເນີນກິດຈະການ'], ppKNet: ['Net change', 'ປ່ຽນແປງສຸດທິ'], ppKNetS: ['Newly registered − dissolved', 'ຈົດທະບຽນໃໝ່ − ເລີກກິດຈະການ'],
+    ppKEndOf: ['Balance at end of', 'ຍອດທ້າຍ'],
+    ppTblM: ['Monthly registration statistics', 'ສະຖິຕິການຈົດທະບຽນລາຍເດືອນ'], ppTblY: ['Yearly registration statistics', 'ສະຖິຕິການຈົດທະບຽນລາຍປີ'],
+    ppTblSub: ['By status and enterprise type · Unit:', 'ແຍກຕາມສະຖານະ ແລະ ປະເພດວິສາຫະກິດ · ຫົວໜ່ວຍ:'],
+    ppUCount: ['number of enterprises', 'ຈຳນວນວິສາຫະກິດ'], ppUCap: ['registered capital, million LAK', 'ທຶນຈົດທະບຽນ, ລ້ານກີບ'],
+    ppCEType: ['Enterprise type', 'ປະເພດວິສາຫະກິດ'], ppTot: ['Total', 'ລວມ'],
+    ppFn1: ['"Active" = balance at the end of each period; its total column shows the latest balance.', '"ດຳເນີນກິດຈະການຢູ່" = ຍອດທ້າຍແຕ່ລະໄລຍະ; ຖັນລວມສະແດງຍອດຫຼ້າສຸດ.'],
+    ppFn2: ['"–" = no data yet for that period.', '"–" = ຍັງບໍ່ມີຂໍ້ມູນໃນໄລຍະນັ້ນ.'],
+    ppFn3: ['Source: eBRS registration data synced to RCMS.', 'ແຫຼ່ງຂໍ້ມູນ: ຂໍ້ມູນການຈົດທະບຽນຈາກ eBRS ທີ່ sync ເຂົ້າ RCMS.'],
+    ppFnYtd: ['2026 = January to July (year to date).', '2026 = ມັງກອນ ຫາ ກໍລະກົດ (ນັບຮອດປັດຈຸບັນ).']
   };
   Object.keys(TXT).forEach(function (k) { D.en[k] = TXT[k][0]; D.lo[k] = TXT[k][1]; });
 
@@ -139,6 +158,99 @@
     }).join('') + '</div>';
   }
 
+  /* =================== 03/12 DEC-344: Registration statistics tab (publicStats) ===================
+     Mock numbers (no eBRS statistics feed yet). Rows = status (Newly registered / Active / Dissolved) x the 6 enterprise types of Admin › Parameter ENTERPRISE_TYPE, + a Total row each.
+     Monthly 2026 has data Jan–Jul (demo "now" = 04/08/2026), later months show '–'. Other years and the yearly view are scaled from 2026 (mock).
+     "Active" is a balance: its total column = the latest balance, not a sum. Filters: Compare by (Yearly | Monthly, segmented like the language switch),
+     Year (monthly only), Show data (dropdown: No. of enterprises | Registered capital M LAK). State: S.pp.st = { tab: 'pay' | 'reg', mode, year, metric }. */
+  var REG_TYPES = [['IND_ENT', 'Individual enterprise', 'ວິສາຫະກິດສ່ວນບຸກຄົນ'], ['LIM_COMP', 'Limited company', 'ບໍລິສັດຈໍາກັດ'],
+    ['SLIM_COMP', 'Single-member limited company', 'ບໍລິສັດຈໍາກັດຜູ້ດຽວ'], ['PUB_COMP', 'Public company', 'ບໍລິສັດມະຫາຊົນ'],
+    ['ORD_PART', 'Ordinary partnership', 'ຫ້າງຫຸ້ນສ່ວນສາມັນ'], ['LIM_PART', 'Limited partnership', 'ຫ້າງຫຸ້ນສ່ວນຈຳກັດ']];
+  var REG_MON = { en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], lo: ['ມ.ກ.', 'ກ.ພ.', 'ມ.ນ.', 'ມ.ສ.', 'ພ.ພ.', 'ມິ.ຖ.', 'ກ.ລ.', 'ສ.ຫ.', 'ກ.ຍ.', 'ຕ.ລ.', 'ພ.ຈ.', 'ທ.ວ.'] };
+  var REG_YEARS = [2026, 2025, 2024, 2023, 2022], REG_YF = { 2022: 0.86, 2023: 0.91, 2024: 0.97, 2025: 1.02, 2026: 1 };
+  // 2026 Jan–Jul per type, in REG_TYPES order; active = month-end balance
+  var REG_DATA = {
+    capital: {
+      newly: [[412.35, 388.1, 401.72, 436.9, 395.44, 420.18, 447.6], [22912.14, 13636.89, 13787.82, 21034.68, 13172.59, 13645.14, 11776.32], [2140.5, 1986.3, 2055.75, 2210.4, 1932.6, 2088.95, 2175.3],
+        [380, 0, 4648.94, 790, 360, 397.05, 40514.79], [1.02, 4.5, 2.3, 4.02, 1.79, 5.8, 2.61], [1082.44, 1059.59, 1060.7, 936.22, 1094.28, 1182.77, 1353.27]],
+      closed: [[96.4, 72.1, 80.3, 85.6, 90.2, 101.5, 98.7], [12906.59, 2213.48, 4912.05, 4770.78, 65429.25, 6267.64, 6233.43], [612.3, 455.8, 498.2, 520.6, 640.1, 530.4, 545.9],
+        [0, 0, 0, 72, 0, 0, 0], [1.8, 1.06, 0.16, 4.91, 0.12, 2.12, 0.9], [358.66, 318.34, 331.51, 366.5, 362.5, 537.6, 541.33]],
+      start: [285400.55, 17448542.73, 1236820.4, 5581439.96, 1496.95, 424147.1]
+    },
+    count: {
+      newly: [[520, 470, 495, 540, 480, 505, 530], [1180, 1050, 1120, 1240, 1010, 1090, 1150], [640, 590, 610, 660, 575, 620, 650], [2, 0, 1, 1, 1, 2, 3], [4, 6, 5, 7, 3, 8, 5], [310, 290, 300, 280, 305, 320, 330]],
+      closed: [[260, 210, 225, 240, 235, 250, 255], [620, 410, 480, 470, 900, 450, 460], [300, 240, 260, 270, 330, 265, 270], [0, 0, 0, 1, 0, 0, 0], [3, 2, 1, 4, 1, 3, 2], [140, 120, 125, 130, 128, 150, 155]],
+      start: [64200, 182000, 58300, 1120, 1850, 96400]
+    }
+  };
+  function ST() {
+    var p = P(), s = p.st = p.st || {};
+    if (!s.tab) s.tab = 'pay'; if (!s.mode) s.mode = 'month'; if (!s.year) s.year = 2026; if (!s.metric) s.metric = 'capital';
+    return s;
+  }
+  function regSum(a) { return a.reduce(function (x, y) { return x + (y || 0); }, 0); }
+  function regLast(a) { for (var i = a.length - 1; i >= 0; i--) if (a[i] != null) return a[i]; return null; }
+  function regSeries(metric, kind) {   // 2026 Jan–Jul per type
+    var D0 = REG_DATA[metric];
+    if (kind !== 'active') return D0[kind];
+    return D0.start.map(function (st, i) { var a = st; return D0.newly[i].map(function (n, m) { a = a + n - D0.closed[i][m]; return a; }); });
+  }
+  function regModel() {
+    var s = ST(), cap = s.metric === 'capital', isM = s.mode === 'month', cols, data = {};
+    var f2 = function (v) { return v == null ? '–' : cap ? v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : fmt(Math.round(v)); };
+    ['newly', 'active', 'closed'].forEach(function (k) {
+      var base = regSeries(s.metric, k);
+      data[k] = base.map(function (a) {
+        if (isM) {
+          var f = REG_YF[s.year], b = a.map(function (v) { return v * f; });
+          if (s.year === 2026) return b.concat([null, null, null, null, null]);
+          var fill = k === 'active' ? b[6] : regSum(b) / 7;
+          return b.concat([fill, fill, fill, fill, fill]);
+        }
+        return REG_YEARS.slice().reverse().map(function (y) {
+          if (y === 2026) return k === 'active' ? regLast(a) : regSum(a);
+          return k === 'active' ? regLast(a) * REG_YF[y] * 0.96 : regSum(a) * 12 / 7 * REG_YF[y];
+        });
+      });
+    });
+    cols = isM ? REG_MON[lang === 'lo' ? 'lo' : 'en'].map(function (m) { return m + ' ' + String(s.year).slice(2); }) : REG_YEARS.slice().reverse().map(String);
+    var agg = function (k, r) { return k === 'active' ? regLast(r) : regSum(r); }, tot = {};
+    var groups = [['newly', 'ppStNew', 'ppStNewN', '#3BBB8F'], ['active', 'ppStAct', 'ppStActN', '#4096F8'], ['closed', 'ppStDis', 'ppStDisN', '#CF5C71']];
+    var rowsH = groups.map(function (g) {
+      var rs = data[g[0]], totals = rs[0].map(function (_, c) { return rs[0][c] == null ? null : regSum(rs.map(function (r) { return r[c]; })); });
+      tot[g[0]] = agg(g[0], totals);
+      var cell = function (v) { return '<td class="num' + (v == null ? ' na' : '') + '">' + f2(v) + '</td>'; };
+      return rs.map(function (r, i) {
+        return '<tr>' + (i === 0 ? '<td class="pp-rs1 pp-rgrp" rowspan="' + (rs.length + 1) + '"><span class="pp-rgl"><i style="background:' + g[3] + '"></i>' + t(g[1]) + '</span><small>' + t(g[2]) + '</small></td>' : '') +
+          '<td class="pp-rs2">' + esc(lang === 'lo' ? REG_TYPES[i][2] : REG_TYPES[i][1]) + '</td>' + r.map(cell).join('') + '<td class="num pp-rtot">' + f2(agg(g[0], r)) + '</td></tr>';
+      }).join('') + '<tr class="pp-rsum"><td class="pp-rs2">' + t('ppTot') + '</td>' + totals.map(cell).join('') + '<td class="num pp-rtot">' + f2(tot[g[0]]) + '</td></tr>';
+    }).join('');
+    var per = isM ? (s.year === 2026 ? REG_MON[lang === 'lo' ? 'lo' : 'en'][0] + ' – ' + REG_MON[lang === 'lo' ? 'lo' : 'en'][6] + ' ' + s.year : REG_MON[lang === 'lo' ? 'lo' : 'en'][0] + ' – ' + REG_MON[lang === 'lo' ? 'lo' : 'en'][11] + ' ' + s.year) : '2022 – 2026';
+    return { s: s, cap: cap, isM: isM, cols: cols, rowsH: rowsH, tot: tot, per: per, f2: f2 };
+  }
+  function regFilters(s) {
+    var seg = function (v, k) { return '<button type="button" class="' + (s.mode === v ? 'on' : '') + '" data-ppstmode="' + v + '" aria-pressed="' + (s.mode === v) + '">' + t(k) + '</button>'; };
+    var yearSel = s.mode === 'month'
+      ? '<div class="pp-ff"><label class="pp-fl" for="ppStYear">' + t('ppYear') + '</label><select id="ppStYear" class="sel" data-ppstyear="1">' +
+        REG_YEARS.map(function (y) { return '<option value="' + y + '"' + (y === s.year ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select></div>'
+      : '<div class="pp-ff"><label class="pp-fl" for="ppStRange">' + t('ppPeriod') + '</label><select id="ppStRange" class="sel"><option>2022 – 2026</option></select></div>';
+    return '<div class="sd-panel pp-flt"><div class="pp-ff"><div class="pp-fl">' + t('ppCmp') + '</div><div class="lang pp-seg" role="group" aria-label="' + esc(t('ppCmp')) + '">' + seg('year', 'ppYearly') + seg('month', 'ppMonthly') + '</div></div>' +
+      yearSel +
+      '<div class="pp-ff"><label class="pp-fl" for="ppStMetric">' + t('ppShow') + '</label><select id="ppStMetric" class="sel pp-fmet" data-ppstmetric="1">' +
+        '<option value="count"' + (s.metric === 'count' ? ' selected' : '') + '>' + t('ppMCount') + '</option><option value="capital"' + (s.metric === 'capital' ? ' selected' : '') + '>' + t('ppMCap') + '</option></select></div>' +
+      '<button class="btn ghost pp-fclr" data-ppstclear="1">' + t('ppClear') + '</button></div>';
+  }
+  function regTab() {
+    var m = regModel(), U = m.cap ? t('sdUnitM') : t('sdUnitEnt'), net = m.tot.newly - m.tot.closed, chip = X.sdChip;
+    var strip = '<div class="sd-strip s4">' + chip(t('ppKAct'), m.f2(m.tot.active), U, { total: 1, sub: t('ppKEndOf') + ' ' + m.per }) +
+      chip(t('ppStNew'), m.f2(m.tot.newly), U, { dot: '#3BBB8F', col: '#137A41', sub: m.per }) + chip(t('ppStDis'), m.f2(m.tot.closed), U, { dot: '#CF5C71', col: '#C8202E', sub: m.per }) +
+      chip(t('ppKNet'), (net >= 0 ? '+' : '') + m.f2(net), U, { dot: '#8590D3', col: '#283579', sub: t('ppKNetS') }) + '</div>';
+    var table = '<div class="pp-rtw"><table class="pp-rgt"><thead><tr><th class="pp-rs1">' + t('ppCStatus') + '</th><th class="pp-rs2">' + t('ppCEType') + '</th>' +
+      m.cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '<th class="pp-rtot">' + t('ppTot') + (m.isM ? ' ' + m.s.year : '') + '</th></tr></thead><tbody>' + m.rowsH + '</tbody></table></div>' +
+      '<div class="pp-rfn"><span>' + t('ppFn1') + '</span><span>' + t('ppFn2') + '</span>' + (m.isM ? '' : '<span>' + t('ppFnYtd') + '</span>') + '<span>' + t('ppFn3') + '</span></div>';
+    return regFilters(m.s) + strip + X.sdPanel(t(m.isM ? 'ppTblM' : 'ppTblY') + ' · ' + m.per, t('ppTblSub') + ' ' + t(m.cap ? 'ppUCap' : 'ppUCount'), table);
+  }
+
   X.ppView = function () {
     if (!P().q) {   // hero start page
       return '<div class="pp-hero"><div class="pp-top">' + '<div class="pp-rt">' + nav('search') + langSw() + '<button class="btn pp-gh" data-pplogin="1">' + luSvg('user') + ' ' + t('ppLogin') + '</button></div></div>' +
@@ -148,10 +260,15 @@
     return '<div class="pp-page">' + header(true, 'search') + '<div class="pp-body"><div class="pp-wrap">' + resultsPanel() + '</div></div>' + footer() + '</div>';
   };
   /* Statistics page ('publicStats'): the Nationwide overview that used to sit under the search results - 4 country KPI chips + "Capital payment status" panel (type strip + 2 donuts) */
+  /* 03/12 DEC-344: two tabs (sd-tabs) under the title - "Capital payment statistics" (the overview above, unchanged, default tab) | "Registration statistics" (regTab) */
   X.ppStats = function () {
+    var s = ST(), reg = s.tab === 'reg';
+    var tab = function (k, lbl) { return '<button class="sd-tab' + (s.tab === k ? ' active' : '') + '" role="tab" aria-selected="' + (s.tab === k) + '" data-ppsttab="' + k + '">' + t(lbl) + '</button>'; };
     return '<div class="pp-page">' + header(false, 'stats') + '<div class="pp-body"><div class="pp-wrap">' +
-      '<div class="pp-sec"><span class="pp-sech">' + t('ppOver') + '</span><span class="pp-secs">' + t('ppAsOf') + ' <span class="num">' + AS_OF + '</span></span></div>' +
-      '<div class="pp-stsub">' + t('ppStatsSub') + '</div>' + kpis() + statusPanel() + '</div></div>' + footer() + '</div>';
+      '<div><div class="pp-sec"><span class="pp-sech">' + t('ppOver') + '</span><span class="pp-secs">' + t('ppAsOf') + ' <span class="num">' + AS_OF + '</span></span></div>' +
+      '<div class="pp-stsub">' + t(reg ? 'ppRegSub' : 'ppStatsSub') + '</div></div>' +
+      '<div class="sd-tabs pp-sttabs" role="tablist">' + tab('pay', 'ppTabPay') + tab('reg', 'ppTabReg') + '</div>' +
+      (reg ? regTab() : kpis() + statusPanel()) + '</div></div>' + footer() + '</div>';
   };
   /* Read-only enterprise page (DEC-334 item 5, 01/12): the staff / Owner Capital Details page cut down to the Enterprise Registration Details card only
      (regDetailCard, screens/enterprise-detail.js; registered capital row inside it, Remark as a full-width row at the bottom). Shareholding removed after the team review 01/12.
@@ -165,11 +282,17 @@
     }).join('');
     return '<div class="card pp-note"><div class="pp-note-h">' + t('ppNoteH') + '</div><ul>' + li + '</ul></div>';
   }
+  /* 03/12 DEC-345 (public detail redesign): navy band under the header (brand gradient, as the hero) with Back, a building icon, the name in the current language
+     and the other-language name under it. No TIN / type / status chips in the band: each value is shown ONCE on the page, in the card.
+     The card (regDetailCard opt.pub) is lifted 24px into the band; it holds Identity (TIN, holder, entity type, ISIC) | Registration (date, status, capital, account) |
+     Location, then the Remark as a full-width amber strip. Notes box under it (two columns on wide screens). */
   X.ppDetail = function () {
     var e = S.ents.filter(function (x) { return x.id === S.ppSel; })[0] || S.ents[0], other = lang === 'lo' ? e.nameEn : e.name;
-    return '<div class="pp-page">' + header(false, 'search') + '<div class="pp-body"><div class="pp-wrap pp-narrow"><div class="crumb" data-ppback="1">← ' + t('ppBack') + '</div>' +
-      '<div class="pp-dh"><div><div class="pp-dn">' + esc(lang === 'lo' ? e.name : (e.nameEn || e.name)) + '</div><div class="pp-ds">' + (other ? esc(other) + ' · ' : '') + t('ppTin') + ': <span class="num">' + rvTinOf(e) + '</span></div></div></div>' +
-      regDetailCard(e, { remarkBottom: true }).replace('<div class="card" style="margin-bottom:14px">', '<div class="card">') + notes() + '</div></div>' + footer() + '</div>';
+    return '<div class="pp-page">' + header(false, 'search') +
+      '<div class="pp-dband"><div class="pp-dbw"><button type="button" class="pp-dback" data-ppback="1">← ' + t('ppBack') + '</button>' +
+        '<div class="pp-dbh"><span class="pp-dico">' + luSvg('building2') + '</span><div><div class="pp-dn">' + esc(lang === 'lo' ? e.name : (e.nameEn || e.name)) + '</div>' +
+        (other ? '<div class="pp-ds">' + esc(other) + '</div>' : '') + '</div></div></div></div>' +
+      '<div class="pp-body pp-dbody"><div class="pp-wrap pp-narrow">' + regDetailCard(e, { remarkBottom: true, pub: true }) + notes() + '</div></div>' + footer() + '</div>';
   };
 
   var _bind = bind;
@@ -185,7 +308,16 @@
     all('[data-ppback]').forEach(function (b) { b.onclick = function () { go('public'); }; });
     all('[data-ppnav]').forEach(function (b) { b.onclick = function () { if (b.dataset.ppnav === 'stats') { go('publicStats'); } else { reset0(); go('public'); } var el = document.querySelector('.pp-page, .pp-hero'); if (el) el.scrollTop = 0; }; });
     if (S.view === 'publicDetail') return;
-    if (S.view === 'publicStats') { X.sdWirePies(); return; }
+    if (S.view === 'publicStats') {   // 03/12 DEC-344: tabs + registration filters
+      var st = ST();
+      all('[data-ppsttab]').forEach(function (b) { b.onclick = function () { st.tab = b.dataset.ppsttab; again(); }; });
+      all('[data-ppstmode]').forEach(function (b) { b.onclick = function () { st.mode = b.dataset.ppstmode; again(); }; });
+      all('[data-ppstyear]').forEach(function (el) { el.onchange = function () { st.year = +el.value; again(); }; });
+      all('[data-ppstmetric]').forEach(function (el) { el.onchange = function () { st.metric = el.value; again(); }; });
+      all('[data-ppstclear]').forEach(function (b) { b.onclick = function () { st.mode = 'month'; st.year = 2026; st.metric = 'capital'; again(); }; });
+      if (st.tab === 'pay') X.sdWirePies();
+      return;
+    }
     function submit() {
       var v = p.draft.trim();
       if (v.length < 3) { p.hint = true; document.getElementById('ppHint').textContent = t('ppMin3'); return; }

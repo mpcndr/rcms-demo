@@ -43,10 +43,23 @@
   // replaces upstream regDetailCard + wraps from: review-2026-11-06 (eBRS pill), review-2026-11-08-z-capital-flow (Paid text of the finance row),
   // review-2026-11-09-zz-no-fin-row, no-tax-section-2026-11-19. 19/11 (Black): no "Tax & finance" section (no data source; the finance row went with it on 09/11).
   // 01/12 (Black, public page review): opt.remarkBottom moves Remark to a full-width row under the three columns (public detail page only).
+  // 03/12 DEC-345 (public detail redesign): opt.pub = public detail page only. The names are the page title there, so they are left out of the card;
+  // Identity = TIN, holder, entity type, ISIC · Registration = date, status, capital, account · Location; Remark as an amber strip under the columns. Staff / Owner pages unchanged.
   regDetailCard = function (e, opt) {
     var rb = !!(opt && opt.remarkBottom);
     var pm = PROV_META[e.prov.lo] || PROV_META['ນະຄອນຫຼວງວຽງຈັນ'];
     var district = e.district ? L(e.district) : L(pm.district), village = e.village ? L(e.village) : L(pm.village);
+    if (opt && opt.pub) {
+      return '<div class="card reg-pub"><div class="h"><h3>' + t('regCardTitle') + '</h3>' +
+        '<span style="margin-left:auto;font-size:11px;color:var(--muted)">' + t('mapSyncedAt') + ' 09:15</span></div>' +
+        '<div class="rgrid reg-pub-g"><div class="rcol">' +
+        sec(t('secIdentity'), [[t('regNo'), num(e.id)], [t('repLbl'), e.rep || '-'], [t('entType'), L(e.type)], ['ISIC', num(e.isic)]]) +
+        '</div><div class="rcol">' +
+        sec(t('secRegistration'), [[t('cRegD'), num(e.reg)], [t('regStatusLbl'), regPill(e) + REG_NOTE], capRow(e), [t('acctNo'), num(e.acct)]]) +
+        '</div><div class="rcol">' +
+        sec(t('secLocation'), [[t('cProv'), L(e.prov)], [t('districtLbl'), district], [t('villageLbl'), village]]) +
+        '</div></div><div class="reg-rmk reg-pub-rmk"><div class="reg-rmk-k">' + remarkLbl() + '</div><div class="reg-rmk-v">' + remarkOf(e) + '</div></div></div>';
+    }
     return '<div class="card" style="margin-bottom:14px"><div class="h"><h3>' + t('regCardTitle') + '</h3>' +
       '<span style="margin-left:auto;font-size:11px;color:var(--muted)">' + t('mapSyncedAt') + ' 09:15</span></div>' +
       '<div class="c"><div class="rgrid"><div class="rcol">' +
