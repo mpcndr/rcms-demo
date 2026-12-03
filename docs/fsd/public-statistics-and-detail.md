@@ -3,7 +3,7 @@
 
 > 📅 Last updated: 03/12/2026
 > ✍️ เขียนโดย: Claude (จากดีไซน์ที่ตกลงกันวันที่ 03/12/2026)
-> 📌 Version: 1.4 (03/12: DEC-346 ตัดข้อความช่วงเวลา / ตัวคั่น / หมายเหตุ · DEC-347 Period เป็น Year Range Picker · DEC-348 Compare by เป็น dropdown · แก้ Period สูงสุด 4 ปี)
+> 📌 Version: 1.5 (03/12: DEC-346 ตัดข้อความช่วงเวลา / ตัวคั่น / หมายเหตุ · DEC-347 Period เป็น Year Range Picker · DEC-348 Compare by เป็น dropdown · แก้ Period สูงสุด 4 ปี · ตารางชิดขอบการ์ด)
 > 🎯 ผู้อ่าน: Dev (FE / BE), QA
 > 🔗 Decision: [DEC-344 – DEC-348](../decisions/2026-12-03-DEC-344-345-public-statistics-and-detail.md)
 > 🖼️ ดีไซน์: Design canvas "RCMS /statistics – สถิติการจดทะเบียน" (artboard **Main** = หน้าสถิติ, **PublicDetail** = หน้ารายละเอียด)
@@ -157,7 +157,7 @@ flowchart TD
 | C7 | Total row (ต่อกลุ่ม) | Table row | — | ผลรวม 6 ประเภทต่องวด · พื้น `--m-lite` ตัวหนังสือ `--m` ตัวหนา · cell Total ของแถวนี้พื้น `#E3E6F6` · งวดที่ไม่มีข้อมูล = "–" |
 | C8 | Number format | — | — | Registered capital: ทศนิยม 2 ตำแหน่ง มี comma (`22,912.14`) · No. of enterprises: จำนวนเต็มมี comma (`1,180`) |
 | C9 | Footnotes | — | — | **ไม่มีหมายเหตุใต้ตาราง** (DEC-346) · กฎ Active = ยอดคงเหลือ ยังใช้ตามข้อ 6.1 แต่ไม่ต้องอธิบายบนหน้าจอ |
-| C10 | Horizontal scroll | Container | — | ตารางอยู่ในกล่อง `overflow-x:auto` ขอบ `--line` มุม 10px · จอ < 700px คอลัมน์ Status เลิก sticky, Enterprise type sticky ที่ left:0 |
+| C10 | Table layout + horizontal scroll | Container | — | **ตารางชิดขอบการ์ดซ้าย ขวา และล่าง (ไม่มี padding ข้าง)** · หัวการ์ด (C1, C2) มี padding `16px 20px 12px` · ระหว่างหัวการ์ดกับตารางมีเส้น `--line` 1px · ตารางอยู่ในกล่อง `overflow-x:auto` · จอ < 700px คอลัมน์ Status เลิก sticky และ Enterprise type sticky ที่ left:0 |
 
 ---
 
@@ -408,6 +408,7 @@ Component ที่ใช้ซ้ำได้ (ใน mockup): `sd-tabs`/`sd-ta
 - [ ] ไม่มีหมายเหตุใต้ตาราง
 - [ ] ไม่มีข้อความช่วงเวลา (เช่น "Jan – Jul 2026") ใน KPI, หัวตาราง และหมายเหตุ
 - [ ] คอลัมน์ Status / Enterprise type ตรึงตอนเลื่อนแนวนอน
+- [ ] ตารางชิดขอบการ์ดซ้าย ขวา และล่าง (ไม่มี padding ข้าง)
 - [ ] รูปแบบตัวเลขตามข้อ C8 · สลับ EN/ລາວ แล้วข้อความเปลี่ยนครบ และตัวกรองคงเดิม
 
 **หน้ารายละเอียด**

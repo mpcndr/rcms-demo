@@ -155,3 +155,8 @@
 .pp-rpc.sel{background:var(--m);color:#fff;font-weight:600}
 .pp-rpc:disabled{color:#C9CDDF;cursor:not-allowed}
 .pp-rpf{border-top:1px solid var(--line);padding-top:8px;font-size:11.5px;color:var(--muted);text-align:center}
+/* 03/12: registration table full-bleed in its card (design canvas): header padded, table edge to edge with a top border only */
+.pp-rpanel{padding:0;overflow:hidden}
+.pp-rpanel .pp-rhd{padding:16px 20px 12px}
+.pp-rpanel .pp-rhd .sd-ps{margin-bottom:0}
+.pp-rpanel .pp-rtw{border:0;border-top:1px solid var(--line);border-radius:0}

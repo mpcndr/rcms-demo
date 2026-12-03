@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261203-1232-8d05158+pr7">
-<meta name="rcms-build-label" content="2026-12-03 12:32 · 8d05158+pr7">
+<meta name="rcms-build" content="20261203-1238-8d05158+pr8">
+<meta name="rcms-build-label" content="2026-12-03 12:38 · 8d05158+pr8">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261203-1232-8d05158+pr7","label":"2026-12-03 12:32 · 8d05158+pr7","short":"03/12 12:32 · 8d05158+pr7"};</script>
+<script>window.__RCMS_BUILD={"id":"20261203-1238-8d05158+pr8","label":"2026-12-03 12:38 · 8d05158+pr8","short":"03/12 12:38 · 8d05158+pr8"};</script>
 <script>
 (function(){
 'use strict';
@@ -13851,7 +13851,8 @@ vPortal = function () {
       chip(t('ppKNet'), (net >= 0 ? '+' : '') + m.f2(net), U, { dot: '#8590D3', col: '#283579', sub: t('ppKNetS') }) + '</div>';
     var table = '<div class="pp-rtw"><table class="pp-rgt"><thead><tr><th class="pp-rs1">' + t('ppCStatus') + '</th><th class="pp-rs2">' + t('ppCEType') + '</th>' +
       m.cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '<th class="pp-rtot">' + t('ppTot') + (m.isM ? ' ' + m.s.year : '') + '</th></tr></thead><tbody>' + m.rowsH + '</tbody></table></div>';
-    return regFilters(m.s) + strip + X.sdPanel(t(m.isM ? 'ppTblM' : 'ppTblY'), t(m.cap ? 'ppSubCap' : 'ppSubCount'), table);
+    // 03/12: table runs edge to edge in its card (no side padding), header text padded above it - as the design canvas
+    return regFilters(m.s) + strip + '<div class="sd-panel pp-rpanel"><div class="pp-rhd"><div class="sd-ph">' + t(m.isM ? 'ppTblM' : 'ppTblY') + '</div><div class="sd-ps">' + t(m.cap ? 'ppSubCap' : 'ppSubCount') + '</div></div>' + table + '</div>';
   }
 
   X.ppView = function () {
@@ -16279,7 +16280,12 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 .pp-rpc.in{background:var(--m-lite);border-radius:0;margin:0}
 .pp-rpc.sel{background:var(--m);color:#fff;font-weight:600}
 .pp-rpc:disabled{color:#C9CDDF;cursor:not-allowed}
-.pp-rpf{border-top:1px solid var(--line);padding-top:8px;font-size:11.5px;color:var(--muted);text-align:center}.pp-note-l{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:12.5px}
+.pp-rpf{border-top:1px solid var(--line);padding-top:8px;font-size:11.5px;color:var(--muted);text-align:center}
+/* 03/12: registration table full-bleed in its card (design canvas): header padded, table edge to edge with a top border only */
+.pp-rpanel{padding:0;overflow:hidden}
+.pp-rpanel .pp-rhd{padding:16px 20px 12px}
+.pp-rpanel .pp-rhd .sd-ps{margin-bottom:0}
+.pp-rpanel .pp-rtw{border:0;border-top:1px solid var(--line);border-radius:0}.pp-note-l{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:12.5px}
 .pp-note-l a{color:var(--m);font-weight:600;cursor:pointer;text-decoration:underline}
 
 /* 01/12 valfirm-dashboard (view 'valdash'): reuses the sd-* classes of screens/summary-dashboard.css; only the empty state is its own */
