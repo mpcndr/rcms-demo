@@ -48,8 +48,8 @@
   // 03/12: a chip may carry a 3rd item: 'new' = flow of today (green badge), 'old' = no longer part of the flow (struck through, disabled; the screen is kept). A group with a 4th item 'new' is highlighted.
   window.RCMS_CASES = [
     ['flow ใหม่ 03/12 · ขอยกเว้นค่าปรับ Maker → Checker → Approver (DEC-354)', 'badgePercent', [['maker-detail-waive', 'Maker · การ์ดค่าปรับ + ปุ่ม Waive (ส่งคำขอ)', 'new'], ['maker-waive-request-modal', 'Maker · Modal Waive penalty', 'new'],
-      ['maker-detail-waive-pending', 'Maker · รอ Checker / รอ Approver', 'new'], ['checker-waive-queue', 'Checker · แท็บ Waive requests', 'new'], ['checker-waive-review', 'Checker · รีวิว Approve / Reject', 'new'],
-      ['checker-waive-reject-modal', 'Checker · Reject + เหตุผล', 'new'], ['approver-waive-queue', 'Approver · แท็บ Waive requests', 'new'], ['approver-waive-review', 'Approver · รีวิว + ผลของ Checker', 'new'],
+      ['maker-detail-waive-pending', 'Maker · รอ Checker / รอ Approver', 'new'], ['checker-waive-queue', 'Checker · แท็บ Waive requests', 'new'], ['checker-waive-review', 'Checker · หน้ารีวิว + ปุ่ม Review', 'new'], ['checker-waive-decide', 'Checker · Start reviewing → Approve / Reject', 'new'],
+      ['checker-waive-reject-modal', 'Checker · Reject + เหตุผล', 'new'], ['approver-waive-queue', 'Approver · แท็บ Waive requests', 'new'], ['approver-waive-review', 'Approver · หน้ารีวิว + ผลของ Checker', 'new'], ['approver-waive-decide', 'Approver · Start reviewing → Approve / Reject', 'new'],
       ['approver-waive-reject-modal', 'Approver · Reject + เหตุผล', 'new'], ['maker-detail-waive-rejected', 'Maker · ถูก Reject → แจ้ง Owner จ่าย', 'new'], ['approver-detail-waive', 'ใบที่ Waived แล้ว (Checker + Approver)', 'new'],
       ['checker-detail-waive-modal', 'Checker กด Waive เอง (เดิม DEC-157)', 'old'], ['checker-waive-modal', 'Modal Waive ในหน้าตรวจคำขอ (เดิม DEC-098)', 'old']], 'new'],
     ['flow ใหม่ 03/12 · แผนชำระทุน 3 แบบจาก backend (DEC-353)', 'wallet', [['maker-declare-plans', 'Pay once 100% / Split / Custom amount', 'new'], ['maker-declare-custom', 'เลือก Custom amount', 'new']], 'new'],

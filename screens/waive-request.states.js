@@ -27,26 +27,36 @@
   });
   /* Checker */
   R('checker-waive-queue', G.checker, 'ใหม่ 03/12 · Checker · workspace แท็บ Waive requests (Pending / Done) · คอลัมน์ Invoice, Enterprise, TIN, Tier, Amount, Requested by, Requested at' + WR_NEW, 'checker', 'dash', function (S) { S.dashTab = 'waivereq'; });
-  R('checker-waive-review', G.checker, 'ใหม่ 03/12 · Checker · Modal รีวิวคำขอ waive: สรุปใบ + เหตุผลของ Maker + โน้ต (ไม่บังคับ) · Approve (ส่งต่อ Approver) / Reject' + WR_NEW, 'checker', 'dash', function (S) {
-    S.dashTab = 'waivereq'; window.__rcmsWr.seed(); S.modal = { type: 'wrreview', inv: 'INV-2026-1223', note: '' };
+  R('checker-waive-review', G.checker, 'ใหม่ 03/12 · Checker · กดแถวคำขอ = หน้ารีวิวคำขอ waive (อ่านอย่างเดียว) + แถบด้านบน "This waive request is waiting for verification." ปุ่ม Review (เหมือน Pending approval)' + WR_NEW, 'checker', 'dash', function (S) {
+    S.dashTab = 'waivereq'; window.__rcmsWr.seed(); S.view = 'wrTask'; S.wrSel = 'INV-2026-1223'; S.wrRev = null;
+  });
+  R('checker-waive-claim', G.checker, 'ใหม่ 03/12 · Checker · กด Review = Modal "Start reviewing this request?" (จองไว้ 15 นาที Checker คนอื่นไม่เห็น)' + WR_NEW, 'checker', 'dash', function (S) {
+    S.dashTab = 'waivereq'; window.__rcmsWr.seed(); S.view = 'wrTask'; S.wrSel = 'INV-2026-1223'; S.wrRev = null; S.modal = { type: 'wrclaim', inv: 'INV-2026-1223' };
+  });
+  R('checker-waive-decide', G.checker, 'ใหม่ 03/12 · Checker · หลัง Start reviewing = การ์ด Decision: โน้ต (ไม่บังคับ) + Approve (ส่งต่อ Approver) / Reject' + WR_NEW, 'checker', 'dash', function (S) {
+    S.dashTab = 'waivereq'; window.__rcmsWr.seed(); S.view = 'wrTask'; S.wrSel = 'INV-2026-1223'; S.wrRev = 'INV-2026-1223';
   });
   R('checker-waive-reject-modal', G.checker, 'ใหม่ 03/12 · Checker · Modal Reject คำขอ waive (เหตุผล * · กลับไปที่ Maker ทันที ไม่มี Cancel reject)' + WR_NEW, 'checker', 'dash', function (S) {
-    S.dashTab = 'waivereq'; window.__rcmsWr.seed(); S.modal = { type: 'wrreject', inv: 'INV-2026-1223', reason: 'No supporting document for the flood. Please collect the payment from the owner.' };
+    S.dashTab = 'waivereq'; window.__rcmsWr.seed(); S.view = 'wrTask'; S.wrSel = 'INV-2026-1223'; S.wrRev = 'INV-2026-1223';
+    S.modal = { type: 'wrreject', inv: 'INV-2026-1223', reason: 'No supporting document for the flood. Please collect the payment from the owner.' };
   });
   /* Approver */
   R('approver-waive-queue', G.approver, 'ใหม่ 03/12 · Approver · workspace แท็บ Waive requests (เฉพาะใบที่ Checker ผ่านแล้ว)' + WR_NEW, 'approver', 'dash', function (S) { S.dashTab = 'waivereq'; });
-  R('approver-waive-review', G.approver, 'ใหม่ 03/12 · Approver · Modal รีวิวคำขอ waive + กล่องผลของ Checker (ชื่อ / วันที่ / โน้ต) · Approve = ใบเป็น WAIVED / Reject' + WR_NEW, 'approver', 'dash', function (S) {
-    S.dashTab = 'waivereq'; window.__rcmsWr.seed(); S.modal = { type: 'wrreview', inv: 'INV-2026-1225', note: '' };
+  R('approver-waive-review', G.approver, 'ใหม่ 03/12 · Approver · หน้ารีวิวคำขอ waive (อ่านอย่างเดียว) + ผลของ Checker + แถบด้านบน ปุ่ม Review (เหมือน Pending approval)' + WR_NEW, 'approver', 'dash', function (S) {
+    S.dashTab = 'waivereq'; window.__rcmsWr.seed(); S.view = 'wrTask'; S.wrSel = 'INV-2026-1225'; S.wrRev = null;
+  });
+  R('approver-waive-decide', G.approver, 'ใหม่ 03/12 · Approver · หลัง Review → Start reviewing = การ์ด Decision: Approve (ใบเป็น WAIVED) / Reject' + WR_NEW, 'approver', 'dash', function (S) {
+    S.dashTab = 'waivereq'; window.__rcmsWr.seed(); S.view = 'wrTask'; S.wrSel = 'INV-2026-1225'; S.wrRev = 'INV-2026-1225';
   });
   R('approver-waive-reject-modal', G.approver, 'ใหม่ 03/12 · Approver · Modal Reject คำขอ waive (เหตุผล * · กลับไปที่ Maker ทันที)' + WR_NEW, 'approver', 'dash', function (S) {
-    S.dashTab = 'waivereq'; window.__rcmsWr.seed(); S.modal = { type: 'wrreject', inv: 'INV-2026-1225', reason: '' };
+    S.dashTab = 'waivereq'; window.__rcmsWr.seed(); S.view = 'wrTask'; S.wrSel = 'INV-2026-1225'; S.wrRev = 'INV-2026-1225'; S.modal = { type: 'wrreject', inv: 'INV-2026-1225', reason: '' };
   });
   /* 03/12 DEC-353: payment plans from the backend list (Pay once 100% / Split into 2 instalments / Custom amount) */
   R('maker-declare-plans', G.maker, 'ใหม่ 03/12 · Maker · แจ้งชำระทุน · ตัวเลือกแผนชำระ 3 แบบจาก backend: Pay once 100% / Split into 2 instalments / Custom amount (DEC-353)', 'maker', 'declare', function (S) { declare(S, E1010); });
   R('maker-declare-custom', G.maker, 'ใหม่ 03/12 · Maker · แจ้งชำระทุน · เลือก Custom amount (กฎจาก backend ยังไม่ยืนยัน: mockup ไม่มีขั้นต่ำ ไม่เกินยอดคงเหลือ) (DEC-353)', 'maker', 'declare', function (S) { declare(S, E1010, 'custom'); });
 
   /* picker marks: fresh = flow of today, retired = struck through + disabled (kept for reference, not part of the flow any more) */
-  var WR_FRESH = ['maker-detail-waive', 'maker-waive-request-modal', 'maker-detail-waive-pending', 'maker-detail-waive-rejected', 'checker-waive-queue', 'checker-waive-review', 'checker-waive-reject-modal',
-    'approver-waive-queue', 'approver-waive-review', 'approver-waive-reject-modal', 'maker-declare-plans', 'maker-declare-custom', 'checker-detail-waive', 'checker-task-waive', 'approver-detail-waive', 'approver-task-waive'];
+  var WR_FRESH = ['maker-detail-waive', 'maker-waive-request-modal', 'maker-detail-waive-pending', 'maker-detail-waive-rejected', 'checker-waive-queue', 'checker-waive-review', 'checker-waive-claim', 'checker-waive-decide', 'checker-waive-reject-modal',
+    'approver-waive-queue', 'approver-waive-review', 'approver-waive-decide', 'approver-waive-reject-modal', 'maker-declare-plans', 'maker-declare-custom', 'checker-detail-waive', 'checker-task-waive', 'approver-detail-waive', 'approver-task-waive'];
   var WR_RETIRED = { 'checker-waive-modal': 'ตัดออก 03/12: Checker ไม่ waive เองแล้ว (DEC-354 แทน DEC-098)', 'checker-detail-waive-modal': 'ตัดออก 03/12: Checker ไม่ waive เองแล้ว (DEC-354 แทน DEC-157)' };
   SCREENS.forEach(function (s) { if (WR_FRESH.indexOf(s.id) >= 0) s.fresh = '03/12'; if (WR_RETIRED[s.id]) s.retired = WR_RETIRED[s.id]; });

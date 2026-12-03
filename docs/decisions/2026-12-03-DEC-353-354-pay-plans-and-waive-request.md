@@ -31,7 +31,7 @@
 
 - **Maker (การ์ด Penalties):** แถว Pending Payment มี **Waive** + **Upload proof of payment** · Modal **Waive penalty แบบเดิม**: สรุปใบ + "Full amount is waived" + เหตุผล * · **ไม่มีแนบเอกสาร** (เหมือนเดิม) · Confirm ปิดจนกว่าจะกรอกเหตุผล · ป้าย **Proposal** · กด Confirm = ส่งคำขอให้ Checker (03/12 แก้ตาม feedback)
 - **ระหว่างรอ:** ป้าย **Waive requested** (รอ Checker) / **Waive checked** (รอ Approver) ไม่มีปุ่ม · ใบยังนับเป็นค่าปรับค้าง (ปุ่มแจ้งชำระทุน / ขอใบรับรองยังล็อก) · Owner เห็นแค่ Pending Payment
-- **Checker / Approver:** แท็บ **Waive requests** ใน workspace (Pending / Done) · คอลัมน์ Invoice, Enterprise, TIN, Tier, Amount, Requested by, Requested at, Status · กดแถว = modal รีวิว: สรุปใบ + เหตุผล · Checker ใส่โน้ตได้ (ไม่บังคับ) · Approver เห็นกล่อง **Checker result** · Approve / Reject
+- **Checker / Approver:** แท็บ **Waive requests** ใน workspace (Pending / Done) · คอลัมน์ Invoice, Enterprise, TIN, Tier, Amount, Requested by, Requested at, Status · กดแถว = **หน้ารีวิวคำขอ (เหมือน Pending approval)**: เปิดแบบอ่านอย่างเดียว + แถบด้านบนปุ่ม **Review** → Modal "Start reviewing this request?" (จอง 15 นาที คนอื่นไม่เห็น) → การ์ด **Decision** (Checker ใส่โน้ตได้ ไม่บังคับ) · Approve / Reject · Approver เห็นกล่อง **Checker result**
 - **การ์ด Penalties ของ Checker:** ไม่มีปุ่ม Waive แล้ว · แสดงสถานะคำขอ + ปุ่ม Review (เฉพาะคำขอที่รอตัวเอง) · ของ Approver อ่านอย่างเดียว
 - **Waived:** "Approved by Checker {name} and Approver {name}" + เหตุผล
 - **ถูก Reject:** Maker เห็น "Waive rejected by {role}: {เหตุผล}" แล้วแจ้ง Owner จ่ายที่หน้างาน (Upload proof of payment flow เดิม) หรือขอใหม่ได้ (เก็บประวัติคำขอเก่า)
@@ -42,7 +42,7 @@
 
 | สถานะ | Screen id |
 |---|---|
-| ใหม่ | `maker-detail-waive`, `maker-waive-request-modal`, `maker-detail-waive-pending`, `maker-detail-waive-rejected`, `checker-waive-queue`, `checker-waive-review`, `checker-waive-reject-modal`, `approver-waive-queue`, `approver-waive-review`, `approver-waive-reject-modal` |
+| ใหม่ | `maker-detail-waive`, `maker-waive-request-modal`, `maker-detail-waive-pending`, `maker-detail-waive-rejected`, `checker-waive-queue`, `checker-waive-review`, `checker-waive-claim`, `checker-waive-decide`, `checker-waive-reject-modal`, `approver-waive-queue`, `approver-waive-review`, `approver-waive-decide`, `approver-waive-reject-modal` |
 | แก้ | `checker-detail-waive`, `checker-task-waive` (ไม่มีปุ่ม Waive), `approver-detail-waive`, `approver-task-waive` (Waived โดย Checker + Approver) |
 | ตัดออก (ขีดฆ่า กดไม่ได้ ยังเก็บไว้) | `checker-waive-modal`, `checker-detail-waive-modal` |
 
