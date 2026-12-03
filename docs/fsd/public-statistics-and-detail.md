@@ -3,7 +3,7 @@
 
 > 📅 Last updated: 03/12/2026
 > ✍️ เขียนโดย: Claude (จากดีไซน์ที่ตกลงกันวันที่ 03/12/2026)
-> 📌 Version: 1.5 (03/12: DEC-346 ตัดข้อความช่วงเวลา / ตัวคั่น / หมายเหตุ · DEC-347 Period เป็น Year Range Picker · DEC-348 Compare by เป็น dropdown · แก้ Period สูงสุด 4 ปี · ตารางชิดขอบการ์ด)
+> 📌 Version: 1.6 (03/12: DEC-346 ตัดข้อความช่วงเวลา / ตัวคั่น / หมายเหตุ · DEC-347 Period เป็น Year Range Picker · DEC-348 Compare by เป็น dropdown · แก้ Period สูงสุด 4 ปี · ตารางชิดขอบการ์ด · หน้า detail แถบน้ำเงินในการ์ด + ตัด ISIC / Capital account)
 > 🎯 ผู้อ่าน: Dev (FE / BE), QA
 > 🔗 Decision: [DEC-344 – DEC-348](../decisions/2026-12-03-DEC-344-345-public-statistics-and-detail.md)
 > 🖼️ ดีไซน์: Design canvas "RCMS /statistics – สถิติการจดทะเบียน" (artboard **Main** = หน้าสถิติ, **PublicDetail** = หน้ารายละเอียด)
@@ -167,37 +167,35 @@ flowchart TD
 
 **URL:** [UNCLEAR] (ข้อเสนอ `/enterprise/:tin`)
 **เข้าจาก:** คลิกแถวในผลค้นหา
+**Layout (แก้ 03/12 15:07):** ลิงก์ Back อยู่เหนือการ์ด · **การ์ดเดียว** มีแถบน้ำเงินอยู่ด้านบนในการ์ด → หัวการ์ด → 3 คอลัมน์ → แถบ Remark · ใต้การ์ดเป็นกล่อง Notes · เนื้อหากว้างสุด 1200px
 
-**A. Navy band** (ใต้ header, พื้น gradient เดียวกับ hero: `linear-gradient(165deg, --m-dark 0%, --m 60%, --m-600 100%)`, padding `20px 28px 48px`, เนื้อหากว้างสุด 1200px)
-
-| No | Field Name | Object Type | M/O | Description / Action / Validation |
-|----|------------|:-----------:|:---:|-----------------------------------|
-| A1 | ← Back (ກັບຄືນ) | Button (text) | — | สี `#D5D9F7` hover ขาว + underline · กด → กลับผลค้นหา **คงคำค้นและหน้าเดิม** |
-| A2 | Icon | Icon | — | กล่อง 64×64 มุม 16px พื้นขาว 12% ขอบขาว 28% · ไอคอนอาคาร (lucide `building-2`) สีขาว 30px |
-| A3 | Enterprise name (ภาษาปัจจุบัน) | Read-only Text (h1) | — | 26px ตัวหนา สีขาว · EN → `nameEn` (ถ้าไม่มีใช้ชื่อลาว) · ລາວ → ชื่อลาว |
-| A4 | Enterprise name (อีกภาษา) | Read-only Text | O | 15px สี `#D5D9F7` · ไม่แสดงถ้าไม่มีค่า |
-| — | ❌ ห้ามแสดงในแถบ | — | — | TIN, Entity type, ISIC, สถานะ (Active) — **แสดงในการ์ดที่เดียว** (DEC-345) |
-
-**B. Enterprise Registration Details card** (ยกขึ้นทับแถบ **24px**: `margin-top:-24px`, เงา `--sh-md`)
+**A. Back**
 
 | No | Field Name | Object Type | M/O | Description / Action / Validation |
 |----|------------|:-----------:|:---:|-----------------------------------|
-| B0 | Card header | Label | — | ซ้าย "Enterprise Registration Details" · ขวา "Last synced `HH:mm`" (11px `--muted`) · เส้นล่าง `--line` |
-| B1 | **Identity** (คอลัมน์ 1) | Section | — | หัว section ตัวพิมพ์ใหญ่สี `--m` |
-| B1.1 | TIN | Read-only Text | M | 10 หลัก ฟอนต์ mono |
-| B1.2 | Name of registration holder | Read-only Text | O | ไม่มีค่า → "-" |
-| B1.3 | Entity type | Read-only Text | M | ชื่อตาม `ENTERPRISE_TYPE` ตามภาษา |
-| B1.4 | ISIC | Read-only Text | M | ฟอนต์ mono |
-| B2 | **Registration** (คอลัมน์ 2) | Section | — | — |
-| B2.1 | Registered date | Read-only Text | M | `DD/MM/YYYY` mono |
-| B2.2 | Status | Badge/Status | M | pill สถานะจดทะเบียนจาก eBRS (Active = เขียว `p-ok`; ดู `RV_REG` เดิม) |
-| B2.3 | Registered capital | Read-only Text | M | ทุนปัจจุบัน (รวมเพิ่มทุนที่อนุมัติแล้ว) `1,000,000,000 LAK` mono |
-| B2.4 | Capital account | Read-only Text | M | เช่น `APB 010-2-88471-6` mono |
-| B3 | **Location** (คอลัมน์ 3) | Section | — | — |
-| B3.1 | Province / District / Village | Read-only Text | M | ตามภาษา |
-| B4 | Remark | Read-only Text | O | แถบเต็มความกว้างใต้ 3 คอลัมน์ · พื้น `--accent-lite` (#FCF4DC) เส้นบน `#F2DE9C` · label "REMARK" 11px ตัวหนาสี `--accent-ink` · ไม่มีค่า → "-" |
-| — | Layout | — | — | 3 คอลัมน์ **กว้างเท่ากัน** (`repeat(3, minmax(0,1fr))`, gap 0) · คั่นด้วยเส้นตั้ง `--line` · padding คอลัมน์ `16px 20px` · จอ < 900px เป็น 1 คอลัมน์ คั่นด้วยเส้นนอน |
-| — | ❌ ไม่แสดงในการ์ด | — | — | Enterprise name (Lao / English) — อยู่ในแถบแล้ว |
+| A1 | ← Back (ກັບຄືນ) | Button (text) | — | อยู่เหนือการ์ด ชิดซ้าย · สี `--muted` hover `--m` + underline · กด → กลับผลค้นหา **คงคำค้นและหน้าเดิม** |
+
+**B. Enterprise Registration Details card** (พื้นขาว มุม 12px เงา `--sh-md` `overflow:hidden`)
+
+| No | Field Name | Object Type | M/O | Description / Action / Validation |
+|----|------------|:-----------:|:---:|-----------------------------------|
+| B0 | Navy band (ด้านบนในการ์ด) | Container | — | gradient `linear-gradient(165deg, --m-dark 0%, --m 60%, --m-600 100%)` · padding 20px · มุมบนตามการ์ด |
+| B0.1 | Icon | Icon | — | กล่อง 64×64 มุม 16px พื้นขาว 12% ขอบขาว 28% · ไอคอนอาคาร (lucide `building-2`) สีขาว 30px |
+| B0.2 | Enterprise name (ภาษาปัจจุบัน) | Read-only Text | M | 21px ตัวหนา สีขาว · EN → `nameEn` (ถ้าไม่มีใช้ชื่อลาว) · ລາວ → ชื่อลาว |
+| B0.3 | Enterprise name (อีกภาษา) | Read-only Text | O | 13px สี `#D5D9F7` · ไม่แสดงถ้าไม่มีค่า |
+| B1 | Card header | Label | — | ซ้าย "Enterprise Registration Details" ตัวหนา · ขวา "Last synced `HH:mm`" (11px `--muted`) · เส้นล่าง `--line` |
+| B2 | **Identity** (คอลัมน์ 1) | Section | — | หัวคอลัมน์ = กล่องไอคอน 30px (พื้น `--m-lite` ไอคอน `--m`) + ชื่อหัวข้อ 14px ตัวหนา |
+| B2.1 | TIN | Read-only Text | M | 10 หลัก ฟอนต์ mono |
+| B2.2 | Name of registration holder | Read-only Text | O | ไม่มีค่า → "-" |
+| B2.3 | Entity type | Read-only Text | M | ชื่อตาม `ENTERPRISE_TYPE` ตามภาษา |
+| B3 | **Registration** (คอลัมน์ 2) | Section | — | ไอคอนเอกสาร |
+| B3.1 | Registered date | Read-only Text | M | `DD/MM/YYYY` mono |
+| B3.2 | Status | Badge/Status | M | pill สถานะจดทะเบียนจาก eBRS |
+| B3.3 | Registered capital | Read-only Text | M | ทุนปัจจุบัน `1,000,000,000 LAK` mono |
+| B4 | **Location** (คอลัมน์ 3) | Section | — | ไอคอนหมุดแผนที่ · Province / District / Village ตามภาษา |
+| B5 | Remark | Read-only Text | O | แถบเต็มความกว้างใต้ 3 คอลัมน์ · พื้น `--accent-lite` เส้นบน `--accent` · label ตัวหนา 11.5px สี `--accent-ink` (ไม่ใช่ตัวพิมพ์ใหญ่) · ไม่มีค่า → "-" |
+| — | Layout | — | — | 3 คอลัมน์ **กว้างเท่ากัน** คั่นด้วยเส้นตั้ง `--line` · padding คอลัมน์ `16px 20px` · จอ < 900px เป็น 1 คอลัมน์ |
+| — | ❌ ไม่แสดง | — | — | **ISIC และ Capital account (ตัดออกทุกที่ 03/12)** · Enterprise name ในการ์ด (อยู่ในแถบแล้ว) · TIN / type / status ในแถบ |
 
 **C. Notes card** — ข้อความเดิม 5 ข้อ (`ppN1`–`ppN5`) · จัด **2 คอลัมน์** บนจอ ≥ 900px (1 คอลัมน์บนจอแคบ) · ข้อที่มีรูปแบบ "label : text" ให้ label ตัวหนา · ไม่มีลิงก์หลักเกณฑ์ (ตัดออก 02/12)
 
@@ -412,13 +410,13 @@ Component ที่ใช้ซ้ำได้ (ใน mockup): `sd-tabs`/`sd-ta
 - [ ] รูปแบบตัวเลขตามข้อ C8 · สลับ EN/ລາວ แล้วข้อความเปลี่ยนครบ และตัวกรองคงเดิม
 
 **หน้ารายละเอียด**
-- [ ] แถบน้ำเงินแสดงชื่อ 2 ภาษาเท่านั้น (ไม่มี TIN / type / ISIC / status)
-- [ ] การ์ดยกขึ้นทับแถบ 24px · 3 คอลัมน์กว้างเท่ากัน · field ตามข้อ 4.2.1 B
+- [ ] Back อยู่เหนือการ์ด · แถบน้ำเงินอยู่ด้านบนในการ์ด แสดงชื่อ 2 ภาษาเท่านั้น
+- [ ] 3 คอลัมน์กว้างเท่ากัน · field ตามข้อ 4.2.1 B · **ไม่มี ISIC และ Capital account**
 - [ ] ไม่มีข้อมูลใดแสดงซ้ำในหน้า
 - [ ] Remark เป็นแถบสีเหลืองเต็มความกว้าง · Notes 2 คอลัมน์ (≥ 900px)
 - [ ] Back กลับผลค้นหาโดยคงคำค้น
 - [ ] จอ < 900px การ์ดเป็น 1 คอลัมน์ ไม่มี scroll แนวนอน
-- [ ] การ์ด registration ในหน้า Staff / Owner ไม่เปลี่ยน
+- [ ] การ์ด registration ในหน้า Staff / Owner ไม่มี ISIC และ Capital account (ส่วนอื่นเหมือนเดิม)
 
 ---
 
