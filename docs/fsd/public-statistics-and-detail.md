@@ -3,7 +3,7 @@
 
 > 📅 Last updated: 03/12/2026
 > ✍️ เขียนโดย: Claude (จากดีไซน์ที่ตกลงกันวันที่ 03/12/2026)
-> 📌 Version: 1.7 (03/12: DEC-346 ตัดข้อความช่วงเวลา / ตัวคั่น / หมายเหตุ · DEC-347 Period เป็น Year Range Picker · DEC-348 Compare by เป็น dropdown · แก้ Period สูงสุด 4 ปี · ตารางชิดขอบการ์ด · หน้า detail แถบน้ำเงินในการ์ด + ตัด ISIC / Capital account · Show data: Enterprise)
+> 📌 Version: 1.8 (03/12 บ่าย: DEC-351 ISIC กลับมาในการ์ดเจ้าหน้าที่ / Owner ดู `docs/decisions/2026-12-03-DEC-351-352-isic-and-reports.md` · v1.7 03/12: DEC-346 ตัดข้อความช่วงเวลา / ตัวคั่น / หมายเหตุ · DEC-347 Period เป็น Year Range Picker · DEC-348 Compare by เป็น dropdown · แก้ Period สูงสุด 4 ปี · ตารางชิดขอบการ์ด · หน้า detail แถบน้ำเงินในการ์ด + ตัด ISIC / Capital account · Show data: Enterprise)
 > 🎯 ผู้อ่าน: Dev (FE / BE), QA
 > 🔗 Decision: [DEC-344 – DEC-348](../decisions/2026-12-03-DEC-344-345-public-statistics-and-detail.md)
 > 🖼️ ดีไซน์: Design canvas "RCMS /statistics – สถิติการจดทะเบียน" (artboard **Main** = หน้าสถิติ, **PublicDetail** = หน้ารายละเอียด)
@@ -185,7 +185,7 @@ flowchart TD
 | B4 | **Location** (คอลัมน์ 3) | Section | — | ไอคอนหมุดแผนที่ · Province / District / Village ตามภาษา |
 | B5 | Remark | Read-only Text | O | แถบเต็มความกว้างใต้ 3 คอลัมน์ · พื้น `--accent-lite` เส้นบน `--accent` · label ตัวหนา 11.5px สี `--accent-ink` (ไม่ใช่ตัวพิมพ์ใหญ่) · ไม่มีค่า → "-" |
 | — | Layout | — | — | 3 คอลัมน์ **กว้างเท่ากัน** คั่นด้วยเส้นตั้ง `--line` · padding คอลัมน์ `16px 20px` · จอ < 900px เป็น 1 คอลัมน์ |
-| — | ❌ ไม่แสดง | — | — | **ISIC และ Capital account (ตัดออกทุกที่ 03/12 เพราะ eBRS ไม่ส่งข้อมูลนี้มา)** · Enterprise name ในการ์ด (อยู่ในแถบแล้ว) · TIN / type / status ในแถบ |
+| — | ❌ ไม่แสดง | — | — | **ISIC และ Capital account (ตัดออก 03/12 เพราะ eBRS ไม่ส่งข้อมูลนี้มา; ISIC กลับมาเฉพาะหน้าภายใน DEC-351 ส่วนหน้าสาธารณะยังไม่มี)** · Enterprise name ในการ์ด (อยู่ในแถบแล้ว) · TIN / type / status ในแถบ |
 
 **C. Notes card** — ข้อความเดิม 5 ข้อ (`ppN1`–`ppN5`) · จัด **2 คอลัมน์** บนจอ ≥ 900px (1 คอลัมน์บนจอแคบ) · ข้อที่มีรูปแบบ "label : text" ให้ label ตัวหนา · ไม่มีลิงก์หลักเกณฑ์ (ตัดออก 02/12)
 
@@ -406,7 +406,7 @@ Component ที่ใช้ซ้ำได้ (ใน mockup): `sd-tabs`/`sd-ta
 - [ ] Remark เป็นแถบสีเหลืองเต็มความกว้าง · Notes 2 คอลัมน์ (≥ 900px)
 - [ ] Back กลับผลค้นหาโดยคงคำค้น
 - [ ] จอ < 900px การ์ดเป็น 1 คอลัมน์ ไม่มี scroll แนวนอน
-- [ ] การ์ด registration ในหน้า Staff / Owner ไม่มี ISIC และ Capital account (ส่วนอื่นเหมือนเดิม)
+- [ ] การ์ด registration ในหน้า Staff / Owner ไม่มี Capital account · **มี ISIC** ใต้ Registered capital (DEC-351: 2 รายการ, 3–6 Show N more / Show less, เกิน 6 View all + หน้าต่าง Total / Close)
 
 ---
 

@@ -50,6 +50,50 @@
   LU.idCard = LU.idCard || '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M14 10h4M14 14h4M6 16.5c.6-1.5 1.7-2 3-2s2.4.5 3 2"/>';
   LU.mapPin = LU.mapPin || '<path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>';
   function pubT(icon, title) { return '<span class="reg-pub-ic">' + luSvg(icon) + '</span>' + title; }   // public card: icon tile + title as the column heading
+  /* 03/12 DEC-351: ISIC is back in the staff / Owner registration card (Registration column), from registration.isic[] = { code, nameLo, nameEn }
+     (code sent separately by the backend; no parsing of the name). Order = API order. Card shows 2; up to 6: "Show N more" / "Show less" in the card;
+     more than 6: "View all (n)" opens a window (Code | Business activity, "Total n" bottom left, Close bottom right; no ×). Public detail page has no ISIC.
+     Mock lists: ELN-2025-1016 = 15 activities (window), ELN-2025-1001 = 4 (in-card expand), every other enterprise = 2. */
+  var ISIC_ALL = [
+    ['10620', 'ການຜະລິດແປ້ງ ແລະຜະລິດຕະພັນແປ້ງ', 'Manufacture of starches and starch products'], ['01110', null, 'Growing of cereals (except rice), leguminous crops and oil seeds'],
+    ['46300', null, 'Wholesale of food, beverages and tobacco'], ['47211', null, 'Retail sale of food in specialized stores'],
+    ['01120', null, 'Growing of rice'], ['01610', null, 'Support activities for crop production'], ['10610', null, 'Manufacture of grain mill products'],
+    ['10750', null, 'Manufacture of prepared meals and dishes'], ['10800', null, 'Manufacture of prepared animal feeds'],
+    ['46200', null, 'Wholesale of agricultural raw materials and live animals'], ['49230', null, 'Freight transport by road'], ['52100', null, 'Warehousing and storage'],
+    ['52240', null, 'Cargo handling'], ['70200', null, 'Management consultancy activities'], ['82920', null, 'Packaging activities']
+  ].map(function (r) { return { code: r[0], nameLo: r[1], nameEn: r[2] }; });
+  var ISIC_N = { 'ELN-2025-1016': 15, 'ELN-2025-1001': 4 };
+  var ISIC_TXT = { isicLbl: ['ISIC', 'ISIC'], isicMore: ['Show {n} more', 'ສະແດງເພີ່ມ {n}'], isicLess: ['Show less', 'ສະແດງໜ້ອຍລົງ'], isicAll: ['View all ({n})', 'ເບິ່ງທັງໝົດ ({n})'],
+    isicCode: ['Code', 'ລະຫັດ'], isicAct: ['Business activity', 'ກິດຈະກຳທຸລະກິດ'], isicTotal: ['Total', 'ລວມ'], isicClose: ['Close', 'ປິດ'] };
+  Object.keys(ISIC_TXT).forEach(function (k) { D.en[k] = ISIC_TXT[k][0]; D.lo[k] = ISIC_TXT[k][1]; });
+  function isicOf(e) { return ISIC_ALL.slice(0, ISIC_N[e.id] || 2); }
+  function isicName(r) { return (lang === 'lo' ? (r.nameLo || r.nameEn) : (r.nameEn || r.nameLo)) || '-'; }
+  function isicCell(e) {
+    var list = isicOf(e), many = list.length > 6, open = !many && S.isicOpen === e.id, shown = open ? list : list.slice(0, 2);
+    if (!list.length) return '-';
+    var chev = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"' + (open ? ' style="transform:rotate(180deg)"' : '') + '><path d="m6 9 6 6 6-6"></path></svg>';
+    var ext = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>';
+    return '<ul class="isic-l">' + shown.map(function (r) { return '<li><span class="isic-c num">' + esc(r.code) + '</span><span class="isic-n">' + esc(isicName(r)) + '</span></li>'; }).join('') + '</ul>' +
+      (many ? '<button type="button" class="isic-b" data-isicall="' + esc(e.id) + '" aria-haspopup="dialog">' + t('isicAll').replace('{n}', list.length) + ext + '</button>'
+        : list.length > 2 ? '<button type="button" class="isic-b" data-isicmore="' + esc(e.id) + '" aria-expanded="' + open + '">' + (open ? t('isicLess') : t('isicMore').replace('{n}', list.length - 2)) + chev + '</button>' : '');
+  }
+  function isicModal(e) {
+    if (S.isicModal !== e.id) return '';
+    var list = isicOf(e);
+    return '<div class="isic-ov"><button type="button" class="isic-bg" data-isicclose="1" aria-label="' + esc(t('isicClose')) + '"></button>' +
+      '<div class="isic-dlg" role="dialog" aria-modal="true" aria-labelledby="isicT"><div class="isic-dh"><h2 id="isicT">ISIC</h2><div>' + esc(lang === 'lo' ? e.name : (e.nameEn || e.name)) + '</div></div>' +
+      '<div class="isic-db"><table><thead><tr><th class="isic-tc">' + t('isicCode') + '</th><th>' + t('isicAct') + '</th></tr></thead><tbody>' +
+      list.map(function (r) { return '<tr><td class="isic-tc num">' + esc(r.code) + '</td><td>' + esc(isicName(r)) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+      '<div class="isic-df"><span>' + t('isicTotal') + ' <b class="num">' + list.length + '</b></span><button type="button" class="isic-close" data-isicclose="1">' + t('isicClose') + '</button></div></div></div>';
+  }
+  var _bindIsic = bind;
+  bind = function () {
+    _bindIsic();
+    document.querySelectorAll('[data-isicmore]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); var id = b.dataset.isicmore; S.isicOpen = S.isicOpen === id ? null : id; render(); }; });
+    document.querySelectorAll('[data-isicall]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.isicModal = b.dataset.isicall; render(); }; });
+    document.querySelectorAll('[data-isicclose]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.isicModal = null; render(); }; });
+  };
+
   regDetailCard = function (e, opt) {
     var rb = !!(opt && opt.remarkBottom);
     var pm = PROV_META[e.prov.lo] || PROV_META['ນະຄອນຫຼວງວຽງຈັນ'];
@@ -70,10 +114,10 @@
       '<div class="c"><div class="rgrid"><div class="rcol">' +
       sec(t('secIdentity'), [[t('regNo'), num(e.id)], [t('nameLoLbl'), e.name], [t('nameEnLbl'), e.nameEn || '-'], [t('repLbl'), e.rep || '-']]) +
       '</div><div class="rcol">' +
-      sec(t('secRegistration'), [[t('cRegD'), num(e.reg)], [t('regStatusLbl'), regPill(e) + REG_NOTE], [t('entType'), L(e.type)], capRow(e)]) +
+      sec(t('secRegistration'), [[t('cRegD'), num(e.reg)], [t('regStatusLbl'), regPill(e) + REG_NOTE], [t('entType'), L(e.type)], capRow(e), [t('isicLbl'), isicCell(e)]]) +
       '</div><div class="rcol">' +
       sec(t('secLocation'), [[t('cProv'), L(e.prov)], [t('districtLbl'), district], [t('villageLbl'), village]].concat(rb ? [] : [[remarkLbl(), remarkOf(e)]])) +
-      '</div></div>' + (rb ? '<div class="reg-rmk"><div class="reg-rmk-k">' + remarkLbl() + '</div><div class="reg-rmk-v">' + remarkOf(e) + '</div></div>' : '') + '</div></div>';
+      '</div></div>' + (rb ? '<div class="reg-rmk"><div class="reg-rmk-k">' + remarkLbl() + '</div><div class="reg-rmk-v">' + remarkOf(e) + '</div></div>' : '') + '</div></div>' + isicModal(e);
   };
   // replaces upstream entBrief + wraps from: review-2026-11-06 (eBRS pill), no-tax-section-2026-11-19. 24/11 DEC-263: no map and no map link; Location is text only.
   entBrief = function (e) {
@@ -82,14 +126,14 @@
     var body = open
       ? '<div class="rgrid rgrid2" style="margin-top:-18px">' +
         sec(t('secIdentity'), [[t('regNo'), num(e.id)], [t('nameLoLbl'), e.name], [t('nameEnLbl'), e.nameEn || '-'], [t('repLbl'), e.rep || '-']]) +
-        sec(t('secRegistration'), [[t('cRegD'), num(e.reg)], [t('regStatusLbl'), regPill(e)], [t('entType'), L(e.type)], capRow(e)]) +
+        sec(t('secRegistration'), [[t('cRegD'), num(e.reg)], [t('regStatusLbl'), regPill(e)], [t('entType'), L(e.type)], capRow(e), [t('isicLbl'), isicCell(e)]]) +
         sec(t('secLocation'), [[t('cProv'), L(e.prov)], [t('districtLbl'), e.district ? L(e.district) : L(pm.district)], [t('villageLbl'), e.village ? L(e.village) : L(pm.village)], [remarkLbl(), remarkOf(e)]]) + '</div>'
       : '<div class="pv"><div><span class="k">' + t('regNo') + '</span><span class="v">' + e.id + '</span></div>' +
         '<div><span class="k">' + t('entNameLbl') + '</span><span class="v">' + (lang === 'lo' ? e.name : (e.nameEn || e.name)) + '</span></div>' +
         '<div><span class="k">' + t('regStatusLbl') + '</span>' + regPill(e) + '</div></div>';
     return '<div class="card"><div class="h"><h3>' + t('regCardTitle') + '</h3>' +
       '<span style="margin-left:auto;font-size:11px;color:var(--muted)">' + t('mapSyncedAt') + ' 09:15</span>' + tglBtn('data-tglent="1"', open) + '</div>' +
-      '<div class="c">' + body + '</div></div>';
+      '<div class="c">' + body + '</div></div>' + (open ? isicModal(e) : '');
   };
   /* 24/11 DEC-263 (no map anywhere, replaces DEC-214): the registration card has no map, so the upstream map mount does nothing.
      Kept as a no-op because upstream render() still calls mountRegMap after each render. */

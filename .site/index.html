@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261203-1514-8d05158+pr11">
-<meta name="rcms-build-label" content="2026-12-03 15:14 · 8d05158+pr11">
+<meta name="rcms-build" content="20261203-1716-8d05158+pr12">
+<meta name="rcms-build-label" content="2026-12-03 17:16 · 8d05158+pr12">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261203-1514-8d05158+pr11","label":"2026-12-03 15:14 · 8d05158+pr11","short":"03/12 15:14 · 8d05158+pr11"};</script>
+<script>window.__RCMS_BUILD={"id":"20261203-1716-8d05158+pr12","label":"2026-12-03 17:16 · 8d05158+pr12","short":"03/12 17:16 · 8d05158+pr12"};</script>
 <script>
 (function(){
 'use strict';
@@ -9704,6 +9704,50 @@ vModal = function () {
   LU.idCard = LU.idCard || '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M14 10h4M14 14h4M6 16.5c.6-1.5 1.7-2 3-2s2.4.5 3 2"/>';
   LU.mapPin = LU.mapPin || '<path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>';
   function pubT(icon, title) { return '<span class="reg-pub-ic">' + luSvg(icon) + '</span>' + title; }   // public card: icon tile + title as the column heading
+  /* 03/12 DEC-351: ISIC is back in the staff / Owner registration card (Registration column), from registration.isic[] = { code, nameLo, nameEn }
+     (code sent separately by the backend; no parsing of the name). Order = API order. Card shows 2; up to 6: "Show N more" / "Show less" in the card;
+     more than 6: "View all (n)" opens a window (Code | Business activity, "Total n" bottom left, Close bottom right; no ×). Public detail page has no ISIC.
+     Mock lists: ELN-2025-1016 = 15 activities (window), ELN-2025-1001 = 4 (in-card expand), every other enterprise = 2. */
+  var ISIC_ALL = [
+    ['10620', 'ການຜະລິດແປ້ງ ແລະຜະລິດຕະພັນແປ້ງ', 'Manufacture of starches and starch products'], ['01110', null, 'Growing of cereals (except rice), leguminous crops and oil seeds'],
+    ['46300', null, 'Wholesale of food, beverages and tobacco'], ['47211', null, 'Retail sale of food in specialized stores'],
+    ['01120', null, 'Growing of rice'], ['01610', null, 'Support activities for crop production'], ['10610', null, 'Manufacture of grain mill products'],
+    ['10750', null, 'Manufacture of prepared meals and dishes'], ['10800', null, 'Manufacture of prepared animal feeds'],
+    ['46200', null, 'Wholesale of agricultural raw materials and live animals'], ['49230', null, 'Freight transport by road'], ['52100', null, 'Warehousing and storage'],
+    ['52240', null, 'Cargo handling'], ['70200', null, 'Management consultancy activities'], ['82920', null, 'Packaging activities']
+  ].map(function (r) { return { code: r[0], nameLo: r[1], nameEn: r[2] }; });
+  var ISIC_N = { 'ELN-2025-1016': 15, 'ELN-2025-1001': 4 };
+  var ISIC_TXT = { isicLbl: ['ISIC', 'ISIC'], isicMore: ['Show {n} more', 'ສະແດງເພີ່ມ {n}'], isicLess: ['Show less', 'ສະແດງໜ້ອຍລົງ'], isicAll: ['View all ({n})', 'ເບິ່ງທັງໝົດ ({n})'],
+    isicCode: ['Code', 'ລະຫັດ'], isicAct: ['Business activity', 'ກິດຈະກຳທຸລະກິດ'], isicTotal: ['Total', 'ລວມ'], isicClose: ['Close', 'ປິດ'] };
+  Object.keys(ISIC_TXT).forEach(function (k) { D.en[k] = ISIC_TXT[k][0]; D.lo[k] = ISIC_TXT[k][1]; });
+  function isicOf(e) { return ISIC_ALL.slice(0, ISIC_N[e.id] || 2); }
+  function isicName(r) { return (lang === 'lo' ? (r.nameLo || r.nameEn) : (r.nameEn || r.nameLo)) || '-'; }
+  function isicCell(e) {
+    var list = isicOf(e), many = list.length > 6, open = !many && S.isicOpen === e.id, shown = open ? list : list.slice(0, 2);
+    if (!list.length) return '-';
+    var chev = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"' + (open ? ' style="transform:rotate(180deg)"' : '') + '><path d="m6 9 6 6 6-6"></path></svg>';
+    var ext = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>';
+    return '<ul class="isic-l">' + shown.map(function (r) { return '<li><span class="isic-c num">' + esc(r.code) + '</span><span class="isic-n">' + esc(isicName(r)) + '</span></li>'; }).join('') + '</ul>' +
+      (many ? '<button type="button" class="isic-b" data-isicall="' + esc(e.id) + '" aria-haspopup="dialog">' + t('isicAll').replace('{n}', list.length) + ext + '</button>'
+        : list.length > 2 ? '<button type="button" class="isic-b" data-isicmore="' + esc(e.id) + '" aria-expanded="' + open + '">' + (open ? t('isicLess') : t('isicMore').replace('{n}', list.length - 2)) + chev + '</button>' : '');
+  }
+  function isicModal(e) {
+    if (S.isicModal !== e.id) return '';
+    var list = isicOf(e);
+    return '<div class="isic-ov"><button type="button" class="isic-bg" data-isicclose="1" aria-label="' + esc(t('isicClose')) + '"></button>' +
+      '<div class="isic-dlg" role="dialog" aria-modal="true" aria-labelledby="isicT"><div class="isic-dh"><h2 id="isicT">ISIC</h2><div>' + esc(lang === 'lo' ? e.name : (e.nameEn || e.name)) + '</div></div>' +
+      '<div class="isic-db"><table><thead><tr><th class="isic-tc">' + t('isicCode') + '</th><th>' + t('isicAct') + '</th></tr></thead><tbody>' +
+      list.map(function (r) { return '<tr><td class="isic-tc num">' + esc(r.code) + '</td><td>' + esc(isicName(r)) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+      '<div class="isic-df"><span>' + t('isicTotal') + ' <b class="num">' + list.length + '</b></span><button type="button" class="isic-close" data-isicclose="1">' + t('isicClose') + '</button></div></div></div>';
+  }
+  var _bindIsic = bind;
+  bind = function () {
+    _bindIsic();
+    document.querySelectorAll('[data-isicmore]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); var id = b.dataset.isicmore; S.isicOpen = S.isicOpen === id ? null : id; render(); }; });
+    document.querySelectorAll('[data-isicall]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.isicModal = b.dataset.isicall; render(); }; });
+    document.querySelectorAll('[data-isicclose]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.isicModal = null; render(); }; });
+  };
+
   regDetailCard = function (e, opt) {
     var rb = !!(opt && opt.remarkBottom);
     var pm = PROV_META[e.prov.lo] || PROV_META['ນະຄອນຫຼວງວຽງຈັນ'];
@@ -9724,10 +9768,10 @@ vModal = function () {
       '<div class="c"><div class="rgrid"><div class="rcol">' +
       sec(t('secIdentity'), [[t('regNo'), num(e.id)], [t('nameLoLbl'), e.name], [t('nameEnLbl'), e.nameEn || '-'], [t('repLbl'), e.rep || '-']]) +
       '</div><div class="rcol">' +
-      sec(t('secRegistration'), [[t('cRegD'), num(e.reg)], [t('regStatusLbl'), regPill(e) + REG_NOTE], [t('entType'), L(e.type)], capRow(e)]) +
+      sec(t('secRegistration'), [[t('cRegD'), num(e.reg)], [t('regStatusLbl'), regPill(e) + REG_NOTE], [t('entType'), L(e.type)], capRow(e), [t('isicLbl'), isicCell(e)]]) +
       '</div><div class="rcol">' +
       sec(t('secLocation'), [[t('cProv'), L(e.prov)], [t('districtLbl'), district], [t('villageLbl'), village]].concat(rb ? [] : [[remarkLbl(), remarkOf(e)]])) +
-      '</div></div>' + (rb ? '<div class="reg-rmk"><div class="reg-rmk-k">' + remarkLbl() + '</div><div class="reg-rmk-v">' + remarkOf(e) + '</div></div>' : '') + '</div></div>';
+      '</div></div>' + (rb ? '<div class="reg-rmk"><div class="reg-rmk-k">' + remarkLbl() + '</div><div class="reg-rmk-v">' + remarkOf(e) + '</div></div>' : '') + '</div></div>' + isicModal(e);
   };
   // replaces upstream entBrief + wraps from: review-2026-11-06 (eBRS pill), no-tax-section-2026-11-19. 24/11 DEC-263: no map and no map link; Location is text only.
   entBrief = function (e) {
@@ -9736,14 +9780,14 @@ vModal = function () {
     var body = open
       ? '<div class="rgrid rgrid2" style="margin-top:-18px">' +
         sec(t('secIdentity'), [[t('regNo'), num(e.id)], [t('nameLoLbl'), e.name], [t('nameEnLbl'), e.nameEn || '-'], [t('repLbl'), e.rep || '-']]) +
-        sec(t('secRegistration'), [[t('cRegD'), num(e.reg)], [t('regStatusLbl'), regPill(e)], [t('entType'), L(e.type)], capRow(e)]) +
+        sec(t('secRegistration'), [[t('cRegD'), num(e.reg)], [t('regStatusLbl'), regPill(e)], [t('entType'), L(e.type)], capRow(e), [t('isicLbl'), isicCell(e)]]) +
         sec(t('secLocation'), [[t('cProv'), L(e.prov)], [t('districtLbl'), e.district ? L(e.district) : L(pm.district)], [t('villageLbl'), e.village ? L(e.village) : L(pm.village)], [remarkLbl(), remarkOf(e)]]) + '</div>'
       : '<div class="pv"><div><span class="k">' + t('regNo') + '</span><span class="v">' + e.id + '</span></div>' +
         '<div><span class="k">' + t('entNameLbl') + '</span><span class="v">' + (lang === 'lo' ? e.name : (e.nameEn || e.name)) + '</span></div>' +
         '<div><span class="k">' + t('regStatusLbl') + '</span>' + regPill(e) + '</div></div>';
     return '<div class="card"><div class="h"><h3>' + t('regCardTitle') + '</h3>' +
       '<span style="margin-left:auto;font-size:11px;color:var(--muted)">' + t('mapSyncedAt') + ' 09:15</span>' + tglBtn('data-tglent="1"', open) + '</div>' +
-      '<div class="c">' + body + '</div></div>';
+      '<div class="c">' + body + '</div></div>' + (open ? isicModal(e) : '');
   };
   /* 24/11 DEC-263 (no map anywhere, replaces DEC-214): the registration card has no map, so the upstream map mount does nothing.
      Kept as a no-op because upstream render() still calls mountRegMap after each render. */
@@ -10773,159 +10817,194 @@ exportActs = function () { return ''; };
 /* ---- end screens/enterprise-search.js ---- */
 /* ---- mockup layer: screens/reports.js ---- */
 /* screens/reports.js - code of screen reports. Screen states: screens/reports.states.js.
-   Load order: build-order.json. Each "// ==== from patches/<file>" section is code moved from that old patch file (23/11, no logic change);
-   a section marked "(part)" is one piece of a split file, and "dup" helpers in it are copies of tiny helpers of that old file. */
-// ==== from patches/zzzzzzzzzzzzz-reports-2026-11-16.js ====
-/* Shared patch (both designs): Reports page = ONE report, "Registered capital payment tracking report" (DEC-101, DEC-048), brief docs/project/reports-mockup-brief.md.
-   Replaces upstream vRep (generic report picker). Sorts last. In-memory state S.rp only; upstream (Repo/FE/rcms-demo-app) untouched.
-   Filter card (filterBar): ONE month field (24/11 DEC-265 replaced From / To month; 17/11 DEC-171 dropped name or TIN / notification type); applies on Search or Enter only.
-   Default = 2026-03, the month of the sample rows' registration dates (so the table is not empty on open).
-   Assumption: a row matches the month when its registration date, notice date or notified-to-MOIC date falls in it.
+   03/12 DEC-352: Reports page = FIVE report types (design canvas "Reports" artboards), replacing the one tracking report (DEC-101 / DEC-265).
+   Filter card: Report type + filters of that type (row 1), Province (locked to the user's area) / District / Village + Clear / Search (row 2).
+     1 Monthly capital tracking: paid        Registration date = month picker (current month by default, up to 3 months)
+     2 Monthly capital tracking: overdue     Registered date (Before 09/09/2025 | On or after 09/09/2025) + Start date - End date
+                                             (before: up to 08/09/2025; on or after: from 09/09/2025, up to 90 days; rules only, no hint shown)
+     3 Penalty invoice report                as 1
+     4 Task and process performance          Submit date = month picker (current month) + Task status (All by default)
+     5 Enterprise and capital structure      Enterprise type + Enterprise status (from eBRS) + Start date - End date (empty = all, default null)
+   Results card: report name + Export (no file type) + the report's table (multi-level headers, column spec 03/12) with mock rows.
+   No '·' in on-screen copy (DEC-346). LO texts: table headers from the team's column spec; the rest are temporary translations.
+   State: S.rq = { type, picked: ['YYYY-MM'], law, mpOpen, mpYear }.
    @vars: D, S, LU
    @patches: vRep, bind
 */
 (function () {
   'use strict';
-  function defaults() { return { month: '2026-03', kw: '', type: '' }; }
-  LU.check = LU.check || '<path d="M20 6 9 17l-5-5"/>';
+  var NOW = '2026-12';   // current month of the design
+  function defaults(type) { return { type: type || '1', picked: [NOW], law: 'after', mpOpen: false, mpYear: 2026 }; }
+  function st() { return S.rq || (S.rq = defaults()); }
 
   /* ---- text ---- */
-  Object.assign(D.en, {
-    rpTitle: 'Registered capital payment tracking report', rpTitleSub: 'ຕາຕະລາງຕິດຕາມການປະກອບທຶນຈົດທະບຽນວິສາຫະກິດ',
-    rpMonth: 'Month', rpKw: 'Enterprise name or TIN', rpType: 'Notification type',
-    rpAll: 'All', rpTPay: 'Capital payment', rpTDec: 'Capital decrease', rpTInc: 'Capital increase', rpTDis: 'Dissolution',
-    rpNo: 'No.', rpReg: 'Registration date', rpNotice: 'Decrease / increase / dissolution notice date', rpEnt: 'Enterprise name', rpTin: 'TIN',
-    rpGCap: 'Registered capital', rpCash: 'Cash', rpKind: 'In-kind', rpTot: 'Total', rpMoic: 'Notified to MOIC (date)',
-    rpGType: 'Notification type', rpGPaid: 'Paid within the 1-year deadline', rpOwed: 'Still owed', rpGAdd: 'Additional payment', rpDate: 'Date',
-    rpExport: 'Export', rpExpToast: 'Exported {n} rows as shown in the table', rpExpSub: 'Mockup only: no file is created',
-    rpNotes: 'Notes', rpShow: 'Show notes', rpHide: 'Hide notes', rpEmpty: 'No enterprise in the selected month', rpEmptyS: 'Change the month and search again.',
-    rpN1: 'Notified and paid in full within 1 year → MOIC issues the payment certificate.',
-    rpN2: 'Notified and paid partly within 1 year → no certificate yet; follow up until the deadline.',
-    rpN3: 'Not notified and not paid within 1 year → MOIC issues a summons.',
-    rpN4: 'Decreased capital but not yet paid → follow up until the 1-year deadline; if not fully paid, issue a summons.',
-    rpN5: 'Increased capital but not yet paid → follow up until the 1-year deadline; if not fully paid, issue a summons.',
-    rpN6: 'Decreased capital and paid in full within 1 year → certificate.',
-    rpN7: 'Increased capital and paid in full within 1 year → certificate.',
-    rpN8: 'Dissolution → no amounts are calculated.'
-  });
-  Object.assign(D.lo, {
-    rpTitle: 'ຕາຕະລາງຕິດຕາມການປະກອບທຶນຈົດທະບຽນວິສາຫະກິດ', rpTitleSub: 'Registered capital payment tracking report',
-    rpMonth: 'ເດືອນ', rpKw: 'ຊື່ວິສາຫະກິດ ຫຼື ເລກ TIN', rpType: 'ປະເພດການແຈ້ງ',
-    rpAll: 'ທັງໝົດ', rpTPay: 'ແຈ້ງຊຳລະທຶນ', rpTDec: 'ຫຼຸດທຶນ', rpTInc: 'ເພີ່ມທຶນ', rpTDis: 'ຍຸບເລີກ',
-    rpNo: 'ລ/ດ', rpReg: 'ວັນທີຈົດທະບຽນ', rpNotice: 'ວັນທີແຈ້ງຫຼຸດ/ເພີ່ມທຶນ/ຍຸບເລີກ', rpEnt: 'ຊື່ວິສາຫະກິດ', rpTin: 'TIN',
-    rpGCap: 'ທຶນຈົດທະບຽນ', rpCash: 'ເງິນສົດ', rpKind: 'ວັດຖຸ', rpTot: 'ລວມ', rpMoic: 'ວັນທີແຈ້ງ ຈທວ.',
-    rpGType: 'ປະເພດການແຈ້ງ', rpGPaid: 'ຊຳລະພາຍໃນກຳນົດ 1 ປີ', rpOwed: 'ຕ້ອງຊຳລະເພີ່ມ', rpGAdd: 'ຊຳລະເພີ່ມ', rpDate: 'ວັນທີ',
-    rpExport: 'ສົ່ງອອກ', rpExpToast: 'ສົ່ງອອກ {n} ແຖວ ຕາມທີ່ສະແດງໃນຕາຕະລາງ', rpExpSub: 'ສະເພາະ mockup: ບໍ່ໄດ້ສ້າງໄຟລ໌ຈິງ',
-    rpNotes: 'ໝາຍເຫດ', rpShow: 'ສະແດງໝາຍເຫດ', rpHide: 'ເຊື່ອງໝາຍເຫດ', rpEmpty: 'ບໍ່ມີວິສາຫະກິດໃນເດືອນທີ່ເລືອກ', rpEmptyS: 'ປ່ຽນເດືອນ ແລ້ວຄົ້ນຫາອີກຄັ້ງ.',
-    rpN1: 'ແຈ້ງ ແລະ ຊຳລະຄົບພາຍໃນ 1 ປີ → ຈທວ ອອກໃບຢັ້ງຢືນການຊຳລະທຶນ.',
-    rpN2: 'ແຈ້ງ ແລະ ຊຳລະບາງສ່ວນພາຍໃນ 1 ປີ → ຍັງບໍ່ອອກໃບຢັ້ງຢືນ; ຕິດຕາມຈົນຮອດກຳນົດ.',
-    rpN3: 'ບໍ່ແຈ້ງ ແລະ ບໍ່ຊຳລະພາຍໃນ 1 ປີ → ຈທວ ອອກໃບເອີ້ນພົບ.',
-    rpN4: 'ຫຼຸດທຶນແຕ່ຍັງບໍ່ໄດ້ຊຳລະ → ຕິດຕາມຈົນຮອດກຳນົດ 1 ປີ; ຖ້າຊຳລະບໍ່ຄົບ ໃຫ້ອອກໃບເອີ້ນພົບ.',
-    rpN5: 'ເພີ່ມທຶນແຕ່ຍັງບໍ່ໄດ້ຊຳລະ → ຕິດຕາມຈົນຮອດກຳນົດ 1 ປີ; ຖ້າຊຳລະບໍ່ຄົບ ໃຫ້ອອກໃບເອີ້ນພົບ.',
-    rpN6: 'ຫຼຸດທຶນ ແລະ ຊຳລະຄົບພາຍໃນ 1 ປີ → ອອກໃບຢັ້ງຢືນ.',
-    rpN7: 'ເພີ່ມທຶນ ແລະ ຊຳລະຄົບພາຍໃນ 1 ປີ → ອອກໃບຢັ້ງຢືນ.',
-    rpN8: 'ຍຸບເລີກ → ບໍ່ຄິດໄລ່ຈຳນວນເງິນ.'
-  });
+  var TXT = {
+    rqTitle: ['Reports', 'ລາຍງານ'],
+    rqType: ['Report type', 'ປະເພດລາຍງານ'],
+    rqT1: ['Monthly capital tracking: paid', 'ລາຍງານຕິດຕາມທຶນລາຍເດືອນ: ຊຳລະສຳເລັດ'],
+    rqT2: ['Monthly capital tracking: overdue', 'ລາຍງານຕິດຕາມທຶນລາຍເດືອນ: ເກີນກຳນົດ'],
+    rqT3: ['Penalty invoice report', 'ລາຍງານຂໍ້ມູນໃບແຈ້ງໜີ້ຄ່າປັບ'],
+    rqT4: ['Task and process performance (6-monthly)', 'ລາຍງານຕິດຕາມວຽກ ແລະ ປະສິດທິພາບຂະບວນການ (ທຸກ 6 ເດືອນ)'],
+    rqT5: ['Enterprise and capital structure', 'ລາຍງານຂໍ້ມູນວິສາຫະກິດ ແລະ ໂຄງສ້າງທຶນ'],
+    rqRegMonth: ['Registration date', 'ວັນທີຂຶ້ນທະບຽນ'], rqSubMonth: ['Submit date', 'ວັນທີຍື່ນ'],
+    rqLaw: ['Registered date', 'ວັນທີຈົດທະບຽນ'], rqLawB: ['Before 09/09/2025', 'ກ່ອນ 09/09/2025'], rqLawA: ['On or after 09/09/2025', 'ຕັ້ງແຕ່ 09/09/2025'],
+    rqRange: ['Start date - End date', 'ວັນທີເລີ່ມ - ວັນທີສິ້ນສຸດ'], rqStart: ['Start date', 'ວັນທີເລີ່ມ'], rqEnd: ['End date', 'ວັນທີສິ້ນສຸດ'],
+    rqAllHint: ['Leave empty to show all', 'ບໍ່ເລືອກ ສະແດງທັງໝົດ'],
+    rqTask: ['Task status', 'ສະຖານະວຽກ'], rqAll: ['All', 'ທັງໝົດ'], rqProg: ['In progress', 'ກຳລັງດຳເນີນການ'], rqDone: ['Completed', 'ສຳເລັດແລ້ວ'],
+    rqEType: ['Enterprise type', 'ປະເພດວິສາຫະກິດ'], rqESt: ['Enterprise status', 'ສະຖານະວິສາຫະກິດ'], rqEbrs: ['From eBRS', 'ຈາກ eBRS'],
+    rqProv: ['Province', 'ແຂວງ'], rqDist: ['District', 'ເມືອງ'], rqVil: ['Village', 'ບ້ານ'],
+    rqAllDist: ['All my districts', 'ທຸກເມືອງທີ່ຮັບຜິດຊອບ'], rqAllVil: ['All villages', 'ທຸກບ້ານ'],
+    rqArea: ['Only the areas you are responsible for', 'ສະເພາະເຂດທີ່ຮັບຜິດຊອບ'],
+    rqClear: ['Clear', 'ລ້າງ'], rqSearch: ['Search', 'ຄົ້ນຫາ'], rqExport: ['Export', 'ສົ່ງອອກ'],
+    rqExpToast: ['Exported as shown in the table', 'ສົ່ງອອກຕາມທີ່ສະແດງໃນຕາຕະລາງ'], rqExpSub: ['Mockup only: no file is created', 'ສະເພາະ mockup: ບໍ່ໄດ້ສ້າງໄຟລ໌ຈິງ'],
+    rqSelMonths: ['Select months', 'ເລືອກເດືອນ'], rqThisMonth: ['This month', 'ເດືອນນີ້'], rqOf3: ['{n} of 3 selected', 'ເລືອກ {n} ຈາກ 3'],
+    rqPrevY: ['Previous year', 'ປີກ່ອນ'], rqNextY: ['Next year', 'ປີຖັດໄປ'],
+    // table headers (LO = the team's column spec 03/12)
+    hNo: ['No.', 'ລ/ດ'], hReg: ['Registration date', 'ວັນທີຂຶ້ນທະບຽນວິສາຫະກິດ'], hInc: ['Capital increase notice date', 'ວັນທີແຈ້ງ ເພີ່ມທຶນ'],
+    hName: ['Enterprise name', 'ຊື່ວິສາຫະກິດ'], hTin: ['Enterprise code, TIN', 'ລະຫັດວິສາຫະກິດ, ເລກປະຈໍາຕົວຜູ້ເສຍອາກອນ'],
+    hNameLo: ['Enterprise name (Lao)', 'ຊື່ວິສາຫະກິດລາວ'], hNameEn: ['Enterprise name (English)', 'ຊື່ວິສາຫະກິດອັງກິດ'],
+    hCap: ['Registered capital', 'ທຶນຈົດທະບຽນ'], hCash: ['Cash', 'ເປັນເງິນ'], hCash2: ['Cash', 'ເປັນເງິນສົດ'], hKind: ['In-kind', 'ເປັນວັດຖຸ'], hLab: ['Labour', 'ແຮງງານ'],
+    hTot: ['Total', 'ທັງໝົດ'], hTot2: ['Total', 'ທຶນທັງໝົດ'], hDom: ['Domestic', 'ທຶນພາຍໃນ'], hFor: ['Foreign', 'ທຶນພາຍນອກ'],
+    hSub: ['Capital submission date', 'ວັນທີຍື່ນ ປະກອບທຶນ'], hBy: ['Submitted by (Owner / Maker)', 'ຜູ້ທຳລາຍການຍື່ນປະກອບທຶນ Owner/Maker'],
+    hDoneD: ['Capital completed date (document signed)', 'ວັນປະກອບທຶນສຳເລັດ (ວັນທີລົງນາມເອກະສານສຳລັດ)'], hAppr: ['Approved by (Approver)', 'ຜູ້ອະນຸມັດຍື່ນປະກອບທຶນ Approver'],
+    hLoc: ['Head office location', 'ທີ່ຕັ້ງສໍານັກງານ'], hEst: ['Established date', 'ວັນສ້າງຕັ້ງວິສາຫະກິດ'],
+    hPen: ['Penalty', 'ຄ່າປັບ'], hPen1: ['Penalty period 1', 'ປັບໄລຍະທີ່ 1'], hPen2: ['Penalty period 2', 'ປັບໄລຍະທີ່ 2'], hPSt: ['Payment status', 'ສະຖານະຊຳລະ ຄ່າປັບ'],
+    hDecl: ['Capital declaration', 'ແຈ້ງປະກອບທຶນ'], hNotif: ['Notified date (ຈທວ)', 'ວັນເດືອນປີແຈ້ງ ຈທວ'], hVal: ['Asset valuation confirmed', 'ວັນທີຢືນຢັນປະເມີນຊັບສິນ'],
+    hChk: ['Checker approved', 'ວັນທີ Checker ອະນຸມັດ'], hApv: ['Approver confirmed', 'ວັນທີ Approver ຢືນຢັນ'], hSign: ['Signed date', 'ວັນທີລົງນາມສຳເລັດ'],
+    hIssue: ['Report issued date', 'ວັນທີອອກລາຍງານ'], hDur: ['Total duration (days)', 'ໄລຍະເວລາລວມ ຂອງລາຍການ (ວັນ)'],
+    hEType: ['Enterprise type', 'ປະເພດວິສາຫະກິດ'], hESt: ['Enterprise status', 'ສະຖານະວິສາຫະກິດ'], hCSt: ['Capital payment status', 'ສະຖານະປະກອບທຶນ']
+  };
+  Object.keys(TXT).forEach(function (k) { D.en[k] = TXT[k][0]; D.lo[k] = TXT[k][1]; });
 
-  /* ---- sample data (kip, 2026) mirroring the Lao sheet; ent = id in S.ents; t = types; c = [cash, in-kind]; p = paid [cash, in-kind] ---- */
-  var ROWS = [
-    { ent: 'ELN-2025-1001', reg: '2026-03-23', notice: '',           moic: '2026-04-02', c: [250000, 250000], p: [250000, 250000], t: ['pay'] },
-    { ent: 'ELN-2025-1002', reg: '2026-03-23', notice: '',           moic: '2026-04-02', c: [300000, 200000], p: [250000, 100000], t: ['pay'] },
-    { ent: 'ELN-2025-1003', reg: '2026-03-23', notice: '',           moic: '',           c: [300000, 200000], p: [0, 0],           t: [] },
-    { ent: 'ELN-2024-1004', reg: '2026-03-23', notice: '2026-03-24', moic: '',           c: [200000, 200000], p: [0, 0],           t: ['dec'] },
-    { ent: 'ELN-2025-1005', reg: '2026-03-23', notice: '2026-03-25', moic: '',           c: [600000, 400000], p: [600000, 400000], t: ['inc'] },
-    { ent: 'ELN-2025-1006', reg: '2026-03-23', notice: '2026-03-26', moic: '2026-04-02', c: [200000, 200000], p: [200000, 200000], t: ['pay', 'dec'] },
-    { ent: 'ELN-2025-1101', reg: '2026-03-23', notice: '2026-03-27', moic: '2026-04-02', c: [600000, 400000], p: [600000, 400000], t: ['pay', 'inc'] },
-    { ent: 'ELN-2025-1102', reg: '2026-03-23', notice: '2026-03-28', moic: '',           c: [500000, 500000], p: null,             t: ['dis'] }
-  ];
-  function st() { return S.rp || (S.rp = { draft: defaults(), applied: defaults(), notes: false }); }
-  function dmy(iso) { return iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : ''; }
-  function tinOf(id) { var f = window.__rcmsRv && window.__rcmsRv.tinOf; return f ? f(id) : id; }
-  function entOf(id) { return S.ents.filter(function (e) { return e.id === id; })[0] || { id: id, name: id }; }
-  function inRange(r, a) {
-    return [r.reg, r.notice, r.moic].some(function (d) {
-      if (!d) return false;
-      var m = d.slice(0, 7);
-      return !a.month || m === a.month;
-    });
+  var MON = { en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], lo: ['ມ.ກ.', 'ກ.ພ.', 'ມ.ນ.', 'ມ.ສ.', 'ພ.ພ.', 'ມິ.ຖ.', 'ກ.ລ.', 'ສ.ຫ.', 'ກ.ຍ.', 'ຕ.ລ.', 'ພ.ຈ.', 'ທ.ວ.'] };
+  function mon() { return MON[lang === 'lo' ? 'lo' : 'en']; }
+  function mlbl(k) { return mon()[+k.slice(5) - 1] + ' ' + k.slice(0, 4); }
+  var ETYPES = ['Individual enterprise', 'Limited company', 'Single-member limited company', 'Public company', 'Ordinary partnership', 'Limited partnership'];
+  var ESTAT = ['Active', 'Suspended', 'Under liquidation', 'Deactivated', 'Merged'];
+
+  /* ---- table headers per report (h = key, rs/cs, cls g = grouped centred, r = right) ---- */
+  function th(k, rs, cs, cls) { return '<th' + (rs > 1 ? ' rowspan="' + rs + '"' : '') + (cs > 1 ? ' colspan="' + cs + '"' : '') + (cls ? ' class="' + cls + '"' : '') + '>' + t(k) + '</th>'; }
+  function tr(cells) { return '<tr>' + cells.join('') + '</tr>'; }
+  function head(type) {
+    var cash3 = [th('hTot', 1, 1, 'r'), th('hDom', 1, 1, 'r'), th('hFor', 1, 1, 'r')];
+    var loc = [th('rqProv'), th('rqDist'), th('rqVil')];
+    var cap4 = [th('hTot2', 1, 1, 'r'), th('hCash2', 1, 1, 'r'), th('hKind', 1, 1, 'r'), th('hLab', 1, 1, 'r')];
+    var H = {
+      '1': [[th('hNo', 3), th('hReg', 3), th('hInc', 3), th('hName', 3), th('hTin', 3), th('hCap', 1, 6, 'g'), th('hSub', 3), th('hBy', 3), th('hDoneD', 3), th('hAppr', 3)],
+            [th('hCash', 1, 3, 'g'), th('hKind', 2, 1, 'r'), th('hLab', 2, 1, 'r'), th('hTot', 2, 1, 'r')], cash3],
+      '2': [[th('hNo', 2), th('hTin', 2), th('hNameLo', 2), th('hNameEn', 2), th('hCap', 1, 4, 'g'), th('hLoc', 1, 3, 'g'), th('hEst', 2)], cap4.concat(loc)],
+      '3': [[th('hNo', 2), th('hTin', 2), th('hNameLo', 2), th('hNameEn', 2), th('hCap', 1, 4, 'g'), th('hLoc', 1, 3, 'g'), th('hEst', 2), th('hPen', 1, 4, 'g')],
+            cap4.concat(loc, [th('hPen1', 1, 1, 'r'), th('hPSt'), th('hPen2', 1, 1, 'r'), th('hPSt')])],
+      '4': [[th('hNo', 2), th('hTin', 2), th('hNameLo', 2), th('hNameEn', 2), th('hLoc', 1, 3, 'g'), th('hDecl', 1, 4, 'g'), th('hNotif', 2), th('hVal', 2), th('hChk', 2), th('hApv', 2), th('hSign', 2), th('hIssue', 2), th('hDur', 2, 1, 'r')],
+            loc.concat([th('hCash', 1, 1, 'r'), th('hKind', 1, 1, 'r'), th('hLab', 1, 1, 'r'), th('hTot', 1, 1, 'r')])],
+      '5': [[th('hNo', 3), th('hReg', 3), th('hInc', 3), th('hTin', 3), th('hNameLo', 3), th('hNameEn', 3), th('hEType', 3), th('hESt', 3), th('hCSt', 3), th('hLoc', 1, 3, 'g'), th('hCap', 1, 6, 'g')],
+            [th('rqProv', 2), th('rqDist', 2), th('rqVil', 2), th('hCash', 1, 3, 'g'), th('hKind', 2, 1, 'r'), th('hLab', 2, 1, 'r'), th('hTot', 2, 1, 'r')], cash3]
+    };
+    return '<thead>' + H[type].map(tr).join('') + '</thead>';
   }
-  function filtered() {
-    var a = st().applied, kw = (a.kw || '').trim().toLowerCase();
-    return ROWS.filter(function (r) {
-      var e = entOf(r.ent);
-      if (!inRange(r, a)) return false;
-      if (a.type && r.t.indexOf(a.type) < 0) return false;
-      if (kw && (e.name + ' ' + (e.nameEn || '') + ' ' + e.id + ' ' + tinOf(e.id)).toLowerCase().indexOf(kw) < 0) return false;
-      return true;
-    });
+
+  /* ---- mock rows (same as the design canvas); COLS = cell class per column: n = mono number, r = right aligned, b = bold ---- */
+  var NR = 'n r', IN = 'ບໍລິສັດ ອິນຟີນິເທັກ ຈຳກັດຜູ້ດຽວ', CH = 'ບໍລິສັດ ອາຫານ ຈຳປາສັກ ຈຳກັດ';
+  var COLS = {
+    '1': ['', 'n', 'n', 'b', 'n', NR, NR, NR, NR, NR, NR, 'n', '', 'n', ''],
+    '2': ['', 'n', '', 'b', NR, NR, NR, NR, '', '', '', 'n'],
+    '3': ['', 'n', '', 'b', NR, NR, NR, NR, '', '', '', 'n', NR, '', NR, ''],
+    '4': ['', 'n', '', 'b', '', '', '', NR, NR, NR, NR, 'n', 'n', 'n', 'n', 'n', 'n', NR],
+    '5': ['', 'n', 'n', 'n', '', 'b', '', '', '', '', '', '', NR, NR, NR, NR, NR, NR]
+  };
+  var ROWS = {
+    '1': [['1', '23/03/2026', '-', 'Infinitech Sole Co., Ltd', '0020251001', '500,000,000', '500,000,000', '0', '500,000,000', '0', '1,000,000,000', '25/03/2026', 'Owner', '02/04/2026', 'Khamla S.'],
+          ['2', '23/03/2026', '24/03/2026', 'Champasak Food Co., Ltd.', '0020241004', '380,000,000', '300,000,000', '80,000,000', '380,000,000', '0', '760,000,000', '26/03/2026', 'Maker', '03/04/2026', 'Khamla S.']],
+    '2': [['1', '0020251001', IN, 'Infinitech Sole Co., Ltd', '1,000,000,000', '500,000,000', '500,000,000', '0', 'Vientiane Capital', 'Chanthabuly', 'Ban Hai Sok', '16/10/2024'],
+          ['2', '0020241004', CH, 'Champasak Food Co., Ltd.', '760,000,000', '380,000,000', '380,000,000', '0', 'Champasak', 'Pakse', 'Ban Wat Luang', '05/01/2024']],
+    '3': [['1', '0020251001', IN, 'Infinitech Sole Co., Ltd', '1,000,000,000', '500,000,000', '500,000,000', '0', 'Vientiane Capital', 'Chanthabuly', 'Ban Hai Sok', '16/10/2024', '1,000,000', 'Paid', '2,000,000', 'Unpaid'],
+          ['2', '0020241004', CH, 'Champasak Food Co., Ltd.', '760,000,000', '380,000,000', '380,000,000', '0', 'Champasak', 'Pakse', 'Ban Wat Luang', '05/01/2024', '1,000,000', 'Unpaid', '-', '-']],
+    '4': [['1', '0020251001', IN, 'Infinitech Sole Co., Ltd', 'Vientiane Capital', 'Chanthabuly', 'Ban Hai Sok', '300,000,000', '0', '0', '300,000,000', '20/03/2026', '-', '24/03/2026', '25/03/2026', '25/03/2026', '26/03/2026', '6'],
+          ['2', '0020241004', CH, 'Champasak Food Co., Ltd.', 'Champasak', 'Pakse', 'Ban Wat Luang', '228,000,000', '150,000,000', '0', '378,000,000', '02/03/2026', '09/03/2026', '12/03/2026', '13/03/2026', '13/03/2026', '16/03/2026', '14']],
+    '5': [['1', '16/10/2024', '-', '0020251001', IN, 'Infinitech Sole Co., Ltd', 'Limited company', 'Active', 'Partially paid', 'Vientiane Capital', 'Chanthabuly', 'Ban Hai Sok', '500,000,000', '500,000,000', '0', '500,000,000', '0', '1,000,000,000'],
+          ['2', '05/01/2024', '24/03/2026', '0020241004', CH, 'Champasak Food Co., Ltd.', 'Limited company', 'Active', 'Pending payment', 'Champasak', 'Pakse', 'Ban Wat Luang', '380,000,000', '300,000,000', '80,000,000', '380,000,000', '0', '760,000,000']]
+  };
+
+  /* ---- filter fields ---- */
+  var IC_CAL = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>';
+  var IC_ARR = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>';
+  function sel(id, lbl, opts, extra) {
+    return '<div><label class="rq-fl" for="' + id + '">' + lbl + '</label><select id="' + id + '" class="rq-in"' + (extra || '') + '>' + opts + '</select></div>';
+  }
+  function opt(v, l, on) { return '<option value="' + esc(v) + '"' + (on ? ' selected' : '') + '>' + esc(l) + '</option>'; }
+  function monthField(s, lblKey) {
+    var chips = s.picked.map(function (k) { return '<span class="rq-chip">' + mlbl(k) + '<span aria-hidden="true">×</span></span>'; }).join('');
+    var panel = '';
+    if (s.mpOpen) {
+      var full = s.picked.length >= 3;
+      var cells = mon().map(function (m, i) {
+        var k = s.mpYear + '-' + String(i + 1).padStart(2, '0'), on = s.picked.indexOf(k) >= 0, off = k > NOW || (full && !on);
+        return '<button type="button" class="rq-mc' + (on ? ' on' : '') + (k === NOW ? ' now' : '') + '"' + (off ? ' disabled' : ' data-rqm="' + k + '"') + '>' + m + '</button>';
+      }).join('');
+      panel = '<div class="rq-mp" role="dialog" aria-label="' + esc(t('rqSelMonths')) + '"><div class="rq-mph"><button type="button" data-rqy="-1" aria-label="' + esc(t('rqPrevY')) + '">‹</button><b class="num">' + s.mpYear + '</b>' +
+        '<button type="button" data-rqy="1" aria-label="' + esc(t('rqNextY')) + '">›</button></div><div class="rq-mpg">' + cells + '</div>' +
+        '<div class="rq-mpf"><button type="button" data-rqmclear="1">' + t('rqClear') + '</button><span>' + t('rqOf3').replace('{n}', s.picked.length) + '</span><button type="button" data-rqmthis="1">' + t('rqThisMonth') + '</button></div></div>';
+    }
+    return '<div class="rq-mf"><div class="rq-fl" id="rqMonthL">' + t(lblKey) + '</div><button type="button" class="rq-mbtn' + (s.mpOpen ? ' open' : '') + '" data-rqmp="1" aria-haspopup="dialog" aria-expanded="' + !!s.mpOpen + '" aria-labelledby="rqMonthL">' +
+      chips + '<span class="rq-ic">' + IC_CAL + '</span></button>' + panel + '</div>';
+  }
+  function rangeField(hint) {
+    return '<div><div class="rq-fl" id="rqRangeL">' + t('rqRange') + '</div><button type="button" class="rq-range" aria-labelledby="rqRangeL"><span>' + t('rqStart') + '</span>' + IC_ARR + '<span>' + t('rqEnd') + '</span><span class="rq-ic">' + IC_CAL + '</span></button>' +
+      (hint ? '<div class="rq-hint">' + t('rqAllHint') + '</div>' : '') + '</div>';
+  }
+  function filters(s) {
+    var ty = s.type, row = [sel('rqType', t('rqType'), ['1', '2', '3', '4', '5'].map(function (v) { return opt(v, t('rqT' + v), v === ty); }).join(''), ' data-rqtype="1"')];
+    if (ty === '1' || ty === '3') row.push(monthField(s, 'rqRegMonth'));
+    if (ty === '4') row.push(monthField(s, 'rqSubMonth'), sel('rqTask', t('rqTask'), opt('all', t('rqAll'), true) + opt('prog', t('rqProg')) + opt('done', t('rqDone'))));
+    if (ty === '2') row.push(sel('rqLaw', t('rqLaw'), opt('before', t('rqLawB'), s.law === 'before') + opt('after', t('rqLawA'), s.law !== 'before'), ' data-rqlaw="1"'), rangeField(false));
+    if (ty === '5') row.push(
+      '<div><label class="rq-fl" for="rqEType">' + t('rqEType') + '</label><select id="rqEType" class="rq-in">' + opt('', t('rqAll'), true) + ETYPES.map(function (x) { return opt(x, x); }).join('') + '</select><div class="rq-hint">' + t('rqEbrs') + '</div></div>',
+      '<div><label class="rq-fl" for="rqESt">' + t('rqESt') + '</label><select id="rqESt" class="rq-in">' + opt('', t('rqAll'), true) + ESTAT.map(function (x) { return opt(x, x); }).join('') + '</select><div class="rq-hint">' + t('rqEbrs') + '</div></div>',
+      rangeField(true));
+    var area = sel('rqProv', t('rqProv'), opt('vte', 'Vientiane Capital', true), ' disabled') +
+      sel('rqDist', t('rqDist'), opt('', t('rqAllDist'), true) + opt('chanthabuly', 'Chanthabuly') + opt('sikhottabong', 'Sikhottabong')) +
+      sel('rqVil', t('rqVil'), opt('', t('rqAllVil'), true) + opt('haisok', 'Ban Hai Sok') + opt('phonsinuan', 'Ban Phonsinuan')) +
+      '<div class="rq-acts"><button type="button" class="rq-clear" data-rqclear="1">' + t('rqClear') + '</button><button type="button" class="rq-search" data-rqsearch="1">' +
+      '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>' + t('rqSearch') + '</button></div>' +
+      '<div class="rq-area">' + t('rqArea') + '</div>';
+    return '<section class="rq-flt" aria-label="Filters"><div class="rq-row">' + row.join('') + '</div><div class="rq-row rq-row2">' + area + '</div></section>';
   }
 
   /* ---- view ---- */
   vRep = function () {
-    var s = st(), d = s.draft;
-    function fld(k, lbl, ctl) { return '<div class="field"><label for="rp-' + k + '">' + lbl + '</label>' + ctl + '</div>'; }
-    function inp(k, type) { return '<input' + (type ? ' type="' + type + '"' : '') + ' id="rp-' + k + '" data-rp="' + k + '" value="' + esc(d[k] || '') + '">'; }
-    var panel = filterBar(fld('month', t('rpMonth'), inp('month', 'month')),   // 24/11 DEC-265: one Month field (was From / To month, DEC-171)
-      'data-rpclear', 'data-rpsearch');
-
-    var list = filtered();
-    var pg = paginate('rp', list, JSON.stringify(s.applied));
-    var chk = '<span class="rp-ck">' + luSvg('check') + '</span>';
-    var dash = '<span class="rp-dash">-</span>';
-    var rows = pg.items.map(function (r, i) {
-      var e = entOf(r.ent), n = list.indexOf(r) + 1;
-      // 01/12 D4: the money columns come from the store, so the report agrees with the enterprise's Capital Details (registered per type = capBy, confirmed per type = paidBy;
-      // in-kind = asset + labour). Before: sample figures of the Lao sheet, e.g. 350,000 paid for an enterprise that has paid nothing. Dates and change types stay report samples.
-      var RV = window.__rcmsRv || {}, cb = e.cap && RV.capBy ? RV.capBy(e) : null, pb = cb && RV.paidBy ? RV.paidBy(e) : null;
-      r = { reg: r.reg, notice: r.notice, moic: r.moic, c: cb ? [cb.cash, cb.asset + cb.labour] : r.c, p: !r.p ? null : pb ? [pb.cash, pb.asset + pb.labour] : r.p,
-        t: r.t.filter(function (k) { return k !== 'pay'; }).concat(pb && e.paid > 0 ? ['pay'] : !pb && r.t.indexOf('pay') >= 0 ? ['pay'] : []) };
-      var cap = r.c[0] + r.c[1], dis = !r.p;
-      var paid = dis ? 0 : r.p[0] + r.p[1], owed = cap - paid;
-      function num(v) { return dis ? dash : fmt(v); }
-      return '<tr><td class="num">' + n + '</td><td class="num">' + dmy(r.reg) + '</td><td class="num">' + dmy(r.notice) + '</td>' +
-        '<td style="min-width:150px"><span class="co">' + esc(lang === 'en' && e.nameEn ? e.nameEn : e.name) + '</span></td><td class="num">' + tinOf(e.id) + '</td>' +
-        '<td class="r num">' + fmt(r.c[0]) + '</td><td class="r num">' + fmt(r.c[1]) + '</td><td class="r num">' + fmt(cap) + '</td>' +
-        '<td class="num">' + dmy(r.moic) + '</td>' +
-        ['pay', 'dec', 'inc', 'dis'].map(function (k) { return '<td class="rp-c">' + (r.t.indexOf(k) >= 0 ? chk : '') + '</td>'; }).join('') +
-        '<td class="r num">' + (dis ? dash : fmt(r.p[0])) + '</td><td class="r num">' + (dis ? dash : fmt(r.p[1])) + '</td><td class="r num">' + num(paid) + '</td>' +
-        '<td class="r num"' + (!dis && owed > 0 ? ' style="font-weight:700;color:var(--bad)"' : '') + '>' + num(owed) + '</td>' +
-        '<td class="num"></td><td class="r num"></td><td class="r num"></td></tr>';
-    }).join('');
-    function th(k, extra) { return '<th' + (extra || '') + '>' + t(k) + '</th>'; }
-    var head = '<thead><tr>' + th('rpNo', ' rowspan="2"') + th('rpReg', ' rowspan="2"') + th('rpNotice', ' rowspan="2"') + th('rpEnt', ' rowspan="2"') + th('rpTin', ' rowspan="2"') +
-      th('rpGCap', ' colspan="3" class="rp-g"') + th('rpMoic', ' rowspan="2"') + th('rpGType', ' colspan="4" class="rp-g"') + th('rpGPaid', ' colspan="4" class="rp-g"') + th('rpGAdd', ' colspan="3" class="rp-g"') + '</tr>' +
-      '<tr>' + th('rpCash', ' class="r"') + th('rpKind', ' class="r"') + th('rpTot', ' class="r"') +
-      th('rpTPay', ' class="rp-c"') + th('rpTDec', ' class="rp-c"') + th('rpTInc', ' class="rp-c"') + th('rpTDis', ' class="rp-c"') +
-      th('rpCash', ' class="r"') + th('rpKind', ' class="r"') + th('rpTot', ' class="r"') + th('rpOwed', ' class="r"') +
-      th('rpDate') + th('rpCash', ' class="r"') + th('rpKind', ' class="r"') + '</tr></thead>';
-    var body = rows ? '<table class="tight rp-tbl">' + head + '<tbody>' + rows + '</tbody></table>' + pg.bar
-      : '<div class="empty"><b>' + t('rpEmpty') + '</b>' + t('rpEmptyS') + '</div>';
-
-    var notes = '<div class="rp-notes"><button type="button" class="lnkbtn tgl' + (s.notes ? ' open' : '') + '" data-rpnotes>' + t(s.notes ? 'rpHide' : 'rpShow') + luSvg('chevronDown') + '</button>' +
-      (s.notes ? '<ol>' + [1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return '<li>' + t('rpN' + n) + '</li>'; }).join('') + '</ol>' : '') + '</div>';
-    var inner = panel + '<div class="card"><div class="h" style="padding-bottom:14px"><h3>' + t('rpTitle') + '</h3><span class="cnt">' + list.length + ' / ' + ROWS.length + '</span>' +
-      '<span style="margin-left:auto" class="acts"><button class="btn ghost sm" data-rpexport>' + luSvg('download') + t('rpExport') + '</button></span></div>' +
-      '<div class="c" style="padding:0">' + body + '</div></div>' +
-      '<div class="card rp-notecard"><div class="c">' + notes + '</div></div>';
-    return shell(t('rpTitle'), '', inner);
+    var s = st(), ty = s.type;
+    var body = ROWS[ty].map(function (r) { return '<tr>' + r.map(function (v, i) { return '<td class="' + (COLS[ty][i] || '') + '">' + esc(v) + '</td>'; }).join('') + '</tr>'; }).join('');
+    var results = '<section class="rq-res"><div class="rq-resh"><h2>' + t('rqT' + ty) + '</h2><button type="button" class="rq-exp" data-rqexport="1">' +
+      '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path></svg>' + t('rqExport') + '</button></div>' +
+      '<div class="rq-tw"><table class="rq-rt">' + head(ty) + '<tbody>' + body + '</tbody></table></div></section>';
+    return shell(t('rqTitle'), '', '<div class="rq-page">' + filters(s) + results + '</div>');
   };
 
   /* ---- handlers ---- */
-  var _bindRp = bind;
+  var _bindRq = bind;
   bind = function () {
-    _bindRp();
+    _bindRq();
     if (S.view !== 'rep') return;
     var s = st();
-    function search() { s.applied = JSON.parse(JSON.stringify(s.draft)); render(); }
-    document.querySelectorAll('[data-rp]').forEach(function (el) {
-      var k = el.getAttribute('data-rp'), txt = el.tagName === 'INPUT';
-      el[txt ? 'oninput' : 'onchange'] = function () { s.draft[k] = el.value; };
-      if (txt) el.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); search(); } };
+    function all(q) { return document.querySelectorAll(q); }
+    all('[data-rqtype]').forEach(function (el) { el.onchange = function () { S.rq = defaults(el.value); render(); }; });
+    all('[data-rqlaw]').forEach(function (el) { el.onchange = function () { s.law = el.value; }; });
+    all('[data-rqmp]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); s.mpOpen = !s.mpOpen; render(); }; });
+    all('[data-rqm]').forEach(function (b) {
+      b.onclick = function (ev) { ev.stopPropagation(); var k = b.dataset.rqm, i = s.picked.indexOf(k); if (i >= 0) s.picked.splice(i, 1); else { s.picked.push(k); s.picked.sort(); } render(); };
     });
-    document.querySelectorAll('[data-rpsearch]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); search(); }; });
-    document.querySelectorAll('[data-rpclear]').forEach(function (b) { b.onclick = function () { s.draft = defaults(); s.applied = defaults(); render(); }; });
-    document.querySelectorAll('[data-rpnotes]').forEach(function (b) { b.onclick = function () { s.notes = !s.notes; render(); }; });
-    document.querySelectorAll('[data-rpexport]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); toast(t('rpExpToast').replace('{n}', filtered().length), t('rpExpSub'), true); }; });
+    all('[data-rqy]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); s.mpYear = Math.min(2026, s.mpYear + (+b.dataset.rqy)); render(); }; });
+    all('[data-rqmclear]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); s.picked = []; render(); }; });
+    all('[data-rqmthis]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); s.picked = [NOW]; s.mpYear = 2026; render(); }; });
+    all('[data-rqclear]').forEach(function (b) { b.onclick = function () { S.rq = defaults(s.type); render(); }; });
+    all('[data-rqsearch]').forEach(function (b) { b.onclick = function () { s.mpOpen = false; render(); }; });
+    all('[data-rqexport]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); toast(t('rqExpToast'), t('rqExpSub'), true); }; });
+    if (!window.__rqDoc) {   // close the month panel on an outside click
+      window.__rqDoc = true;
+      document.addEventListener('mousedown', function (e) {
+        if (S.view === 'rep' && S.rq && S.rq.mpOpen && !(e.target.closest && e.target.closest('.rq-mf'))) { S.rq.mpOpen = false; render(); }
+      });
+    }
   };
 })();
 
@@ -15717,16 +15796,58 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 .mx-rjr-tag{display:inline-block;margin-left:10px;padding:1px 8px;border-radius:999px;border:1px dashed #C9A23A;background:#fff;color:var(--accent-ink,#5C4300);font-size:10.5px;font-weight:600;line-height:17px;vertical-align:middle;cursor:help}
 .mx-rjr .mx-rjr-tag{border-color:#E4A9A2;color:#8A1F28}   /* DEC-178: box is red now */
 
-/* 16/11 Reports page (one tracking report): class prefix rp- */
-.rp-tbl{min-width:1700px}
-.rp-tbl th.rp-g{text-align:center;border-left:1px solid var(--line);border-right:1px solid var(--line)}
-.rp-tbl th.rp-c,.rp-tbl td.rp-c{text-align:center}
-.rp-ck{display:inline-flex;color:var(--ok,#1B8A5A)}
-.rp-ck svg{width:16px;height:16px}
-.rp-dash{color:var(--muted)}
-.rp-notecard{margin-top:16px}
-.rp-notes ol{margin:10px 0 0;padding-left:22px;line-height:1.7;color:var(--ink2)}
-
+/* 03/12 DEC-352 Reports page (five report types), class prefix rq-. Values follow the design canvas "Reports" artboards. */
+.rq-page{display:flex;flex-direction:column;gap:16px}
+.rq-flt{background:var(--white);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh-sm);padding:16px 20px 18px}
+.rq-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 18px;align-items:start}
+.rq-row2{margin-top:16px;align-items:end}
+.rq-fl{display:block;font-size:11.5px;color:var(--ink2);font-weight:500;margin-bottom:6px}
+.rq-in{box-sizing:border-box;width:100%;height:40px;background:var(--white);border:1px solid #DADDE8;border-radius:8px;padding:0 12px;font-family:inherit;font-size:13px;color:var(--ink)}
+.rq-in:disabled{background:var(--soft);color:var(--ink2);opacity:1}
+.rq-in:focus{outline:none;border-color:var(--m-600);box-shadow:0 0 0 3px rgba(58,72,160,.15)}
+.rq-hint{font-size:11px;color:var(--muted);margin-top:5px}
+.rq-area{grid-column:1 / -1;font-size:11px;color:var(--muted);margin-top:-6px}
+.rq-acts{display:flex;gap:10px;justify-content:flex-end}
+.rq-clear{height:40px;background:var(--white);border:1px solid var(--line);color:var(--ink2);border-radius:8px;padding:0 16px;font-family:inherit;font-size:12.5px;cursor:pointer}
+.rq-search{height:40px;background:var(--m);border:1px solid var(--m);color:#fff;border-radius:8px;padding:0 18px;font-family:inherit;font-size:12.5px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.rq-search:hover{background:var(--m-dark)}
+.rq-ic{color:var(--muted);display:inline-flex}
+/* month picker (multiple months, up to 3) */
+.rq-mf{position:relative}
+.rq-mbtn{box-sizing:border-box;width:100%;min-height:40px;background:var(--white);border:1px solid #DADDE8;border-radius:8px;padding:5px 40px 5px 6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:inherit;cursor:pointer;position:relative;text-align:left}
+.rq-mbtn.open{border-color:var(--m-600)}
+.rq-mbtn .rq-ic{position:absolute;right:12px;top:12px}
+.rq-chip{display:inline-flex;align-items:center;gap:6px;background:var(--m-lite);color:var(--m);border-radius:6px;padding:4px 8px;font-size:12px;font-weight:500}
+.rq-chip span{color:var(--m-light)}
+.rq-mp{position:absolute;z-index:20;top:68px;left:0;width:300px;background:var(--white);border:1px solid var(--line);border-radius:10px;box-shadow:var(--sh-lg);padding:10px 12px;box-sizing:border-box}
+.rq-mph{display:flex;align-items:center;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.rq-mph button{border:0;background:none;color:var(--muted);font-size:15px;cursor:pointer;width:28px;height:28px}
+.rq-mpg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 4px;padding:10px 0}
+.rq-mc{height:32px;border:0;border-radius:6px;font-family:inherit;font-size:12.5px;cursor:pointer;background:none;color:var(--ink)}
+.rq-mc.now{box-shadow:inset 0 0 0 1px var(--m-light)}
+.rq-mc.on{background:var(--m);color:#fff;font-weight:600;box-shadow:none}
+.rq-mc:disabled{color:#C9CDDF;cursor:not-allowed;box-shadow:none}
+.rq-mpf{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px;font-size:12px;color:var(--muted)}
+.rq-mpf button{border:0;background:none;color:var(--m);cursor:pointer;font-family:inherit;font-size:12px}
+/* date range field (static in the mockup) */
+.rq-range{box-sizing:border-box;width:100%;height:40px;background:var(--white);border:1px solid #DADDE8;border-radius:8px;padding:0 12px;display:flex;align-items:center;gap:10px;font-family:inherit;font-size:13px;color:#9AA0B8;cursor:pointer}
+.rq-range svg{color:var(--muted)}
+.rq-range .rq-ic{margin-left:auto}
+/* results card + table (multi-level headers) */
+.rq-res{background:var(--white);border:1px solid var(--line);border-radius:12px;box-shadow:var(--sh-sm);overflow:hidden}
+.rq-resh{padding:16px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rq-resh h2{margin:0;font-size:14px;font-weight:600;color:var(--ink)}
+.rq-exp{margin-left:auto;background:var(--white);border:1px solid var(--line);color:var(--ink2);border-radius:8px;padding:7px 12px;font-family:inherit;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.rq-exp:hover{background:var(--m-lite);border-color:var(--m-line);color:var(--m)}
+.rq-tw{overflow-x:auto;border-top:1px solid var(--line)}
+.rq-rt{border-collapse:collapse;width:100%}
+.rq-rt th{font-size:11px;font-weight:600;color:var(--muted);background:#F7F8FC;padding:10px 12px;border-top:0;border-bottom:1px solid var(--line);border-right:1px solid var(--line);text-align:left;white-space:normal;min-width:72px;vertical-align:bottom;letter-spacing:0}
+.rq-rt th.g{text-align:center;vertical-align:middle}
+.rq-rt td{font-size:12.5px;color:var(--ink2);padding:12px;border-bottom:1px solid var(--soft);white-space:nowrap}
+.rq-rt th.r,.rq-rt td.r{text-align:right}
+.rq-rt td.n{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.rq-rt td.b{font-weight:600;color:var(--ink)}
+@media(max-width:900px){.rq-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Collapsible sidebar parents (nav-groups 17/11) */
 .mi .nvchev{margin-left:auto;display:inline-flex;align-items:center;opacity:.7;transition:transform .15s}
 .mi .cnt + .nvchev{margin-left:6px}
@@ -16289,7 +16410,30 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 .reg-pub .rsec h4:after{display:none}
 .reg-pub-ic{width:30px;height:30px;flex:0 0 30px;border-radius:8px;background:var(--m-lite);color:var(--m);display:inline-flex;align-items:center;justify-content:center}
 .reg-pub-ic svg{width:16px;height:16px}
-.reg-pub .sl dd{font-weight:500;color:var(--ink)}.pp-note-l{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:12.5px}
+.reg-pub .sl dd{font-weight:500;color:var(--ink)}
+/* 03/12 DEC-351: ISIC list in the staff / Owner registration card + "View all" window. Values follow the design canvas "EnterpriseDetail" artboards. */
+.isic-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.isic-l li{display:flex;align-items:flex-start;gap:8px}
+.isic-c{flex:0 0 auto;background:var(--m-lite);color:var(--m);font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:6px;margin-top:1px}
+.isic-n{font-size:12.5px;line-height:1.45}
+.isic-b{margin-top:8px;border:0;background:none;padding:0;font-family:inherit;font-size:12px;font-weight:600;color:var(--m);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.isic-b:hover{text-decoration:underline}
+.isic-ov{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;padding:24px}
+.isic-bg{position:absolute;inset:0;border:0;background:rgba(20,26,51,.45);cursor:default}
+.isic-dlg{position:relative;width:min(680px,100%);max-height:min(640px,calc(100vh - 48px));display:flex;flex-direction:column;background:var(--white);border-radius:12px;box-shadow:var(--sh-lg);overflow:hidden}
+.isic-dh{padding:16px 20px;border-bottom:1px solid var(--line)}
+.isic-dh h2{margin:0;font-size:15px;font-weight:700;color:var(--ink)}
+.isic-dh div{font-size:12px;color:var(--muted);margin-top:3px}
+.isic-db{overflow-y:auto;flex:1}
+.isic-db table{width:100%;border-collapse:collapse;font-size:12.5px}
+.isic-db th{position:sticky;top:0;background:#F7F8FC;text-align:left;font-size:11px;font-weight:600;color:var(--muted);padding:9px 20px 9px 0;border-top:0;border-bottom:1px solid var(--line)}
+.isic-db td{padding:10px 20px 10px 0;border-bottom:1px solid var(--soft);color:var(--ink);line-height:1.45;vertical-align:top}
+.isic-db .isic-tc{width:90px;padding-left:20px}
+.isic-db td.isic-tc{color:var(--m);font-weight:600}
+.isic-df{padding:12px 20px;border-top:1px solid var(--line);display:flex;align-items:center;gap:12px;font-size:12.5px;color:var(--ink2)}
+.isic-df b{color:var(--ink)}
+.isic-close{margin-left:auto;height:36px;background:var(--m);border:1px solid var(--m);color:#fff;border-radius:8px;padding:0 18px;font-family:inherit;font-size:12.5px;font-weight:500;cursor:pointer}
+.isic-close:hover{background:var(--m-dark)}.pp-note-l{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:12.5px}
 .pp-note-l a{color:var(--m);font-weight:600;cursor:pointer;text-decoration:underline}
 
 /* 01/12 valfirm-dashboard (view 'valdash'): reuses the sd-* classes of screens/summary-dashboard.css; only the empty state is its own */
@@ -17365,9 +17509,13 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 /* ---- screens/reports.states.js ---- */
 // Screen states of "reports" for the screen index (picker). Loaded by build.mjs inside the screens.js closure: helpers and R() come from screens/_lib.js;
 // the picker order is screens/_order.json (not the order of this file). Each R(...) call keeps its original comments.
-  R('checker-rep', G.checker, 'Checker · รายงาน', 'checker', 'rep');
-  R('admin-rep', G.admin, 'Admin · รายงาน', 'admin', 'rep');
+  R('checker-rep', G.checker, 'แก้ 03/12 (DEC-352) · Checker · รายงาน 1 ติดตามทุนรายเดือน: ชำระสำเร็จ (หน้า Reports มี 5 ประเภท เลือกที่ Report type)', 'checker', 'rep', function (S) { S.rq = null; });
+  R('checker-rep-2', G.checker, 'ใหม่ 03/12 (DEC-352) · Checker · รายงาน 2 · ติดตามทุนรายเดือน: เกินกำหนด (Registered date ก่อน/ตั้งแต่ 09/09/2025 + Start date - End date)', 'checker', 'rep', function (S) { S.rq = { type: '2', picked: ['2026-12'], law: 'after', mpOpen: false, mpYear: 2026 }; });
+  R('checker-rep-3', G.checker, 'ใหม่ 03/12 (DEC-352) · Checker · รายงาน 3 · ใบแจ้งหนี้ค่าปรับ (Registration date เลือกเดือน)', 'checker', 'rep', function (S) { S.rq = { type: '3', picked: ['2026-12'], law: 'after', mpOpen: false, mpYear: 2026 }; });
+  R('checker-rep-4', G.checker, 'ใหม่ 03/12 (DEC-352) · Checker · รายงาน 4 · ติดตามงานและประสิทธิภาพ (Submit date + Task status)', 'checker', 'rep', function (S) { S.rq = { type: '4', picked: ['2026-12'], law: 'after', mpOpen: false, mpYear: 2026 }; });
+  R('checker-rep-5', G.checker, 'ใหม่ 03/12 (DEC-352) · Checker · รายงาน 5 · วิสาหกิจและโครงสร้างทุน (Enterprise type, Enterprise status, Start date - End date ว่าง = ทั้งหมด)', 'checker', 'rep', function (S) { S.rq = { type: '5', picked: ['2026-12'], law: 'after', mpOpen: false, mpYear: 2026 }; });
 
+  R('admin-rep', G.admin, 'Admin · รายงาน', 'admin', 'rep');
 /* ---- screens/maker-dashboard.states.js ---- */
 // Screen states of "maker-dashboard" for the screen index (picker). Loaded by build.mjs inside the screens.js closure: helpers and R() come from screens/_lib.js;
 // the picker order is screens/_order.json (not the order of this file). Each R(...) call keeps its original comments.
@@ -17723,7 +17871,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
   R('sdash-admin', G.admin, 'ใหม่ 23/11 · Admin · Summary dashboard · สถานะผู้ใช้ + users by role + Login Log (DEC-284)', 'admin', 'sdash');
   R('sdash-admin-apilog', G.admin, 'ใหม่ 23/11 · Admin · Summary dashboard · แท็บ External API Log (DEC-284)', 'admin', 'sdash', function (S) { S.sdA = { tab: 'api', lq: '', la: 'all', lf: '', lt: '', lp: 1, ls: 10, aq: '', as: 'all', af: '', at: '', ap: 1, asz: 10 }; });
 
-  var SCREEN_ORDER = ["public-home","public-home-short","public-results","public-results-tin-empty","public-detail","public-stats","public-stats-reg","public-stats-reg-yearly","login-cred","login-cred-error","login-otp","signup-1","signup-1-passport","signup-1-error","signup-2","signup-3-owner","signup-3-owner-uploaded","signup-3-other","signup-done","modal-forgot-id","modal-forgot-otp","modal-forgot-new","modal-forgot-new-error","modal-verify-empty","modal-verify-match","modal-verify-notfound","owner-list","owner-regfee-locked","owner-regfee-check-notfound","owner-mycap-pending","owner-mycap-nocap","owner-mycap","owner-mycap-waiting","owner-declare-pending","owner-mycap-returned","owner-mycap-rejected","owner-declare-resubmit","owner-mycap-overdue-nopay","owner-mycap-overdue-t1","owner-mycap-overdue","owner-mycap-overdue-paid","owner-mycap-overdue-120","owner-mycap-penalty-blocked","owner-cert-request","owner-cert-disabled","owner-cert-qr","owner-cert-modal","owner-cert-history","owner-ereceipt-button","owner-ereceipt-request","owner-ereceipt-qr","owner-ereceipt-sent","checker-pen-proofs","checker-pen-proof-review","checker-pen-proof-claim","checker-pen-proof-decide","owner-pen-proof-rejected","owner-ereceipt-doc","tr3-owner-mycap","tr3-owner-declare","tr3-owner-declare-t2","tr3-maker-declare","tr-declare-remaining","tr-declare-single","doc-cash-domestic","doc-cash-foreign","doc-vehicle","doc-building","doc-land","doc-labour","doc-petition-missing","doc-limit-reached","tr4-owner-declare-3paid","tr3-owner-declare-drafts","tr3-owner-declare-draft-t3","tr3-owner-declare-switch-dirty","tr3-owner-declare-switch-silent","tr3-owner-notif","tr3-owner-invoices","owner-invoices-system-fees","tr2-owner-mycap","tr2-owner-invoices","checker-task-waive","checker-waive-modal","checker-detail-waive","checker-detail-waive-modal","approver-detail-waive","approver-task-waive","maker-pen-proof","maker-pen-proof-modal","maker-pen-proof-pending","owner-pen-proof-pending","owner-pen-actions","owner-pen-proof-modal","owner-mycap-suspended","owner-mycap-completed","owner-mycap-completed-2inst","owner-tx","owner-tx-returned","owner-mycap-resubmitted","owner-mycap-resubmitted-log","owner-mycap-appraisal","owner-mycap-appraisal-done","owner-mycap-appraisal-log","checker-dash-after-appraisal","checker-task-appraised","owner-view-over-appraisal","owner-view-under-appraisal","owner-view-payment-groups","owner-tx-history","checker-task-over-appraisal","checker-task-history","approver-task-over-appraisal","valfirm-dash","valfirm-dash-empty","valfirm-job-return","modal-valfirm-return","valfirm-list-returned","valfirm-job-returned","owner-mycap-asset-returned","owner-tx-asset-returned","owner-mycap-multi-submitted","owner-tx-multi-items","valfirm-list-multi","valfirm-list-multi-mekong","valfirm-job-multi-mekong","owner-mycap-multi-asset-returned","checker-task-multi-appraised","checker-task-moic-asset","valfirm-list-moic-mixed","checker-task-below-min","checker-task-onetime-partial","checker-task-inst1-below-30","inc-s1-pending","inc-s2-appraisal","inc-s2-checker","inc-s2-checker-task","inc-s2-approver-task","inc-s2-after-approve","inc-s4-partial","inc-s3-completed","inc-s3-declare","inc-s1-declare","inc-s4-declare","owner-declare-asset-returned","owner-declare-asset-returned-add","owner-mycap-valuer-return","owner-declare-save-draft","owner-declare-type-cashonly","owner-declare-over-type","owner-declare-cash-under-min","owner-declare-cash-partial","owner-declare-field-errors","owner-declare-asset-other","owner-declare-fee-pay","owner-declare-fee-qr","owner-declare-fee-paid","owner-declare-final-mismatch","owner-mycap-drafts","modal-draft-delete","owner-declare-draft-continue","owner-draft-view","modal-draft-inprogress","owner-declare","owner-declare-overdue-first","owner-declare-first","owner-declare-split-below","owner-declare-amt-adjusted","owner-declare-inst2-35","owner-declare-blocks","owner-declare-docs","owner-declare-labour-remark","owner-declare-over","modal-declare-once-split","owner-mobile","owner-mobile-overdue","modal-receipt-paid","modal-receipt-refunded","newuser-empty","modal-forgot-first","modal-forgot-first-error","maker-dash-ret","maker-claim-modal","owner-mycap-maker-draft-hidden","maker-draft-view","maker-usermenu","maker-bell","maker-ent","maker-ent-overdue","maker-ent-adv","maker-detail-partial","maker-detail-pending","maker-detail-1003","maker-detail-overdue","maker-detail-overdue-nopay","maker-detail-overdue-t1","maker-detail-overdue-paid","maker-detail-overdue-120","tr3-maker-detail","tr2-maker-detail","maker-detail-suspended","maker-detail-liquidation","maker-detail-completed","maker-detail-returned","maker-detail-rejected","maker-declare-resubmit","maker-tx","maker-tx-returned","maker-declare-full","maker-declare-partial","maker-declare-blocks","maker-declare-contact-ebrs","maker-declare-contact-empty","maker-declare-contact-error","maker-declare-fee-pay","maker-declare-summary-pending","maker-declare-first-30","modal-chgpay","checker-dash-queue","checker-task-readonly","checker-task-claim-modal","checker-dash-atap","checker-ent","checker-tx-returned","checker-task","modal-backreason","modal-backreason-error","checker-forward-modal","checker-forward-comment-history","modal-reject","modal-reject-error","checker-fin-fee","checker-fin-pen","tr-checker-fin-pen","checker-fin-rec","modal-receipt-staff","checker-rep","approver-dash-queue","approver-claim-modal","approver-task-view-only","approver-queue-bundled","approver-bundle-review","approver-bundle-return","approver-bundle-approve","checker-passed-waiting-tranche","approver-dash-signed","approver-task","modal-reject-approver","modal-approve","modal-done","approver-cert-original","approver-cert-copy","valfirm-list","valfirm-claim-modal","valfirm-job-view","valfirm-job-doing","valfirm-job-seed-returned","valfirm-job-doing-files","valfirm-job-wait","valfirm-job-outapprove","valfirm-job-accepted","mx-tin-ent-maker","mx-ap-task-full","mx-ap-done-signed","mx-ap-cert-signed-viewer","mx-ck-reject-modal","mx-ap-pending-reject","mx-ap-cancel-reject-modal","ck-task-after-cancel-reject","mx-ap-queue-pending","mx-owner-reject-pending","mx-ap-queue-no-rej","mx-ck-atap-pending","mx-maker-detail-notes","mx-ck-queue-age","mx-ap-queue-age","mx-viewer-task-stepper","mx-viewer-task-stepper-appraisal","mx-viewer-task-stepper-pending","ap-ent-tranches","ap-sign-preview","ap-sign-otp-modal","ap-approve-completes-modal","ap-task-approve-partial","ck-ent-tranches","mx-owner-cert-signed","mx-viewer-dash","mx-viewer-reports","mx-viewer-queue","mx-viewer-maker","mx-viewer-valqueue","mx-viewer-valjob","mx-viewer-checker","mx-viewer-approver","mx-viewer-task","mx-viewer-task-pending","mx-viewer-ent","mx-viewer-detail","external-portal","external-portal-detail","sdash-checker-district","sdash-approver-district","sdash-province","sdash-central","sdash-central-expanded","sdash-admin","sdash-admin-apilog","admin-dash","admin-ent","admin-rep","admin-set-param","admin-param-item-modal","admin-set-enttype","admin-enttype-doc-modal","admin-apilog","modal-clearcache","modal-keys","modal-help"];
+  var SCREEN_ORDER = ["public-home","public-home-short","public-results","public-results-tin-empty","public-detail","public-stats","public-stats-reg","public-stats-reg-yearly","login-cred","login-cred-error","login-otp","signup-1","signup-1-passport","signup-1-error","signup-2","signup-3-owner","signup-3-owner-uploaded","signup-3-other","signup-done","modal-forgot-id","modal-forgot-otp","modal-forgot-new","modal-forgot-new-error","modal-verify-empty","modal-verify-match","modal-verify-notfound","owner-list","owner-regfee-locked","owner-regfee-check-notfound","owner-mycap-pending","owner-mycap-nocap","owner-mycap","owner-mycap-waiting","owner-declare-pending","owner-mycap-returned","owner-mycap-rejected","owner-declare-resubmit","owner-mycap-overdue-nopay","owner-mycap-overdue-t1","owner-mycap-overdue","owner-mycap-overdue-paid","owner-mycap-overdue-120","owner-mycap-penalty-blocked","owner-cert-request","owner-cert-disabled","owner-cert-qr","owner-cert-modal","owner-cert-history","owner-ereceipt-button","owner-ereceipt-request","owner-ereceipt-qr","owner-ereceipt-sent","checker-pen-proofs","checker-pen-proof-review","checker-pen-proof-claim","checker-pen-proof-decide","owner-pen-proof-rejected","owner-ereceipt-doc","tr3-owner-mycap","tr3-owner-declare","tr3-owner-declare-t2","tr3-maker-declare","tr-declare-remaining","tr-declare-single","doc-cash-domestic","doc-cash-foreign","doc-vehicle","doc-building","doc-land","doc-labour","doc-petition-missing","doc-limit-reached","tr4-owner-declare-3paid","tr3-owner-declare-drafts","tr3-owner-declare-draft-t3","tr3-owner-declare-switch-dirty","tr3-owner-declare-switch-silent","tr3-owner-notif","tr3-owner-invoices","owner-invoices-system-fees","tr2-owner-mycap","tr2-owner-invoices","checker-task-waive","checker-waive-modal","checker-detail-waive","checker-detail-waive-modal","approver-detail-waive","approver-task-waive","maker-pen-proof","maker-pen-proof-modal","maker-pen-proof-pending","owner-pen-proof-pending","owner-pen-actions","owner-pen-proof-modal","owner-mycap-suspended","owner-mycap-completed","owner-mycap-completed-2inst","owner-tx","owner-tx-returned","owner-mycap-resubmitted","owner-mycap-resubmitted-log","owner-mycap-appraisal","owner-mycap-appraisal-done","owner-mycap-appraisal-log","checker-dash-after-appraisal","checker-task-appraised","owner-view-over-appraisal","owner-view-under-appraisal","owner-view-payment-groups","owner-tx-history","checker-task-over-appraisal","checker-task-history","approver-task-over-appraisal","valfirm-dash","valfirm-dash-empty","valfirm-job-return","modal-valfirm-return","valfirm-list-returned","valfirm-job-returned","owner-mycap-asset-returned","owner-tx-asset-returned","owner-mycap-multi-submitted","owner-tx-multi-items","valfirm-list-multi","valfirm-list-multi-mekong","valfirm-job-multi-mekong","owner-mycap-multi-asset-returned","checker-task-multi-appraised","checker-task-moic-asset","valfirm-list-moic-mixed","checker-task-below-min","checker-task-onetime-partial","checker-task-inst1-below-30","inc-s1-pending","inc-s2-appraisal","inc-s2-checker","inc-s2-checker-task","inc-s2-approver-task","inc-s2-after-approve","inc-s4-partial","inc-s3-completed","inc-s3-declare","inc-s1-declare","inc-s4-declare","owner-declare-asset-returned","owner-declare-asset-returned-add","owner-mycap-valuer-return","owner-declare-save-draft","owner-declare-type-cashonly","owner-declare-over-type","owner-declare-cash-under-min","owner-declare-cash-partial","owner-declare-field-errors","owner-declare-asset-other","owner-declare-fee-pay","owner-declare-fee-qr","owner-declare-fee-paid","owner-declare-final-mismatch","owner-mycap-drafts","modal-draft-delete","owner-declare-draft-continue","owner-draft-view","modal-draft-inprogress","owner-declare","owner-declare-overdue-first","owner-declare-first","owner-declare-split-below","owner-declare-amt-adjusted","owner-declare-inst2-35","owner-declare-blocks","owner-declare-docs","owner-declare-labour-remark","owner-declare-over","modal-declare-once-split","owner-mobile","owner-mobile-overdue","modal-receipt-paid","modal-receipt-refunded","newuser-empty","modal-forgot-first","modal-forgot-first-error","maker-dash-ret","maker-claim-modal","owner-mycap-maker-draft-hidden","maker-draft-view","maker-usermenu","maker-bell","maker-ent","maker-ent-overdue","maker-ent-adv","maker-detail-partial","maker-detail-pending","maker-detail-1003","maker-detail-overdue","maker-detail-overdue-nopay","maker-detail-overdue-t1","maker-detail-overdue-paid","maker-detail-overdue-120","tr3-maker-detail","tr2-maker-detail","maker-detail-suspended","maker-detail-liquidation","maker-detail-completed","maker-detail-returned","maker-detail-rejected","maker-declare-resubmit","maker-tx","maker-tx-returned","maker-declare-full","maker-declare-partial","maker-declare-blocks","maker-declare-contact-ebrs","maker-declare-contact-empty","maker-declare-contact-error","maker-declare-fee-pay","maker-declare-summary-pending","maker-declare-first-30","modal-chgpay","checker-dash-queue","checker-task-readonly","checker-task-claim-modal","checker-dash-atap","checker-ent","checker-tx-returned","checker-task","modal-backreason","modal-backreason-error","checker-forward-modal","checker-forward-comment-history","modal-reject","modal-reject-error","checker-fin-fee","checker-fin-pen","tr-checker-fin-pen","checker-fin-rec","modal-receipt-staff","checker-rep","checker-rep-2","checker-rep-3","checker-rep-4","checker-rep-5","approver-dash-queue","approver-claim-modal","approver-task-view-only","approver-queue-bundled","approver-bundle-review","approver-bundle-return","approver-bundle-approve","checker-passed-waiting-tranche","approver-dash-signed","approver-task","modal-reject-approver","modal-approve","modal-done","approver-cert-original","approver-cert-copy","valfirm-list","valfirm-claim-modal","valfirm-job-view","valfirm-job-doing","valfirm-job-seed-returned","valfirm-job-doing-files","valfirm-job-wait","valfirm-job-outapprove","valfirm-job-accepted","mx-tin-ent-maker","mx-ap-task-full","mx-ap-done-signed","mx-ap-cert-signed-viewer","mx-ck-reject-modal","mx-ap-pending-reject","mx-ap-cancel-reject-modal","ck-task-after-cancel-reject","mx-ap-queue-pending","mx-owner-reject-pending","mx-ap-queue-no-rej","mx-ck-atap-pending","mx-maker-detail-notes","mx-ck-queue-age","mx-ap-queue-age","mx-viewer-task-stepper","mx-viewer-task-stepper-appraisal","mx-viewer-task-stepper-pending","ap-ent-tranches","ap-sign-preview","ap-sign-otp-modal","ap-approve-completes-modal","ap-task-approve-partial","ck-ent-tranches","mx-owner-cert-signed","mx-viewer-dash","mx-viewer-reports","mx-viewer-queue","mx-viewer-maker","mx-viewer-valqueue","mx-viewer-valjob","mx-viewer-checker","mx-viewer-approver","mx-viewer-task","mx-viewer-task-pending","mx-viewer-ent","mx-viewer-detail","external-portal","external-portal-detail","sdash-checker-district","sdash-approver-district","sdash-province","sdash-central","sdash-central-expanded","sdash-admin","sdash-admin-apilog","admin-dash","admin-ent","admin-rep","admin-set-param","admin-param-item-modal","admin-set-enttype","admin-enttype-doc-modal","admin-apilog","modal-clearcache","modal-keys","modal-help"];
 /* Screen index, part 3 of 3: picker (overlay UI) for rcms-role-screens.html. Classic script; relies on window.__rcms (injected by build.mjs).
    NOT a standalone file: build.mjs composes ONE closure from screens/_lib.js (helpers, G, R) + every screens/<slug>.states.js
    (build-order.json "states") + this file, and defines SCREEN_ORDER (from screens/_order.json) just before it.

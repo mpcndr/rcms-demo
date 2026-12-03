@@ -95,6 +95,7 @@
     "shared/declare-form.nid.css",
     "screens/summary-dashboard.css",
     "screens/public-portal.css",
+    "screens/enterprise-detail.css",
     "screens/valfirm-dashboard.css"
   ],
   "states": [
