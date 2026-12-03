@@ -1,0 +1,187 @@
+/* Shared patch css (both designs) for patches/review-2026-11-06.js. Class prefix rv-. */
+.rv-sub{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+.rv-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.rv-chip{display:inline-block;font-size:10.5px;line-height:1.5;padding:1px 8px;border-radius:10px;background:var(--soft);border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.rv-chip.t1{background:var(--warnbg);border-color:#F0D9B5;color:var(--warn)}
+.rv-chip.t2{background:var(--badbg);border-color:#F0CBC6;color:var(--bad)}
+.rv-closed{font-size:11px;color:var(--muted);margin-left:6px}
+.rv-cap{margin-top:0}
+/* S1 upload boxes */
+.rv-strip-w{position:relative;width:100%;min-width:0}
+.rv-strip-w:after{content:"";position:absolute;top:0;right:0;bottom:8px;width:44px;pointer-events:none;opacity:0;transition:opacity .15s;
+  background:linear-gradient(to right,rgba(255,255,255,0),#fff 85%)}
+.rv-strip-w.ovf:after{opacity:1}
+.rv-strip{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;scrollbar-width:thin;scrollbar-color:#C6CADB transparent}
+.rv-strip::-webkit-scrollbar{height:6px}
+.rv-strip::-webkit-scrollbar-thumb{background:#C6CADB;border-radius:3px}
+.rv-strip::-webkit-scrollbar-track{background:transparent}
+.rv-card{position:relative;flex:0 0 120px;width:120px;scroll-snap-align:start;border:1px solid var(--line);border-radius:9px;background:var(--white);overflow:hidden;box-shadow:var(--sh-sm)}
+.rv-th{height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:var(--m-lite);color:var(--m)}
+.rv-th.img{background:var(--okbg);color:var(--ok)}
+.rv-th svg{width:26px;height:26px}
+.rv-ext{font-size:9.5px;font-weight:700;letter-spacing:.04em}
+.rv-ext.rv-ext-w{letter-spacing:0;font-size:10.5px}
+.rv-cm{padding:6px 8px 7px;display:flex;flex-direction:column;min-width:0}
+.rv-cm b{font-size:11px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rv-cm span{font-size:10.5px;color:var(--muted)}
+@media (max-width:767px){
+  .rv-strip-w:after{display:none}
+  .rv-strip{flex-direction:column;overflow:visible;scroll-snap-type:none;padding:0;gap:6px}
+  .rv-card{flex:none;width:auto;display:flex;align-items:center;gap:8px;padding:6px 8px;box-shadow:none;background:var(--soft)}
+  .rv-th{height:28px;width:28px;flex:0 0 28px;border-radius:7px}
+  .rv-th svg{width:15px;height:15px}
+  .rv-ext{display:none}
+  .rv-cm{flex:1;padding:0}
+}
+/* S5 live over-amount hint */
+.rv-warn{display:flex;align-items:center;gap:8px;margin-top:12px;padding:9px 12px;border-radius:8px;background:var(--warnbg);border:1px solid #F0D9B5;color:var(--warn);font-size:12px;line-height:1.55}
+.rv-warn svg{width:16px;height:16px;flex:0 0 16px}
+/* owner page: penalty banner + case switcher (round 3) */
+.claim-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px;padding:12px 16px;background:var(--white);border:1px solid var(--line);border-radius:var(--r);font-size:13px;color:var(--ink)}
+.claim-bar-b{display:inline-flex;gap:8px;margin-left:auto}
+.rv-banner{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin:0 0 16px;padding:14px 18px;border:1px solid #F0CBC6;border-radius:var(--r);background:#FFF6F6;color:#8A1F28;font-size:12.5px;line-height:1.6}
+.rv-banner .ni{width:28px;height:28px;flex:0 0 28px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--badbg);color:var(--bad)}
+.rv-banner .ni svg{width:16px;height:16px}
+.rv-banner .nt{flex:1;min-width:220px}
+.rv-banner .nt>b{font-size:13.5px;color:var(--bad)}
+.rv-banner .rv-cnt{color:#8A1F28;opacity:.8}
+.rv-banner ul{margin:6px 0 6px 18px}
+.rv-banner li{margin:1px 0}
+.rv-banner .rv-cert{color:#8A1F28}
+.rv-banner .acts{flex:0 0 auto;align-self:center}
+@keyframes rvFlash{0%,60%{background:var(--badbg)}100%{background:transparent}}
+tr.rv-flash td{animation:rvFlash 2s ease-out}
+.rv-cases .dn-txt{display:flex;flex-direction:column;gap:8px}
+.rv-cg{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.rv-cgl{flex:0 0 auto;font-size:10.5px;font-weight:700;color:var(--accent-ink,#5C4300);opacity:.8;margin-right:4px}
+.rv-case{display:inline-block;padding:3px 10px;border-radius:14px;border:1px solid var(--accent,#E6B92C);background:#fff;color:var(--accent-ink,#5C4300);font-size:11.5px;font-weight:600;text-decoration:none;white-space:nowrap}
+.rv-case:hover{background:var(--accent-lite,#FCF4DC)}
+.rv-case.on{background:var(--accent,#E6B92C);color:#3b2d00}
+/* round 4: merged status banner */
+.rv-banner .rv-bh1{display:block;font-size:13.5px;color:var(--bad)}
+.rv-banner .rv-bsub{color:#8A1F28}
+.rv-banner .rv-bmut{color:var(--muted);font-size:11.5px}
+.rv-banner .rv-bsec{margin-top:8px;padding-top:8px;border-top:1px solid #F0CBC6}
+.rv-banner .nt>.rv-bsec:first-child{margin-top:0;padding-top:0;border-top:0}
+.rv-banner.warn{background:var(--accent-lite,#FCF4DC);border-color:#EBD48A;color:var(--accent-ink,#5C4300)}
+.rv-banner.warn .ni{background:#fff;color:#A27A0C}
+.rv-banner.warn .rv-bh1,.rv-banner.warn .nt b,.rv-banner.warn .rv-bsub,.rv-banner.warn .rv-cert{color:var(--accent-ink,#5C4300)}
+.rv-banner.warn .rv-bsec{border-top-color:#EBD48A}
+/* Declare page: capital payment plan info box (read-only) */
+/* disabled form controls: visibly read-only (beats upstream .field input/select white bg: 0,2,1 > 0,1,1, and loads later) */
+.field input:disabled,.field select:disabled,.field textarea:disabled{background:var(--soft,#F3F4F6);color:var(--ink2,#3B4260);-webkit-text-fill-color:var(--ink2,#3B4260);
+  border-color:#DADDE8;cursor:not-allowed;opacity:1}
+.field input:disabled:hover,.field select:disabled:hover,.field textarea:disabled:hover{border-color:#DADDE8}
+/* Declare page plan toggle only (.fseg elsewhere keeps upstream styling): white container so it does not read as disabled */
+.fseg.rv-plan{background:var(--white,#fff);border-color:#DADDE8}
+.fseg.rv-plan button:not(.on){color:var(--ink)}
+.fseg.rv-plan button:not(.on):hover{background:var(--m-lite,#EEF0FA);color:var(--m-dark,#1B245C)}
+
+/* auto-adjusted amount hint under the cash / labour value field */
+.hint.rv-adj { color: #B45309; }
+/* R1: Return / Reject / Edit & resubmit */
+.rv-banner .rv-bmeta{font-size:12px;margin-top:2px}
+.rv-banner .rv-cmt{margin-top:8px;font-size:14.5px;font-weight:600;line-height:1.55}
+.rv-banner.rv-resub{margin:0}
+.rv-banner .rv-bmut{margin-top:4px}
+/* Case detail card: amount hero + low-key info list */
+.rv-case-box{display:flex;gap:20px;align-items:stretch}
+.rv-case-hero{flex:1 1 46%;min-width:0;padding:16px 20px;border-radius:10px;background:var(--m-lite);border:1px solid var(--m-line);border-left:4px solid var(--m)}
+.rv-case-lbl{font-size:12px;color:var(--ink2);font-weight:600}
+.rv-case-amt{margin-top:6px;font-size:30px;line-height:1.2;font-weight:700;color:var(--m-dark);word-break:break-word}
+.rv-case-cur{font-size:14px;font-weight:500;color:var(--muted);font-family:inherit;letter-spacing:0}
+.rv-case-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.rv-case-chip{font-size:11px;padding:2px 9px;border-radius:12px;background:var(--white);border:1px solid var(--m-line);color:var(--m)}
+.rv-case-chip.ch{color:var(--ink2);border-color:var(--line)}
+.rv-case-hint{margin-top:8px;font-size:11.5px;color:var(--muted)}
+.rv-case-info{flex:1 1 50%;min-width:0;align-self:center}
+.rv-case-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.rv-case-row:last-child{border-bottom:0}
+.rv-case-k{font-size:12px;color:var(--muted);flex:0 1 45%}
+.rv-case-v{font-size:13px;font-weight:400;color:var(--ink);text-align:right;flex:1 1 auto;min-width:0;word-break:break-word}
+.rv-case-v .rv-sub{margin-top:1px}
+.rv-case-mut{color:var(--muted)}
+@media (max-width:760px){.rv-case-box{flex-direction:column}}
+tr.rv-retrow td{cursor:pointer}
+@keyframes rvFlashHi{0%,60%{background:#F6F7FD}100%{background:transparent}}
+tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
+
+/* V34: DB status pills, legend, Checker / Approver action sets, ONETIME notice */
+.rv-db{letter-spacing:.2px}
+.rv-pt{font-size:10px;letter-spacing:.3px;cursor:help}
+.rv-hev{font-size:10.5px;color:var(--muted);margin-top:2px}
+.rv-legend{display:flex;align-items:flex-start;justify-content:flex-start;flex-wrap:wrap;gap:8px 18px;padding:12px 16px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+.rv-lg{display:inline-flex;align-items:center;gap:6px;max-width:100%}
+.rv-lg .pill{flex:0 0 auto;white-space:nowrap}
+.rv-lg>span:last-child{min-width:0}
+.rv-info{display:flex;align-items:center;gap:8px;margin-top:10px;padding:9px 12px;border-radius:8px;background:var(--m-lite);border:1px solid var(--m-line);color:var(--m);font-size:12px;line-height:1.55}
+.rv-info svg{width:16px;height:16px;flex:0 0 16px}
+.rv-acts{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-start;padding-top:14px}
+.card.decide.rv-dec>.c{padding:12px 16px}
+.card.decide.rv-dec .rv-acts{justify-content:flex-end;align-items:center;padding-top:0}
+.rv-act{display:flex;align-items:flex-start}
+/* 09/11: Checker AND Approver action cards look like the other cards (same border / shadow tokens as .card, no accent bar); overrides upstream .card.decide */
+.card.decide.rv-dec{border-color:var(--line);box-shadow:var(--sh-sm);background:var(--white)}
+.card.decide.rv-dec:before{display:none}
+@media (max-width:767px){.rv-acts{flex-direction:column;align-items:stretch}.rv-act{align-items:stretch}.card.decide.rv-dec .rv-acts{align-items:stretch}.card.decide.rv-dec .rv-act .btn{width:100%;justify-content:center}}
+
+.fseg button[disabled]{opacity:.55;cursor:not-allowed}
+
+/* A15: long free text in tables - ellipsis, full text in the title tooltip */
+.rv-ell{display:block;max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-ell.rv-ell-i{display:inline-block;vertical-align:bottom;max-width:240px}
+
+/* 08/11 due date emphasis */
+.sc-pl .rv-due{font-weight:700;color:var(--ink);font-size:13.5px}
+.sc-pl .rv-days{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--idlebg);color:var(--idle);line-height:18px}
+.sc-pl .rv-days.soon{background:var(--warnbg);color:var(--warn)}
+.sc-pl .rv-days.over{background:var(--badbg);color:var(--bad)}
+.sc-pl .rv-due-l{color:var(--ink);font-weight:600}
+
+/* 08/11: callout next to the Capital Details paid_status chip (arrow points at the chip) */
+.sc-h .dn-note.rv-dbcall{position:relative;margin:0 0 0 12px;padding:6px 10px;gap:8px;flex:1 1 220px;min-width:0;max-width:440px;align-items:flex-start;font-size:12px;line-height:1.45;font-weight:400}
+.sc-h .dn-note.rv-dbcall::before{content:"";position:absolute;left:-8px;top:10px;width:0;height:0;border-style:solid;border-width:6px 8px 6px 0;border-color:transparent var(--accent,#E6B92C) transparent transparent}
+.sc-h .dn-note.rv-dbcall::after{content:"";position:absolute;left:-5px;top:11px;width:0;height:0;border-style:solid;border-width:5px 7px 5px 0;border-color:transparent var(--accent-lite,#FCF4DC) transparent transparent}
+.sc-h .dn-note.rv-dbcall .dn-txt{min-width:0}
+.sc-h .dn-note.rv-dbcall .rv-dbl{display:block;margin-top:2px;font-size:11px;color:var(--ink3,#6B7194);opacity:.9}
+.sc-h .dn-note.rv-dbcall .rv-dbl .rv-cur{color:var(--accent-ink,#5C4300);background:var(--accent,#E6B92C);border-radius:4px;padding:0 4px}
+
+/* 08/11: DB mapping tags (reviewer annotations; hidden with the notes toggle) */
+.rv-dbtag{display:inline-block;margin-top:4px;padding:1px 6px;border:1px dashed var(--accent,#E6B92C);background:var(--accent-lite,#FCF4DC);color:var(--accent-ink,#5C4300);border-radius:4px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;line-height:1.4;font-weight:500;white-space:normal;word-break:break-word;max-width:100%;box-sizing:border-box}
+.sm .s .rv-dbtag{display:block;width:fit-content}
+.sc-pl .rv-dbprog{display:block;width:fit-content}
+.dn-off .rv-dbtag{display:none!important}
+/* 08/11: item status APPRAISED_* (rcms_wf_capital_detail.status) - purple, distinct from the request statuses */
+.p-appr{background:#F0E9FA;color:#5B2E91}
+
+/* 08/11: Checker / Approver case page (vTask) only - one 16px gap between the top-level cards (capital block, Case detail, Capital being paid, actions) */
+.vstack.rv-task-stack{display:flex;flex-direction:column;gap:16px}
+.vstack.rv-task-stack>.card,.vstack.rv-task-stack>.sumcard{margin:0}
+
+
+/* 09/11: Return = amber outline (Reject stays solid red, primary navy) */
+.btn.rv-ret{background:#fff;border-color:var(--warn);color:var(--warn)}
+.btn.rv-ret:hover{background:var(--warnbg);border-color:var(--warn);color:var(--warn)}
+
+/* 09/11: History tab log table (Date | Activity | Status | By | Note) - Activity is the wide column, badge in Status stays on one line */
+.rv-logtbl .rv-ell,.rv-logtbl .rv-ell.rv-ell-i{max-width:460px}
+.rv-logtbl td:nth-child(3){white-space:nowrap}
+
+/* 11/11 DEC-089: hint under the MOIC appraiser choice */
+.rv-moic-hint { align-self: end; }
+.rv-moic-hint .hint { color: var(--muted, #6B7280); font-size: 12px; line-height: 1.4; }
+
+/* rvCapBlock (Declare + task review): tooltip container + 2-segment bar + value tones (DEC-250) */
+.sumcard.rv-cap{position:relative}
+.rv-cap .cdx-seg{height:12px}
+.rv-cap .sc-metrics .sm.tn-blue .v{color:var(--cdx-tn-blue)}.rv-cap .sc-metrics .sm.tn-amber .v{color:var(--cdx-tn-amber)}
+.rv-cap .sc-metrics .sm.tn-green .v{color:var(--cdx-tn-green)}.rv-cap .sc-metrics .sm.tn-violet .v{color:var(--cdx-tn-violet)}.rv-cap .sc-metrics .sm.tn-muted .v{color:var(--cdx-tn-muted)}
+/* 23/11 DEC-252: Maker Returned table fits at 1024px (Reason column capped, full text in the title tooltip) */
+.mk-rsn .rv-ell{max-width:150px}
+/* 01/12: Cash / Asset / Labour lines under each capital tile (Total, Confirmed, Outstanding, Under review) */
+.rv-tsplit{margin-top:6px;display:grid;gap:2px;font-size:11.5px;color:var(--muted)}
+.rv-tsplit>div{display:flex;justify-content:space-between;gap:8px}
+.rv-tsplit b{font-weight:500;color:var(--ink)}
+/* 01/12 DEC-331: Domestic / Foreign sub-lines under Cash */
+.rv-tsplit>div.sub{padding-left:12px;font-size:11px}
+.rv-tsplit>div.sub b{font-weight:400;color:var(--muted)}

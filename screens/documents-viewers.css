@@ -1,0 +1,19 @@
+/* 16/11 image preview modal (review-2026-11-08-zz-file-open.js). Reuses .veil / .modal. */
+.rv-imgveil{z-index:400}
+.rv-imgveil .rv-imgmodal{max-width:min(960px,92vw);width:min(960px,92vw);padding:0;display:flex;flex-direction:column;overflow:hidden;max-height:90vh}
+.rv-imghd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px 14px 22px;border-bottom:1px solid var(--line);flex:none}
+.rv-imgt{font-size:15px;font-weight:600;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rv-imgx{flex:none;width:32px;height:32px;border:0;background:none;border-radius:6px;font-size:22px;line-height:1;color:var(--ink2);cursor:pointer}
+.rv-imgx:hover{background:rgba(0,0,0,.06);color:var(--ink)}
+.rv-imgbd{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#eef0f3;padding:12px}
+.rv-imgbd img{display:block;max-width:100%;max-height:70vh;object-fit:contain}
+/* full screen: Owner phone preview (inside .phone) or real viewport < 768px */
+.phone{position:relative}
+.rv-imgveil.in-phone{position:absolute;inset:0;padding:0;z-index:20;backdrop-filter:none;background:#fff}
+.rv-imgveil.rv-full{padding:0}
+.rv-imgveil.in-phone .rv-imgmodal,.rv-imgveil.rv-full .rv-imgmodal{width:100%;max-width:none;height:100%;max-height:none;border-radius:0;box-shadow:none}
+.rv-imgveil.in-phone .rv-imghd{padding:8px 8px 8px 14px}
+.rv-imgveil.in-phone .rv-imgt{font-size:12px}
+.rv-imgveil.in-phone .rv-imgbd,.rv-imgveil.rv-full .rv-imgbd{padding:0}
+.rv-imgveil.in-phone .rv-imgbd img,.rv-imgveil.rv-full .rv-imgbd img{max-height:100%;height:100%;width:100%}
+@media (max-width:767px){.rv-imgveil{padding:0}.rv-imgveil .rv-imgmodal{width:100%;max-width:none;height:100%;max-height:none;border-radius:0}.rv-imgveil .rv-imgbd{padding:0}.rv-imgveil .rv-imgbd img{max-height:100%;height:100%;width:100%}}

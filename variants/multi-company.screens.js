@@ -1,0 +1,63 @@
+/* Screen index: the multi-company group first, then the common screens. Ids start with d2-. */
+(function () {
+  'use strict';
+  var R = window.RCMS_R, G = window.RCMS_G;
+  var GRP = 'หลายบริษัท';
+  window.RCMS_GROUP_ORDER.unshift(GRP);
+  var before = window.RCMS_SCREENS.length;
+  function D2() { return window.__rcmsD2; }
+
+  // Landing rule (DEC-126 16/11, changed by DEC-152 17/11: always the list): listed first so the group opens on it.
+  R('d2-owner-land-one', GRP, 'แก้ 17/11 · Owner บริษัทเดียวก็เข้าหน้ารายการบริษัท · 3 การ์ด · DEC-152', 'owner', 'dash', function (S) {
+    D2().setOwnerEnts(['ELN-2025-1001']); S.sel = 'ELN-2025-1001'; D2().ensure();
+  });
+  R('d2-owner-land-many', GRP, 'แก้ 17/11 · Owner มีหลายบริษัท · login แล้วเข้าหน้ารายการบริษัทให้เลือก · ไม่มีปุ่มเพิ่มวิสาหกิจ · DEC-151/152', 'owner', 'dash', function () { D2().ensure(); });
+
+  R('d2-signup-3', GRP, 'สมัครสมาชิก · ขั้น 3 (Owner) พร้อมหมายเหตุ "นี่คือบริษัทแรก"', null, 'login', function (S) {
+    S.loginStep = 'signup';
+    S.signup = { step: 3, idType: 'cid', titleLo: 'mr', titleEn: 'mr', docs: {}, docErr: {}, email: 'name@example.com', idNo: '1234567890', role: 'owner', etype: 'company', regNo: 'ELN-2025-1234' };
+  });
+  function su3(S, extra, openBlock) {
+    S.loginStep = 'signup';
+    S.signup = { step: 3, idType: 'cid', titleLo: 'mr', titleEn: 'mr', docs: { REG_DOC_SET: { name: 'registration-doc-set-1234.pdf', size: 245760 } }, docErr: {}, email: 'name@example.com', idNo: '1234567890',
+      role: 'owner', etype: 'company', regNo: 'ELN-2025-1234', firstLo: 'ສົມສັກ', lastLo: 'ພົມມະວົງ', firstEn: 'Somsack', lastEn: 'Phommavong', extra: extra, openBlock: openBlock };
+  }
+  var DOCS_SOLE = { REG_DOC_SET: { name: 'registration-doc-set-4822.pdf', size: 230000 }, POA_WITH_ID: { name: 'power-of-attorney-id.pdf', size: 120000 } };
+  R('d2-signup-3-multi', GRP, 'สมัครสมาชิก · ขั้น 3 (Owner) เพิ่มหลายบริษัท (2 บล็อก กรอกบางส่วน)', null, 'login', function (S) {
+    su3(S, [{ regNo: 'ELN-2026-4822', etype: 'sole', docs: DOCS_SOLE, docErr: {} }, { regNo: '', etype: '', docs: {}, docErr: {} }], 1);   // block 2 open; chips: incomplete / complete / incomplete
+  });
+  R('d2-signup-3-verified', GRP, 'สมัครสมาชิก · ขั้น 3 · ตรวจ TIN กับ eBRS (บล็อก 1 ผ่าน, บล็อก 2 ไม่พบ)', null, 'login', function (S) {
+    su3(S, [{ regNo: 'ELN-2026-9999', etype: '', docs: {}, docErr: {}, tinChk: { v: 'ELN-2026-9999', st: 'bad', name: '', msg: 'd2TinNotFound' } }], 1);
+    S.signup.tinChk = { v: 'ELN-2025-1234', st: 'ok', name: 'Somsack Trading Co., Ltd.' };
+  });
+  R('d2-signup-3-multi-error', GRP, 'สมัครสมาชิก · ขั้น 3 หลายบริษัท · ข้อผิดพลาดรายบล็อก (เลขทะเบียนซ้ำ / เอกสารไม่ครบ)', null, 'login', function (S, api) {
+    su3(S, [{ regNo: 'ELN-2025-1234', etype: 'sole', docs: {}, docErr: {}, err: api.t('d2ErrDupBlock') },
+      { regNo: 'ELN-2026-4823', etype: 'coop', docs: {}, docErr: {}, err: api.t('suErrDoc') + ': ' + (api.getLang() === 'en' ? 'Cooperative registration certificate, Cooperative charter, Member list' : 'ໃບທະບຽນສະຫະກອນ, ກົດລະບຽບສະຫະກອນ, ບັນຊີລາຍຊື່ສະມາຊິກ') }], 1);   // first block with an error (block 2) is open
+  });
+  R('d2-signup-done-multi', GRP, 'สมัครสมาชิก · เสร็จสิ้น · รายการหลายบริษัทที่ส่งมา (รอตรวจเอกสาร)', null, 'login', function (S) {
+    su3(S, [{ regNo: 'ELN-2026-4822', etype: 'sole', docs: DOCS_SOLE, docErr: {} }, { regNo: 'ELN-2026-4823', etype: 'coop', docs: {}, docErr: {} }], 0);
+    S.loginStep = 'signupDone';
+  });
+  R('d2-owner-list', GRP, 'แก้ 17/11 · Owner · รายการบริษัท (ไม่มีปุ่มเพิ่มวิสาหกิจ / การ์ดคำขอเชื่อม · DEC-151)', 'owner', 'dash', function () {
+    D2().ensure();
+  });
+
+
+  // Case picker (overlay "เลือกเคส"): [groupLabel, luIcon, [[screenId, shortLabel], ...]]. build.mjs checks every id exists.
+  // The owner capital-status groups (window.__rcmsRv.caseGroups) are inserted after the 2nd group at runtime.
+  window.RCMS_CASES = [
+    ['เข้าระบบ / สมัคร', 'user', [['login-cred', 'Login'], ['signup-1', 'สมัคร · ขั้น 1'], ['signup-3-owner', 'สมัคร · ขั้น 3 Owner'], ['d2-signup-3-multi', 'สมัคร · หลายบริษัท'], ['d2-signup-done-multi', 'สมัคร · เสร็จสิ้นหลายบริษัท']]],
+    ['Owner · หลายบริษัท', 'users', [['d2-owner-land-one', 'มีบริษัทเดียว'], ['d2-owner-land-many', 'มีหลายบริษัท'], ['d2-owner-list', 'รายการบริษัท'], ['owner-view-over-appraisal', 'ใหม่ 19/11 · ราคาประเมินเกินทุน Asset คงเหลือ · DEC-213']]],
+    ['ค่าธรรมเนียมระบบ · DEC-204/205/221/222', 'receipt', [['signup-done', 'สมัครเสร็จ · บอกให้จ่ายหลัง login'], ['owner-regfee-locked', 'Owner ยังไม่จ่าย · หน้า interstitial จ่ายด้วย QR (DEC-221/222)'], ['admin-set-param', 'Admin · Parameter'], ['owner-invoices-system-fees', 'My Invoices · ใบค่าธรรมเนียม'], ['owner-ereceipt-button', 'คอลัมน์ Action ใน Capital & history'], ['owner-ereceipt-request', 'ขอ e-Receipt · ขั้น ask'], ['owner-ereceipt-qr', 'ขอ e-Receipt · ขั้น QR'], ['owner-ereceipt-sent', 'จ่ายแล้ว ส่ง e-Receipt ทางอีเมล'], ['owner-ereceipt-doc', 'เอกสาร e-receipt (ร่าง)']]],
+    ['หลักฐานชำระค่าปรับ · DEC-212', 'upload', [['checker-pen-proofs', 'Checker · รายการ'], ['checker-pen-proof-review', 'Checker · ดูหลักฐาน (อ่านอย่างเดียว)'], ['checker-pen-proof-claim', 'Checker · ยืนยันก่อน Review'], ['checker-pen-proof-decide', 'Checker · Approve / Reject'], ['owner-pen-proof-rejected', 'Owner · หลักฐานถูกปฏิเสธ']]],
+    ['Maker · เคาน์เตอร์ APB', 'clipboardList', [['maker-dash-ret', 'Dashboard ตีกลับ / Drafts · DEC-251'], ['maker-detail-pending', 'วิสาหกิจ PENDING'], ['maker-detail-partial', 'ชำระบางส่วน'], ['maker-detail-overdue', 'OVERDUE 150 วัน'], ['maker-detail-returned', 'ถูกตีกลับ'], ['maker-detail-rejected', 'คำขอถูกปฏิเสธ'], ['maker-declare-full', 'แจ้งชำระครั้งเดียว']]],
+    ['Checker', 'clipboardCheck', [['checker-dash-queue', 'Dashboard คิว'], ['checker-task', 'ตรวจรายการ'], ['checker-task-appraised', 'หลังประเมินครบ'], ['checker-task-over-appraisal', 'ใหม่ 19/11 · ราคาประเมินเกินทุน Asset คงเหลือ · DEC-213'], ['mx-ck-reject-modal', 'ขอปฏิเสธ · DEC-133'], ['ck-ent-tranches', 'แก้ 24/11 · การ์ด Capital tranches อ่านอย่างเดียว (DEC-290)'], ['ck-task-after-cancel-reject', 'Checker เปิดงานที่ Approver ยกเลิก reject → เห็นเหตุผลการยกเลิก'], ['mx-ck-atap-pending', 'รอ Approver ยืนยันปฏิเสธ · DEC-133'], ['checker-detail-waive', 'Waive ที่หน้าวิสาหกิจ · DEC-157'], ['checker-detail-waive-modal', 'Modal Waive · DEC-157'], ['checker-fin-fee', 'การเงิน · ค่าธรรมเนียม']]],
+    ['Approver', 'signature', [['approver-dash-queue', 'Dashboard คิว'], ['approver-task', 'อนุมัติรายการ'], ['approver-task-over-appraisal', 'ใหม่ 19/11 · ราคาประเมินเกินทุน Asset คงเหลือ · DEC-213'], ['approver-detail-waive', 'การ์ดค่าปรับอ่านอย่างเดียว (ไม่มีปุ่ม Waive) · DEC-215'], ['mx-ap-queue-pending', 'เมนู Pending reject · DEC-144/155'], ['mx-ap-pending-reject', 'หน้าที่ Checker ขอปฏิเสธ · DEC-133'], ['mx-ap-cancel-reject-modal', 'ยกเลิกการปฏิเสธ'], ['mx-ap-task-full', 'ใหม่ 18/11 · หน้าอนุมัติ ทำให้ tranche ครบ 100% · Approve (DEC-198)'], ['ap-task-approve-partial', 'ใหม่ 18/11 · หน้าอนุมัติ ยังไม่ครบ 100% · Approve (DEC-198)'], ['ap-approve-completes-modal', 'ใหม่ 18/11 · Modal Approved · Go to sign now (DEC-198)'], ['ap-ent-tranches', 'แก้ 24/11 · การ์ดผู้ถือหุ้น + Capital tranches (DEC-290)'], ['ap-sign-preview', 'ใหม่ 18/11 · Preview & sign · PDF ยังไม่ลงนาม (DEC-198)'], ['ap-sign-otp-modal', 'ใหม่ 18/11 · ยืนยัน OTP เพื่อ Sign (DEC-198)'], ['mx-ap-done-signed', 'แก้ 18/11 · หลัง Sign สำเร็จ · Signed & stamped (DEC-198)']]],
+    ['Appraiser · บริษัทประเมินราคา', 'scale', [['valfirm-list', 'รายการงาน'], ['valfirm-job-doing', 'งาน In progress'], ['valfirm-job-returned', 'งานที่ตีกลับแล้ว'], ['valfirm-list-multi', 'หลายงานจากคำขอเดียว']]],
+    ['อื่น ๆ', 'globe', [['mx-owner-reject-pending', 'Owner เห็นแค่ Pending · DEC-156'], ['mx-viewer-dash', 'Super Admin'], ['mx-viewer-reports', 'Viewer · Reports + Export · DEC-160'], ['mx-viewer-task-stepper', 'Viewer · stepper · DEC-142'], ['mx-viewer-task-pending', 'Viewer · ขอปฏิเสธ · DEC-133'], ['external-portal', 'External agency'], ['external-portal-detail', 'External · View detail · DEC-161'], ['admin-dash', 'Admin Dashboard'], ['admin-set-param', 'Admin · Parameter · DEC-303'], ['admin-param-item-modal', 'Admin · Parameter · แก้ item'], ['admin-set-enttype', 'Admin · Enterprise type and document · DEC-303'], ['admin-enttype-doc-modal', 'Modal เพิ่มเอกสาร'], ['admin-apilog', 'Admin · API Log (เมนูใหม่)'], ['newuser-empty', 'New user ยังไม่มีวิสาหกิจ']]]
+  ];
+
+  // The group is listed first in the panel, so move its entries to the front of the array too.
+  var added = window.RCMS_SCREENS.splice(before);
+  window.RCMS_SCREENS.unshift.apply(window.RCMS_SCREENS, added);
+})();

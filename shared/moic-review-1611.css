@@ -1,0 +1,60 @@
+/* 16/11 MOIC answers (DEC-133 .. DEC-143; DEC-132 removed 17/11 by DEC-174): class prefix mx-. */
+/* DEC-143 queue ageing */
+.mx-age{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;line-height:18px}
+.mx-age.yel{background:#FFF4CC;color:#8A6400}
+.mx-age.red{background:var(--badbg);color:var(--bad)}
+.mx-agelg{margin:10px 2px 0;font-size:11.5px;color:var(--muted)}
+.mx-agelg .mx-age{margin:0;padding:0 2px;background:none;font-size:13px}
+/* DEC-133 pending reject pill: amber to orange-red */
+.pill.p-rejp{background:#FFE4D6;color:#B93815}
+/* DEC-136 / 138 approve path */
+.mx-hint{flex:1 0 100%;text-align:right;font-size:11.5px;color:var(--muted)}
+.mx-dec .btn[disabled]{opacity:.5;cursor:not-allowed}
+/* PDF viewer modal */
+.mx-pdf{width:min(760px,96vw);max-height:92vh;display:flex;flex-direction:column;background:#525659;border-radius:10px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.mx-pdftb{display:flex;align-items:center;gap:14px;padding:8px 14px;background:#323639;color:#fff;font-size:12.5px}
+.mx-pdfn{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.mx-pdfn svg{width:16px;height:16px;flex:0 0 16px}
+.mx-pdfn b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mx-pdfpg{opacity:.85}
+.mx-pdfz{display:flex;align-items:center;gap:6px}
+.mx-pdftb button{background:none;border:0;color:#fff;cursor:pointer;padding:4px;border-radius:6px;display:flex}
+.mx-pdftb button:hover{background:rgba(255,255,255,.15)}
+.mx-pdftb button svg{width:16px;height:16px}
+.mx-pdfbody{flex:1;overflow:auto;padding:22px;display:flex;justify-content:flex-start}
+.mx-pgw{margin:0 auto;flex:0 0 auto}
+.mx-page{position:relative;width:560px;height:760px;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.45);transform-origin:top left;padding:36px 40px;color:#1B1F3B;overflow:hidden;font-size:12.5px}
+.mx-wm{position:absolute;left:50%;top:50%;width:760px;text-align:center;transform:translate(-50%,-50%) rotate(-35deg);font-size:46px;font-weight:800;letter-spacing:2px;color:rgba(192,57,43,.16);pointer-events:none;white-space:nowrap}
+.mx-pg-h{display:flex;align-items:center;gap:14px;border-bottom:2px solid var(--m);padding-bottom:14px}
+.mx-seal{width:54px;height:54px;border-radius:50%;border:2px solid var(--m);color:var(--m);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px}
+.mx-pg-org{font-size:11.5px;color:var(--muted)}
+.mx-pg-ti{font-size:19px;font-weight:700;margin-top:2px}
+.mx-pg-body{margin-top:22px;display:flex;flex-direction:column;gap:10px}
+.mx-pr{display:flex;gap:12px;border-bottom:1px dotted var(--line);padding-bottom:6px}
+.mx-pr .k{flex:0 0 170px;color:var(--muted)}
+.mx-pr .v{flex:1;font-weight:600}
+.mx-pg-sig{position:absolute;left:40px;right:40px;bottom:40px;display:flex;gap:24px}
+.mx-box{flex:1;height:130px;border:1.5px dashed #B8BDD3;border-radius:8px;padding:8px 10px;position:relative}
+.mx-box.stamp{flex:0 0 150px}
+.mx-bl{font-size:11px;color:var(--muted)}
+.mx-sign{position:absolute;left:12px;right:12px;top:42px;font-family:"Brush Script MT","Segoe Script",cursive;font-size:22px;color:#1F3A8A}
+.mx-bs{position:absolute;left:12px;bottom:8px;font-size:11px;color:var(--muted)}
+.mx-stamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-12deg);width:92px;height:92px;border:3px double #B42318;border-radius:50%;color:#B42318;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:12px;text-align:center}
+.mx-stamp svg{width:22px;height:22px}
+.mx-signed{display:flex;align-items:center;gap:10px;text-align:left;margin:4px 0 14px;padding:10px 12px;border:1px solid #BFE3C9;background:var(--okbg);border-radius:8px;color:var(--ok)}
+.mx-signed>svg{width:22px;height:22px;flex:0 0 22px}
+.mx-signed div{flex:1;display:flex;flex-direction:column;font-size:12px}
+.mx-signed b{font-size:13px}
+.mx-signed span{color:var(--ink2)}
+/* DEC-141 viewer */
+.mx-ro{display:inline-flex;align-items:center;gap:6px;margin-right:10px;padding:3px 10px;border-radius:999px;background:var(--idlebg);color:var(--ink2);font-size:11.5px;font-weight:600;border:1px solid var(--line)}
+.mx-ro svg{width:13px;height:13px}
+.ro-mode [data-pay],.ro-mode [data-selfpay],.ro-mode [data-sign],.ro-mode [data-fwd],.ro-mode [data-openback],.ro-mode [data-rvreject],.ro-mode [data-mxpreview],.ro-mode [data-mxapprove],
+.ro-mode [data-mxrejconfirm],.ro-mode [data-mxrejcancel],.ro-mode .card.decide,.ro-mode .rv-dec,.ro-mode [data-waive],.ro-mode [data-pwcard],.ro-mode [data-refundinv],.ro-mode [data-acceptjob],
+.ro-mode .ro-hide,.ro-mode [data-approvefirm],.ro-mode [data-prret],.ro-mode [data-prrej],.ro-mode [data-prok],.ro-mode [data-pproof],.ro-mode [data-rvedit],.ro-mode [data-payinv],.ro-mode [data-cfdraftgo],.ro-mode [data-cfdraftdel],.ro-mode .btn[data-subtab="dash:queue"]{display:none!important}
+.ro-mode td:has(> .ro-hide),.ro-mode table:has(td > .ro-hide) th:last-child{display:none!important}   /* 25/11 DEC-310: Super Admin - drop the empty Action column (header + cell) */
+/* DEC-145 Checker's reject reason (top of the task page, provisional position) */
+.mx-rjr{align-items:flex-start}
+.mx-rjr .rv-bsub{margin-top:4px}
+.mx-rjr-tag{display:inline-block;margin-left:10px;padding:1px 8px;border-radius:999px;border:1px dashed #C9A23A;background:#fff;color:var(--accent-ink,#5C4300);font-size:10.5px;font-weight:600;line-height:17px;vertical-align:middle;cursor:help}
+.mx-rjr .mx-rjr-tag{border-color:#E4A9A2;color:#8A1F28}   /* DEC-178: box is red now */

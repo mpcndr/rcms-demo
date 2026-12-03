@@ -1,0 +1,56 @@
+/* Nid's cdx-hero (demo web N:628-634, 660-684, 689-705, 729-730), only the classes the mockup did not have. .sc-note already exists in screens.css / upstream. */
+/* value colours of the capital tiles (23/11 DEC-250); reuse these for the list hero */
+:root{--cdx-tn-blue:#2a78d6;--cdx-tn-amber:#c2620a;--cdx-tn-green:var(--ok,#137A41);--cdx-tn-violet:#7a4fd0;--cdx-tn-muted:var(--ink2)}
+.cdx{margin-bottom:16px}
+.cdx-hero .c{padding:0}
+.cdx-hh{display:flex;flex-direction:column;gap:14px;padding:20px 20px 18px}
+.cdx-hk{font-size:12px;color:var(--muted)}
+.cdx-hv{font-size:52px;font-weight:700;line-height:1.05;color:var(--ink);letter-spacing:-.03em}
+.cdx-hv span{font-size:26px;font-weight:600;color:var(--ink2);margin-left:2px}
+.cdx-hs{font-size:11.5px;color:var(--muted);margin-top:4px}
+.cdx-seg{display:flex;gap:2px;height:28px;width:100%}
+.cdx-seg>div{min-width:0;border-radius:4px;cursor:default}
+.cdx-seg>div:hover,.cdx-seg>div:focus-visible{filter:brightness(1.08)}
+.cdx-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-top:1px solid var(--line)}
+.cdx-tile{padding:14px 20px;border-left:1px solid var(--line);min-width:0}
+.cdx-tile:first-child{border-left:0}
+.cdx-tile .k{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.cdx-tile .k svg{width:13px;height:13px}
+.cdx-dot{width:9px;height:9px;border-radius:3px;display:inline-block;flex:none;box-shadow:inset 0 0 0 1px rgba(20,30,60,.28)}
+.cdx-tile .v{font-size:22px;font-weight:600;color:var(--ink);letter-spacing:-.02em;margin-top:2px}
+.cdx-tile .v small{font-size:11px;font-weight:500;color:var(--muted)}
+.cdx-tile.bad .k{color:var(--bad)}
+.cdx-hero>.sc-note:last-child{border-radius:0 0 var(--r) var(--r)}
+@media(max-width:640px){.cdx-hv{font-size:44px}.cdx-tiles{grid-template-columns:1fr 1fr}
+  .cdx-tile{border-left:0;border-top:1px solid var(--line);padding:12px 16px}
+  .cdx-tile:nth-child(even){border-left:1px solid var(--line)}.cdx-tile:nth-child(-n+2){border-top:0}}
+.cdbar{margin-bottom:16px}
+.cdbar .c{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.cdscope{display:flex;gap:10px;align-items:flex-start;font-size:12px;color:var(--ink2);flex:1 1 320px;min-width:0}
+.cdscope svg{width:18px;height:18px;flex:none;color:var(--m);margin-top:1px}
+.cdscope small{display:block;color:var(--muted);font-size:10.5px;margin-top:2px}
+.cdflt{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.cdflt .field{margin:0;min-width:180px}
+@media(max-width:640px){.cdflt .field{min-width:0;flex:1 1 140px}}
+/* custom tooltip of the capital bar segments (nidHero): inside .cdx-hero, positioned by JS */
+.cdx-hero{position:relative}
+.cdx-seg>div{transition:opacity .12s,filter .12s;outline-offset:2px}
+.cdx-seg.act>div:not(.on){opacity:.35}
+.cdx-segtip{position:absolute;z-index:30;max-width:calc(100% - 12px);background:#1f2433;color:#fff;font-size:12.5px;line-height:1.45;padding:8px 10px;border-radius:6px;box-shadow:0 6px 18px rgba(20,24,40,.28);pointer-events:none;white-space:nowrap}
+.cdx-segtip::after{content:"";position:absolute;top:100%;left:var(--ax,50%);margin-left:-5px;border:5px solid transparent;border-top-color:#1f2433}
+.cdx-segtip.below::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#1f2433}
+.cdx-segtip .tl{display:flex;align-items:center;gap:6px}
+.cdx-segtip .tl b{font-weight:700}
+.cdx-segtip .num{font-variant-numeric:tabular-nums}
+
+/* Capital Details summary as hero (capSummary, DEC-250): header row inside the card, 5 tiles of full numbers */
+.cdx-cap .sc-top{padding:16px 20px 0}
+.cdx-cap .cdx-hh{padding-top:12px}
+.cdx-cap .cdx-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cdx-cap .cdx-tile{padding:14px 16px}
+.cdx-cap .cdx-tile .v{font-size:clamp(14px,1.5vw,19px);overflow-wrap:anywhere}
+.cdx-cap .cdx-tile .v small{display:inline-block}
+.cdx-tile .v.tn-blue{color:var(--cdx-tn-blue)}.cdx-tile .v.tn-amber{color:var(--cdx-tn-amber)}
+.cdx-tile .v.tn-green{color:var(--cdx-tn-green)}.cdx-tile .v.tn-violet{color:var(--cdx-tn-violet)}.cdx-tile .v.tn-muted{color:var(--cdx-tn-muted)}
+@media(max-width:900px){.cdx-cap .cdx-tiles{grid-template-columns:1fr 1fr}.cdx-cap .cdx-tile:nth-child(odd){border-left:0}.cdx-cap .cdx-tile:nth-child(n+3){border-top:1px solid var(--line)}}
+@media(max-width:640px){.cdx-cap .cdx-tile .v{font-size:15px}}

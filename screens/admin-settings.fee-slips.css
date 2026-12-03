@@ -1,0 +1,15 @@
+/* Fee slips (DEC-206) */
+.fs-chips{display:flex;gap:8px;padding:0 16px 12px}
+.fs-chip{border:1px solid var(--line);background:var(--white);color:var(--ink);border-radius:16px;padding:4px 13px;font:inherit;font-size:12.5px;cursor:pointer}
+.fs-chip span{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--muted);margin-left:3px}
+.fs-chip.on{background:var(--m-lite);border-color:var(--m);color:var(--m);font-weight:600}
+.fs-chip.on span{color:var(--m)}
+.fs-row{cursor:pointer}
+.fs-row:hover td{background:var(--soft)}
+.fs-sub{font-size:11.5px;color:var(--muted);font-weight:400}
+.modal.fs-modal{max-width:560px}
+.fs-modal h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fs-slip{display:flex;align-items:center;gap:14px;border:1.5px dashed var(--line);border-radius:10px;background:var(--soft);padding:22px 16px;margin:14px 0}
+.fs-slip .fs-ico{width:42px;height:42px;border-radius:10px;background:var(--m-lite);color:var(--m);display:flex;align-items:center;justify-content:center}
+.fs-slip .fs-ico svg{width:22px;height:22px}
+.fs-err{color:var(--bad);font-size:11.5px;margin-top:4px}

@@ -1,0 +1,17 @@
+/* Declare capital form: rcms-web look (Black 18/11). Error colour #EB5757 (flow/error) on error messages and field error borders
+   (selectors overridden, --bad is left alone: it is also used for chips/banners/buttons); DEC-226 (19/11): every error that belongs to ONE field is 12px / 1.4 (.ferr-msg, .upslot .hint.err, doc rows, petition, .fs-err, .field > .hint.err); 14px only for the summary boxes #declTotalErr / #declErrList and the form-level f.err line (DEC-217), 14px under-field message (antd Form); eBRS per-type line as an antd info Alert;
+   full-width Add capital item / Add asset item buttons; 14px/600 Remove link. */
+.hint.err, .field .ferr-msg, .upslot .hint.err, .rf-page .rf-err, .fs-err { color: #EB5757; }
+.field.ferr input, .field.ferr select, .field.ferr textarea { border-color: #EB5757; }
+.field.ferr input:focus, .field.ferr select:focus, .field.ferr textarea:focus { border-color: #EB5757; box-shadow: 0 0 0 3px rgba(235, 87, 87, .15); }
+#declTotalErr, #declErrList, #declTotalErr .hint, #declErrList .hint, #declTotalErr div, #declErrList div { font-size: 14px; font-weight: 400; line-height: 1.5; }
+#declTotalErr, #declErrList { margin-bottom: 16px !important; }
+.rv-info[data-cbt="line"] { display: flex; align-items: center; gap: 8px; background: #E6F4FF; border: 1px solid #91CAFF; border-radius: 8px; padding: 8px 12px; font-size: 14px; line-height: 1.5; color: #141A33; }
+.rv-info[data-cbt="line"] svg { width: 16px; height: 16px; flex: 0 0 16px; color: #1677FF; }
+[data-addpay], [data-addnewasset="1"] { width: 100%; justify-content: center; font-size: 14px; height: 40px; }
+.lnkbtn.prm { font-size: 14px; font-weight: 600; }
+.field .ferr-msg { font-size: 12px; font-weight: 400; line-height: 1.4; }
+/* 19/11 DEC-226: field-level errors 12px (also those that sit after the section headers .fsh) */
+.fsh ~ .hint.err, .fsh ~ * .hint.err, .upslot .hint.err, .field > .hint.err, .field .ferr-msg, .fs-err { font-size: 12px; line-height: 1.4; }
+/* 19/11 DEC-217 kept at 14px: the two Declare summary boxes (ids above) and the form-level error line f.err (class decl-ferr, review-2026-11-06.js) */
+.hint.err.decl-ferr, #declTotalErr.hint.err, #declErrList.hint.err { font-size: 14px; line-height: 1.5; }

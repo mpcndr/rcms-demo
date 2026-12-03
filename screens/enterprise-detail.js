@@ -1,0 +1,147 @@
+/* screens/enterprise-detail.js - code of screen enterprise-detail (staff enterprise page vDetail: capital summary, shareholders, registration card, penalties, certificates, history).
+   Screen states: screens/enterprise-detail.states.js.
+   23/11 stage B4: vDetail, regDetailCard and entBrief are ONE definition each here (no wrap). regDetailCard / entBrief are also used by the Owner capital page,
+   the request View page, the Declare form and the review pages. DEC-290 (24/11): the Capital certificates card is gone; the read-only Capital tranches card (X.tr.listCard) sits above the history.
+   Hooks it reads (called at render time, so the load order does not matter): window.__rcmsRv.statusBanner / waitTxt / pendSum / tr (shared/capital-common.js, shared/tranches.js),
+   window.__rcmsRv.shHolding (screens/request-view.js), window.__rcmsPw.penCard (shared/task-review.js).
+   @patches: regDetailCard, entBrief, mountRegMap, vDetail
+*/
+(function () {
+  var X = window.__rcmsRv = window.__rcmsRv || {};
+  var TODAY = '04/08/2026';
+  function ent(id) { return S.ents.filter(function (e) { return e.id === id; })[0]; }
+  function num(v) { return '<span class="num">' + v + '</span>'; }
+  function sec(title, rows) {
+    return '<section class="rsec"><h4>' + title + '</h4><dl class="sl">' +
+      rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl></section>';
+  }
+
+  /* =================== registration card (regDetailCard) and enterprise brief (entBrief) =================== */
+  /* 25/11 DEC-293: Remark from eBRS sits where the map was, after Province / District / Village. Display only; '-' when eBRS sends none.
+     Mock values per enterprise (eBRS field name not known yet); ELN-2025-1007 and every enterprise not listed show '-'. */
+  var REG_REMARK = {
+    'ELN-2025-1001': { lo: 'ຍ້າຍທີ່ຕັ້ງສຳນັກງານໃຫຍ່ ມາຢູ່ບ້ານ ໂພນສີນວນ ແຕ່ 03/2026', en: 'Head office moved to Ban Phonsinuan from 03/2026' },
+    'ELN-2025-1002': { lo: 'ສາຂາໂຮງງານ ຢູ່ເມືອງ ໄຊທານີ', en: 'Factory branch in Xaythany district' },
+    'ELN-2024-1004': { lo: 'ທີ່ຢູ່ຕາມໃບອະນຸຍາດລົງທຶນ ເລກທີ 0412', en: 'Address as in investment licence No. 0412' },
+    'ELN-2025-1005': { lo: 'ເຊົ່າອາຄານ ສັນຍາ 5 ປີ', en: 'Leased building, 5-year contract' },
+    'ELN-2024-1008': { lo: 'ບໍ່ແຮ່ຢູ່ນອກເຂດບ້ານ ຕາມແຜນທີ່ຂອງກົມບໍ່ແຮ່', en: 'Quarry outside the village, per the Department of Mines map' }
+  };
+  function remarkOf(e) { var r = e.remark || REG_REMARK[e.id]; return r ? L(r) : '-'; }
+  function remarkLbl() { return lang === 'lo' ? 'ໝາຍເຫດ' : 'Remark'; }
+  // 01/12 (Black): Registered capital (current, after approved increases = e.cap) in the Registration column, right after Enterprise type; every screen with this card.
+  D.en.regCapLbl = 'Registered capital'; D.lo.regCapLbl = 'ທຶນຈົດທະບຽນ';
+  function capRow(e) { return [t('regCapLbl'), num(fmt(e.cap || 0) + ' LAK')]; }
+  // A20 (06/11): registration status (eBRS) has its own values; upstream hard-coded the "Operating" pill.
+  var RV_REG = { 'ACTIVE': ['p-ok', 'regActive'], 'SUSPENDED': ['p-warn', 'regSuspended'], 'UNDER-LIQUIDATION': ['p-warn', 'regLiquidation'],
+    'DEACTIVATED': ['p-bad', 'regDeactivated'], 'MERGED': ['p-idle', 'regMerged'] };   // eBRS RegistrationObjectStatusId = REGISTER-RECORD-STATUS-<key>
+  function regPill(e) {
+    var k = RV_REG[e && e.regSt] ? e.regSt : 'ACTIVE', x = RV_REG[k];
+    return '<span class="pill ' + x[0] + '" title="' + esc('REGISTER-RECORD-STATUS-' + k) + '">' + t(x[1]) + '</span>';
+  }
+  var REG_NOTE = '<div class="dn-note"><span class="dn-tag">รีวิว 06/11</span><span class="dn-txt">ค่าจำลอง - สถานะการจดทะเบียนจาก eBRS (RegistrationObjectStatusId ใน seed: ACTIVE, SUSPENDED, UNDER-LIQUIDATION, DEACTIVATED, MERGED) · แยกอิสระจากสถานะทุน (Capital status) · ยังต้องยืนยันรายการ code ทั้งหมดกับ eBRS (ผู้ใช้เอ่ยถึง Dissolved / Divided ด้วย แต่ไม่พบในข้อมูล) · Mock values - eBRS registration status, independent of the capital status; full code list still to confirm.</span></div>';
+  // 01/12 (Black): Identity | Registration | Location in three columns (rgrid auto-fit drops to two, then one, on narrow screens).
+  // replaces upstream regDetailCard + wraps from: review-2026-11-06 (eBRS pill), review-2026-11-08-z-capital-flow (Paid text of the finance row),
+  // review-2026-11-09-zz-no-fin-row, no-tax-section-2026-11-19. 19/11 (Black): no "Tax & finance" section (no data source; the finance row went with it on 09/11).
+  // 01/12 (Black, public page review): opt.remarkBottom moves Remark to a full-width row under the three columns (public detail page only).
+  regDetailCard = function (e, opt) {
+    var rb = !!(opt && opt.remarkBottom);
+    var pm = PROV_META[e.prov.lo] || PROV_META['ນະຄອນຫຼວງວຽງຈັນ'];
+    var district = e.district ? L(e.district) : L(pm.district), village = e.village ? L(e.village) : L(pm.village);
+    return '<div class="card" style="margin-bottom:14px"><div class="h"><h3>' + t('regCardTitle') + '</h3>' +
+      '<span style="margin-left:auto;font-size:11px;color:var(--muted)">' + t('mapSyncedAt') + ' 09:15</span></div>' +
+      '<div class="c"><div class="rgrid"><div class="rcol">' +
+      sec(t('secIdentity'), [[t('regNo'), num(e.id)], [t('nameLoLbl'), e.name], [t('nameEnLbl'), e.nameEn || '-'], [t('repLbl'), e.rep || '-']]) +
+      '</div><div class="rcol">' +
+      sec(t('secRegistration'), [[t('cRegD'), num(e.reg)], [t('regStatusLbl'), regPill(e) + REG_NOTE], [t('entType'), L(e.type)], capRow(e),
+        ['ISIC', num(e.isic)], [t('acctNo'), num(e.acct)]]) +
+      '</div><div class="rcol">' +
+      sec(t('secLocation'), [[t('cProv'), L(e.prov)], [t('districtLbl'), district], [t('villageLbl'), village]].concat(rb ? [] : [[remarkLbl(), remarkOf(e)]])) +
+      '</div></div>' + (rb ? '<div class="reg-rmk"><div class="reg-rmk-k">' + remarkLbl() + '</div><div class="reg-rmk-v">' + remarkOf(e) + '</div></div>' : '') + '</div></div>';
+  };
+  // replaces upstream entBrief + wraps from: review-2026-11-06 (eBRS pill), no-tax-section-2026-11-19. 24/11 DEC-263: no map and no map link; Location is text only.
+  entBrief = function (e) {
+    var open = !!S.entOpen;
+    var pm = PROV_META[e.prov.lo] || PROV_META['ນະຄອນຫຼວງວຽງຈັນ'];
+    var body = open
+      ? '<div class="rgrid rgrid2" style="margin-top:-18px">' +
+        sec(t('secIdentity'), [[t('regNo'), num(e.id)], [t('nameLoLbl'), e.name], [t('nameEnLbl'), e.nameEn || '-'], [t('repLbl'), e.rep || '-']]) +
+        sec(t('secRegistration'), [[t('cRegD'), num(e.reg)], [t('regStatusLbl'), regPill(e)], [t('entType'), L(e.type)], capRow(e),
+          ['ISIC', num(e.isic)], [t('acctNo'), num(e.acct)]]) +
+        sec(t('secLocation'), [[t('cProv'), L(e.prov)], [t('districtLbl'), e.district ? L(e.district) : L(pm.district)], [t('villageLbl'), e.village ? L(e.village) : L(pm.village)], [remarkLbl(), remarkOf(e)]]) + '</div>'
+      : '<div class="pv"><div><span class="k">' + t('regNo') + '</span><span class="v">' + e.id + '</span></div>' +
+        '<div><span class="k">' + t('entNameLbl') + '</span><span class="v">' + (lang === 'lo' ? e.name : (e.nameEn || e.name)) + '</span></div>' +
+        '<div><span class="k">' + t('acctNo') + '</span><span class="v">' + e.acct + '</span></div>' +
+        '<div><span class="k">' + t('regStatusLbl') + '</span>' + regPill(e) + '</div></div>';
+    return '<div class="card"><div class="h"><h3>' + t('regCardTitle') + '</h3>' +
+      '<span style="margin-left:auto;font-size:11px;color:var(--muted)">' + t('mapSyncedAt') + ' 09:15</span>' + tglBtn('data-tglent="1"', open) + '</div>' +
+      '<div class="c">' + body + '</div></div>';
+  };
+  /* 24/11 DEC-263 (no map anywhere, replaces DEC-214): the registration card has no map, so the upstream map mount does nothing.
+     Kept as a no-op because upstream render() still calls mountRegMap after each render. */
+  mountRegMap = function () {
+    if (regMapInst) { try { regMapInst.remove(); } catch (x) { /* old Leaflet instance */ } regMapInst = null; }
+  };
+
+  /* =================== penalties card =================== */
+  function pens(e) { return S.invs.filter(function (x) { return x.ent === e.id && x.kind === 'penalty'; }).sort(function (a, b) { return (a.tr || '').localeCompare(b.tr || '') || (a.tier || 0) - (b.tier || 0); }); }
+  function tierLbl(iv) { return iv.tier ? t(iv.tier === 1 ? 'rvTier1' : 'rvTier2') : L(iv.title); }
+  function penHead(cls) { return '<div class="card' + cls + '" style="margin-bottom:16px"><div class="h"><h3>' + t('penTab') + '</h3></div><div class="c" style="padding:12px 0 0">'; }
+  // read-only (P9 penalty rules: one invoice per tier per tranche)
+  function roPenCard(e) {
+    var rows = pens(e).map(function (iv) {
+      return '<tr><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + tierLbl(iv) + '</td><td>' + (X.tr ? X.tr.label(e, iv.tr) : '-') + '</td>' +
+        '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + iv.due + '</td><td class="r" style="padding-right:16px">' + rvInvPill(iv) + '</td></tr>';
+    }).join('');
+    if (!rows) return '';
+    return penHead('') +
+      '<table><thead><tr><th style="padding-left:16px">' + t('cRef') + '</th><th>' + t('rvTierCol') + '</th><th>' + t('trCol') + '</th>' +
+      '<th class="r">' + t('cAmt') + ' (LAK)</th><th>' + t('cDue') + '</th><th class="r" style="padding-right:16px">' + t('cStatus') + '</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+  }
+  // Maker: "Upload proof of payment" is the only action (16/11 DEC-099)
+  function makerPenCard(e) {
+    var rows = pens(e).map(function (iv) {
+      var act = iv.status === 'PENDING' ? '<button class="btn ghost sm" data-pproof="' + iv.id + '">' + luSvg('upload') + t('ppBtn') + '</button>' : '';
+      return '<tr><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + tierLbl(iv) + '</td><td>' + esc(window.__rcmsPw.trLbl(e, iv)) + '</td>' +
+        '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + iv.due + '</td><td class="r">' + rvInvPill(iv) + X.ppRejHint(iv) + '</td><td class="r pw-act" style="padding-right:16px">' + act + '</td></tr>';
+    }).join('');
+    if (!rows) return '';
+    return penHead(' pw-card') +
+      '<div class="pw-note">' + luSvg('info') + '<span>' + t('ppWalkin') + '</span></div>' +
+      '<table><thead><tr><th style="padding-left:16px">' + t('cRef') + '</th><th>' + t('rvTierCol') + '</th><th>' + t('trCol') + '</th><th class="r">' + t('cAmt') + ' (LAK)</th><th>' + t('cDue') + '</th><th class="r">' + t('cStatus') + '</th><th class="r" style="padding-right:16px">' + t('pwAction') + '</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+  }
+  function penSection(e) {
+    if (S.role === 'maker') return makerPenCard(e);
+    // 17/11 DEC-157: Checker / Approver get the waive card of the review page; DEC-215 (19/11): only the Checker waives, the Approver's card is read-only
+    if ((S.role === 'checker' || S.role === 'approver') && !S.ro) return window.__rcmsPw.penCard(e, S.role === 'approver', true);
+    return roPenCard(e);
+  }
+
+  /* =================== the page =================== */
+  // Maker notes under the capital summary: one line per overdue unpaid tranche (shared/tranches.js overHead) + certificate note; past day 180 (DEC-071) the suspension line
+  function makerNotes(e) {
+    if (e.status !== 'OVERDUE') return [];
+    var d = X.tr ? X.tr.overDays(e) : Math.max(0, -daysLeft(e.due));
+    return [{ tone: 'bad', text: (X.tr ? X.tr.overHead(e) : '') + ' ' + t('rvCert') + (d > 180 ? '<br>' + t('rvOver120') : '') }]
+      .concat(X.penLocked(e) && e.cap - e.paid > 0 ? [{ tone: 'bad', text: t('mkPenBlock') }] : []);   // DEC-259: why the declare button is locked
+  }
+  Object.assign(D.en, { mkPenBlock: 'Unpaid penalty — every penalty invoice must be paid (upload the proof in Penalties) before a capital payment can be declared' });
+  Object.assign(D.lo, { mkPenBlock: 'ມີຄ່າປັບຄ້າງຊຳລະ — ຕ້ອງຊຳລະໃບແຈ້ງໜີ້ຄ່າປັບທຸກໃບ (ອັບໂຫຼດຫຼັກຖານໃນ ຄ່າປັບ) ກ່ອນແຈ້ງຊຳລະທຶນ' });
+  // replaces base vDetail (shared/capital-common.js 06/11) + wraps from: zzzzzzzzzz-penalty-waive (Maker proof button), zzzzzzzzzzzz-moic-1611 (certificates),
+  // zzzzzzzzzzzzzzzz-review-1711 (Checker / Approver waive card, external crumb), zzzzzzzzzzzzzzzzzzz-approve-sign-split (certificates card),
+  // dec215-216 (Approver penalties read-only), dec208-shareholders (holding card). No other file wraps it (23/11 stage B6: the Maker's rejected-proof hint = window.__rcmsRv.ppRejHint, screens/penalty-proofs.js).
+  vDetail = function () {
+    var e = ent(S.sel), pend = pendingOf(e.id);
+    var payBtn = (e.status !== 'COMPLETED' && S.role === 'maker') ? (e.rvRet ? ''
+      : X.penLocked(e) ? '<button class="btn" disabled title="' + esc(t('mkPenBlock')) + '">' + t('addPaymentBtn') + '</button>'   // 01/12 D4, DEC-259: an unpaid penalty blocks a declaration at the counter too (the Owner page already locked it)
+      : (pend && e.cap - e.paid - X.pendSum(e) <= 0)
+        ? '<button class="btn ghost" disabled>' + X.waitTxt(pend) + '</button>'
+        : '<button class="btn" data-pay="1">' + t('addPaymentBtn') + '</button>')
+      : '';
+    // 08/11: "Print data / certificate" only once capital is complete, for every role
+    var acts = (e.status === 'COMPLETED' ? '<button class="btn ghost" data-soon="' + t('printData') + '">' + luSvg('printer') + t('printData') + '</button>' : '') + payBtn;
+    var inner = X.statusBanner(e) + capSummary(e, acts, S.role === 'maker' ? makerNotes(e) : []) +
+      regDetailCard(e).replace('<div class="card" style="margin-bottom:14px">', '<div class="card" style="margin-bottom:16px">') + penSection(e) + X.shHolding(e) + (X.tr ? X.tr.listCard(e) : '') + historySection(e);   // DEC-290: shareholders card directly above the read-only Capital tranches card (was the certificates card)
+    // 17/11: the external (read-only) portal goes back to the portal
+    return shell(e.name, [t('ent'), S.role === 'external' ? 'portal' : 'ent'], inner, '', e.nameEn ? e.nameEn + ' · <span class="num">' + e.id + '</span>' : '<span class="num">' + e.id + '</span>');
+  };
+})();

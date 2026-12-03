@@ -1,0 +1,83 @@
+/* 01/12 public landing page (views 'public' / 'publicDetail'): hero start page + results page, no app shell; cards / pills / tables / pager are the mockup's own, donuts and chips are the sd-* classes */
+.pp-page{height:100vh;overflow-y:auto;background:var(--paper);display:flex;flex-direction:column}
+.pp-top{background:var(--white);border-bottom:1px solid var(--line);padding:12px 28px;min-height:66px;display:flex;align-items:center;gap:14px;flex:0 0 auto}
+.pp-top .brand b{color:var(--m-dark)}
+.pp-top .brand small{color:var(--muted);white-space:normal;max-width:360px}
+.pp-rt{margin-left:auto;display:flex;align-items:center;gap:10px}
+.pp-rt .btn{display:inline-flex;align-items:center;gap:6px}
+.pp-body{padding:24px 28px 32px;flex:1}
+.pp-wrap{max-width:1440px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.pp-wrap .sd-strip{margin-bottom:0}
+.pp-wrap .sd-panel .sd-strip{margin-bottom:16px}
+.pp-narrow{max-width:1200px;width:100%}
+.pp-card{box-shadow:none}
+.pp-card .pager{border-top:1px solid var(--line)}
+.pp-tbl td.r,.pp-tbl th.r{text-align:right}
+.pp-dh{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.pp-dn{font-size:19px;font-weight:700;letter-spacing:-.015em;color:var(--ink)}
+.pp-ds{font-size:12.5px;color:var(--muted);margin-top:4px}
+.pp-foot{padding:14px 28px;text-align:center;font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);background:var(--white);flex:0 0 auto}
+@media(max-width:700px){.pp-top{padding:10px 16px}.pp-top .brand small{display:none}.pp-body{padding:16px}}
+
+/* hero (start page, DBD-DataWarehouse style): gradient from the brand variables, no image */
+.pp-hero{min-height:100vh;height:100vh;overflow-y:auto;display:flex;flex-direction:column;color:#fff;
+  background:radial-gradient(900px 480px at 50% 28%,rgba(230,185,44,.10),transparent 70%),linear-gradient(165deg,var(--m-dark) 0%,var(--m) 58%,var(--m-600) 100%)}
+.pp-hero .pp-top{background:transparent;border:0;justify-content:flex-end}
+.pp-hero .lang{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.28)}
+.pp-hero .lang span{color:#D5D9F7}.pp-hero .lang span:hover{color:#fff}
+.pp-hero .lang span.on{background:#fff;color:var(--m)}
+.pp-gh{background:transparent;border-color:rgba(255,255,255,.55);color:#fff}
+.pp-gh:hover{background:rgba(255,255,255,.14);border-color:#fff}
+.pp-hc{flex:1;width:100%;max-width:980px;margin:0 auto;padding:8px 24px 40px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.pp-hlogo{width:96px;height:96px;object-fit:contain;background:#fff;border-radius:50%;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.25),0 0 0 6px rgba(255,255,255,.12);margin-bottom:18px}
+.pp-hb1{font-size:34px;font-weight:700;letter-spacing:.06em;line-height:1.1}
+.pp-hb2{font-size:14px;color:#D5D9F7;margin-top:6px}
+.pp-hb3{font-size:15px;color:#fff;margin:18px 0 22px;opacity:.92}
+.pp-sbw{width:100%}
+.pp-sb{position:relative;display:flex;align-items:center}
+.pp-sb input{width:100%;height:52px;border-radius:999px;border:1px solid transparent;background:#fff;color:var(--ink);font:inherit;font-size:14.5px;padding:0 64px 0 22px;box-shadow:0 8px 28px rgba(0,0,0,.22)}
+.pp-sb input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(230,185,44,.28)}
+.pp-sbtn{position:absolute;right:6px;top:6px;width:40px;height:40px;border-radius:50%;border:0;background:var(--m);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pp-sbtn svg{width:19px;height:19px}
+.pp-sbtn:hover{background:var(--m-dark)}
+.pp-sbtn.off{background:#C9CDDF;cursor:pointer}
+.pp-hint{min-height:20px;margin-top:8px;font-size:12.5px;font-weight:600;color:var(--bad);text-align:left;padding-left:22px}
+.pp-hero .pp-hint{color:#FFB3B9}
+.pp-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;width:100%;margin-top:22px}
+.pp-tile{flex:0 1 calc((100% - 36px)/4);min-width:150px;background:#fff;color:var(--ink);border-radius:14px;padding:16px 12px 14px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 6px 20px rgba(0,0,0,.16)}
+.pp-ti{width:38px;height:38px;border-radius:50%;background:var(--m-lite);display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.pp-ti svg{width:20px;height:20px}
+.pp-tile b{font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+.pp-tl{font-size:12px;color:var(--muted);line-height:1.35}
+.pp-hf{margin-top:26px;font-size:12px;color:#BCC2EC}
+/* results header: brand left, compact search box in the middle */
+.pp-hb{flex:1;max-width:560px;margin:0 auto}
+.pp-hb .pp-sb input{height:40px;font-size:13px;box-shadow:none;border:1px solid var(--line);background:var(--soft);padding-right:52px}
+.pp-hb .pp-sb input:focus{background:#fff;border-color:var(--m-600);box-shadow:0 0 0 3px rgba(58,72,160,.15)}
+.pp-hb .pp-sbtn{width:30px;height:30px;top:5px;right:5px}
+.pp-hb .pp-sbtn svg{width:15px;height:15px}
+.pp-hb .pp-hint{margin:2px 0 0;min-height:0;position:absolute;padding-left:14px;font-size:11.5px}
+.pp-top .brand{flex:0 0 auto}
+@media(max-width:900px){.pp-top{flex-wrap:wrap}.pp-hb{order:3;flex:1 0 100%;max-width:none}}
+
+.pp-sec{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}
+.pp-sech{font-size:18px;font-weight:700;color:var(--ink)}
+.pp-secs{font-size:12px;color:var(--muted)}
+.reg-rmk{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.reg-rmk-k{font-size:12px;color:var(--muted)}
+.reg-rmk-v{font-size:13px;color:var(--ink);font-weight:500;overflow-wrap:anywhere}
+.pp-nav{display:flex;align-items:center;gap:4px;margin-right:6px}
+.pp-nav a{padding:7px 12px;border-radius:8px;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer;text-decoration:none;white-space:nowrap}
+.pp-nav a:hover{color:var(--m);background:var(--m-lite)}
+.pp-nav a.on{color:var(--m);background:var(--m-lite)}
+.pp-hero .pp-nav a{color:#D5D9F7}
+.pp-hero .pp-nav a:hover,.pp-hero .pp-nav a.on{color:#fff;background:rgba(255,255,255,.14)}
+.pp-allst{display:inline-block;margin-top:16px;color:#fff;font-weight:600;font-size:14px;cursor:pointer;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.5);padding-bottom:2px}
+.pp-allst:hover{border-bottom-color:#fff}
+.pp-stsub{color:var(--muted);font-size:13px;margin:-4px 0 14px}
+@media(max-width:700px){.pp-nav a{padding:6px 8px;font-size:12.5px}}
+/* Notes (disclaimer) box under the card on the public detail page */
+.pp-note{margin-top:0;padding:16px 20px}
+.pp-note-h{font-weight:700;font-size:14px;color:var(--ink);margin-bottom:8px}
+.pp-note ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:12.5px;line-height:1.6;color:var(--muted)}
+.pp-note li b{color:var(--ink);font-weight:600}

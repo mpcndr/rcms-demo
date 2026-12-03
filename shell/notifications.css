@@ -1,0 +1,13 @@
+/* Shared patch css (both designs) for patches/zzzz-notif-2026-11-10.js: bell dropdown footer + "all notifications" modal. */
+.panel .pf{padding:10px 12px;border-top:1px solid var(--line)}
+.panel .pf .btn{width:100%;justify-content:center}
+.modal.nmodal{max-width:560px}
+.nmlist{max-height:55vh;overflow-y:auto;margin:10px -8px 18px;border:1px solid var(--line);border-radius:10px}
+.nmlist .nmrow{align-items:flex-start;cursor:pointer}
+.nmlist .nmrow .nmb{flex:1;min-width:0}
+.nmlist .nmrow.read .nt{font-weight:500;color:var(--muted)}
+.nmlist .nmrow.unread .nt{font-weight:700}
+.nmlist .nmrow .nmdel{flex:0 0 auto;width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.nmlist .nmrow .nmdel:hover{background:var(--badbg);color:var(--bad)}
+.nmlist .nmrow .nmdel svg{width:16px;height:16px}
+.nmlist .empty{border:0}

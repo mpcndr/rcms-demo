@@ -1,0 +1,18 @@
+/* 11/11 Checker gate: antd-style alerts above the Case detail card, "Below required" tag, disabled Verify & forward button */
+.ck-alert{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border:1px solid;border-radius:8px;font-size:13px;line-height:1.5}
+.ck-alert .ck-ic{flex:none;display:inline-flex;margin-top:2px}
+.ck-alert .ck-ic svg{width:16px;height:16px}
+.ck-alert .ck-t{font-weight:600;margin-bottom:2px}
+.ck-alert.ck-warn{background:#fffbe6;border-color:#ffe58f;color:#4a3b00}
+.ck-alert.ck-warn .ck-ic{color:#faad14}
+.ck-alert.ck-info{background:#e6f4ff;border-color:#91caff;color:#0b3a66}
+.ck-alert.ck-info .ck-ic{color:#1677ff}
+.ck-tag{display:inline-block;font-size:10.5px;font-weight:600;line-height:1.6;padding:0 8px;border-radius:999px;border:1px solid #ffbb96;background:#fff2e8;color:#d4380d;vertical-align:middle;white-space:nowrap}
+.rv-case-lbl .ck-tag{margin-left:8px}
+[data-fwd][disabled]{opacity:.45;cursor:not-allowed;filter:grayscale(.3)}
+
+/* 01/12 DEC-323: info variant of the review banner (the person already acted on another step of this request) */
+.rv-banner.info{border-color:var(--m-line);background:var(--m-lite);color:var(--ink2)}
+.rv-banner.info .ni{background:var(--white);color:var(--m)}
+.rv-banner.info .nt>b,.rv-banner.info .rv-bh1{color:var(--m)}
+.rv-banner.info .rv-bsub{color:var(--ink2)}

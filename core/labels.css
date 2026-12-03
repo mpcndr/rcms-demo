@@ -1,0 +1,5 @@
+/* 08/11 status pills: PENDING = slate + clock icon (full opacity, same weight as the others). #5F6782 on #EEF0F5 (--idle on --idlebg) is about 4.9:1. */
+.p-pend{background:var(--idlebg);color:var(--idle)}
+.pill.p-pend:before{width:11px;height:11px;border-radius:0;flex:0 0 11px;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 6.5V12l3.5 2'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M12 6.5V12l3.5 2'/%3E%3C/svg%3E") center/contain no-repeat}

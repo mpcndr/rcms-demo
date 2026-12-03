@@ -1,0 +1,58 @@
+/* Screen-index overlay (rcms-role-screens). Every selector is prefixed scr- so it cannot collide with the app. */
+.scr-dock{position:fixed;left:12px;bottom:12px;z-index:9000;display:flex;align-items:center;gap:8px}
+.scr-fab{display:inline-flex;align-items:center;gap:6px;
+  padding:7px 12px;border-radius:999px;border:1px solid var(--line,#E4E6EF);background:var(--white,#fff);color:var(--ink2,#3B4260);
+  font:500 12px/1 'IBM Plex Sans','Noto Sans Thai',system-ui,sans-serif;cursor:pointer;
+  box-shadow:0 1px 2px rgba(20,26,51,.12),0 6px 18px rgba(20,26,51,.14);opacity:.88}
+.scr-fab:hover{opacity:1;border-color:var(--m-light,#8590D3)}
+.scr-fab b{font-weight:600;color:var(--m,#283579)}
+.scr-panel{position:fixed;top:0;right:0;bottom:0;width:340px;max-width:92vw;z-index:9001;display:none;flex-direction:column;
+  background:var(--white,#fff);color:var(--ink,#141A33);border-left:1px solid var(--line,#E4E6EF);
+  box-shadow:-12px 0 40px rgba(20,26,51,.18);font:13px/1.45 'IBM Plex Sans','Noto Sans Thai',system-ui,sans-serif}
+.scr-panel.scr-open{display:flex}
+.scr-head{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line,#E4E6EF);background:var(--soft,#F4F5FA)}
+.scr-head h2{font-size:14px;font-weight:600;flex:1;margin:0}
+.scr-head h2 small{font-weight:400;color:var(--muted,#6B7290);margin-left:4px}
+.scr-seg{display:inline-flex;border:1px solid var(--line,#E4E6EF);border-radius:6px;overflow:hidden;background:var(--white,#fff)}
+.scr-seg button{border:0;background:none;padding:4px 9px;font:600 11px/1 inherit;font-family:inherit;color:var(--muted,#6B7290);cursor:pointer}
+.scr-seg button.scr-on{background:var(--m,#283579);color:#fff}
+.scr-hide{border:1px solid var(--line,#E4E6EF);background:var(--white,#fff);border-radius:6px;padding:4px 9px;font:500 12px/1 inherit;font-family:inherit;color:var(--ink2,#3B4260);cursor:pointer}
+.scr-hide:hover{border-color:var(--m-light,#8590D3)}
+.scr-search{padding:10px 14px;border-bottom:1px solid var(--line,#E4E6EF)}
+.scr-search input{width:100%;padding:7px 10px;border:1px solid var(--line,#E4E6EF);border-radius:7px;font:13px/1.3 inherit;font-family:inherit;color:var(--ink,#141A33);background:var(--white,#fff);outline:none}
+.scr-search input:focus{border-color:var(--m,#283579)}
+.scr-list{flex:1;overflow:auto;padding:6px 8px 14px}
+.scr-grp{margin-top:8px}
+.scr-gh{display:flex;align-items:center;gap:6px;padding:6px 6px;font-size:11.5px;font-weight:600;color:var(--m,#283579);cursor:pointer;
+  text-transform:none;user-select:none;border-radius:6px}
+.scr-gh:hover{background:var(--m-lite,#EEF0FA)}
+.scr-gh i{font-style:normal;width:10px;color:var(--muted,#6B7290);font-size:10px}
+.scr-gh span{margin-left:auto;font-weight:400;color:var(--muted,#6B7290)}
+.scr-item{display:block;width:100%;text-align:left;border:0;background:none;padding:6px 8px 6px 22px;border-radius:6px;cursor:pointer;
+  font:13px/1.35 inherit;font-family:inherit;color:var(--ink,#141A33)}
+.scr-item:hover{background:var(--soft,#F4F5FA)}
+.scr-item.scr-cur{background:var(--m-lite,#EEF0FA);box-shadow:inset 3px 0 0 var(--m,#283579);font-weight:600}
+.scr-item code{display:block;font:11px/1.3 'IBM Plex Mono',ui-monospace,monospace;color:var(--muted,#6B7290);font-weight:400}
+.scr-empty{padding:24px 10px;text-align:center;color:var(--muted,#6B7290)}
+.scr-foot{padding:8px 14px;border-top:1px solid var(--line,#E4E6EF);font-size:11px;color:var(--muted,#6B7290);background:var(--soft,#F4F5FA)}
+.scr-foot kbd{font:11px 'IBM Plex Mono',monospace;border:1px solid var(--line,#E4E6EF);border-radius:4px;padding:0 4px;background:#fff}
+.scr-notes{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--ink2,#3B4260);cursor:pointer}
+.scr-notes input{width:auto;margin:0}
+/* Design-note callouts: mockup annotations, NOT product UI. One shared class so the panel toggle can hide them. */
+.dn-note{position:relative;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border:1.5px dashed var(--accent,#E6B92C);
+  border-radius:10px;background:var(--accent-lite,#FCF4DC);color:var(--accent-ink,#5C4300);font:12.5px/1.55 'IBM Plex Sans','Noto Sans Thai',system-ui,sans-serif;text-align:left}
+.dn-note .dn-tag{flex:0 0 auto;border-radius:6px;background:var(--accent,#E6B92C);color:#3b2d00;font-weight:700;font-size:10.5px;padding:2px 8px;white-space:nowrap}
+.dn-note .dn-txt{flex:1;min-width:200px}
+.dn-note a.dn-btn{flex:0 0 auto;border:1px solid var(--accent,#E6B92C);background:#fff;color:var(--accent-ink,#5C4300);border-radius:7px;padding:5px 10px;font-weight:600;font-size:12px;text-decoration:none;white-space:nowrap}
+.dn-note a.dn-btn:hover{background:var(--accent-lite,#FCF4DC)}
+.dn-off .dn-note{display:none!important}
+/* 08/11 round 3: the toggle also hides the DB / formula tags and the status-chain line. 19/11: the case-chip strip is gone (island picker only) */
+.dn-off .rv-dbtag,.dn-off .rv-dbprog,.dn-off .rv-chain{display:none!important}
+/* auto-fill button (mockup control, sits in the same dock as the screen-index button) */
+.scr-fill{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--line,#E4E6EF);background:var(--white,#fff);color:var(--ink2,#3B4260);
+  font:500 12px/1 'IBM Plex Sans','Noto Sans Thai',system-ui,sans-serif;cursor:pointer;box-shadow:0 1px 2px rgba(20,26,51,.12),0 6px 18px rgba(20,26,51,.14);opacity:.88}
+.scr-fill:hover:not(:disabled){opacity:1;border-color:var(--m-light,#8590D3)}
+.scr-fill:disabled{cursor:not-allowed;opacity:.5;box-shadow:none}
+.scr-fill kbd{font:10.5px 'IBM Plex Mono',monospace;border:1px solid var(--line,#E4E6EF);border-radius:4px;padding:0 4px;background:var(--soft,#F4F5FA);color:var(--muted,#6B7290)}
+.scr-toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:9200;max-width:90vw;padding:8px 14px;border-radius:8px;background:var(--m-dark,#1B245C);color:#fff;
+  font:500 12.5px/1.4 'IBM Plex Sans','Noto Sans Thai',system-ui,sans-serif;box-shadow:0 8px 24px rgba(20,26,51,.3);pointer-events:none}

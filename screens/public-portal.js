@@ -1,0 +1,208 @@
+/* screens/public-portal.js - code of screen public-portal (view 'public' = hero start page + results page, view 'publicDetail' = read-only enterprise page: Enterprise Registration Details card + a Notes (disclaimer) box under it, DEC-334 item 5, view 'publicStats' = Statistics page holding the Nationwide overview (4 KPI chips + "Capital payment status" panel), moved off the results page 01/12 (DEC-334 item 4)): the PUBLIC landing page (team decision 01/12/2026, DEC-334 amended).
+   Open to anyone without login; "Log in" (top right) goes to the existing Login page. NOT a role and NOT the External Agency portal (vPortal stays as is). No app shell.
+   Nav menu "Search enterprises | Statistics" in every public header (hero too); the hero also has the link "View all statistics" -> 'publicStats'.
+   Start (S.pp.q empty): DBD-DataWarehouse-style hero - brand gradient (--m-dark / --m / --m-600), logo + RCMS + system name + tagline, ONE search box (min 3 characters, trimmed; a shorter value shows a hint and the icon looks off),
+   under it the 4 country KPI tiles (Enterprises, Complete, Overdue amber, Suspended red last; % paid removed after team review 01/12) (DEC-275), the "View all statistics" link, "Data as of" + ministry name. No donuts / table / footer on the hero.
+   Results (S.pp.q set): compact header with the search box again -> results panel only (title with the query + hit count, no status tabs, 13-column table, pager, empty state) -> footer. Nationwide overview now lives on the Statistics page ('publicStats').
+   Query rule: case-insensitive substring of the enterprise name (lo or en); when the query is digits only (spaces / dashes ignored, at least 3 digits) also a substring of the TIN.
+   Numbers: X.sdCountry() (screens/summary-dashboard.js, 'admin' = nationwide): enterprises = sum of the payment donut; Complete / Overdue = payment counts 5 / 3; Suspended = overdue-duration bucket 5.
+   Table rows = S.ents: name / nameEn, TIN = rvTinOf, type, prov, reg, due (while outstanding), cap, X.capBy split, paid, outstanding = cap - paid (derived), status pill. Row click -> 'publicDetail' (S.ppSel), Back returns to the results (query kept).
+   State: S.pp = { draft (typed), q (applied), hint, pg, size }. Wired in shell/render.js view() and the Login page (screens/signup.js: Home link + logo -> hero). Screen states: screens/public-portal.states.js.
+   @vars: S, D
+   @patches: bind
+*/
+(function () {
+  var X = window.__rcmsRv = window.__rcmsRv || {};
+  var TXT = {
+    ppLogin: ['Log in', 'ເຂົ້າສູ່ລະບົບ'], ppHome: ['Home', 'ໜ້າຫຼັກ'],
+    ppKEnt: ['Enterprises', 'ຈຳນວນວິສາຫະກິດ'], ppKComplete: ['Complete (fully paid)', 'ຊຳລະຄົບແລ້ວ'],
+    ppKSusp: ['Suspended', 'ຖືກລະງັບ'], ppKOver: ['Overdue', 'ເກີນກຳນົດ'],
+    ppP1: ['Capital payment status', 'ສະຖານະການຊຳລະທຶນ'], ppP1Sub: ['Nationwide: registered capital by type, and enterprises by payment status', 'ທົ່ວປະເທດ: ທຶນຈົດທະບຽນແຍກຕາມປະເພດ ແລະ ວິສາຫະກິດແຍກຕາມສະຖານະການຊຳລະ'],
+    ppInKind: ['In-kind', 'ຊັບສິນ'],
+    ppST: ['Search enterprises', 'ຄົ້ນຫາວິສາຫະກິດ'], ppSSub: ['Search by enterprise name or TIN', 'ຄົ້ນຫາດ້ວຍຊື່ວິສາຫະກິດ ຫຼື TIN'],
+    ppName: ['Enterprise name', 'ຊື່ວິສາຫະກິດ'], ppTin: ['TIN', 'TIN'], ppNamePh: ['e.g. Savan', 'ຕົວຢ່າງ: Savan'], ppTinPh: ['10-digit TIN', 'TIN 10 ຕົວເລກ'],
+    ppClear: ['Clear', 'ລ້າງ'], ppSearch: ['Search', 'ຄົ້ນຫາ'],
+    ppCEnt: ['Enterprise', 'ວິສາຫະກິດ'], ppCType: ['Type', 'ປະເພດ'], ppCProv: ['Province', 'ແຂວງ'], ppCReg: ['Registered on', 'ວັນທີຈົດທະບຽນ'], ppCDue: ['Payment due', 'ກຳນົດຊຳລະ'],
+    ppCCap: ['Registered capital (kip)', 'ທຶນຈົດທະບຽນ (ກີບ)'], ppCCash: ['Cash', 'ເງິນສົດ'], ppCKind: ['In-kind', 'ຊັບສິນ'], ppCLab: ['Labour', 'ແຮງງານ'],
+    ppCPaid: ['Paid', 'ຊຳລະແລ້ວ'], ppCOut: ['Outstanding', 'ຍັງຄ້າງ'], ppCStatus: ['Status', 'ສະຖານະ'],
+    ppNone: ['No enterprise matches this search', 'ບໍ່ພົບວິສາຫະກິດທີ່ກົງກັບການຄົ້ນຫາ'], ppNoneS: ['Check the name or TIN and try again', 'ກວດຊື່ ຫຼື TIN ແລ້ວລອງໃໝ່'],
+    ppBack: ['Back', 'ກັບຄືນ'],
+    ppTag: ['Search registered capital payment status of enterprises in Lao PDR', 'ຄົ້ນຫາສະຖານະການຊຳລະທຶນຈົດທະບຽນຂອງວິສາຫະກິດໃນ ສປປ ລາວ'],
+    ppPh: ['Search by enterprise name or TIN (at least 3 characters)', 'ຄົ້ນຫາດ້ວຍຊື່ວິສາຫະກິດ ຫຼື TIN (ຢ່າງໜ້ອຍ 3 ຕົວອັກສອນ)'], ppMin3: ['Enter at least 3 characters', 'ກະລຸນາປ້ອນຢ່າງໜ້ອຍ 3 ຕົວອັກສອນ'],
+    ppResFor: ['Search results for', 'ຜົນການຄົ້ນຫາ'], ppResSub: ['Enterprises whose name or TIN matches the search', 'ວິສາຫະກິດທີ່ຊື່ ຫຼື TIN ກົງກັບການຄົ້ນຫາ'],
+    ppMin: ['Ministry of Industry and Commerce', 'ກະຊວງ ອຸດສາຫະກຳ ແລະ ການຄ້າ'], ppAsOf: ['Data as of', 'ຂໍ້ມູນ ນັບຮອດ'], ppOver: ['Nationwide overview', 'ພາບລວມທົ່ວປະເທດ'],
+    ppNavSearch: ['Search enterprises', 'ຄົ້ນຫາວິສາຫະກິດ'], ppNavStats: ['Statistics', 'ສະຖິຕິ'],
+    ppNoteH: ['Notes', 'ໝາຍເຫດ'],
+    ppN1: ['Juristic person data : This is only general information that is disclosed to serve the public; it cannot be used as a legal reference.', 'ຂໍ້ມູນນິຕິບຸກຄົນ : ຂໍ້ມູນນີ້ເປັນພຽງຂໍ້ມູນທົ່ວໄປທີ່ເປີດເຜີຍເທົ່ານັ້ນ ເພື່ອປະໂຫຍດໃນການໃຫ້ບໍລິການປະຊາຊົນ ບໍ່ສາມາດນຳໄປໃຊ້ອ້າງອີງໄດ້ຕາມກົດໝາຍ.'],
+    ppN2: ['Financial statement data : This data comes from the financial statements submitted by the juristic person; the actual facts should be looked into when assessing its standing.', 'ຂໍ້ມູນງົບການເງິນ : ຂໍ້ມູນນີ້ເປັນຂໍ້ມູນທີ່ໄດ້ຈາກການນຳສົ່ງງົບການເງິນຂອງນິຕິບຸກຄົນ ຂໍ້ເທັດຈິງເປັນສິ່ງທີ່ຄວນຊອກຫາໄວ້ພິຈາລະນາຖານະ.'],
+    ppN3: ['"Years financial statements were submitted" shows only the latest financial years submitted, going back 5 years. For further checks, request the service through the RCMS system.', 'ຂໍ້ມູນ "ປີທີ່ສົ່ງງົບການເງິນ" ສະແດງສະເພາະປີງົບການເງິນຫຼ້າສຸດຍ້ອນຫຼັງ 5 ປີ ທີ່ໄດ້ມີການນຳສົ່ງ ຫາກຕ້ອງການກວດສອບຂໍ້ມູນເພີ່ມເຕີມສາມາດຂໍໃຊ້ບໍລິການຜ່ານລະບົບ RCMS.'],
+    ppN4: ['"Business type in the latest financial statement" is the business type of the enterprise as stated in the latest year\'s, latest-version financial statement submitted.', 'ຂໍ້ມູນ "ປະເພດທຸລະກິດທີ່ສົ່ງງົບການເງິນປີຫຼ້າສຸດ" ຄື ປະເພດທຸລະກິດຂອງກິດຈະການຕາມທີ່ລະບຸໃນແບບນຳສົ່ງງົບການເງິນ ປີຫຼ້າສຸດ ແລະ ສະບັບຫຼ້າສຸດທີ່ໄດ້ນຳສົ່ງ.'],
+    ppN5: ['"Business group" and "Business size" come from the latest year\'s, latest-version financial statement submitted, or from the registered capital when no financial statement has been submitted yet.', 'ຂໍ້ມູນ "ກຸ່ມທຸລະກິດ" ແລະ "ຂະໜາດທຸລະກິດ" ມາຈາກຂໍ້ມູນງົບການເງິນປີຫຼ້າສຸດ ແລະ ສະບັບຫຼ້າສຸດທີ່ໄດ້ນຳສົ່ງ ຫຼື ທຶນຈົດທະບຽນກໍລະນີຍັງບໍ່ນຳສົ່ງງົບການເງິນ.'],
+    ppAllStats: ['View all statistics', 'ເບິ່ງສະຖິຕິທັງໝົດ'], ppStatsSub: ['Registered capital and capital payment status of all enterprises in Lao PDR', 'ທຶນຈົດທະບຽນ ແລະ ສະຖານະການຊຳລະທຶນຂອງວິສາຫະກິດທັງໝົດໃນ ສປປ ລາວ']
+  };
+  Object.keys(TXT).forEach(function (k) { D.en[k] = TXT[k][0]; D.lo[k] = TXT[k][1]; });
+
+  var AS_OF = '04/08/2026';   // the demo's fixed "now" (data/seed.js TODAY)
+  var SIZES = [5, 10, 25];
+
+  function P() {
+    var p = S.pp = S.pp || {};
+    ['draft', 'q'].forEach(function (k) { if (p[k] == null) p[k] = ''; });
+    if (!p.pg) p.pg = 1; if (!p.size) p.size = 10;
+    return p;
+  }
+
+  /* one row per seed enterprise; outstanding is derived (registered - paid) */
+  function rows() {
+    return S.ents.map(function (e) {
+      var cb = X.capBy ? X.capBy(e) : { cash: Math.round(e.cap * 0.5), asset: Math.round(e.cap * 0.4), labour: e.cap - Math.round(e.cap * 0.5) - Math.round(e.cap * 0.4) };
+      var out = Math.max(0, (e.cap || 0) - (e.paid || 0));
+      return { e: e, id: e.id, tin: rvTinOf(e), name: lang === 'lo' ? e.name : (e.nameEn || e.name), other: lang === 'lo' ? (e.nameEn || '') : e.name,
+        cap: e.cap || 0, cash: cb.cash, kind: cb.asset, lab: cb.labour, paid: e.paid || 0, out: out, due: out > 0 ? (e.due || '') : '', st: e.status };
+    });
+  }
+  function searched() {
+    var q = P().q.trim().toLowerCase(), qd = q.replace(/[\s-]/g, ''), byTin = qd.length >= 3 && /^\d+$/.test(qd);
+    return rows().filter(function (r) {
+      return String(r.e.name || '').toLowerCase().indexOf(q) >= 0 || String(r.e.nameEn || '').toLowerCase().indexOf(q) >= 0 || (byTin && r.tin.indexOf(qd) >= 0);
+    });
+  }
+
+  /* ONE search box (hero + results header); the icon looks off while the trimmed value is under 3 characters */
+  function box(big) {
+    var p = P(), ok = p.draft.trim().length >= 3;
+    return '<div class="pp-sbw' + (big ? ' big' : '') + '"><div class="pp-sb"><input id="ppQ" autocomplete="off" aria-label="' + esc(t('ppPh')) + '" placeholder="' + esc(t('ppPh')) + '" value="' + esc(p.draft) + '">' +
+      '<button class="pp-sbtn' + (ok ? '' : ' off') + '" id="ppGo" data-ppgo="1" aria-label="' + t('ppSearch') + '">' + luSvg('search') + '</button></div>' +
+      '<div class="pp-hint" id="ppHint">' + (p.hint && !ok ? t('ppMin3') : '') + '</div></div>';
+  }
+  function langSw() { return '<div class="lang"><span' + (lang === 'lo' ? ' class="on"' : '') + ' data-lang="lo">ລາວ</span><span' + (lang === 'en' ? ' class="on"' : '') + ' data-lang="en">EN</span></div>'; }
+  function brand() { return '<div class="brand" data-ppreset="1" style="cursor:pointer"><img class="moic-logo" src="' + LOGO + '" alt="MOIC"><span><b>RCMS</b><small>' + t('sysName') + '</small></span></div>'; }
+  function nav(active) {
+    return '<nav class="pp-nav">' +
+      '<a data-ppnav="search"' + (active === 'search' ? ' class="on"' : '') + '>' + t('ppNavSearch') + '</a>' +
+      '<a data-ppnav="stats"' + (active === 'stats' ? ' class="on"' : '') + '>' + t('ppNavStats') + '</a>' +
+      '</nav>';
+  }
+  function header(withBox, active) {
+    return '<div class="pp-top">' + brand() + (withBox ? '<div class="pp-hb">' + box(false) + '</div>' : '') +
+      '<div class="pp-rt">' + nav(active) + langSw() + '<button class="btn" data-pplogin="1">' + luSvg('user') + ' ' + t('ppLogin') + '</button></div></div>';
+  }
+  function footer() { return '<div class="pp-foot">' + t('ppMin') + ' · ' + t('ppAsOf') + ' <span class="num">' + AS_OF + '</span></div>'; }
+
+  function kpis() {
+    var C = X.sdCountry(), chip = X.sdChip, U = t('sdUnitEnt');
+    return '<div class="sd-strip s4">' + chip(t('ppKEnt'), fmt(C.ent), U, { total: 1 }) +
+      chip(t('ppKComplete'), fmt(C.pay[4]), U, { dot: '#3BBB8F', col: '#3BBB8F' }) +
+      chip(t('ppKOver'), fmt(C.pay[2]), U, { dot: '#E0A100', col: '#B7860B' }) +
+      chip(t('ppKSusp'), fmt(C.od[4]), U, { dot: '#C8202E', col: '#C8202E' }) + '</div>';
+  }
+  function statusPanel() {
+    var C = X.sdCountry(), U = t('sdUnitM'), tot = C.cash + C.item + C.labor, pc = function (v) { return Math.round(v / tot * 100) + '%'; };
+    return X.sdPanel(t('ppP1'), t('ppP1Sub'),
+      '<div class="sd-strip s4">' + X.sdChip(t('sdTotalCap'), fmt(tot), U, { total: 1, sub: '100%' }) + X.sdChip(t('sdCash'), fmt(C.cash), U, { dot: '#4096F8', sub: pc(C.cash) }) +
+        X.sdChip(t('ppInKind'), fmt(C.item), U, { dot: '#2BAFA0', sub: pc(C.item) }) + X.sdChip(t('sdLabour'), fmt(C.labor), U, { dot: '#D9A441', sub: pc(C.labor) }) + '</div>' +
+      '<div class="sd-two">' + X.sdSub(t('sdPayTitle'), t('sdPayNote'), X.sdPie(X.sdItems('sdPay', C.pay, C.payC), t('sdUnitEnt'), t('sdCtrEnt'))) +
+        X.sdSub(t('sdOdTitle'), t('sdOdNote'), X.sdPie(X.sdItems('sdOd', C.od, C.odC), t('sdUnitEnt'), t('sdCtrNotPaid'))) + '</div>');
+  }
+
+  function pager(total, p) {
+    var pages = Math.max(1, Math.ceil(total / p.size)); p.pg = Math.min(Math.max(1, p.pg), pages);
+    var from = (p.pg - 1) * p.size, nums = [];
+    for (var i = 1; i <= pages; i++) { if (i === 1 || i === pages || Math.abs(i - p.pg) <= 1) nums.push(i); else if (nums[nums.length - 1] !== '…') nums.push('…'); }
+    return '<div class="pager"><div class="pg-info num">' + (total ? from + 1 : 0) + '–' + Math.min(from + p.size, total) + ' ' + t('pgOf') + ' ' + total + '</div>' +
+      '<label class="pg-size">' + t('pgRows') + ' <select data-ppsize="1">' + SIZES.map(function (n) { return '<option value="' + n + '"' + (n === p.size ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select></label>' +
+      '<div class="pg-nav"><button class="pg" data-pppg="' + (p.pg - 1) + '" aria-label="' + t('pgPrev') + '"' + (p.pg <= 1 ? ' disabled' : '') + '>‹</button>' +
+      nums.map(function (n) { return n === '…' ? '<span class="pg-gap">…</span>' : '<button class="pg num' + (n === p.pg ? ' on' : '') + '" data-pppg="' + n + '">' + n + '</button>'; }).join('') +
+      '<button class="pg" data-pppg="' + (p.pg + 1) + '" aria-label="' + t('pgNext') + '"' + (p.pg >= pages ? ' disabled' : '') + '>›</button></div></div>';
+  }
+  function resultsPanel() {
+    var p = P(), list = searched(), base = list;
+    var pg = pager(list.length, p), page = list.slice((p.pg - 1) * p.size, p.pg * p.size);
+    var th = function (k, r) { return '<th' + (r ? ' class="r"' : '') + '>' + t(k) + '</th>'; };
+    var body = page.map(function (r) {
+      return '<tr data-pprow="' + r.id + '"><td><div class="co">' + esc(r.name) + (r.other ? '<small>' + esc(r.other) + '</small>' : '') + '</div></td><td class="num">' + r.tin + '</td><td>' + esc(L(r.e.type)) + '</td><td>' + esc(L(r.e.prov)) + '</td>' +
+        '<td class="num">' + esc(r.e.reg || '') + '</td><td class="num">' + (r.due ? esc(r.due) : '—') + '</td><td class="r num">' + fmt(r.cap) + '</td><td class="r num">' + fmt(r.cash) + '</td><td class="r num">' + fmt(r.kind) + '</td>' +
+        '<td class="r num">' + fmt(r.lab) + '</td><td class="r num">' + fmt(r.paid) + '</td><td class="r num">' + fmt(r.out) + '</td><td>' + pill(r.st) + '</td></tr>';
+    }).join('');
+    var table = list.length ? '<div class="card pp-card"><div style="overflow-x:auto"><table class="tight pp-tbl"><thead><tr>' + th('ppCEnt') + th('ppTin') + th('ppCType') + th('ppCProv') + th('ppCReg') + th('ppCDue') + th('ppCCap', 1) + th('ppCCash', 1) +
+        th('ppCKind', 1) + th('ppCLab', 1) + th('ppCPaid', 1) + th('ppCOut', 1) + th('ppCStatus') + '</tr></thead><tbody>' + body + '</tbody></table></div>' + pg + '</div>'
+      : '<div class="card pp-card"><div class="empty doc"><b>' + t('ppNone') + '</b>' + t('ppNoneS') + '</div></div>';
+    return '<div class="sd-panel"><div class="sd-dh"><span class="sd-ph">' + t('ppResFor') + ' \u201c' + esc(p.q.trim()) + '\u201d</span><span class="sd-badge">' + base.length + '</span></div><div class="sd-ps">' + t('ppResSub') + '</div>' + table + '</div>';
+  }
+
+  function tiles() {
+    var C = X.sdCountry();
+    var T = [[t('ppKEnt'), fmt(C.ent), '#283579', null, 'building2'], [t('ppKComplete'), fmt(C.pay[4]), '#3BBB8F', '#3BBB8F', 'circleCheck'],
+      [t('ppKOver'), fmt(C.pay[2]), '#E0A100', '#B7860B', 'calendarClock'], [t('ppKSusp'), fmt(C.od[4]), '#C8202E', '#C8202E', 'ban']];
+    return '<div class="pp-tiles">' + T.map(function (x) {
+      return '<div class="pp-tile"><span class="pp-ti" style="color:' + x[2] + '">' + luSvg(x[4]) + '</span><b class="num"' + (x[3] ? ' style="color:' + x[3] + '"' : '') + '>' + x[1] + '</b><span class="pp-tl">' + x[0] + '</span></div>';
+    }).join('') + '</div>';
+  }
+
+  X.ppView = function () {
+    if (!P().q) {   // hero start page
+      return '<div class="pp-hero"><div class="pp-top">' + '<div class="pp-rt">' + nav('search') + langSw() + '<button class="btn pp-gh" data-pplogin="1">' + luSvg('user') + ' ' + t('ppLogin') + '</button></div></div>' +
+        '<div class="pp-hc"><img class="pp-hlogo" src="' + LOGO + '" alt="MOIC"><div class="pp-hb1">RCMS</div><div class="pp-hb2">' + t('sysName') + '</div><div class="pp-hb3">' + t('ppTag') + '</div>' +
+        box(true) + tiles() + '<a class="pp-allst" data-ppnav="stats">' + t('ppAllStats') + ' →</a>' + '<div class="pp-hf">' + t('ppAsOf') + ' <span class="num">' + AS_OF + '</span> · ' + t('ppMin') + '</div></div></div>';
+    }
+    return '<div class="pp-page">' + header(true, 'search') + '<div class="pp-body"><div class="pp-wrap">' + resultsPanel() + '</div></div>' + footer() + '</div>';
+  };
+  /* Statistics page ('publicStats'): the Nationwide overview that used to sit under the search results - 4 country KPI chips + "Capital payment status" panel (type strip + 2 donuts) */
+  X.ppStats = function () {
+    return '<div class="pp-page">' + header(false, 'stats') + '<div class="pp-body"><div class="pp-wrap">' +
+      '<div class="pp-sec"><span class="pp-sech">' + t('ppOver') + '</span><span class="pp-secs">' + t('ppAsOf') + ' <span class="num">' + AS_OF + '</span></span></div>' +
+      '<div class="pp-stsub">' + t('ppStatsSub') + '</div>' + kpis() + statusPanel() + '</div></div>' + footer() + '</div>';
+  };
+  /* Read-only enterprise page (DEC-334 item 5, 01/12): the staff / Owner Capital Details page cut down to the Enterprise Registration Details card only
+     (regDetailCard, screens/enterprise-detail.js; registered capital row inside it, Remark as a full-width row at the bottom). Shareholding removed after the team review 01/12.
+     No capital tiles, history, tabs, banners or actions.
+     Title = name in the current language; under it the other-language name and the TIN (no capital status pill: that belongs to the capital summary, which is not shown). */
+  /* Disclaimer box under the card (Black 01/12, text given in Lao; "label : text" items show the label bold). The two criteria links were removed (Black 02/12). */
+  function notes() {
+    var li = ['ppN1', 'ppN2', 'ppN3', 'ppN4', 'ppN5'].map(function (k) {
+      var v = t(k), i = v.indexOf(' : ');
+      return '<li>' + (i > 0 ? '<b>' + esc(v.slice(0, i)) + '</b> : ' + esc(v.slice(i + 3)) : esc(v)) + '</li>';
+    }).join('');
+    return '<div class="card pp-note"><div class="pp-note-h">' + t('ppNoteH') + '</div><ul>' + li + '</ul></div>';
+  }
+  X.ppDetail = function () {
+    var e = S.ents.filter(function (x) { return x.id === S.ppSel; })[0] || S.ents[0], other = lang === 'lo' ? e.nameEn : e.name;
+    return '<div class="pp-page">' + header(false, 'search') + '<div class="pp-body"><div class="pp-wrap pp-narrow"><div class="crumb" data-ppback="1">← ' + t('ppBack') + '</div>' +
+      '<div class="pp-dh"><div><div class="pp-dn">' + esc(lang === 'lo' ? e.name : (e.nameEn || e.name)) + '</div><div class="pp-ds">' + (other ? esc(other) + ' · ' : '') + t('ppTin') + ': <span class="num">' + rvTinOf(e) + '</span></div></div></div>' +
+      regDetailCard(e, { remarkBottom: true }).replace('<div class="card" style="margin-bottom:14px">', '<div class="card">') + notes() + '</div></div>' + footer() + '</div>';
+  };
+
+  var _bind = bind;
+  bind = function () {
+    _bind.apply(this, arguments);
+    var all = function (sel) { return document.querySelectorAll(sel); }, p = P();
+    all('[data-pphome]').forEach(function (b) { b.onclick = function () { reset0(); go('public'); }; });
+    if (S.view !== 'public' && S.view !== 'publicDetail' && S.view !== 'publicStats') return;
+    function reset0() { p.q = ''; p.draft = ''; p.hint = false; p.pg = 1; }
+    function again() { var el = document.querySelector('.pp-page'), top = el ? el.scrollTop : 0; render(); el = document.querySelector('.pp-page'); if (el) el.scrollTop = top; }
+    all('[data-pplogin]').forEach(function (b) { b.onclick = function () { go('login'); }; });
+    all('[data-ppreset]').forEach(function (b) { b.onclick = function () { reset0(); go('public'); }; });
+    all('[data-ppback]').forEach(function (b) { b.onclick = function () { go('public'); }; });
+    all('[data-ppnav]').forEach(function (b) { b.onclick = function () { if (b.dataset.ppnav === 'stats') { go('publicStats'); } else { reset0(); go('public'); } var el = document.querySelector('.pp-page, .pp-hero'); if (el) el.scrollTop = 0; }; });
+    if (S.view === 'publicDetail') return;
+    if (S.view === 'publicStats') { X.sdWirePies(); return; }
+    function submit() {
+      var v = p.draft.trim();
+      if (v.length < 3) { p.hint = true; document.getElementById('ppHint').textContent = t('ppMin3'); return; }
+      p.q = v; p.draft = v; p.hint = false; p.pg = 1; render(); var el = document.querySelector('.pp-page'); if (el) el.scrollTop = 0;
+    }
+    var q = document.getElementById('ppQ');
+    if (q) {
+      q.oninput = function () {
+        p.draft = q.value; var ok = q.value.trim().length >= 3;
+        document.getElementById('ppGo').classList.toggle('off', !ok);
+        if (ok) { p.hint = false; document.getElementById('ppHint').textContent = ''; }
+      };
+      q.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); submit(); } };
+    }
+    all('[data-ppgo]').forEach(function (b) { b.onclick = submit; });
+    all('[data-pppg]').forEach(function (b) { b.onclick = function () { p.pg = +b.dataset.pppg; again(); }; });
+    all('[data-ppsize]').forEach(function (s) { s.onchange = function () { p.size = +s.value; p.pg = 1; again(); }; });
+    all('[data-pprow]').forEach(function (r) { r.onclick = function () { S.ppSel = r.dataset.pprow; go('publicDetail'); }; });
+  };
+})();

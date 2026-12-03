@@ -1,0 +1,32 @@
+// Screen states of "enterprise-detail" for the screen index (picker). Loaded by build.mjs inside the screens.js closure: helpers and R() come from screens/_lib.js;
+// the picker order is screens/_order.json (not the order of this file). Each R(...) call keeps its original comments.
+  // 17/11 DEC-157: Waive moves to the enterprise detail page (Search Enterprises); patches/zzzzzzzzzzzzzzzz-review-1711 section C
+  R('checker-detail-waive', G.checker, 'ใหม่ 17/11 · Checker · หน้ารายละเอียดวิสาหกิจ (Search Enterprises) ELN-2025-1016 · การ์ด Penalties มีปุ่ม Waive ต่อใบค่าปรับที่ค้าง (DEC-157)', 'checker', 'detail', function (S) { S.sel = E1016; S.modal = null; });
+  R('checker-detail-waive-modal', G.checker, 'ใหม่ 17/11 · Checker · Modal Waive จากหน้ารายละเอียดวิสาหกิจ (DEC-157 · ปุ่มยืนยันปิดจนกว่าจะกรอกเหตุผล)', 'checker', 'detail', function (S) {
+    S.sel = E1016; S.modal = { type: 'pwaive', inv: pendOf(S, E1016)[0].id, reason: '' };
+  });
+  R('approver-detail-waive', G.approver, 'แก้ 19/11 · Approver · หน้ารายละเอียดวิสาหกิจ ELN-2025-1016 · การ์ด Penalties แบบอ่านอย่างเดียว: เห็นใบที่ Checker waive แล้ว (Waived by Checker · เหตุผล) ไม่มีปุ่ม Waive และไม่มีคอลัมน์ Action เพราะมีแต่ Checker ที่ waive ได้ (DEC-215 · เดิม DEC-157)', 'approver', 'detail', function (S) {
+    S.sel = E1016; S.modal = null;
+    var iv = pendOf(S, E1016)[0]; iv.status = 'WAIVED'; iv.waivedBy = 'checker'; iv.waiveReason = 'Flood damage to the factory, owner request approved'; iv.waivedAt = '04/08/2026';
+  });
+  R('maker-detail-partial', G.maker, 'Maker · รายละเอียดวิสาหกิจ · PARTIAL (ชำระบางส่วน)', 'maker', 'detail', function (S) { S.sel = E1001; });
+  R('maker-detail-pending', G.maker, 'Maker · รายละเอียดวิสาหกิจ · PENDING (มีรายการรอตรวจ · ปุ่มแจ้งชำระยังเปิด)', 'maker', 'detail', function (S) { S.sel = E1002; });
+  R('maker-detail-1003', G.maker, 'Maker · รายละเอียดวิสาหกิจ · ELN-2025-1003 (รออนุมัติ)', 'maker', 'detail', function (S) { S.sel = E1003; });
+  R('maker-detail-overdue', G.maker, 'Maker · รายละเอียดวิสาหกิจ · OVERDUE 150 วัน (ค่าปรับช่วง 2 ค้าง · ปุ่มแจ้งชำระเปิด)', 'maker', 'detail', function (S) { S.sel = E1004; });
+  R('maker-detail-overdue-nopay', G.maker, 'ใหม่ 06/11 · Maker · รายละเอียด · ไม่เคยจ่ายทุนเลย เลยกำหนด 76 วัน (ค่าปรับช่วง 1 ค้าง)', 'maker', 'detail', function (S) { S.sel = 'ELN-2025-1013'; });
+  R('maker-detail-overdue-t1', G.maker, 'ใหม่ 06/11 · Maker · รายละเอียด · OVERDUE 81 วัน (ค่าปรับช่วง 1 ค้าง · ปุ่มเปิด)', 'maker', 'detail', function (S) { S.sel = E1007; });
+  R('maker-detail-overdue-paid', G.maker, 'ใหม่ 06/11 · Maker · รายละเอียด · OVERDUE 132 วัน ค่าปรับ 2 ช่วงจ่ายครบ ทุนยังค้าง (ปุ่มเปิด)', 'maker', 'detail', function (S) { S.sel = 'ELN-2025-1012'; });
+  R('maker-detail-overdue-120', G.maker, 'ใหม่ 06/11 · Maker · รายละเอียด · OVERDUE 142 วัน ค่าปรับช่วง 2 ค้าง (ปุ่มเปิด)', 'maker', 'detail', function (S) { S.sel = E1008; });
+  R('tr3-maker-detail', G.maker, 'ใหม่ 10/11 · Maker · รายละเอียด · ส่วนทุน 3 ส่วน (การ์ดค่าปรับมีคอลัมน์ส่วนทุน + ประวัติระบุส่วนทุน · ไม่มีตารางส่วนทุน)', 'maker', 'detail', function (S) { S.sel = E1015; });
+  R('tr2-maker-detail', G.maker, 'ใหม่ 10/11 · Maker · รายละเอียด · ส่วนทุน 2 ส่วน ใบค่าปรับครบ 4 ใบ', 'maker', 'detail', function (S) { S.sel = E1016; });
+  R('maker-detail-suspended', G.maker, 'ใหม่ 06/11 · Maker · รายละเอียด · บริษัทถูกระงับการจดทะเบียนใน eBRS (Registration = Suspended) แต่ทุนยัง Overdue และยังแจ้งชำระได้', 'maker', 'detail', function (S) { S.sel = E1009; });
+  R('maker-detail-liquidation', G.maker, 'ใหม่ 06/11 · Maker · รายละเอียด · สถานะจดทะเบียน (eBRS) = Under liquidation (ไม่เกี่ยวกับสถานะทุน) (pill แดง + หมายเหตุ mock) (A20)', 'maker', 'detail', function (S) { S.sel = E1007; ent(S, E1007).regSt = 'UNDER-LIQUIDATION'; });
+  R('maker-detail-completed', G.maker, 'Maker · รายละเอียดวิสาหกิจ · COMPLETED (ครบแล้ว)', 'maker', 'detail', function (S) { S.sel = E1005; });
+  R('maker-detail-returned', G.maker, 'ใหม่ 06/11 · Maker · รายละเอียดวิสาหกิจ · ถูกตีกลับ (แบนเนอร์ + Internal note + ปุ่ม "View returned item" เลื่อนไปแถวในประวัติ · ไม่มีปุ่มแก้ไขที่การ์ด · คลิกแถว → หน้าแก้ไข)', 'maker', 'detail', function (S) { S.sel = E1006; });
+  R('maker-detail-rejected', G.maker, 'ใหม่ 06/11 · Maker · รายละเอียดวิสาหกิจ · คำขอถูกปฏิเสธ (แบนเนอร์ + Internal note · ปุ่มแจ้งชำระใหม่เปิด)', 'maker', 'detail', function (S) { S.sel = 'ELN-2025-1014'; });
+  R('mx-maker-detail-notes', G.maker, 'ใหม่ 16/11 · Maker · หน้าวิสาหกิจที่ถูกปฏิเสธ · แบนเนอร์ชั้นเจ้าหน้าที่แสดง External + Internal note พร้อมป้าย (Owner เห็นเฉพาะ External) (DEC-139)', 'maker', 'detail', function (S) {
+    S.sel = E1004; var e = ent(S, E1004);
+    rejectedReq(e, 'CAP-202608-000901', e.cap - e.paid, 'Bank slip is unreadable', 'Checker suspects an altered stamp', '03/08/2026');   // 01/12 D4: the rejected request also has its row + Reject event (before: the banner alone)
+  });
+  R('ap-ent-tranches', G.approver, 'แก้ 24/11 · Approver · หน้ารายละเอียดวิสาหกิจ ELN-2025-1017 (4 งวด: T1-T3 จ่ายครบ, T4 จ่าย 80 จาก 120) · การ์ดผู้ถือหุ้น อยู่เหนือการ์ด Capital tranches (อ่านอย่างเดียว) · DEC-290 ตัดการ์ด Capital certificates ใช้ Capital tranches', 'approver', 'detail', function (S) { S.sel = E1017; });
+  R('ck-ent-tranches', G.checker, 'แก้ 24/11 · Checker · หน้ารายละเอียดวิสาหกิจ ELN-2025-1018 · การ์ด Capital tranches อ่านอย่างเดียว: งวด 1 จ่ายครบ · งวด 2 (เพิ่มทุน) ยังไม่ครบ · DEC-290 ตัดการ์ด Capital certificates ใช้ Capital tranches', 'checker', 'detail', function (S) { S.sel = E1018; });

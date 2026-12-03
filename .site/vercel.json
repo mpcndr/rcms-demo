@@ -1,0 +1,18 @@
+{
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+        { "key": "Cache-Control", "value": "no-cache" }
+      ]
+    }
+  ],
+  "rewrites": [
+    { "source": "/design-1.html", "destination": "/index.html" },
+    { "source": "/design-2.html", "destination": "/index.html" },
+    { "source": "/rcms-role-screens.html", "destination": "/index.html" },
+    { "source": "/rcms-role-screens-multi-company.html", "destination": "/index.html" }
+  ],
+  "cleanUrls": false
+}

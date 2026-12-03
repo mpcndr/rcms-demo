@@ -1,0 +1,3 @@
+/* DEC-254 (24/11): Sign (and Cancel) buttons in the PDF viewer toolbar of the unsigned certificate preview */
+.mx-pdftb .mx-signgo{margin-left:12px}
+.mx-pdftb .mx-signgo + .mx-signgo{margin-left:8px}

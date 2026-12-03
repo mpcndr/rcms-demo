@@ -1,0 +1,47 @@
+/* 20/11 Declare capital screen in designer Nid's look (zzz...-nid-declare-2026-11-20.js). Everything is scoped to .nid-decl (the Declare vstack). */
+/* C1 uploads: .uplist / .upslot / .uphead / .uplbl / .upcnt / .upbtn / .upchip / .upfiles come from upstream (Nid); only the glue is here */
+.nid-decl .uplist { margin: 0; }
+.nid-decl .uplbl b { font-weight: 600; }
+.nid-decl .upbtn { font-family: inherit; }
+.nid-decl .upslot .hint { margin-top: 4px; }
+.nid-decl .nd-full { color: var(--muted); }
+.nid-decl .uprule { margin: 0 0 8px; }
+.nid-decl .nd-grp { margin-top: 4px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 11.5px; font-weight: 500; color: var(--ink2); margin-bottom: 4px; }
+.nid-decl .nd-grp b { font-weight: 500; }
+.nid-decl .field.rv-src + .nd-grp { margin-top: 12px; }
+/* C2 sections */
+.nid-decl .fsec .fsh { align-items: center; }
+.nid-decl .fsec .fsh .n { font-size: 14.5px; font-weight: 600; letter-spacing: -.01em; }
+.nid-decl .fsec .fsh .dlform { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; padding: 0; border: 0; background: none; box-shadow: none; height: auto; font-size: 13px; font-weight: 600; line-height: 1.4; color: var(--m-dark, #1B245C); cursor: pointer; }   /* 24/11: link next to the title (was pushed right) */
+.nid-decl .fsec .fsh .dlform svg { width: 15px; height: 15px; flex: 0 0 15px; }
+.nid-decl .fsec .fsh .dlform:hover { text-decoration: underline; }
+.nid-decl .fsec .fsub { font-size: 11.5px; color: var(--muted); line-height: 1.6; margin-bottom: 14px; }
+.nid-decl .fsec + .fsec { margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--line); }
+.nid-decl.vstack { gap: 16px; }
+.nid-decl .pfoot { display: flex; justify-content: flex-end; gap: 8px; padding-top: 16px; flex-wrap: wrap; }
+/* C3 fields (nid-design-system section 6) */
+.nid-decl .field label { display: block; font-size: 11.5px; font-weight: 500; color: var(--ink2); margin-bottom: 6px; }
+.nid-decl .field input:not([type="radio"]):not([type="checkbox"]), .nid-decl .field select, .nid-decl .field textarea { width: 100%; background: var(--white); border: 1px solid #DADDE8; border-radius: 8px; padding: 10px 12px; font-size: 13px; }
+.nid-decl .field select { height: 40px; padding-top: 0; padding-bottom: 0; }
+.nid-decl .field input:not([type="radio"]):not([type="checkbox"]):hover, .nid-decl .field select:hover, .nid-decl .field textarea:hover { border-color: #C6CADB; }
+.nid-decl .field input:not([type="radio"]):not([type="checkbox"]):focus, .nid-decl .field select:focus, .nid-decl .field textarea:focus { outline: none; border-color: var(--m-600); box-shadow: 0 0 0 3px rgba(58, 72, 160, .15); }
+.nid-decl .field input:disabled, .nid-decl .field select:disabled, .nid-decl .field textarea:disabled { background: var(--soft); }
+/* C4 errors: colour only (sizes stay as DEC-226 12px field level / DEC-217 14px summary + form-level line) */
+.nid-decl .hint.err, .nid-decl .field .ferr-msg, .nid-decl .upslot .hint.err, .nid-decl .fs-err, .nid-decl #declTotalErr, .nid-decl #declErrList { color: #C8202E; }
+.nid-decl .field.ferr input, .nid-decl .field.ferr select, .nid-decl .field.ferr textarea { border-color: #C8202E; }
+.nid-decl .field.ferr input:focus, .nid-decl .field.ferr select:focus, .nid-decl .field.ferr textarea:focus { border-color: #C8202E; box-shadow: 0 0 0 3px rgba(200, 32, 46, .15); }
+/* 24/11 Pay once / Split radio cards (Capital being paid) */
+.pc-plan{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 0 16px}
+.pc-opt{display:flex;align-items:flex-start;gap:12px;text-align:left;padding:14px 16px;border:1px solid var(--line,#DADDE8);border-radius:10px;background:#fff;font:inherit;color:var(--ink,#141A33);cursor:pointer}
+.pc-opt b{display:block;font-size:14px;margin-bottom:2px}
+.pc-opt .pc-sub{display:block;font-size:12.5px;line-height:1.55;color:var(--muted,#5B6178)}
+.pc-opt .pc-sub b{display:inline;font-size:inherit;margin:0;color:var(--ink,#141A33)}
+.pc-opt.on{border:2px solid var(--m-dark,#1B245C);background:var(--m-lite,#EEF0FA);padding:13px 15px}
+.pc-opt:disabled{cursor:not-allowed;background:#F4F5F9;color:var(--muted,#5B6178)}
+.pc-opt:disabled b,.pc-opt:disabled .pc-sub b{color:var(--muted,#5B6178)}
+.pc-rad{flex:0 0 18px;width:18px;height:18px;margin-top:1px;border:1.5px solid #B6BACB;border-radius:50%;background:#fff;box-sizing:border-box}
+.pc-opt.on .pc-rad{border:5px solid var(--m-dark,#1B245C)}
+@media (max-width:720px){.pc-plan{grid-template-columns:1fr}}
+.pc-opt.on:disabled{background:var(--m-lite,#EEF0FA);border-color:#8C93B8;color:var(--ink,#141A33)}
+.pc-opt.on:disabled b{color:var(--ink,#141A33)}
+.pc-opt.on:disabled .pc-rad{border-color:#8C93B8}

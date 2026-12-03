@@ -1,0 +1,4 @@
+/* 18/11 field-level errors in the Declare capital item blocks (zzzzzzzzzzzzzzzzzzzzz-field-errors-2026-11-18.js) */
+.field.ferr input, .field.ferr select, .field.ferr textarea { border-color: var(--bad); }
+.field.ferr input:focus, .field.ferr select:focus, .field.ferr textarea:focus { border-color: var(--bad); box-shadow: 0 0 0 3px rgba(200, 40, 50, .15); }
+.field .ferr-msg { margin-top: 4px; font-size: 12px; }

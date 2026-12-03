@@ -1,0 +1,39 @@
+/* DEC-204 e-receipt (18/11): button + A4-style document card */
+.er-btn{display:inline-flex;align-items:center;gap:6px}
+.er-acts{display:inline-flex;gap:8px;white-space:nowrap}
+.er-btn svg{width:14px;height:14px}
+.er-pv{grid-template-columns:1fr!important}
+.er-page{display:flex;flex-direction:column;align-items:center;gap:14px;padding:4px 0 24px}
+.er-doc{width:100%;max-width:794px;box-sizing:border-box;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 4px 18px rgba(0,0,0,.08);padding:36px 44px}
+.er-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:2px solid var(--m);padding-bottom:14px;margin-bottom:16px}
+.er-h1{font-size:17px;font-weight:700;color:var(--m-dark,var(--m));letter-spacing:.02em}
+.er-sub{font-size:12px;color:var(--muted);margin-top:3px}
+.er-no{text-align:right;font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:2px}
+.er-no b{font-size:15px;color:var(--ink)}
+.er-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;margin-bottom:14px}
+.er-meta .k{display:block;font-size:11px;color:var(--muted);margin-bottom:1px}
+.er-meta .v{font-size:13px}
+.er-sec{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:6px 0 8px}
+.er-tblwrap{overflow-x:auto;max-width:100%}
+.er-tbl{width:100%;border-collapse:collapse;margin:10px 0 18px;font-size:12.5px}
+.er-tbl th{text-align:left;font-size:11px;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);padding:7px 8px}
+.er-tbl td{padding:8px;border-bottom:1px solid var(--line)}
+.er-tbl .r{text-align:right}
+.er-tbl .er-sum td{font-weight:700;border-top:1px solid var(--ink)}
+.er-tbl .er-sum2 td{color:var(--muted)}
+.er-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.er-note{flex:1 1 260px;font-size:11.5px;color:var(--muted);line-height:1.5}
+.er-sig{display:flex;gap:24px;align-items:flex-end}
+.er-vq{text-align:center;font-size:10px;color:var(--muted);line-height:1.4}
+.er-vq svg{width:84px;height:84px;display:block;margin:0 auto 4px}
+.er-stamp{min-width:170px;border-top:1px solid var(--ink);padding-top:6px;font-size:11px;color:var(--muted);text-align:center}
+.er-stamp b{display:block;color:var(--ink);font-size:12px;margin-top:2px}
+.er-draft{margin-top:18px;text-align:center;font-size:11px;color:var(--muted);font-style:italic}
+.er-acts{display:flex;gap:8px}
+.er-acts .btn{display:inline-flex;align-items:center;gap:6px}
+.er-acts svg{width:14px;height:14px}
+@media (max-width:640px){.er-doc{padding:20px 16px}.er-meta{grid-template-columns:1fr}.er-sig{flex-wrap:wrap}}
+.er-dash{color:var(--muted)}
+.er-infobox{background:var(--m-lite);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0 12px;font-size:13px;line-height:1.5;text-align:left}
+.er-ok{width:48px;height:48px;border-radius:50%;background:var(--m-lite);color:var(--m);display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+.er-ok svg{width:24px;height:24px}

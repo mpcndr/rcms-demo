@@ -1,0 +1,2 @@
+/* DEC-180 (17/11): the Activity column shows the activity text only - no event sub-lines ("Verified by the Checker · name · date") under it; real rcms-web shows the label only */
+.rv-hev{display:none}

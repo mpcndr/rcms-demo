@@ -1,0 +1,19 @@
+/* 19/11 DEC-221/222: Owner registration-fee interstitial page (no app frame) */
+.rf-page{min-height:100vh;background:var(--soft);display:flex;flex-direction:column}
+.rf-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 20px;background:var(--m-dark)}
+.rf-top .btn.rf-out{display:inline-flex;align-items:center;gap:6px;background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+.rf-top .btn.rf-out svg{width:15px;height:15px}
+.rf-mid{flex:1;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.rf-card{width:100%;max-width:440px;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:28px 24px;text-align:center;box-shadow:0 4px 18px rgba(20,27,70,.06)}
+.rf-card .rf-ic{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;background:var(--m-lite);color:var(--m)}
+.rf-card .rf-ic svg{width:26px;height:26px}
+.rf-card h2{margin:0 0 6px;font-size:18px}
+.rf-card p{margin:0 0 16px;color:var(--ink2);font-size:13px;line-height:1.55}
+.rf-amt{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:10px 14px;margin-bottom:18px;font-size:13px}
+.rf-amt b{font-size:15px}
+.rf-qr{display:inline-flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:10px;cursor:pointer;font:inherit}
+.rf-qr:hover{border-color:var(--m)}
+.rf-qrtag{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--m)}
+.rf-scan{margin:10px 0 14px;font-size:13px;color:var(--ink)}
+.rf-wait{font-size:12px;color:var(--muted)}
+.rf-demo{margin-top:6px;font-size:11px;color:var(--muted)}

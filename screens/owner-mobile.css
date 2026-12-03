@@ -1,0 +1,11 @@
+/* 08/11 round 2: table pager on phones (upstream phone breakpoint 640px, see @media(max-width:640px) in index.html).
+   Row 1 = info left + rows-per-page right (small, muted); row 2 = page buttons, full width, centred, >=40px tap targets. Desktop unchanged. */
+@media (max-width:640px){
+  .pager{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px 12px;padding:12px 16px 14px;font-size:11px}
+  .pager .pg-info{margin:0;grid-column:1;grid-row:1}
+  .pager .pg-size{grid-column:2;grid-row:1;font-size:11px;color:var(--muted)}
+  .pager select{height:32px;font-size:11px}
+  .pager .pg-nav{grid-column:1 / -1;grid-row:2;display:flex;justify-content:center;flex-wrap:nowrap;gap:6px;width:100%}
+  .pager .pg{min-width:40px;height:40px;font-size:13px}
+  .pager .pg-gap{align-self:center}
+}

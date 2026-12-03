@@ -1,0 +1,14 @@
+/* 09/11 Owner contact box on the Declare form (Maker): 2 columns on desktop, stacked on mobile */
+.oc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.oc-grid .field{margin:0}
+@media(max-width:700px){.oc-grid{grid-template-columns:1fr}}
+/* 25/11 DEC-300 type groups on the Declare / edit form: one card per group (Cash / Asset / Labour / Other), empty state = dashed box + the group's Add button */
+.pgrp-card{background:var(--soft);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px 16px;margin-bottom:16px}
+.pgrp-card .pgrp-h{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.pgrp-card .pgrp-h b{font-size:15px;color:var(--ink)}
+.pgrp-ic{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;background:var(--m-lite);color:var(--m)}
+.pgrp-ic svg{width:16px;height:16px}
+.pgrp-cnt{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:2px 8px;font-size:12px;color:var(--muted)}
+.pgrp-sum{margin-left:auto;font-weight:600;color:var(--ink)}
+.pgrp-add{margin-top:12px}
+.pgrp-empty{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 12px;border:1px dashed var(--m-line);border-radius:10px;background:var(--white);color:var(--muted);font-size:13px;text-align:center}

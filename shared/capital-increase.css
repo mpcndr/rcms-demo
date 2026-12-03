@@ -1,0 +1,3 @@
+/* 09/11 increase capital: demo button sits in the case strip (stays visible when notes are hidden) */
+.rv-case.rv-sim{font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;background:var(--accent-lite,#FCF4DC);border-style:dashed}
+.rv-case.rv-sim:hover{background:var(--accent,#E6B92C);color:#3b2d00}
