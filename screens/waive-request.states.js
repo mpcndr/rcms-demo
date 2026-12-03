@@ -5,7 +5,7 @@
   function wrSet(S, id, st, o) {   // a waive request record on penalty invoice id (status stays PENDING unless APPROVED)
     var iv = S.invs.filter(function (x) { return x.id === id; })[0];
     o = o || {};
-    iv.wr = { st: st, byName: 'ນ. ຄຳລາ', at: '04/08/2026 10:05', reason: o.reason || 'Factory closed for 3 months after the flood; owner asks for a waiver', file: o.file || '' };
+    iv.wr = { st: st, byName: 'ນ. ຄຳລາ', at: '04/08/2026 10:05', reason: o.reason || 'Factory closed for 3 months after the flood; owner asks for a waiver' };
     if (st !== 'REQUESTED') iv.wr.checker = { name: 'ນ. ສີວິໄລ', at: '04/08/2026 10:40', dec: st === 'REJECTED' && o.by !== 'approver' ? 'REJECT' : 'APPROVE', note: o.ckNote || '' };
     if (st === 'APPROVED' || (st === 'REJECTED' && o.by === 'approver')) iv.wr.approver = { name: 'ຫົວໜ້າພະແນກ', at: '04/08/2026 14:10', dec: st === 'APPROVED' ? 'APPROVE' : 'REJECT', note: o.apNote || '' };
     if (st === 'REJECTED') iv.wr.rejRole = o.by || 'checker';
@@ -15,19 +15,19 @@
   }
 
   /* Maker */
-  R('maker-detail-waive', G.maker, 'ใหม่ 03/12 · Maker · รายละเอียดวิสาหกิจ ELN-2025-1016 · การ์ด Penalties: แถว Pending Payment มีปุ่ม Request waive + Upload proof of payment' + WR_NEW, 'maker', 'detail', function (S) { S.sel = E1016; S.wrSeeded = true; });
-  R('maker-waive-request-modal', G.maker, 'ใหม่ 03/12 · Maker · Modal Request waive (สรุปใบ + "Full amount is waived" + เหตุผล * + แนบเอกสารไม่บังคับ · Submit ปิดจนกว่าจะกรอกเหตุผล · ป้าย Proposal)' + WR_NEW, 'maker', 'detail', function (S) {
-    S.sel = E1016; S.wrSeeded = true; S.modal = { type: 'wrreq', inv: 'INV-2026-1223', reason: '', file: '' };
+  R('maker-detail-waive', G.maker, 'ใหม่ 03/12 · Maker · รายละเอียดวิสาหกิจ ELN-2025-1016 · การ์ด Penalties: แถว Pending Payment มีปุ่ม Waive (ชื่อเดิม, กดแล้วเป็นการส่งคำขอ) + Upload proof of payment' + WR_NEW, 'maker', 'detail', function (S) { S.sel = E1016; S.wrSeeded = true; });
+  R('maker-waive-request-modal', G.maker, 'ใหม่ 03/12 · Maker · Modal Waive penalty แบบเดิม (สรุปใบ + "Full amount is waived" + เหตุผล * · ไม่มีแนบเอกสาร · Confirm ปิดจนกว่าจะกรอกเหตุผล · ป้าย Proposal) · Confirm = ส่งคำขอให้ Checker' + WR_NEW, 'maker', 'detail', function (S) {
+    S.sel = E1016; S.wrSeeded = true; S.modal = { type: 'wrreq', inv: 'INV-2026-1223', reason: '' };
   });
   R('maker-detail-waive-pending', G.maker, 'ใหม่ 03/12 · Maker · ใบที่ขอ waive แล้ว = ป้าย Waive requested (รอ Checker) / Waive checked (รอ Approver) ไม่มีปุ่ม' + WR_NEW, 'maker', 'detail', function (S) {
     S.sel = E1016; wrSet(S, 'INV-2026-1223', 'REQUESTED'); wrSet(S, 'INV-2026-1225', 'CHECKED', { reason: 'Late payment caused by the bank system outage in June' });
   });
-  R('maker-detail-waive-rejected', G.maker, 'ใหม่ 03/12 · Maker · คำขอถูก Reject = ใบกลับเป็น Pending Payment + "Waive rejected by Checker: เหตุผล" + ปุ่ม Request waive / Upload proof of payment กลับมา (แจ้ง Owner ให้จ่ายที่หน้างาน)' + WR_NEW, 'maker', 'detail', function (S) {
+  R('maker-detail-waive-rejected', G.maker, 'ใหม่ 03/12 · Maker · คำขอถูก Reject = ใบกลับเป็น Pending Payment + "Waive rejected by Checker: เหตุผล" + ปุ่ม Waive / Upload proof of payment กลับมา (แจ้ง Owner ให้จ่ายที่หน้างาน)' + WR_NEW, 'maker', 'detail', function (S) {
     S.sel = E1016; wrSet(S, 'INV-2026-1223', 'REJECTED', { ckNote: 'No supporting document for the flood. Please collect the payment from the owner.' });
   });
   /* Checker */
   R('checker-waive-queue', G.checker, 'ใหม่ 03/12 · Checker · workspace แท็บ Waive requests (Pending / Done) · คอลัมน์ Invoice, Enterprise, TIN, Tier, Amount, Requested by, Requested at' + WR_NEW, 'checker', 'dash', function (S) { S.dashTab = 'waivereq'; });
-  R('checker-waive-review', G.checker, 'ใหม่ 03/12 · Checker · Modal รีวิวคำขอ waive: สรุปใบ + เหตุผลของ Maker + ไฟล์ + โน้ต (ไม่บังคับ) · Approve (ส่งต่อ Approver) / Reject' + WR_NEW, 'checker', 'dash', function (S) {
+  R('checker-waive-review', G.checker, 'ใหม่ 03/12 · Checker · Modal รีวิวคำขอ waive: สรุปใบ + เหตุผลของ Maker + โน้ต (ไม่บังคับ) · Approve (ส่งต่อ Approver) / Reject' + WR_NEW, 'checker', 'dash', function (S) {
     S.dashTab = 'waivereq'; window.__rcmsWr.seed(); S.modal = { type: 'wrreview', inv: 'INV-2026-1223', note: '' };
   });
   R('checker-waive-reject-modal', G.checker, 'ใหม่ 03/12 · Checker · Modal Reject คำขอ waive (เหตุผล * · กลับไปที่ Maker ทันที ไม่มี Cancel reject)' + WR_NEW, 'checker', 'dash', function (S) {
