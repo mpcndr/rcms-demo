@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261202-1720-8d05158+">
-<meta name="rcms-build-label" content="2026-12-02 17:20 · 8d05158+">
+<meta name="rcms-build" content="20261203-1146-8d05158+pr1">
+<meta name="rcms-build-label" content="2026-12-03 11:46 · 8d05158+pr1">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261202-1720-8d05158+","label":"2026-12-02 17:20 · 8d05158+","short":"02/12 17:20 · 8d05158+"};</script>
+<script>window.__RCMS_BUILD={"id":"20261203-1146-8d05158+pr1","label":"2026-12-03 11:46 · 8d05158+pr1","short":"03/12 11:46 · 8d05158+pr1"};</script>
 <script>
 (function(){
 'use strict';
@@ -9697,10 +9697,23 @@ vModal = function () {
   // replaces upstream regDetailCard + wraps from: review-2026-11-06 (eBRS pill), review-2026-11-08-z-capital-flow (Paid text of the finance row),
   // review-2026-11-09-zz-no-fin-row, no-tax-section-2026-11-19. 19/11 (Black): no "Tax & finance" section (no data source; the finance row went with it on 09/11).
   // 01/12 (Black, public page review): opt.remarkBottom moves Remark to a full-width row under the three columns (public detail page only).
+  // 03/12 DEC-345 (public detail redesign): opt.pub = public detail page only. The names are the page title there, so they are left out of the card;
+  // Identity = TIN, holder, entity type, ISIC · Registration = date, status, capital, account · Location; Remark as an amber strip under the columns. Staff / Owner pages unchanged.
   regDetailCard = function (e, opt) {
     var rb = !!(opt && opt.remarkBottom);
     var pm = PROV_META[e.prov.lo] || PROV_META['ນະຄອນຫຼວງວຽງຈັນ'];
     var district = e.district ? L(e.district) : L(pm.district), village = e.village ? L(e.village) : L(pm.village);
+    if (opt && opt.pub) {
+      return '<div class="card reg-pub"><div class="h"><h3>' + t('regCardTitle') + '</h3>' +
+        '<span style="margin-left:auto;font-size:11px;color:var(--muted)">' + t('mapSyncedAt') + ' 09:15</span></div>' +
+        '<div class="rgrid reg-pub-g"><div class="rcol">' +
+        sec(t('secIdentity'), [[t('regNo'), num(e.id)], [t('repLbl'), e.rep || '-'], [t('entType'), L(e.type)], ['ISIC', num(e.isic)]]) +
+        '</div><div class="rcol">' +
+        sec(t('secRegistration'), [[t('cRegD'), num(e.reg)], [t('regStatusLbl'), regPill(e) + REG_NOTE], capRow(e), [t('acctNo'), num(e.acct)]]) +
+        '</div><div class="rcol">' +
+        sec(t('secLocation'), [[t('cProv'), L(e.prov)], [t('districtLbl'), district], [t('villageLbl'), village]]) +
+        '</div></div><div class="reg-rmk reg-pub-rmk"><div class="reg-rmk-k">' + remarkLbl() + '</div><div class="reg-rmk-v">' + remarkOf(e) + '</div></div></div>';
+    }
     return '<div class="card" style="margin-bottom:14px"><div class="h"><h3>' + t('regCardTitle') + '</h3>' +
       '<span style="margin-left:auto;font-size:11px;color:var(--muted)">' + t('mapSyncedAt') + ' 09:15</span></div>' +
       '<div class="c"><div class="rgrid"><div class="rcol">' +
@@ -13575,7 +13588,9 @@ vPortal = function () {
    Query rule: case-insensitive substring of the enterprise name (lo or en); when the query is digits only (spaces / dashes ignored, at least 3 digits) also a substring of the TIN.
    Numbers: X.sdCountry() (screens/summary-dashboard.js, 'admin' = nationwide): enterprises = sum of the payment donut; Complete / Overdue = payment counts 5 / 3; Suspended = overdue-duration bucket 5.
    Table rows = S.ents: name / nameEn, TIN = rvTinOf, type, prov, reg, due (while outstanding), cap, X.capBy split, paid, outstanding = cap - paid (derived), status pill. Row click -> 'publicDetail' (S.ppSel), Back returns to the results (query kept).
-   State: S.pp = { draft (typed), q (applied), hint, pg, size }. Wired in shell/render.js view() and the Login page (screens/signup.js: Home link + logo -> hero). Screen states: screens/public-portal.states.js.
+   03/12 DEC-344: 'publicStats' has two tabs - Capital payment statistics (the overview above, default) | Registration statistics (regTab: filters, 4 chips, status x enterprise-type table).
+   03/12 DEC-345: 'publicDetail' redesigned - navy band with the name(s), one registration card (regDetailCard opt.pub, each value shown once), amber Remark strip, Notes in two columns.
+   State: S.pp = { draft (typed), q (applied), hint, pg, size, st: { tab, mode, year, metric } (Statistics page) }. Wired in shell/render.js view() and the Login page (screens/signup.js: Home link + logo -> hero). Screen states: screens/public-portal.states.js.
    @vars: S, D
    @patches: bind
 */
@@ -13606,8 +13621,24 @@ vPortal = function () {
     ppN3: ['"Years financial statements were submitted" shows only the latest financial years submitted, going back 5 years. For further checks, request the service through the RCMS system.', 'ຂໍ້ມູນ "ປີທີ່ສົ່ງງົບການເງິນ" ສະແດງສະເພາະປີງົບການເງິນຫຼ້າສຸດຍ້ອນຫຼັງ 5 ປີ ທີ່ໄດ້ມີການນຳສົ່ງ ຫາກຕ້ອງການກວດສອບຂໍ້ມູນເພີ່ມເຕີມສາມາດຂໍໃຊ້ບໍລິການຜ່ານລະບົບ RCMS.'],
     ppN4: ['"Business type in the latest financial statement" is the business type of the enterprise as stated in the latest year\'s, latest-version financial statement submitted.', 'ຂໍ້ມູນ "ປະເພດທຸລະກິດທີ່ສົ່ງງົບການເງິນປີຫຼ້າສຸດ" ຄື ປະເພດທຸລະກິດຂອງກິດຈະການຕາມທີ່ລະບຸໃນແບບນຳສົ່ງງົບການເງິນ ປີຫຼ້າສຸດ ແລະ ສະບັບຫຼ້າສຸດທີ່ໄດ້ນຳສົ່ງ.'],
     ppN5: ['"Business group" and "Business size" come from the latest year\'s, latest-version financial statement submitted, or from the registered capital when no financial statement has been submitted yet.', 'ຂໍ້ມູນ "ກຸ່ມທຸລະກິດ" ແລະ "ຂະໜາດທຸລະກິດ" ມາຈາກຂໍ້ມູນງົບການເງິນປີຫຼ້າສຸດ ແລະ ສະບັບຫຼ້າສຸດທີ່ໄດ້ນຳສົ່ງ ຫຼື ທຶນຈົດທະບຽນກໍລະນີຍັງບໍ່ນຳສົ່ງງົບການເງິນ.'],
-    ppNSize: ['See the business size grouping criteria*', 'ເບິ່ງຫຼັກເກນການຈັດກຸ່ມຂະໜາດທຸລະກິດ*'], ppNType: ['See the business type grouping criteria*', 'ເບິ່ງຫຼັກເກນການຈັດກຸ່ມປະເພດທຸລະກິດ*'],
-    ppAllStats: ['View all statistics', 'ເບິ່ງສະຖິຕິທັງໝົດ'], ppStatsSub: ['Registered capital and capital payment status of all enterprises in Lao PDR', 'ທຶນຈົດທະບຽນ ແລະ ສະຖານະການຊຳລະທຶນຂອງວິສາຫະກິດທັງໝົດໃນ ສປປ ລາວ']
+    ppAllStats: ['View all statistics', 'ເບິ່ງສະຖິຕິທັງໝົດ'], ppStatsSub: ['Registered capital and capital payment status of all enterprises in Lao PDR', 'ທຶນຈົດທະບຽນ ແລະ ສະຖານະການຊຳລະທຶນຂອງວິສາຫະກິດທັງໝົດໃນ ສປປ ລາວ'],
+    // 03/12 DEC-344: Registration statistics tab (LO texts are temporary translations, to confirm with the LO team)
+    ppTabPay: ['Capital payment statistics', 'ສະຖິຕິການຊຳລະທຶນ'], ppTabReg: ['Registration statistics', 'ສະຖິຕິການຈົດທະບຽນ'],
+    ppRegSub: ['Enterprise registrations by status and enterprise type, nationwide in Lao PDR', 'ການຈົດທະບຽນວິສາຫະກິດ ແຍກຕາມສະຖານະ ແລະ ປະເພດວິສາຫະກິດ ທົ່ວ ສປປ ລາວ'],
+    ppCmp: ['Compare by', 'ປຽບທຽບຕາມ'], ppYearly: ['Yearly', 'ລາຍປີ'], ppMonthly: ['Monthly', 'ລາຍເດືອນ'], ppYear: ['Year', 'ປີ'], ppPeriod: ['Period', 'ໄລຍະ'],
+    ppShow: ['Show data', 'ຂໍ້ມູນທີ່ສະແດງ'], ppMCount: ['No. of enterprises', 'ຈຳນວນວິສາຫະກິດ'], ppMCap: ['Registered capital (M LAK)', 'ທຶນຈົດທະບຽນ (ລ້ານກີບ)'],
+    ppStNew: ['Newly registered', 'ຈົດທະບຽນໃໝ່'], ppStAct: ['Active', 'ດຳເນີນກິດຈະການຢູ່'], ppStDis: ['Dissolved', 'ເລີກກິດຈະການ'],
+    ppStNewN: ['New in period', 'ໃໝ່ໃນໄລຍະ'], ppStActN: ['Balance at period end', 'ຍອດທ້າຍໄລຍະ'], ppStDisN: ['Closed in period', 'ປິດໃນໄລຍະ'],
+    ppKAct: ['Active enterprises', 'ວິສາຫະກິດທີ່ດຳເນີນກິດຈະການ'], ppKNet: ['Net change', 'ປ່ຽນແປງສຸດທິ'], ppKNetS: ['Newly registered − dissolved', 'ຈົດທະບຽນໃໝ່ − ເລີກກິດຈະການ'],
+    ppKEndOf: ['Balance at end of', 'ຍອດທ້າຍ'],
+    ppTblM: ['Monthly registration statistics', 'ສະຖິຕິການຈົດທະບຽນລາຍເດືອນ'], ppTblY: ['Yearly registration statistics', 'ສະຖິຕິການຈົດທະບຽນລາຍປີ'],
+    ppTblSub: ['By status and enterprise type · Unit:', 'ແຍກຕາມສະຖານະ ແລະ ປະເພດວິສາຫະກິດ · ຫົວໜ່ວຍ:'],
+    ppUCount: ['number of enterprises', 'ຈຳນວນວິສາຫະກິດ'], ppUCap: ['registered capital, million LAK', 'ທຶນຈົດທະບຽນ, ລ້ານກີບ'],
+    ppCEType: ['Enterprise type', 'ປະເພດວິສາຫະກິດ'], ppTot: ['Total', 'ລວມ'],
+    ppFn1: ['"Active" = balance at the end of each period; its total column shows the latest balance.', '"ດຳເນີນກິດຈະການຢູ່" = ຍອດທ້າຍແຕ່ລະໄລຍະ; ຖັນລວມສະແດງຍອດຫຼ້າສຸດ.'],
+    ppFn2: ['"–" = no data yet for that period.', '"–" = ຍັງບໍ່ມີຂໍ້ມູນໃນໄລຍະນັ້ນ.'],
+    ppFn3: ['Source: eBRS registration data synced to RCMS.', 'ແຫຼ່ງຂໍ້ມູນ: ຂໍ້ມູນການຈົດທະບຽນຈາກ eBRS ທີ່ sync ເຂົ້າ RCMS.'],
+    ppFnYtd: ['2026 = January to July (year to date).', '2026 = ມັງກອນ ຫາ ກໍລະກົດ (ນັບຮອດປັດຈຸບັນ).']
   };
   Object.keys(TXT).forEach(function (k) { D.en[k] = TXT[k][0]; D.lo[k] = TXT[k][1]; });
 
@@ -13708,6 +13739,99 @@ vPortal = function () {
     }).join('') + '</div>';
   }
 
+  /* =================== 03/12 DEC-344: Registration statistics tab (publicStats) ===================
+     Mock numbers (no eBRS statistics feed yet). Rows = status (Newly registered / Active / Dissolved) x the 6 enterprise types of Admin › Parameter ENTERPRISE_TYPE, + a Total row each.
+     Monthly 2026 has data Jan–Jul (demo "now" = 04/08/2026), later months show '–'. Other years and the yearly view are scaled from 2026 (mock).
+     "Active" is a balance: its total column = the latest balance, not a sum. Filters: Compare by (Yearly | Monthly, segmented like the language switch),
+     Year (monthly only), Show data (dropdown: No. of enterprises | Registered capital M LAK). State: S.pp.st = { tab: 'pay' | 'reg', mode, year, metric }. */
+  var REG_TYPES = [['IND_ENT', 'Individual enterprise', 'ວິສາຫະກິດສ່ວນບຸກຄົນ'], ['LIM_COMP', 'Limited company', 'ບໍລິສັດຈໍາກັດ'],
+    ['SLIM_COMP', 'Single-member limited company', 'ບໍລິສັດຈໍາກັດຜູ້ດຽວ'], ['PUB_COMP', 'Public company', 'ບໍລິສັດມະຫາຊົນ'],
+    ['ORD_PART', 'Ordinary partnership', 'ຫ້າງຫຸ້ນສ່ວນສາມັນ'], ['LIM_PART', 'Limited partnership', 'ຫ້າງຫຸ້ນສ່ວນຈຳກັດ']];
+  var REG_MON = { en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], lo: ['ມ.ກ.', 'ກ.ພ.', 'ມ.ນ.', 'ມ.ສ.', 'ພ.ພ.', 'ມິ.ຖ.', 'ກ.ລ.', 'ສ.ຫ.', 'ກ.ຍ.', 'ຕ.ລ.', 'ພ.ຈ.', 'ທ.ວ.'] };
+  var REG_YEARS = [2026, 2025, 2024, 2023, 2022], REG_YF = { 2022: 0.86, 2023: 0.91, 2024: 0.97, 2025: 1.02, 2026: 1 };
+  // 2026 Jan–Jul per type, in REG_TYPES order; active = month-end balance
+  var REG_DATA = {
+    capital: {
+      newly: [[412.35, 388.1, 401.72, 436.9, 395.44, 420.18, 447.6], [22912.14, 13636.89, 13787.82, 21034.68, 13172.59, 13645.14, 11776.32], [2140.5, 1986.3, 2055.75, 2210.4, 1932.6, 2088.95, 2175.3],
+        [380, 0, 4648.94, 790, 360, 397.05, 40514.79], [1.02, 4.5, 2.3, 4.02, 1.79, 5.8, 2.61], [1082.44, 1059.59, 1060.7, 936.22, 1094.28, 1182.77, 1353.27]],
+      closed: [[96.4, 72.1, 80.3, 85.6, 90.2, 101.5, 98.7], [12906.59, 2213.48, 4912.05, 4770.78, 65429.25, 6267.64, 6233.43], [612.3, 455.8, 498.2, 520.6, 640.1, 530.4, 545.9],
+        [0, 0, 0, 72, 0, 0, 0], [1.8, 1.06, 0.16, 4.91, 0.12, 2.12, 0.9], [358.66, 318.34, 331.51, 366.5, 362.5, 537.6, 541.33]],
+      start: [285400.55, 17448542.73, 1236820.4, 5581439.96, 1496.95, 424147.1]
+    },
+    count: {
+      newly: [[520, 470, 495, 540, 480, 505, 530], [1180, 1050, 1120, 1240, 1010, 1090, 1150], [640, 590, 610, 660, 575, 620, 650], [2, 0, 1, 1, 1, 2, 3], [4, 6, 5, 7, 3, 8, 5], [310, 290, 300, 280, 305, 320, 330]],
+      closed: [[260, 210, 225, 240, 235, 250, 255], [620, 410, 480, 470, 900, 450, 460], [300, 240, 260, 270, 330, 265, 270], [0, 0, 0, 1, 0, 0, 0], [3, 2, 1, 4, 1, 3, 2], [140, 120, 125, 130, 128, 150, 155]],
+      start: [64200, 182000, 58300, 1120, 1850, 96400]
+    }
+  };
+  function ST() {
+    var p = P(), s = p.st = p.st || {};
+    if (!s.tab) s.tab = 'pay'; if (!s.mode) s.mode = 'month'; if (!s.year) s.year = 2026; if (!s.metric) s.metric = 'capital';
+    return s;
+  }
+  function regSum(a) { return a.reduce(function (x, y) { return x + (y || 0); }, 0); }
+  function regLast(a) { for (var i = a.length - 1; i >= 0; i--) if (a[i] != null) return a[i]; return null; }
+  function regSeries(metric, kind) {   // 2026 Jan–Jul per type
+    var D0 = REG_DATA[metric];
+    if (kind !== 'active') return D0[kind];
+    return D0.start.map(function (st, i) { var a = st; return D0.newly[i].map(function (n, m) { a = a + n - D0.closed[i][m]; return a; }); });
+  }
+  function regModel() {
+    var s = ST(), cap = s.metric === 'capital', isM = s.mode === 'month', cols, data = {};
+    var f2 = function (v) { return v == null ? '–' : cap ? v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : fmt(Math.round(v)); };
+    ['newly', 'active', 'closed'].forEach(function (k) {
+      var base = regSeries(s.metric, k);
+      data[k] = base.map(function (a) {
+        if (isM) {
+          var f = REG_YF[s.year], b = a.map(function (v) { return v * f; });
+          if (s.year === 2026) return b.concat([null, null, null, null, null]);
+          var fill = k === 'active' ? b[6] : regSum(b) / 7;
+          return b.concat([fill, fill, fill, fill, fill]);
+        }
+        return REG_YEARS.slice().reverse().map(function (y) {
+          if (y === 2026) return k === 'active' ? regLast(a) : regSum(a);
+          return k === 'active' ? regLast(a) * REG_YF[y] * 0.96 : regSum(a) * 12 / 7 * REG_YF[y];
+        });
+      });
+    });
+    cols = isM ? REG_MON[lang === 'lo' ? 'lo' : 'en'].map(function (m) { return m + ' ' + String(s.year).slice(2); }) : REG_YEARS.slice().reverse().map(String);
+    var agg = function (k, r) { return k === 'active' ? regLast(r) : regSum(r); }, tot = {};
+    var groups = [['newly', 'ppStNew', 'ppStNewN', '#3BBB8F'], ['active', 'ppStAct', 'ppStActN', '#4096F8'], ['closed', 'ppStDis', 'ppStDisN', '#CF5C71']];
+    var rowsH = groups.map(function (g) {
+      var rs = data[g[0]], totals = rs[0].map(function (_, c) { return rs[0][c] == null ? null : regSum(rs.map(function (r) { return r[c]; })); });
+      tot[g[0]] = agg(g[0], totals);
+      var cell = function (v) { return '<td class="num' + (v == null ? ' na' : '') + '">' + f2(v) + '</td>'; };
+      return rs.map(function (r, i) {
+        return '<tr>' + (i === 0 ? '<td class="pp-rs1 pp-rgrp" rowspan="' + (rs.length + 1) + '"><span class="pp-rgl"><i style="background:' + g[3] + '"></i>' + t(g[1]) + '</span><small>' + t(g[2]) + '</small></td>' : '') +
+          '<td class="pp-rs2">' + esc(lang === 'lo' ? REG_TYPES[i][2] : REG_TYPES[i][1]) + '</td>' + r.map(cell).join('') + '<td class="num pp-rtot">' + f2(agg(g[0], r)) + '</td></tr>';
+      }).join('') + '<tr class="pp-rsum"><td class="pp-rs2">' + t('ppTot') + '</td>' + totals.map(cell).join('') + '<td class="num pp-rtot">' + f2(tot[g[0]]) + '</td></tr>';
+    }).join('');
+    var per = isM ? (s.year === 2026 ? REG_MON[lang === 'lo' ? 'lo' : 'en'][0] + ' – ' + REG_MON[lang === 'lo' ? 'lo' : 'en'][6] + ' ' + s.year : REG_MON[lang === 'lo' ? 'lo' : 'en'][0] + ' – ' + REG_MON[lang === 'lo' ? 'lo' : 'en'][11] + ' ' + s.year) : '2022 – 2026';
+    return { s: s, cap: cap, isM: isM, cols: cols, rowsH: rowsH, tot: tot, per: per, f2: f2 };
+  }
+  function regFilters(s) {
+    var seg = function (v, k) { return '<button type="button" class="' + (s.mode === v ? 'on' : '') + '" data-ppstmode="' + v + '" aria-pressed="' + (s.mode === v) + '">' + t(k) + '</button>'; };
+    var yearSel = s.mode === 'month'
+      ? '<div class="pp-ff"><label class="pp-fl" for="ppStYear">' + t('ppYear') + '</label><select id="ppStYear" class="sel" data-ppstyear="1">' +
+        REG_YEARS.map(function (y) { return '<option value="' + y + '"' + (y === s.year ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select></div>'
+      : '<div class="pp-ff"><label class="pp-fl" for="ppStRange">' + t('ppPeriod') + '</label><select id="ppStRange" class="sel"><option>2022 – 2026</option></select></div>';
+    return '<div class="sd-panel pp-flt"><div class="pp-ff"><div class="pp-fl">' + t('ppCmp') + '</div><div class="lang pp-seg" role="group" aria-label="' + esc(t('ppCmp')) + '">' + seg('year', 'ppYearly') + seg('month', 'ppMonthly') + '</div></div>' +
+      yearSel +
+      '<div class="pp-ff"><label class="pp-fl" for="ppStMetric">' + t('ppShow') + '</label><select id="ppStMetric" class="sel pp-fmet" data-ppstmetric="1">' +
+        '<option value="count"' + (s.metric === 'count' ? ' selected' : '') + '>' + t('ppMCount') + '</option><option value="capital"' + (s.metric === 'capital' ? ' selected' : '') + '>' + t('ppMCap') + '</option></select></div>' +
+      '<button class="btn ghost pp-fclr" data-ppstclear="1">' + t('ppClear') + '</button></div>';
+  }
+  function regTab() {
+    var m = regModel(), U = m.cap ? t('sdUnitM') : t('sdUnitEnt'), net = m.tot.newly - m.tot.closed, chip = X.sdChip;
+    var strip = '<div class="sd-strip s4">' + chip(t('ppKAct'), m.f2(m.tot.active), U, { total: 1, sub: t('ppKEndOf') + ' ' + m.per }) +
+      chip(t('ppStNew'), m.f2(m.tot.newly), U, { dot: '#3BBB8F', col: '#137A41', sub: m.per }) + chip(t('ppStDis'), m.f2(m.tot.closed), U, { dot: '#CF5C71', col: '#C8202E', sub: m.per }) +
+      chip(t('ppKNet'), (net >= 0 ? '+' : '') + m.f2(net), U, { dot: '#8590D3', col: '#283579', sub: t('ppKNetS') }) + '</div>';
+    var table = '<div class="pp-rtw"><table class="pp-rgt"><thead><tr><th class="pp-rs1">' + t('ppCStatus') + '</th><th class="pp-rs2">' + t('ppCEType') + '</th>' +
+      m.cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '<th class="pp-rtot">' + t('ppTot') + (m.isM ? ' ' + m.s.year : '') + '</th></tr></thead><tbody>' + m.rowsH + '</tbody></table></div>' +
+      '<div class="pp-rfn"><span>' + t('ppFn1') + '</span><span>' + t('ppFn2') + '</span>' + (m.isM ? '' : '<span>' + t('ppFnYtd') + '</span>') + '<span>' + t('ppFn3') + '</span></div>';
+    return regFilters(m.s) + strip + X.sdPanel(t(m.isM ? 'ppTblM' : 'ppTblY') + ' · ' + m.per, t('ppTblSub') + ' ' + t(m.cap ? 'ppUCap' : 'ppUCount'), table);
+  }
+
   X.ppView = function () {
     if (!P().q) {   // hero start page
       return '<div class="pp-hero"><div class="pp-top">' + '<div class="pp-rt">' + nav('search') + langSw() + '<button class="btn pp-gh" data-pplogin="1">' + luSvg('user') + ' ' + t('ppLogin') + '</button></div></div>' +
@@ -13717,29 +13841,39 @@ vPortal = function () {
     return '<div class="pp-page">' + header(true, 'search') + '<div class="pp-body"><div class="pp-wrap">' + resultsPanel() + '</div></div>' + footer() + '</div>';
   };
   /* Statistics page ('publicStats'): the Nationwide overview that used to sit under the search results - 4 country KPI chips + "Capital payment status" panel (type strip + 2 donuts) */
+  /* 03/12 DEC-344: two tabs (sd-tabs) under the title - "Capital payment statistics" (the overview above, unchanged, default tab) | "Registration statistics" (regTab) */
   X.ppStats = function () {
+    var s = ST(), reg = s.tab === 'reg';
+    var tab = function (k, lbl) { return '<button class="sd-tab' + (s.tab === k ? ' active' : '') + '" role="tab" aria-selected="' + (s.tab === k) + '" data-ppsttab="' + k + '">' + t(lbl) + '</button>'; };
     return '<div class="pp-page">' + header(false, 'stats') + '<div class="pp-body"><div class="pp-wrap">' +
-      '<div class="pp-sec"><span class="pp-sech">' + t('ppOver') + '</span><span class="pp-secs">' + t('ppAsOf') + ' <span class="num">' + AS_OF + '</span></span></div>' +
-      '<div class="pp-stsub">' + t('ppStatsSub') + '</div>' + kpis() + statusPanel() + '</div></div>' + footer() + '</div>';
+      '<div><div class="pp-sec"><span class="pp-sech">' + t('ppOver') + '</span><span class="pp-secs">' + t('ppAsOf') + ' <span class="num">' + AS_OF + '</span></span></div>' +
+      '<div class="pp-stsub">' + t(reg ? 'ppRegSub' : 'ppStatsSub') + '</div></div>' +
+      '<div class="sd-tabs pp-sttabs" role="tablist">' + tab('pay', 'ppTabPay') + tab('reg', 'ppTabReg') + '</div>' +
+      (reg ? regTab() : kpis() + statusPanel()) + '</div></div>' + footer() + '</div>';
   };
   /* Read-only enterprise page (DEC-334 item 5, 01/12): the staff / Owner Capital Details page cut down to the Enterprise Registration Details card only
      (regDetailCard, screens/enterprise-detail.js; registered capital row inside it, Remark as a full-width row at the bottom). Shareholding removed after the team review 01/12.
      No capital tiles, history, tabs, banners or actions.
      Title = name in the current language; under it the other-language name and the TIN (no capital status pill: that belongs to the capital summary, which is not shown). */
-  /* Disclaimer box under the card (Black 01/12, text given in Lao; "label : text" items show the label bold). The two criteria links are placeholders. */
+  /* Disclaimer box under the card (Black 01/12, text given in Lao; "label : text" items show the label bold). The two criteria links were removed (Black 02/12). */
   function notes() {
     var li = ['ppN1', 'ppN2', 'ppN3', 'ppN4', 'ppN5'].map(function (k) {
       var v = t(k), i = v.indexOf(' : ');
       return '<li>' + (i > 0 ? '<b>' + esc(v.slice(0, i)) + '</b> : ' + esc(v.slice(i + 3)) : esc(v)) + '</li>';
     }).join('');
-    return '<div class="card pp-note"><div class="pp-note-h">' + t('ppNoteH') + '</div><ul>' + li + '</ul>' +
-      '<div class="pp-note-l"><a>' + t('ppNSize') + '</a><a>' + t('ppNType') + '</a></div></div>';
+    return '<div class="card pp-note"><div class="pp-note-h">' + t('ppNoteH') + '</div><ul>' + li + '</ul></div>';
   }
+  /* 03/12 DEC-345 (public detail redesign): navy band under the header (brand gradient, as the hero) with Back, a building icon, the name in the current language
+     and the other-language name under it. No TIN / type / status chips in the band: each value is shown ONCE on the page, in the card.
+     The card (regDetailCard opt.pub) is lifted 24px into the band; it holds Identity (TIN, holder, entity type, ISIC) | Registration (date, status, capital, account) |
+     Location, then the Remark as a full-width amber strip. Notes box under it (two columns on wide screens). */
   X.ppDetail = function () {
     var e = S.ents.filter(function (x) { return x.id === S.ppSel; })[0] || S.ents[0], other = lang === 'lo' ? e.nameEn : e.name;
-    return '<div class="pp-page">' + header(false, 'search') + '<div class="pp-body"><div class="pp-wrap pp-narrow"><div class="crumb" data-ppback="1">← ' + t('ppBack') + '</div>' +
-      '<div class="pp-dh"><div><div class="pp-dn">' + esc(lang === 'lo' ? e.name : (e.nameEn || e.name)) + '</div><div class="pp-ds">' + (other ? esc(other) + ' · ' : '') + t('ppTin') + ': <span class="num">' + rvTinOf(e) + '</span></div></div></div>' +
-      regDetailCard(e, { remarkBottom: true }).replace('<div class="card" style="margin-bottom:14px">', '<div class="card">') + notes() + '</div></div>' + footer() + '</div>';
+    return '<div class="pp-page">' + header(false, 'search') +
+      '<div class="pp-dband"><div class="pp-dbw"><button type="button" class="pp-dback" data-ppback="1">← ' + t('ppBack') + '</button>' +
+        '<div class="pp-dbh"><span class="pp-dico">' + luSvg('building2') + '</span><div><div class="pp-dn">' + esc(lang === 'lo' ? e.name : (e.nameEn || e.name)) + '</div>' +
+        (other ? '<div class="pp-ds">' + esc(other) + '</div>' : '') + '</div></div></div></div>' +
+      '<div class="pp-body pp-dbody"><div class="pp-wrap pp-narrow">' + regDetailCard(e, { remarkBottom: true, pub: true }) + notes() + '</div></div>' + footer() + '</div>';
   };
 
   var _bind = bind;
@@ -13755,7 +13889,16 @@ vPortal = function () {
     all('[data-ppback]').forEach(function (b) { b.onclick = function () { go('public'); }; });
     all('[data-ppnav]').forEach(function (b) { b.onclick = function () { if (b.dataset.ppnav === 'stats') { go('publicStats'); } else { reset0(); go('public'); } var el = document.querySelector('.pp-page, .pp-hero'); if (el) el.scrollTop = 0; }; });
     if (S.view === 'publicDetail') return;
-    if (S.view === 'publicStats') { X.sdWirePies(); return; }
+    if (S.view === 'publicStats') {   // 03/12 DEC-344: tabs + registration filters
+      var st = ST();
+      all('[data-ppsttab]').forEach(function (b) { b.onclick = function () { st.tab = b.dataset.ppsttab; again(); }; });
+      all('[data-ppstmode]').forEach(function (b) { b.onclick = function () { st.mode = b.dataset.ppstmode; again(); }; });
+      all('[data-ppstyear]').forEach(function (el) { el.onchange = function () { st.year = +el.value; again(); }; });
+      all('[data-ppstmetric]').forEach(function (el) { el.onchange = function () { st.metric = el.value; again(); }; });
+      all('[data-ppstclear]').forEach(function (b) { b.onclick = function () { st.mode = 'month'; st.year = 2026; st.metric = 'capital'; again(); }; });
+      if (st.tab === 'pay') X.sdWirePies();
+      return;
+    }
     function submit() {
       var v = p.draft.trim();
       if (v.length < 3) { p.hint = true; document.getElementById('ppHint').textContent = t('ppMin3'); return; }
@@ -16023,7 +16166,59 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 .pp-note-h{font-weight:700;font-size:14px;color:var(--ink);margin-bottom:8px}
 .pp-note ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:12.5px;line-height:1.6;color:var(--muted)}
 .pp-note li b{color:var(--ink);font-weight:600}
-.pp-note-l{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:12.5px}
+
+/* 03/12 DEC-344: Statistics page tabs + Registration statistics tab (filters, table with sticky Status / Enterprise type columns) */
+.pp-sttabs{margin-top:-6px}
+.pp-flt{display:flex;align-items:flex-end;flex-wrap:wrap;gap:16px 28px;padding:16px 20px}
+.pp-ff{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pp-fl{font-size:11.5px;color:var(--ink2);font-weight:500}
+.pp-seg{align-self:flex-start;font-size:12.5px}
+.pp-seg button{border:0;background:transparent;font:inherit;padding:6px 14px;color:var(--muted);border-radius:6px;cursor:pointer}
+.pp-seg button:hover{color:var(--ink)}
+.pp-seg button.on{background:var(--white);color:var(--m);font-weight:600;box-shadow:var(--sh-sm)}
+.pp-flt select.sel{flex:none;min-width:150px}
+.pp-flt select.pp-fmet{min-width:230px}
+.pp-fclr{margin-left:auto;height:38px}
+.pp-rtw{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.pp-rgt{border-collapse:separate;border-spacing:0;min-width:100%}
+.pp-rgt th,.pp-rgt td{text-align:right;white-space:nowrap;background:var(--white)}
+.pp-rgt th{background:#F7F8FC;border-top:0}
+.pp-rgt td{padding:10px 12px}
+.pp-rgt .pp-rs1{position:sticky;left:0;z-index:2;text-align:left;width:140px;min-width:140px;border-right:1px solid var(--line)}
+.pp-rgt .pp-rs2{position:sticky;left:141px;z-index:2;text-align:left;min-width:200px;border-right:1px solid var(--line)}
+.pp-rgt th.pp-rs1,.pp-rgt th.pp-rs2{background:#F7F8FC}
+.pp-rgt td.pp-rgrp{vertical-align:top;background:#FAFBFD;border-bottom:1px solid var(--line);white-space:normal}
+.pp-rgl{display:inline-flex;align-items:center;gap:7px;font-weight:700;color:var(--ink)}
+.pp-rgl i{width:8px;height:8px;border-radius:50%}
+.pp-rgrp small{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+.pp-rgt tr.pp-rsum td{background:var(--m-lite);color:var(--m);font-weight:700;border-bottom:1px solid var(--m-line)}
+.pp-rgt td.na{color:#B4B9CC}
+.pp-rgt .pp-rtot{background:#FAFBFD;border-left:1px solid var(--line)}
+.pp-rgt tr.pp-rsum td.pp-rtot{background:#E3E6F6}
+.pp-rfn{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:11.5px;color:var(--muted)}
+@media(max-width:700px){.pp-fclr{margin-left:0}.pp-rgt .pp-rs1{position:static}.pp-rgt .pp-rs2{left:0}}
+
+/* 03/12 DEC-345: public detail page - navy band with the name, card (regDetailCard opt.pub) lifted 24px into it, three equal columns, amber Remark strip */
+.pp-dband{background:linear-gradient(165deg,var(--m-dark) 0%,var(--m) 60%,var(--m-600) 100%);color:#fff;padding:20px 28px 48px;flex:0 0 auto}
+.pp-dbw{max-width:1200px;margin:0 auto}
+.pp-dback{border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:500;color:#D5D9F7;cursor:pointer}
+.pp-dback:hover{color:#fff;text-decoration:underline}
+.pp-dbh{display:flex;align-items:center;gap:18px;margin-top:18px}
+.pp-dico{width:64px;height:64px;flex:0 0 64px;border-radius:16px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center}
+.pp-dico svg{width:30px;height:30px}
+.pp-dband .pp-dn{font-size:26px;color:#fff}
+.pp-dband .pp-ds{font-size:15px;color:#D5D9F7;margin-top:4px}
+.pp-dbody{margin-top:-24px;padding-top:0;position:relative}
+.reg-pub{box-shadow:var(--sh-md)}
+.reg-pub .h{padding:14px 20px;border-bottom:1px solid var(--line)}
+.reg-pub-g{grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+.reg-pub-g .rcol{padding:16px 20px}
+.reg-pub-g .rcol+.rcol{border-left:1px solid var(--line)}
+.reg-pub .reg-pub-rmk{margin:0;padding:12px 20px;border-top:1px solid #F2DE9C;background:var(--accent-lite)}
+.reg-pub .reg-pub-rmk .reg-rmk-k{color:var(--accent-ink);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.pp-note ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px}
+@media(max-width:900px){.reg-pub-g{grid-template-columns:1fr}.reg-pub-g .rcol+.rcol{border-left:0;border-top:1px solid var(--line)}.pp-note ul{grid-template-columns:1fr}}
+@media(max-width:700px){.pp-dband{padding:16px 16px 40px}.pp-dband .pp-dn{font-size:21px}}.pp-note-l{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:12.5px}
 .pp-note-l a{color:var(--m);font-weight:600;cursor:pointer;text-decoration:underline}
 
 /* 01/12 valfirm-dashboard (view 'valdash'): reuses the sd-* classes of screens/summary-dashboard.css; only the empty state is its own */
@@ -16518,14 +16713,19 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
   R('public-results-tin-empty', G.pre, 'ใหม่ 01/12 · หน้าผลค้นหาสาธารณะ · ค้น TIN "0000000000" ไม่พบ → empty state', null, 'public', function (S) {
     S.pp = { draft: '0000000000', q: '0000000000', hint: false, pg: 1, size: 10 };
   });
-  R('public-detail', G.pre, 'แก้ 01/12 · หน้ารายละเอียดวิสาหกิจสาธารณะ · เหลือแค่การ์ด Enterprise Registration Details (มีทุนจดทะเบียน, หมายเหตุเป็นแถวเต็มด้านล่าง) + กล่อง ໝາຍເຫດ (ข้อความปฏิเสธความรับผิด 5 ข้อ + ลิงก์หลักเกณฑ์ 2 อัน) ใต้การ์ด · Back กลับผลค้นหา', null, 'publicDetail', function (S) {
+  R('public-detail', G.pre, 'แก้ 03/12 (DEC-345) · หน้ารายละเอียดวิสาหกิจสาธารณะ · แถบน้ำเงินด้านบนมีชื่อ (ภาษาปัจจุบัน + อีกภาษา) · การ์ดเดียว 3 คอลัมน์ Identity (TIN, ผู้ถือทะเบียน, ประเภท, ISIC) | Registration (วันที่, สถานะ, ทุน, บัญชี) | Location ยกขึ้นทับแถบ 24px · แต่ละข้อมูลแสดงครั้งเดียว · หมายเหตุเป็นแถบสีเหลือง · กล่อง ໝາຍເຫດ 2 คอลัมน์ · Back กลับผลค้นหา', null, 'publicDetail', function (S) {
     S.pp = { draft: 'Savan', q: 'Savan', hint: false, pg: 1, size: 10 };
     S.ppSel = E1001;
   });
-  R('public-stats', G.pre, 'ใหม่ 01/12 · หน้าสถิติภาพรวมสาธารณะ (แยกจากผลค้นหา, DEC-334 ข้อ 4) · KPI ประเทศ 4 ใบ + การ์ดทุนตามประเภท + donut สถานะการชำระ + donut ระยะเวลาชำระ Overdue · เข้าจากเมนู "สถิติ" หรือลิงก์ใต้ KPI หน้าแรก', null, 'publicStats', function (S) {
+  R('public-stats', G.pre, 'แก้ 03/12 (DEC-344) · หน้าสถิติภาพรวมสาธารณะ · มี 2 แท็บ: สถิติการชำระทุน (เปิดเป็นค่าเริ่มต้น) | สถิติการจดทะเบียน · (แยกจากผลค้นหา, DEC-334 ข้อ 4) · KPI ประเทศ 4 ใบ + การ์ดทุนตามประเภท + donut สถานะการชำระ + donut ระยะเวลาชำระ Overdue · เข้าจากเมนู "สถิติ" หรือลิงก์ใต้ KPI หน้าแรก', null, 'publicStats', function (S) {
     S.pp = { draft: '', q: '', hint: false, pg: 1, size: 10 };
   });
-
+  R('public-stats-reg', G.pre, 'ใหม่ 03/12 (DEC-344) · หน้าสถิติ แท็บ "สถิติการจดทะเบียน" · ตัวกรอง เปรียบเทียบ (รายปี | รายเดือน) + ปี + ข้อมูลที่แสดง (dropdown: จำนวนนิติบุคคล | ทุนจดทะเบียน ล้านกีบ) · KPI 4 ใบ · ตารางสถานะ (จดทะเบียนใหม่ / ดำเนินกิจการอยู่ / เลิกกิจการ) × ประเภทนิติบุคคล 6 แบบ รายเดือน 2026 (ม.ค.–ก.ค.) · ตัวเลขจำลอง', null, 'publicStats', function (S) {
+    S.pp = { draft: '', q: '', hint: false, pg: 1, size: 10, st: { tab: 'reg', mode: 'month', year: 2026, metric: 'capital' } };
+  });
+  R('public-stats-reg-yearly', G.pre, 'ใหม่ 03/12 (DEC-344) · หน้าสถิติ แท็บ "สถิติการจดทะเบียน" · รายปี 2022–2026 · แสดงจำนวนนิติบุคคล · ปี 2026 = ม.ค.–ก.ค.', null, 'publicStats', function (S) {
+    S.pp = { draft: '', q: '', hint: false, pg: 1, size: 10, st: { tab: 'reg', mode: 'year', year: 2026, metric: 'count' } };
+  });
 /* ---- screens/login.states.js ---- */
 // Screen states of "login" for the screen index (picker). Loaded by build.mjs inside the screens.js closure: helpers and R() come from screens/_lib.js;
 // the picker order is screens/_order.json (not the order of this file). Each R(...) call keeps its original comments.
@@ -17452,7 +17652,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
   R('sdash-admin', G.admin, 'ใหม่ 23/11 · Admin · Summary dashboard · สถานะผู้ใช้ + users by role + Login Log (DEC-284)', 'admin', 'sdash');
   R('sdash-admin-apilog', G.admin, 'ใหม่ 23/11 · Admin · Summary dashboard · แท็บ External API Log (DEC-284)', 'admin', 'sdash', function (S) { S.sdA = { tab: 'api', lq: '', la: 'all', lf: '', lt: '', lp: 1, ls: 10, aq: '', as: 'all', af: '', at: '', ap: 1, asz: 10 }; });
 
-  var SCREEN_ORDER = ["public-home","public-home-short","public-results","public-results-tin-empty","public-detail","public-stats","login-cred","login-cred-error","login-otp","signup-1","signup-1-passport","signup-1-error","signup-2","signup-3-owner","signup-3-owner-uploaded","signup-3-other","signup-done","modal-forgot-id","modal-forgot-otp","modal-forgot-new","modal-forgot-new-error","modal-verify-empty","modal-verify-match","modal-verify-notfound","owner-list","owner-regfee-locked","owner-regfee-check-notfound","owner-mycap-pending","owner-mycap-nocap","owner-mycap","owner-mycap-waiting","owner-declare-pending","owner-mycap-returned","owner-mycap-rejected","owner-declare-resubmit","owner-mycap-overdue-nopay","owner-mycap-overdue-t1","owner-mycap-overdue","owner-mycap-overdue-paid","owner-mycap-overdue-120","owner-mycap-penalty-blocked","owner-cert-request","owner-cert-disabled","owner-cert-qr","owner-cert-modal","owner-cert-history","owner-ereceipt-button","owner-ereceipt-request","owner-ereceipt-qr","owner-ereceipt-sent","checker-pen-proofs","checker-pen-proof-review","checker-pen-proof-claim","checker-pen-proof-decide","owner-pen-proof-rejected","owner-ereceipt-doc","tr3-owner-mycap","tr3-owner-declare","tr3-owner-declare-t2","tr3-maker-declare","tr-declare-remaining","tr-declare-single","doc-cash-domestic","doc-cash-foreign","doc-vehicle","doc-building","doc-land","doc-labour","doc-petition-missing","doc-limit-reached","tr4-owner-declare-3paid","tr3-owner-declare-drafts","tr3-owner-declare-draft-t3","tr3-owner-declare-switch-dirty","tr3-owner-declare-switch-silent","tr3-owner-notif","tr3-owner-invoices","owner-invoices-system-fees","tr2-owner-mycap","tr2-owner-invoices","checker-task-waive","checker-waive-modal","checker-detail-waive","checker-detail-waive-modal","approver-detail-waive","approver-task-waive","maker-pen-proof","maker-pen-proof-modal","maker-pen-proof-pending","owner-pen-proof-pending","owner-pen-actions","owner-pen-proof-modal","owner-mycap-suspended","owner-mycap-completed","owner-mycap-completed-2inst","owner-tx","owner-tx-returned","owner-mycap-resubmitted","owner-mycap-resubmitted-log","owner-mycap-appraisal","owner-mycap-appraisal-done","owner-mycap-appraisal-log","checker-dash-after-appraisal","checker-task-appraised","owner-view-over-appraisal","owner-view-under-appraisal","owner-view-payment-groups","owner-tx-history","checker-task-over-appraisal","checker-task-history","approver-task-over-appraisal","valfirm-dash","valfirm-dash-empty","valfirm-job-return","modal-valfirm-return","valfirm-list-returned","valfirm-job-returned","owner-mycap-asset-returned","owner-tx-asset-returned","owner-mycap-multi-submitted","owner-tx-multi-items","valfirm-list-multi","valfirm-list-multi-mekong","valfirm-job-multi-mekong","owner-mycap-multi-asset-returned","checker-task-multi-appraised","checker-task-moic-asset","valfirm-list-moic-mixed","checker-task-below-min","checker-task-onetime-partial","checker-task-inst1-below-30","inc-s1-pending","inc-s2-appraisal","inc-s2-checker","inc-s2-checker-task","inc-s2-approver-task","inc-s2-after-approve","inc-s4-partial","inc-s3-completed","inc-s3-declare","inc-s1-declare","inc-s4-declare","owner-declare-asset-returned","owner-declare-asset-returned-add","owner-mycap-valuer-return","owner-declare-save-draft","owner-declare-type-cashonly","owner-declare-over-type","owner-declare-cash-under-min","owner-declare-cash-partial","owner-declare-field-errors","owner-declare-asset-other","owner-declare-fee-pay","owner-declare-fee-qr","owner-declare-fee-paid","owner-declare-final-mismatch","owner-mycap-drafts","modal-draft-delete","owner-declare-draft-continue","owner-draft-view","modal-draft-inprogress","owner-declare","owner-declare-overdue-first","owner-declare-first","owner-declare-split-below","owner-declare-amt-adjusted","owner-declare-inst2-35","owner-declare-blocks","owner-declare-docs","owner-declare-labour-remark","owner-declare-over","modal-declare-once-split","owner-mobile","owner-mobile-overdue","modal-receipt-paid","modal-receipt-refunded","newuser-empty","modal-forgot-first","modal-forgot-first-error","maker-dash-ret","maker-claim-modal","owner-mycap-maker-draft-hidden","maker-draft-view","maker-usermenu","maker-bell","maker-ent","maker-ent-overdue","maker-ent-adv","maker-detail-partial","maker-detail-pending","maker-detail-1003","maker-detail-overdue","maker-detail-overdue-nopay","maker-detail-overdue-t1","maker-detail-overdue-paid","maker-detail-overdue-120","tr3-maker-detail","tr2-maker-detail","maker-detail-suspended","maker-detail-liquidation","maker-detail-completed","maker-detail-returned","maker-detail-rejected","maker-declare-resubmit","maker-tx","maker-tx-returned","maker-declare-full","maker-declare-partial","maker-declare-blocks","maker-declare-contact-ebrs","maker-declare-contact-empty","maker-declare-contact-error","maker-declare-fee-pay","maker-declare-summary-pending","maker-declare-first-30","modal-chgpay","checker-dash-queue","checker-task-readonly","checker-task-claim-modal","checker-dash-atap","checker-ent","checker-tx-returned","checker-task","modal-backreason","modal-backreason-error","checker-forward-modal","checker-forward-comment-history","modal-reject","modal-reject-error","checker-fin-fee","checker-fin-pen","tr-checker-fin-pen","checker-fin-rec","modal-receipt-staff","checker-rep","approver-dash-queue","approver-claim-modal","approver-task-view-only","approver-queue-bundled","approver-bundle-review","approver-bundle-return","approver-bundle-approve","checker-passed-waiting-tranche","approver-dash-signed","approver-task","modal-reject-approver","modal-approve","modal-done","approver-cert-original","approver-cert-copy","valfirm-list","valfirm-claim-modal","valfirm-job-view","valfirm-job-doing","valfirm-job-seed-returned","valfirm-job-doing-files","valfirm-job-wait","valfirm-job-outapprove","valfirm-job-accepted","mx-tin-ent-maker","mx-ap-task-full","mx-ap-done-signed","mx-ap-cert-signed-viewer","mx-ck-reject-modal","mx-ap-pending-reject","mx-ap-cancel-reject-modal","ck-task-after-cancel-reject","mx-ap-queue-pending","mx-owner-reject-pending","mx-ap-queue-no-rej","mx-ck-atap-pending","mx-maker-detail-notes","mx-ck-queue-age","mx-ap-queue-age","mx-viewer-task-stepper","mx-viewer-task-stepper-appraisal","mx-viewer-task-stepper-pending","ap-ent-tranches","ap-sign-preview","ap-sign-otp-modal","ap-approve-completes-modal","ap-task-approve-partial","ck-ent-tranches","mx-owner-cert-signed","mx-viewer-dash","mx-viewer-reports","mx-viewer-queue","mx-viewer-maker","mx-viewer-valqueue","mx-viewer-valjob","mx-viewer-checker","mx-viewer-approver","mx-viewer-task","mx-viewer-task-pending","mx-viewer-ent","mx-viewer-detail","external-portal","external-portal-detail","sdash-checker-district","sdash-approver-district","sdash-province","sdash-central","sdash-central-expanded","sdash-admin","sdash-admin-apilog","admin-dash","admin-ent","admin-rep","admin-set-param","admin-param-item-modal","admin-set-enttype","admin-enttype-doc-modal","admin-apilog","modal-clearcache","modal-keys","modal-help"];
+  var SCREEN_ORDER = ["public-home","public-home-short","public-results","public-results-tin-empty","public-detail","public-stats","public-stats-reg","public-stats-reg-yearly","login-cred","login-cred-error","login-otp","signup-1","signup-1-passport","signup-1-error","signup-2","signup-3-owner","signup-3-owner-uploaded","signup-3-other","signup-done","modal-forgot-id","modal-forgot-otp","modal-forgot-new","modal-forgot-new-error","modal-verify-empty","modal-verify-match","modal-verify-notfound","owner-list","owner-regfee-locked","owner-regfee-check-notfound","owner-mycap-pending","owner-mycap-nocap","owner-mycap","owner-mycap-waiting","owner-declare-pending","owner-mycap-returned","owner-mycap-rejected","owner-declare-resubmit","owner-mycap-overdue-nopay","owner-mycap-overdue-t1","owner-mycap-overdue","owner-mycap-overdue-paid","owner-mycap-overdue-120","owner-mycap-penalty-blocked","owner-cert-request","owner-cert-disabled","owner-cert-qr","owner-cert-modal","owner-cert-history","owner-ereceipt-button","owner-ereceipt-request","owner-ereceipt-qr","owner-ereceipt-sent","checker-pen-proofs","checker-pen-proof-review","checker-pen-proof-claim","checker-pen-proof-decide","owner-pen-proof-rejected","owner-ereceipt-doc","tr3-owner-mycap","tr3-owner-declare","tr3-owner-declare-t2","tr3-maker-declare","tr-declare-remaining","tr-declare-single","doc-cash-domestic","doc-cash-foreign","doc-vehicle","doc-building","doc-land","doc-labour","doc-petition-missing","doc-limit-reached","tr4-owner-declare-3paid","tr3-owner-declare-drafts","tr3-owner-declare-draft-t3","tr3-owner-declare-switch-dirty","tr3-owner-declare-switch-silent","tr3-owner-notif","tr3-owner-invoices","owner-invoices-system-fees","tr2-owner-mycap","tr2-owner-invoices","checker-task-waive","checker-waive-modal","checker-detail-waive","checker-detail-waive-modal","approver-detail-waive","approver-task-waive","maker-pen-proof","maker-pen-proof-modal","maker-pen-proof-pending","owner-pen-proof-pending","owner-pen-actions","owner-pen-proof-modal","owner-mycap-suspended","owner-mycap-completed","owner-mycap-completed-2inst","owner-tx","owner-tx-returned","owner-mycap-resubmitted","owner-mycap-resubmitted-log","owner-mycap-appraisal","owner-mycap-appraisal-done","owner-mycap-appraisal-log","checker-dash-after-appraisal","checker-task-appraised","owner-view-over-appraisal","owner-view-under-appraisal","owner-view-payment-groups","owner-tx-history","checker-task-over-appraisal","checker-task-history","approver-task-over-appraisal","valfirm-dash","valfirm-dash-empty","valfirm-job-return","modal-valfirm-return","valfirm-list-returned","valfirm-job-returned","owner-mycap-asset-returned","owner-tx-asset-returned","owner-mycap-multi-submitted","owner-tx-multi-items","valfirm-list-multi","valfirm-list-multi-mekong","valfirm-job-multi-mekong","owner-mycap-multi-asset-returned","checker-task-multi-appraised","checker-task-moic-asset","valfirm-list-moic-mixed","checker-task-below-min","checker-task-onetime-partial","checker-task-inst1-below-30","inc-s1-pending","inc-s2-appraisal","inc-s2-checker","inc-s2-checker-task","inc-s2-approver-task","inc-s2-after-approve","inc-s4-partial","inc-s3-completed","inc-s3-declare","inc-s1-declare","inc-s4-declare","owner-declare-asset-returned","owner-declare-asset-returned-add","owner-mycap-valuer-return","owner-declare-save-draft","owner-declare-type-cashonly","owner-declare-over-type","owner-declare-cash-under-min","owner-declare-cash-partial","owner-declare-field-errors","owner-declare-asset-other","owner-declare-fee-pay","owner-declare-fee-qr","owner-declare-fee-paid","owner-declare-final-mismatch","owner-mycap-drafts","modal-draft-delete","owner-declare-draft-continue","owner-draft-view","modal-draft-inprogress","owner-declare","owner-declare-overdue-first","owner-declare-first","owner-declare-split-below","owner-declare-amt-adjusted","owner-declare-inst2-35","owner-declare-blocks","owner-declare-docs","owner-declare-labour-remark","owner-declare-over","modal-declare-once-split","owner-mobile","owner-mobile-overdue","modal-receipt-paid","modal-receipt-refunded","newuser-empty","modal-forgot-first","modal-forgot-first-error","maker-dash-ret","maker-claim-modal","owner-mycap-maker-draft-hidden","maker-draft-view","maker-usermenu","maker-bell","maker-ent","maker-ent-overdue","maker-ent-adv","maker-detail-partial","maker-detail-pending","maker-detail-1003","maker-detail-overdue","maker-detail-overdue-nopay","maker-detail-overdue-t1","maker-detail-overdue-paid","maker-detail-overdue-120","tr3-maker-detail","tr2-maker-detail","maker-detail-suspended","maker-detail-liquidation","maker-detail-completed","maker-detail-returned","maker-detail-rejected","maker-declare-resubmit","maker-tx","maker-tx-returned","maker-declare-full","maker-declare-partial","maker-declare-blocks","maker-declare-contact-ebrs","maker-declare-contact-empty","maker-declare-contact-error","maker-declare-fee-pay","maker-declare-summary-pending","maker-declare-first-30","modal-chgpay","checker-dash-queue","checker-task-readonly","checker-task-claim-modal","checker-dash-atap","checker-ent","checker-tx-returned","checker-task","modal-backreason","modal-backreason-error","checker-forward-modal","checker-forward-comment-history","modal-reject","modal-reject-error","checker-fin-fee","checker-fin-pen","tr-checker-fin-pen","checker-fin-rec","modal-receipt-staff","checker-rep","approver-dash-queue","approver-claim-modal","approver-task-view-only","approver-queue-bundled","approver-bundle-review","approver-bundle-return","approver-bundle-approve","checker-passed-waiting-tranche","approver-dash-signed","approver-task","modal-reject-approver","modal-approve","modal-done","approver-cert-original","approver-cert-copy","valfirm-list","valfirm-claim-modal","valfirm-job-view","valfirm-job-doing","valfirm-job-seed-returned","valfirm-job-doing-files","valfirm-job-wait","valfirm-job-outapprove","valfirm-job-accepted","mx-tin-ent-maker","mx-ap-task-full","mx-ap-done-signed","mx-ap-cert-signed-viewer","mx-ck-reject-modal","mx-ap-pending-reject","mx-ap-cancel-reject-modal","ck-task-after-cancel-reject","mx-ap-queue-pending","mx-owner-reject-pending","mx-ap-queue-no-rej","mx-ck-atap-pending","mx-maker-detail-notes","mx-ck-queue-age","mx-ap-queue-age","mx-viewer-task-stepper","mx-viewer-task-stepper-appraisal","mx-viewer-task-stepper-pending","ap-ent-tranches","ap-sign-preview","ap-sign-otp-modal","ap-approve-completes-modal","ap-task-approve-partial","ck-ent-tranches","mx-owner-cert-signed","mx-viewer-dash","mx-viewer-reports","mx-viewer-queue","mx-viewer-maker","mx-viewer-valqueue","mx-viewer-valjob","mx-viewer-checker","mx-viewer-approver","mx-viewer-task","mx-viewer-task-pending","mx-viewer-ent","mx-viewer-detail","external-portal","external-portal-detail","sdash-checker-district","sdash-approver-district","sdash-province","sdash-central","sdash-central-expanded","sdash-admin","sdash-admin-apilog","admin-dash","admin-ent","admin-rep","admin-set-param","admin-param-item-modal","admin-set-enttype","admin-enttype-doc-modal","admin-apilog","modal-clearcache","modal-keys","modal-help"];
 /* Screen index, part 3 of 3: picker (overlay UI) for rcms-role-screens.html. Classic script; relies on window.__rcms (injected by build.mjs).
    NOT a standalone file: build.mjs composes ONE closure from screens/_lib.js (helpers, G, R) + every screens/<slug>.states.js
    (build-order.json "states") + this file, and defines SCREEN_ORDER (from screens/_order.json) just before it.
