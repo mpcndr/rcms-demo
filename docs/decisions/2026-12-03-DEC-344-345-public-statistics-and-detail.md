@@ -1,4 +1,4 @@
-# DEC-344 – DEC-348 · หน้าสถิติ (แท็บสถิติการจดทะเบียน) และหน้ารายละเอียดวิสาหกิจสาธารณะ
+# DEC-344 – DEC-349 · หน้าสถิติ (แท็บสถิติการจดทะเบียน) และหน้ารายละเอียดวิสาหกิจสาธารณะ
 
 > 📅 วันที่: 03/12/2026
 > 📌 ต่อจาก: DEC-334 (หน้าสาธารณะ, ข้อ 4 หน้าสถิติ, ข้อ 5 หน้ารายละเอียด) · เลขล่าสุดในโค้ดก่อนหน้านี้คือ DEC-343
@@ -43,6 +43,14 @@
 |---|---|
 | 1 | Compare by เปลี่ยนจากปุ่มสลับ (segmented) เป็น dropdown แบบเดียวกับ Year และ Show data · ตัวเลือก Monthly / Yearly · ค่าเริ่มต้น Monthly (แทน DEC-344 ข้อ 2 ส่วน Compare by) |
 
+## DEC-349 · หน้า detail: แถบน้ำเงินอยู่ในการ์ด และตัด ISIC / Capital account (03/12/2026 15:07)
+
+| ข้อ | การตัดสินใจ |
+|---|---|
+| 1 | หน้ารายละเอียดสาธารณะ: ลิงก์ Back อยู่เหนือการ์ด · แถบน้ำเงิน (ไอคอน + ชื่อ 2 ภาษา) ย้ายเข้าไปอยู่ด้านบน**ในการ์ด** Enterprise Registration Details (แทน DEC-345 ข้อ 1 และ 3 ที่เป็นแถบเต็มจอ + การ์ดยกขึ้น 24px) |
+| 2 | หัวคอลัมน์ในการ์ดสาธารณะ = กล่องไอคอน + ชื่อหัวข้อตัวหนา · label Remark ไม่ใช่ตัวพิมพ์ใหญ่ |
+| 3 | **ตัด ISIC และ Capital account ออกจากการ์ด Enterprise Registration Details ทุกที่** (หน้าสาธารณะ, หน้าเจ้าหน้าที่ / Owner และการ์ดย่อแบบพับได้) · Identity = TIN, ผู้ถือทะเบียน, ประเภท · Registration = วันที่, สถานะ, ทุนจดทะเบียน |
+
 ## DEC-345 · ปรับหน้ารายละเอียดวิสาหกิจสาธารณะ (`publicDetail`)
 
 | ข้อ | การตัดสินใจ |
@@ -50,7 +58,7 @@
 | 1 | แถบสีน้ำเงิน (gradient เดียวกับหน้า hero) ใต้ header: ปุ่ม Back, ไอคอนอาคาร, ชื่อวิสาหกิจภาษาปัจจุบัน และชื่ออีกภาษาด้านล่าง |
 | 2 | **ข้อมูลแต่ละอย่างแสดงครั้งเดียวในหน้า** · ไม่มี chip TIN / ประเภท / ISIC / สถานะในแถบ · ไม่มีการ์ดตัวเลขสรุป 4 ใบ (Registered capital, Registered date, Entity type, Province) เพราะซ้ำกับการ์ดรายละเอียด |
 | 3 | การ์ด Enterprise Registration Details ใบเดียว ยกขึ้นทับแถบ **24px** (เดิมในดีไซน์รอบแรก 48px ดูลอยเกินไป) · 3 คอลัมน์กว้างเท่ากัน คั่นด้วยเส้นตั้ง · "Last synced" อยู่ที่หัวการ์ดที่เดียว |
-| 4 | จัดกลุ่มใหม่ให้สมดุล: **Identity** = TIN, Name of registration holder, Entity type, ISIC · **Registration** = Registered date, Status, Registered capital, Capital account · **Location** = Province, District, Village · ชื่อ Lao / English ไม่อยู่ในการ์ด (เป็นหัวหน้าแล้ว) |
+| 4 | จัดกลุ่มใหม่ให้สมดุล (ISIC / Capital account ถูกตัดใน DEC-349): **Identity** = TIN, Name of registration holder, Entity type · **Registration** = Registered date, Status, Registered capital · **Location** = Province, District, Village · ชื่อ Lao / English ไม่อยู่ในการ์ด (เป็นหัวหน้าแล้ว) |
 | 5 | Remark เป็นแถบสีเหลืองอ่อน (`--accent-lite`) เต็มความกว้างใต้ 3 คอลัมน์ |
 | 6 | กล่อง Notes 2 คอลัมน์บนจอกว้าง (1 คอลัมน์บนจอแคบ) · ไม่มีลิงก์หลักเกณฑ์ (ตาม Black 02/12) |
 | 7 | การ์ดของหน้าเจ้าหน้าที่ / Owner ไม่เปลี่ยน (ใช้ `regDetailCard(e, { pub: true })` เฉพาะหน้าสาธารณะ) |

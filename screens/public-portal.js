@@ -302,18 +302,19 @@
     }).join('');
     return '<div class="card pp-note"><div class="pp-note-h">' + t('ppNoteH') + '</div><ul>' + li + '</ul></div>';
   }
-  /* 03/12 DEC-345 (public detail redesign): navy band under the header (brand gradient, as the hero) with Back, a building icon, the name in the current language
-     and the other-language name under it. No TIN / type / status chips in the band: each value is shown ONCE on the page, in the card.
-     The card (regDetailCard opt.pub) is lifted 24px into the band; it holds Identity (TIN, holder, entity type, ISIC) | Registration (date, status, capital, account) |
-     Location, then the Remark as a full-width amber strip. Notes box under it (two columns on wide screens). */
+  /* 03/12 DEC-345 (public detail redesign), layout revised 03/12 15:07 (review screenshot): Back link above the card; ONE card whose top is a navy band
+     (brand gradient) with a building icon, the name in the current language and the other-language name under it; then the card header
+     "Enterprise Registration Details" + Last synced, three equal columns Identity (TIN, holder, entity type) | Registration (date, status, capital) | Location,
+     and the Remark as an amber strip. Each value is shown once. Notes box under the card (two columns on wide screens). */
   X.ppDetail = function () {
     var e = S.ents.filter(function (x) { return x.id === S.ppSel; })[0] || S.ents[0], other = lang === 'lo' ? e.nameEn : e.name;
+    var band = '<div class="reg-pub-band"><span class="pp-dico">' + luSvg('building2') + '</span><div class="reg-pub-bn"><div class="pp-dn">' + esc(lang === 'lo' ? e.name : (e.nameEn || e.name)) + '</div>' +
+      (other ? '<div class="pp-ds">' + esc(other) + '</div>' : '') + '</div></div>';
     return '<div class="pp-page">' + header(false, 'search') +
-      '<div class="pp-dband"><div class="pp-dbw"><button type="button" class="pp-dback" data-ppback="1">← ' + t('ppBack') + '</button>' +
-        '<div class="pp-dbh"><span class="pp-dico">' + luSvg('building2') + '</span><div><div class="pp-dn">' + esc(lang === 'lo' ? e.name : (e.nameEn || e.name)) + '</div>' +
-        (other ? '<div class="pp-ds">' + esc(other) + '</div>' : '') + '</div></div></div></div>' +
-      '<div class="pp-body pp-dbody"><div class="pp-wrap pp-narrow">' + regDetailCard(e, { remarkBottom: true, pub: true }) + notes() + '</div></div>' + footer() + '</div>';
+      '<div class="pp-body"><div class="pp-wrap pp-narrow"><button type="button" class="pp-dback" data-ppback="1">← ' + t('ppBack') + '</button>' +
+      regDetailCard(e, { remarkBottom: true, pub: true, head: band }) + notes() + '</div></div>' + footer() + '</div>';
   };
+
 
   var _bind = bind;
   bind = function () {

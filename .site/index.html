@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261203-1338-8d05158+pr9">
-<meta name="rcms-build-label" content="2026-12-03 13:38 · 8d05158+pr9">
+<meta name="rcms-build" content="20261203-1510-8d05158+pr10">
+<meta name="rcms-build-label" content="2026-12-03 15:10 · 8d05158+pr10">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261203-1338-8d05158+pr9","label":"2026-12-03 13:38 · 8d05158+pr9","short":"03/12 13:38 · 8d05158+pr9"};</script>
+<script>window.__RCMS_BUILD={"id":"20261203-1510-8d05158+pr10","label":"2026-12-03 15:10 · 8d05158+pr10","short":"03/12 15:10 · 8d05158+pr10"};</script>
 <script>
 (function(){
 'use strict';
@@ -9698,20 +9698,25 @@ vModal = function () {
   // review-2026-11-09-zz-no-fin-row, no-tax-section-2026-11-19. 19/11 (Black): no "Tax & finance" section (no data source; the finance row went with it on 09/11).
   // 01/12 (Black, public page review): opt.remarkBottom moves Remark to a full-width row under the three columns (public detail page only).
   // 03/12 DEC-345 (public detail redesign): opt.pub = public detail page only. The names are the page title there, so they are left out of the card;
-  // Identity = TIN, holder, entity type, ISIC · Registration = date, status, capital, account · Location; Remark as an amber strip under the columns. Staff / Owner pages unchanged.
+  // Identity = TIN, holder, entity type · Registration = date, status, capital · Location; Remark as an amber strip under the columns. Staff / Owner pages unchanged.
+  // 03/12 (15:07 review): opt.head = html of a navy band put INSIDE the card, above its header (public detail page).
+  // 03/12 (15:07 review): ISIC and Capital account removed from the registration card everywhere (public, staff / Owner card, entBrief).
+  LU.idCard = LU.idCard || '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M14 10h4M14 14h4M6 16.5c.6-1.5 1.7-2 3-2s2.4.5 3 2"/>';
+  LU.mapPin = LU.mapPin || '<path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>';
+  function pubT(icon, title) { return '<span class="reg-pub-ic">' + luSvg(icon) + '</span>' + title; }   // public card: icon tile + title as the column heading
   regDetailCard = function (e, opt) {
     var rb = !!(opt && opt.remarkBottom);
     var pm = PROV_META[e.prov.lo] || PROV_META['ນະຄອນຫຼວງວຽງຈັນ'];
     var district = e.district ? L(e.district) : L(pm.district), village = e.village ? L(e.village) : L(pm.village);
     if (opt && opt.pub) {
-      return '<div class="card reg-pub"><div class="h"><h3>' + t('regCardTitle') + '</h3>' +
+      return '<div class="card reg-pub">' + (opt.head || '') + '<div class="h"><h3>' + t('regCardTitle') + '</h3>' +
         '<span style="margin-left:auto;font-size:11px;color:var(--muted)">' + t('mapSyncedAt') + ' 09:15</span></div>' +
         '<div class="rgrid reg-pub-g"><div class="rcol">' +
-        sec(t('secIdentity'), [[t('regNo'), num(e.id)], [t('repLbl'), e.rep || '-'], [t('entType'), L(e.type)], ['ISIC', num(e.isic)]]) +
+        sec(pubT('idCard', t('secIdentity')), [[t('regNo'), num(e.id)], [t('repLbl'), e.rep || '-'], [t('entType'), L(e.type)]]) +
         '</div><div class="rcol">' +
-        sec(t('secRegistration'), [[t('cRegD'), num(e.reg)], [t('regStatusLbl'), regPill(e) + REG_NOTE], capRow(e), [t('acctNo'), num(e.acct)]]) +
+        sec(pubT('fileText', t('secRegistration')), [[t('cRegD'), num(e.reg)], [t('regStatusLbl'), regPill(e) + REG_NOTE], capRow(e)]) +
         '</div><div class="rcol">' +
-        sec(t('secLocation'), [[t('cProv'), L(e.prov)], [t('districtLbl'), district], [t('villageLbl'), village]]) +
+        sec(pubT('mapPin', t('secLocation')), [[t('cProv'), L(e.prov)], [t('districtLbl'), district], [t('villageLbl'), village]]) +
         '</div></div><div class="reg-rmk reg-pub-rmk"><div class="reg-rmk-k">' + remarkLbl() + '</div><div class="reg-rmk-v">' + remarkOf(e) + '</div></div></div>';
     }
     return '<div class="card" style="margin-bottom:14px"><div class="h"><h3>' + t('regCardTitle') + '</h3>' +
@@ -9719,8 +9724,7 @@ vModal = function () {
       '<div class="c"><div class="rgrid"><div class="rcol">' +
       sec(t('secIdentity'), [[t('regNo'), num(e.id)], [t('nameLoLbl'), e.name], [t('nameEnLbl'), e.nameEn || '-'], [t('repLbl'), e.rep || '-']]) +
       '</div><div class="rcol">' +
-      sec(t('secRegistration'), [[t('cRegD'), num(e.reg)], [t('regStatusLbl'), regPill(e) + REG_NOTE], [t('entType'), L(e.type)], capRow(e),
-        ['ISIC', num(e.isic)], [t('acctNo'), num(e.acct)]]) +
+      sec(t('secRegistration'), [[t('cRegD'), num(e.reg)], [t('regStatusLbl'), regPill(e) + REG_NOTE], [t('entType'), L(e.type)], capRow(e)]) +
       '</div><div class="rcol">' +
       sec(t('secLocation'), [[t('cProv'), L(e.prov)], [t('districtLbl'), district], [t('villageLbl'), village]].concat(rb ? [] : [[remarkLbl(), remarkOf(e)]])) +
       '</div></div>' + (rb ? '<div class="reg-rmk"><div class="reg-rmk-k">' + remarkLbl() + '</div><div class="reg-rmk-v">' + remarkOf(e) + '</div></div>' : '') + '</div></div>';
@@ -9732,12 +9736,10 @@ vModal = function () {
     var body = open
       ? '<div class="rgrid rgrid2" style="margin-top:-18px">' +
         sec(t('secIdentity'), [[t('regNo'), num(e.id)], [t('nameLoLbl'), e.name], [t('nameEnLbl'), e.nameEn || '-'], [t('repLbl'), e.rep || '-']]) +
-        sec(t('secRegistration'), [[t('cRegD'), num(e.reg)], [t('regStatusLbl'), regPill(e)], [t('entType'), L(e.type)], capRow(e),
-          ['ISIC', num(e.isic)], [t('acctNo'), num(e.acct)]]) +
+        sec(t('secRegistration'), [[t('cRegD'), num(e.reg)], [t('regStatusLbl'), regPill(e)], [t('entType'), L(e.type)], capRow(e)]) +
         sec(t('secLocation'), [[t('cProv'), L(e.prov)], [t('districtLbl'), e.district ? L(e.district) : L(pm.district)], [t('villageLbl'), e.village ? L(e.village) : L(pm.village)], [remarkLbl(), remarkOf(e)]]) + '</div>'
       : '<div class="pv"><div><span class="k">' + t('regNo') + '</span><span class="v">' + e.id + '</span></div>' +
         '<div><span class="k">' + t('entNameLbl') + '</span><span class="v">' + (lang === 'lo' ? e.name : (e.nameEn || e.name)) + '</span></div>' +
-        '<div><span class="k">' + t('acctNo') + '</span><span class="v">' + e.acct + '</span></div>' +
         '<div><span class="k">' + t('regStatusLbl') + '</span>' + regPill(e) + '</div></div>';
     return '<div class="card"><div class="h"><h3>' + t('regCardTitle') + '</h3>' +
       '<span style="margin-left:auto;font-size:11px;color:var(--muted)">' + t('mapSyncedAt') + ' 09:15</span>' + tglBtn('data-tglent="1"', open) + '</div>' +
@@ -13883,18 +13885,19 @@ vPortal = function () {
     }).join('');
     return '<div class="card pp-note"><div class="pp-note-h">' + t('ppNoteH') + '</div><ul>' + li + '</ul></div>';
   }
-  /* 03/12 DEC-345 (public detail redesign): navy band under the header (brand gradient, as the hero) with Back, a building icon, the name in the current language
-     and the other-language name under it. No TIN / type / status chips in the band: each value is shown ONCE on the page, in the card.
-     The card (regDetailCard opt.pub) is lifted 24px into the band; it holds Identity (TIN, holder, entity type, ISIC) | Registration (date, status, capital, account) |
-     Location, then the Remark as a full-width amber strip. Notes box under it (two columns on wide screens). */
+  /* 03/12 DEC-345 (public detail redesign), layout revised 03/12 15:07 (review screenshot): Back link above the card; ONE card whose top is a navy band
+     (brand gradient) with a building icon, the name in the current language and the other-language name under it; then the card header
+     "Enterprise Registration Details" + Last synced, three equal columns Identity (TIN, holder, entity type) | Registration (date, status, capital) | Location,
+     and the Remark as an amber strip. Each value is shown once. Notes box under the card (two columns on wide screens). */
   X.ppDetail = function () {
     var e = S.ents.filter(function (x) { return x.id === S.ppSel; })[0] || S.ents[0], other = lang === 'lo' ? e.nameEn : e.name;
+    var band = '<div class="reg-pub-band"><span class="pp-dico">' + luSvg('building2') + '</span><div class="reg-pub-bn"><div class="pp-dn">' + esc(lang === 'lo' ? e.name : (e.nameEn || e.name)) + '</div>' +
+      (other ? '<div class="pp-ds">' + esc(other) + '</div>' : '') + '</div></div>';
     return '<div class="pp-page">' + header(false, 'search') +
-      '<div class="pp-dband"><div class="pp-dbw"><button type="button" class="pp-dback" data-ppback="1">← ' + t('ppBack') + '</button>' +
-        '<div class="pp-dbh"><span class="pp-dico">' + luSvg('building2') + '</span><div><div class="pp-dn">' + esc(lang === 'lo' ? e.name : (e.nameEn || e.name)) + '</div>' +
-        (other ? '<div class="pp-ds">' + esc(other) + '</div>' : '') + '</div></div></div></div>' +
-      '<div class="pp-body pp-dbody"><div class="pp-wrap pp-narrow">' + regDetailCard(e, { remarkBottom: true, pub: true }) + notes() + '</div></div>' + footer() + '</div>';
+      '<div class="pp-body"><div class="pp-wrap pp-narrow"><button type="button" class="pp-dback" data-ppback="1">← ' + t('ppBack') + '</button>' +
+      regDetailCard(e, { remarkBottom: true, pub: true, head: band }) + notes() + '</div></div>' + footer() + '</div>';
   };
+
 
   var _bind = bind;
   bind = function () {
@@ -16231,27 +16234,25 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 .pp-rgt tr.pp-rsum td.pp-rtot{background:#E3E6F6}
 @media(max-width:700px){.pp-fclr{margin-left:0}.pp-rgt .pp-rs1{position:static}.pp-rgt .pp-rs2{left:0}}
 
-/* 03/12 DEC-345: public detail page - navy band with the name, card (regDetailCard opt.pub) lifted 24px into it, three equal columns, amber Remark strip */
-.pp-dband{background:linear-gradient(165deg,var(--m-dark) 0%,var(--m) 60%,var(--m-600) 100%);color:#fff;padding:20px 28px 48px;flex:0 0 auto}
-.pp-dbw{max-width:1200px;margin:0 auto}
-.pp-dback{border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:500;color:#D5D9F7;cursor:pointer}
-.pp-dback:hover{color:#fff;text-decoration:underline}
-.pp-dbh{display:flex;align-items:center;gap:18px;margin-top:18px}
+/* 03/12 DEC-345: public detail page, layout revised 03/12 15:07 - Back link above the card, navy band INSIDE the top of the card (opt.head), three equal columns, amber Remark strip */
+.pp-dback{align-self:flex-start;border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:500;color:var(--muted);cursor:pointer}
+.pp-dback:hover{color:var(--m);text-decoration:underline}
+.reg-pub-band{display:flex;align-items:center;gap:16px;padding:20px;background:linear-gradient(165deg,var(--m-dark) 0%,var(--m) 60%,var(--m-600) 100%);color:#fff}
 .pp-dico{width:64px;height:64px;flex:0 0 64px;border-radius:16px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center}
 .pp-dico svg{width:30px;height:30px}
-.pp-dband .pp-dn{font-size:26px;color:#fff}
-.pp-dband .pp-ds{font-size:15px;color:#D5D9F7;margin-top:4px}
-.pp-dbody{margin-top:-24px;padding-top:0;position:relative}
+.reg-pub-bn{min-width:0}
+.reg-pub-band .pp-dn{font-size:21px;color:#fff}
+.reg-pub-band .pp-ds{font-size:13px;color:#D5D9F7;margin-top:6px}
 .reg-pub{box-shadow:var(--sh-md)}
 .reg-pub .h{padding:14px 20px;border-bottom:1px solid var(--line)}
 .reg-pub-g{grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
 .reg-pub-g .rcol{padding:16px 20px}
 .reg-pub-g .rcol+.rcol{border-left:1px solid var(--line)}
-.reg-pub .reg-pub-rmk{margin:0;padding:12px 20px;border-top:1px solid #F2DE9C;background:var(--accent-lite)}
-.reg-pub .reg-pub-rmk .reg-rmk-k{color:var(--accent-ink);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.reg-pub .reg-pub-rmk{margin:0;padding:12px 20px;border-top:1px solid var(--accent);background:var(--accent-lite)}
+.reg-pub .reg-pub-rmk .reg-rmk-k{color:var(--accent-ink);font-weight:700;font-size:11.5px;text-transform:none;letter-spacing:.04em}
 .pp-note ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px}
 @media(max-width:900px){.reg-pub-g{grid-template-columns:1fr}.reg-pub-g .rcol+.rcol{border-left:0;border-top:1px solid var(--line)}.pp-note ul{grid-template-columns:1fr}}
-@media(max-width:700px){.pp-dband{padding:16px 16px 40px}.pp-dband .pp-dn{font-size:21px}}
+@media(max-width:700px){.reg-pub-band{padding:16px}.reg-pub-band .pp-dn{font-size:18px}.pp-dico{width:48px;height:48px;flex-basis:48px}}
 /* 03/12 DEC-346: footer items side by side (no '·' separator) */
 .pp-foot{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 24px}
 /* 03/12 DEC-347: year range picker (antd RangePicker picker="year" look) */
@@ -16282,7 +16283,13 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 .pp-rpanel{padding:0;overflow:hidden}
 .pp-rpanel .pp-rhd{padding:16px 20px 12px}
 .pp-rpanel .pp-rhd .sd-ps{margin-bottom:0}
-.pp-rpanel .pp-rtw{border:0;border-top:1px solid var(--line);border-radius:0}.pp-note-l{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:12.5px}
+.pp-rpanel .pp-rtw{border:0;border-top:1px solid var(--line);border-radius:0}
+/* 03/12 15:07 review: public card column headings = icon tile + bold title (no uppercase, no rule) */
+.reg-pub .rsec h4{font-size:14px;font-weight:700;color:var(--ink);text-transform:none;letter-spacing:0;margin-bottom:8px;gap:10px}
+.reg-pub .rsec h4:after{display:none}
+.reg-pub-ic{width:30px;height:30px;flex:0 0 30px;border-radius:8px;background:var(--m-lite);color:var(--m);display:inline-flex;align-items:center;justify-content:center}
+.reg-pub-ic svg{width:16px;height:16px}
+.reg-pub .sl dd{font-weight:500;color:var(--ink)}.pp-note-l{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:12.5px}
 .pp-note-l a{color:var(--m);font-weight:600;cursor:pointer;text-decoration:underline}
 
 /* 01/12 valfirm-dashboard (view 'valdash'): reuses the sd-* classes of screens/summary-dashboard.css; only the empty state is its own */

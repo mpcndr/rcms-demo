@@ -44,20 +44,25 @@
   // review-2026-11-09-zz-no-fin-row, no-tax-section-2026-11-19. 19/11 (Black): no "Tax & finance" section (no data source; the finance row went with it on 09/11).
   // 01/12 (Black, public page review): opt.remarkBottom moves Remark to a full-width row under the three columns (public detail page only).
   // 03/12 DEC-345 (public detail redesign): opt.pub = public detail page only. The names are the page title there, so they are left out of the card;
-  // Identity = TIN, holder, entity type, ISIC · Registration = date, status, capital, account · Location; Remark as an amber strip under the columns. Staff / Owner pages unchanged.
+  // Identity = TIN, holder, entity type · Registration = date, status, capital · Location; Remark as an amber strip under the columns. Staff / Owner pages unchanged.
+  // 03/12 (15:07 review): opt.head = html of a navy band put INSIDE the card, above its header (public detail page).
+  // 03/12 (15:07 review): ISIC and Capital account removed from the registration card everywhere (public, staff / Owner card, entBrief).
+  LU.idCard = LU.idCard || '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M14 10h4M14 14h4M6 16.5c.6-1.5 1.7-2 3-2s2.4.5 3 2"/>';
+  LU.mapPin = LU.mapPin || '<path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>';
+  function pubT(icon, title) { return '<span class="reg-pub-ic">' + luSvg(icon) + '</span>' + title; }   // public card: icon tile + title as the column heading
   regDetailCard = function (e, opt) {
     var rb = !!(opt && opt.remarkBottom);
     var pm = PROV_META[e.prov.lo] || PROV_META['ນະຄອນຫຼວງວຽງຈັນ'];
     var district = e.district ? L(e.district) : L(pm.district), village = e.village ? L(e.village) : L(pm.village);
     if (opt && opt.pub) {
-      return '<div class="card reg-pub"><div class="h"><h3>' + t('regCardTitle') + '</h3>' +
+      return '<div class="card reg-pub">' + (opt.head || '') + '<div class="h"><h3>' + t('regCardTitle') + '</h3>' +
         '<span style="margin-left:auto;font-size:11px;color:var(--muted)">' + t('mapSyncedAt') + ' 09:15</span></div>' +
         '<div class="rgrid reg-pub-g"><div class="rcol">' +
-        sec(t('secIdentity'), [[t('regNo'), num(e.id)], [t('repLbl'), e.rep || '-'], [t('entType'), L(e.type)], ['ISIC', num(e.isic)]]) +
+        sec(pubT('idCard', t('secIdentity')), [[t('regNo'), num(e.id)], [t('repLbl'), e.rep || '-'], [t('entType'), L(e.type)]]) +
         '</div><div class="rcol">' +
-        sec(t('secRegistration'), [[t('cRegD'), num(e.reg)], [t('regStatusLbl'), regPill(e) + REG_NOTE], capRow(e), [t('acctNo'), num(e.acct)]]) +
+        sec(pubT('fileText', t('secRegistration')), [[t('cRegD'), num(e.reg)], [t('regStatusLbl'), regPill(e) + REG_NOTE], capRow(e)]) +
         '</div><div class="rcol">' +
-        sec(t('secLocation'), [[t('cProv'), L(e.prov)], [t('districtLbl'), district], [t('villageLbl'), village]]) +
+        sec(pubT('mapPin', t('secLocation')), [[t('cProv'), L(e.prov)], [t('districtLbl'), district], [t('villageLbl'), village]]) +
         '</div></div><div class="reg-rmk reg-pub-rmk"><div class="reg-rmk-k">' + remarkLbl() + '</div><div class="reg-rmk-v">' + remarkOf(e) + '</div></div></div>';
     }
     return '<div class="card" style="margin-bottom:14px"><div class="h"><h3>' + t('regCardTitle') + '</h3>' +
@@ -65,8 +70,7 @@
       '<div class="c"><div class="rgrid"><div class="rcol">' +
       sec(t('secIdentity'), [[t('regNo'), num(e.id)], [t('nameLoLbl'), e.name], [t('nameEnLbl'), e.nameEn || '-'], [t('repLbl'), e.rep || '-']]) +
       '</div><div class="rcol">' +
-      sec(t('secRegistration'), [[t('cRegD'), num(e.reg)], [t('regStatusLbl'), regPill(e) + REG_NOTE], [t('entType'), L(e.type)], capRow(e),
-        ['ISIC', num(e.isic)], [t('acctNo'), num(e.acct)]]) +
+      sec(t('secRegistration'), [[t('cRegD'), num(e.reg)], [t('regStatusLbl'), regPill(e) + REG_NOTE], [t('entType'), L(e.type)], capRow(e)]) +
       '</div><div class="rcol">' +
       sec(t('secLocation'), [[t('cProv'), L(e.prov)], [t('districtLbl'), district], [t('villageLbl'), village]].concat(rb ? [] : [[remarkLbl(), remarkOf(e)]])) +
       '</div></div>' + (rb ? '<div class="reg-rmk"><div class="reg-rmk-k">' + remarkLbl() + '</div><div class="reg-rmk-v">' + remarkOf(e) + '</div></div>' : '') + '</div></div>';
@@ -78,12 +82,10 @@
     var body = open
       ? '<div class="rgrid rgrid2" style="margin-top:-18px">' +
         sec(t('secIdentity'), [[t('regNo'), num(e.id)], [t('nameLoLbl'), e.name], [t('nameEnLbl'), e.nameEn || '-'], [t('repLbl'), e.rep || '-']]) +
-        sec(t('secRegistration'), [[t('cRegD'), num(e.reg)], [t('regStatusLbl'), regPill(e)], [t('entType'), L(e.type)], capRow(e),
-          ['ISIC', num(e.isic)], [t('acctNo'), num(e.acct)]]) +
+        sec(t('secRegistration'), [[t('cRegD'), num(e.reg)], [t('regStatusLbl'), regPill(e)], [t('entType'), L(e.type)], capRow(e)]) +
         sec(t('secLocation'), [[t('cProv'), L(e.prov)], [t('districtLbl'), e.district ? L(e.district) : L(pm.district)], [t('villageLbl'), e.village ? L(e.village) : L(pm.village)], [remarkLbl(), remarkOf(e)]]) + '</div>'
       : '<div class="pv"><div><span class="k">' + t('regNo') + '</span><span class="v">' + e.id + '</span></div>' +
         '<div><span class="k">' + t('entNameLbl') + '</span><span class="v">' + (lang === 'lo' ? e.name : (e.nameEn || e.name)) + '</span></div>' +
-        '<div><span class="k">' + t('acctNo') + '</span><span class="v">' + e.acct + '</span></div>' +
         '<div><span class="k">' + t('regStatusLbl') + '</span>' + regPill(e) + '</div></div>';
     return '<div class="card"><div class="h"><h3>' + t('regCardTitle') + '</h3>' +
       '<span style="margin-left:auto;font-size:11px;color:var(--muted)">' + t('mapSyncedAt') + ' 09:15</span>' + tglBtn('data-tglent="1"', open) + '</div>' +
