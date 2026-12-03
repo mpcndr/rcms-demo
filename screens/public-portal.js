@@ -270,7 +270,8 @@
       chip(t('ppKNet'), (net >= 0 ? '+' : '') + m.f2(net), U, { dot: '#8590D3', col: '#283579', sub: t('ppKNetS') }) + '</div>';
     var table = '<div class="pp-rtw"><table class="pp-rgt"><thead><tr><th class="pp-rs1">' + t('ppCStatus') + '</th><th class="pp-rs2">' + t('ppCEType') + '</th>' +
       m.cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '<th class="pp-rtot">' + t('ppTot') + (m.isM ? ' ' + m.s.year : '') + '</th></tr></thead><tbody>' + m.rowsH + '</tbody></table></div>';
-    return regFilters(m.s) + strip + X.sdPanel(t(m.isM ? 'ppTblM' : 'ppTblY'), t(m.cap ? 'ppSubCap' : 'ppSubCount'), table);
+    // 03/12: table runs edge to edge in its card (no side padding), header text padded above it - as the design canvas
+    return regFilters(m.s) + strip + '<div class="sd-panel pp-rpanel"><div class="pp-rhd"><div class="sd-ph">' + t(m.isM ? 'ppTblM' : 'ppTblY') + '</div><div class="sd-ps">' + t(m.cap ? 'ppSubCap' : 'ppSubCount') + '</div></div>' + table + '</div>';
   }
 
   X.ppView = function () {
