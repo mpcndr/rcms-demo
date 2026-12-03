@@ -2,12 +2,12 @@
 
 > 📅 วันที่: 03/12/2026
 > 🎯 สำหรับ: Dev (FE / BE), QA
-> 📌 เทียบกับ: FSD v1.0 → v1.2 ([public-statistics-and-detail.md](public-statistics-and-detail.md))
-> 🔗 Decision: DEC-346, DEC-347 ([decision log](../decisions/2026-12-03-DEC-344-345-public-statistics-and-detail.md))
+> 📌 เทียบกับ: FSD v1.0 → v1.3 ([public-statistics-and-detail.md](public-statistics-and-detail.md))
+> 🔗 Decision: DEC-346, DEC-347, DEC-348 ([decision log](../decisions/2026-12-03-DEC-344-345-public-statistics-and-detail.md))
 > 🖼️ ดีไซน์: Design canvas "RCMS /statistics – สถิติการจดทะเบียน" (artboard **Main**)
 > 💻 Mockup อ้างอิง: PR #4 ใน `mpcndr/rcms-demo` · screen id `public-stats-reg`, `public-stats-reg-yearly`
 
-ถ้าเริ่มทำจาก FSD v1.0 ไปแล้ว ให้แก้ตามรายการนี้ ถ้ายังไม่เริ่ม ใช้ FSD v1.2 ได้เลย (รวมทุกข้อแล้ว)
+ถ้าเริ่มทำจาก FSD v1.0 ไปแล้ว ให้แก้ตามรายการนี้ ถ้ายังไม่เริ่ม ใช้ FSD v1.3 ได้เลย (รวมทุกข้อแล้ว)
 
 ---
 
@@ -19,6 +19,7 @@
 | 2 | ห้ามใช้ตัวคั่น "·" ในข้อความบนหน้าจอ | DEC-346 | S |
 | 3 | เอาหมายเหตุใต้ตารางออกทั้งหมด | DEC-346 | XS |
 | 4 | Period (โหมด Yearly) เปลี่ยนเป็น Year Range Picker เลือกได้ไม่เกิน 5 ปี | DEC-347 | M |
+| 5 | Compare by เปลี่ยนจากปุ่มสลับเป็น dropdown | DEC-348 | XS |
 
 ---
 
@@ -26,7 +27,7 @@
 
 ตัวกรองบอกช่วงอยู่แล้ว จึงไม่ต้องแสดงซ้ำ และไม่ต้องคอยเปลี่ยนข้อความตามเดือน
 
-| จุด | v1.0 (เดิม) | v1.2 (ใหม่) |
+| จุด | v1.0 (เดิม) | v1.3 (ใหม่) |
 |---|---|---|
 | หัวตาราง | "Monthly registration statistics · Jan – Jul 2026" | "Monthly registration statistics" / "Yearly registration statistics" |
 | KPI Active enterprises บรรทัดล่าง | "Balance at end of Jan – Jul 2026" | "Balance at period end" (ຍອດທ້າຍໄລຍະ) |
@@ -41,7 +42,7 @@
 
 กฎใหม่: ข้อความที่ผู้ใช้เห็นบนหน้าจอใหม่ ห้ามใช้ "·" ให้ใช้ประโยคปกติ วงเล็บ หรือวาง 2 ข้อความแยกกันแทน
 
-| จุด | v1.0 (เดิม) | v1.2 (ใหม่) |
+| จุด | v1.0 (เดิม) | v1.3 (ใหม่) |
 |---|---|---|
 | ใต้หัวตาราง (Registered capital) | "By status and enterprise type · Unit: registered capital, million LAK" | "Registered capital in million LAK, by status and enterprise type" / "ທຶນຈົດທະບຽນ (ລ້ານກີບ) ແຍກຕາມສະຖານະ ແລະ ປະເພດວິສາຫະກິດ" |
 | ใต้หัวตาราง (No. of enterprises) | "By status and enterprise type · Unit: number of enterprises" | "Number of enterprises, by status and enterprise type" / "ຈຳນວນວິສາຫະກິດ ແຍກຕາມສະຖານະ ແລະ ປະເພດວິສາຫະກິດ" |
@@ -65,7 +66,7 @@
 
 ## 4. Period เป็น Year Range Picker (DEC-347)
 
-| | v1.0 (เดิม) | v1.2 (ใหม่) |
+| | v1.0 (เดิม) | v1.3 (ใหม่) |
 |---|---|---|
 | Component | Dropdown ค่าคงที่ "2022 – 2026" | antd `DatePicker.RangePicker picker="year"` |
 | ค่าเริ่มต้น | — | `[ปีปัจจุบัน − 4, ปีปัจจุบัน]` |
@@ -111,6 +112,17 @@ const [first, setFirst] = useState<Dayjs | null>(null);
 
 **ผลต่อ API** (ข้อเสนอใน FSD ข้อ 8): โหมด Yearly ต้องส่งช่วงปี เช่น `?mode=yearly&from=2022&to=2026&metric=count` และ BE ควรปฏิเสธช่วงที่เกิน 5 ปี
 
+## 5. Compare by เป็น dropdown (DEC-348)
+
+| | v1.0 (เดิม) | v1.3 (ใหม่) |
+|---|---|---|
+| Component | Segmented control 2 ปุ่ม (Yearly / Monthly) | Dropdown (antd `Select`) แบบเดียวกับ Year และ Show data |
+| ตัวเลือก | Yearly, Monthly | **Monthly**, Yearly (เรียง Monthly ก่อน) |
+| ค่าเริ่มต้น | Monthly | Monthly (ไม่เปลี่ยน) |
+
+- เปลี่ยนค่า → ช่องถัดไปสลับเป็น Year (Monthly) หรือ Period (Yearly) ทันที และถ้า panel ของ Period เปิดอยู่ให้ปิด
+- **ลบ CSS:** `.pp-seg` · label เดิมใช้ต่อ (`ppCmp`, `ppMonthly`, `ppYearly`)
+
 ---
 
 ## ✅ Checklist ให้ QA
@@ -119,6 +131,7 @@ const [first, setFirst] = useState<Dayjs | null>(null);
 - [ ] ข้อความบนหน้าสถิติ (EN + ລາວ) และ footer ไม่มีตัว "·"
 - [ ] ใต้ตารางไม่มีหมายเหตุ
 - [ ] Active ในคอลัมน์ Total ยังเป็นค่างวดล่าสุด และงวดที่ไม่มีข้อมูลยังเป็น "–"
+- [ ] Compare by, Year และ Show data เป็น dropdown ทั้งหมด (Monthly อยู่บนสุดของ Compare by)
 - [ ] Yearly: Period ค่าเริ่มต้น = 5 ปีล่าสุด
 - [ ] เลือกปีแรกแล้ว ปีที่ห่างเกิน 4 ปีกดไม่ได้ และปีอนาคตกดไม่ได้
 - [ ] เลือก 2020 → 2023 แล้วตารางมีคอลัมน์ 2020, 2021, 2022, 2023, Total
