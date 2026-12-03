@@ -87,10 +87,6 @@
 .pp-flt{display:flex;align-items:flex-end;flex-wrap:wrap;gap:16px 28px;padding:16px 20px}
 .pp-ff{display:flex;flex-direction:column;gap:6px;min-width:0}
 .pp-fl{font-size:11.5px;color:var(--ink2);font-weight:500}
-.pp-seg{align-self:flex-start;font-size:12.5px}
-.pp-seg button{border:0;background:transparent;font:inherit;padding:6px 14px;color:var(--muted);border-radius:6px;cursor:pointer}
-.pp-seg button:hover{color:var(--ink)}
-.pp-seg button.on{background:var(--white);color:var(--m);font-weight:600;box-shadow:var(--sh-sm)}
 .pp-flt select.sel{flex:none;min-width:150px}
 .pp-flt select.pp-fmet{min-width:230px}
 .pp-fclr{margin-left:auto;height:38px}

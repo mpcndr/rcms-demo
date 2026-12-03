@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261203-1203-8d05158+pr4">
-<meta name="rcms-build-label" content="2026-12-03 12:03 · 8d05158+pr4">
+<meta name="rcms-build" content="20261203-1219-8d05158+pr6">
+<meta name="rcms-build-label" content="2026-12-03 12:19 · 8d05158+pr6">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261203-1203-8d05158+pr4","label":"2026-12-03 12:03 · 8d05158+pr4","short":"03/12 12:03 · 8d05158+pr4"};</script>
+<script>window.__RCMS_BUILD={"id":"20261203-1219-8d05158+pr6","label":"2026-12-03 12:19 · 8d05158+pr6","short":"03/12 12:19 · 8d05158+pr6"};</script>
 <script>
 (function(){
 'use strict';
@@ -13740,7 +13740,7 @@ vPortal = function () {
   /* =================== 03/12 DEC-344: Registration statistics tab (publicStats) ===================
      Mock numbers (no eBRS statistics feed yet). Rows = status (Newly registered / Active / Dissolved) x the 6 enterprise types of Admin › Parameter ENTERPRISE_TYPE, + a Total row each.
      Monthly 2026 has data Jan–Jul (demo "now" = 04/08/2026), later months show '–'. Other years and the yearly view are scaled from 2026 (mock).
-     "Active" is a balance: its total column = the latest balance, not a sum. 03/12 DEC-346: no period text ("Jan – Jul 2026") in titles, chips or notes - the filters show it. Filters: Compare by (Yearly | Monthly, segmented like the language switch),
+     "Active" is a balance: its total column = the latest balance, not a sum. 03/12 DEC-346: no period text ("Jan – Jul 2026") in titles, chips or notes - the filters show it. Filters: Compare by (dropdown Monthly | Yearly, DEC-348),
      Year (monthly only), Show data (dropdown: No. of enterprises | Registered capital M LAK). State: S.pp.st = { tab: 'pay' | 'reg', mode, year, metric }. */
   var REG_TYPES = [['IND_ENT', 'Individual enterprise', 'ວິສາຫະກິດສ່ວນບຸກຄົນ'], ['LIM_COMP', 'Limited company', 'ບໍລິສັດຈໍາກັດ'],
     ['SLIM_COMP', 'Single-member limited company', 'ບໍລິສັດຈໍາກັດຜູ້ດຽວ'], ['PUB_COMP', 'Public company', 'ບໍລິສັດມະຫາຊົນ'],
@@ -13832,12 +13832,13 @@ vPortal = function () {
       '<div class="pp-rpg">' + cells + '</div><div class="pp-rpf">' + t('ppRpHint') + '</div></div></div>';
   }
   function regFilters(s) {
-    var seg = function (v, k) { return '<button type="button" class="' + (s.mode === v ? 'on' : '') + '" data-ppstmode="' + v + '" aria-pressed="' + (s.mode === v) + '">' + t(k) + '</button>'; };
+    // 03/12 DEC-348: Compare by is a dropdown like Year / Show data (was a segmented control)
+    var opt = function (v, k) { return '<option value="' + v + '"' + (s.mode === v ? ' selected' : '') + '>' + t(k) + '</option>'; };
     var yearSel = s.mode === 'month'
       ? '<div class="pp-ff"><label class="pp-fl" for="ppStYear">' + t('ppYear') + '</label><select id="ppStYear" class="sel" data-ppstyear="1">' +
         REG_YEARS.map(function (y) { return '<option value="' + y + '"' + (y === s.year ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select></div>'
       : '<div class="pp-ff"><div class="pp-fl" id="ppRpL">' + t('ppPeriod') + '</div>' + regRangePicker(s) + '</div>';
-    return '<div class="sd-panel pp-flt"><div class="pp-ff"><div class="pp-fl">' + t('ppCmp') + '</div><div class="lang pp-seg" role="group" aria-label="' + esc(t('ppCmp')) + '">' + seg('year', 'ppYearly') + seg('month', 'ppMonthly') + '</div></div>' +
+    return '<div class="sd-panel pp-flt"><div class="pp-ff"><label class="pp-fl" for="ppStMode">' + t('ppCmp') + '</label><select id="ppStMode" class="sel" data-ppstmode="1">' + opt('month', 'ppMonthly') + opt('year', 'ppYearly') + '</select></div>' +
       yearSel +
       '<div class="pp-ff"><label class="pp-fl" for="ppStMetric">' + t('ppShow') + '</label><select id="ppStMetric" class="sel pp-fmet" data-ppstmetric="1">' +
         '<option value="count"' + (s.metric === 'count' ? ' selected' : '') + '>' + t('ppMCount') + '</option><option value="capital"' + (s.metric === 'capital' ? ' selected' : '') + '>' + t('ppMCap') + '</option></select></div>' +
@@ -13913,7 +13914,7 @@ vPortal = function () {
     if (S.view === 'publicStats') {   // 03/12 DEC-344: tabs + registration filters
       var st = ST();
       all('[data-ppsttab]').forEach(function (b) { b.onclick = function () { st.tab = b.dataset.ppsttab; again(); }; });
-      all('[data-ppstmode]').forEach(function (b) { b.onclick = function () { st.mode = b.dataset.ppstmode; again(); }; });
+      all('[data-ppstmode]').forEach(function (el) { el.onchange = function () { st.mode = el.value; st.rpOpen = false; st.rpPick = null; again(); }; });
       all('[data-ppstyear]').forEach(function (el) { el.onchange = function () { st.year = +el.value; again(); }; });
       all('[data-ppstmetric]').forEach(function (el) { el.onchange = function () { st.metric = el.value; again(); }; });
       all('[data-ppstclear]').forEach(function (b) { b.onclick = function () { st.mode = 'month'; st.year = 2026; st.metric = 'capital'; st.yTo = REG_Y_MAX; st.yFrom = REG_Y_MAX - REG_SPAN; st.rpOpen = false; st.rpPick = null; again(); }; });
@@ -16211,10 +16212,6 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 .pp-flt{display:flex;align-items:flex-end;flex-wrap:wrap;gap:16px 28px;padding:16px 20px}
 .pp-ff{display:flex;flex-direction:column;gap:6px;min-width:0}
 .pp-fl{font-size:11.5px;color:var(--ink2);font-weight:500}
-.pp-seg{align-self:flex-start;font-size:12.5px}
-.pp-seg button{border:0;background:transparent;font:inherit;padding:6px 14px;color:var(--muted);border-radius:6px;cursor:pointer}
-.pp-seg button:hover{color:var(--ink)}
-.pp-seg button.on{background:var(--white);color:var(--m);font-weight:600;box-shadow:var(--sh-sm)}
 .pp-flt select.sel{flex:none;min-width:150px}
 .pp-flt select.pp-fmet{min-width:230px}
 .pp-fclr{margin-left:auto;height:38px}

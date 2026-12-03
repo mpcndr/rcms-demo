@@ -3,9 +3,9 @@
 
 > 📅 Last updated: 03/12/2026
 > ✍️ เขียนโดย: Claude (จากดีไซน์ที่ตกลงกันวันที่ 03/12/2026)
-> 📌 Version: 1.2 (03/12: DEC-346 ตัดข้อความช่วงเวลา / ตัวคั่น / หมายเหตุ · DEC-347 Period เป็น Year Range Picker)
+> 📌 Version: 1.3 (03/12: DEC-346 ตัดข้อความช่วงเวลา / ตัวคั่น / หมายเหตุ · DEC-347 Period เป็น Year Range Picker · DEC-348 Compare by เป็น dropdown)
 > 🎯 ผู้อ่าน: Dev (FE / BE), QA
-> 🔗 Decision: [DEC-344 – DEC-347](../decisions/2026-12-03-DEC-344-345-public-statistics-and-detail.md)
+> 🔗 Decision: [DEC-344 – DEC-348](../decisions/2026-12-03-DEC-344-345-public-statistics-and-detail.md)
 > 🖼️ ดีไซน์: Design canvas "RCMS /statistics – สถิติการจดทะเบียน" (artboard **Main** = หน้าสถิติ, **PublicDetail** = หน้ารายละเอียด)
 > 🧪 Mockup ที่เล่นได้ (PR #1): screen id `public-stats`, `public-stats-reg`, `public-stats-reg-yearly`, `public-detail`
 > 💻 โค้ดอ้างอิงใน mockup: `screens/public-portal.js` (`X.ppStats`, `regTab`, `X.ppDetail`), `screens/enterprise-detail.js` (`regDetailCard(e, { pub: true })`), `screens/public-portal.css`
@@ -126,7 +126,7 @@ flowchart TD
 
 | No | Field Name | Object Type | M/O | Description / Action / Validation |
 |----|------------|:-----------:|:---:|-----------------------------------|
-| A1 | Compare by (ປຽບທຽບຕາມ) | Segmented control (2 ปุ่ม) | M | ตัวเลือก **Yearly (ລາຍປີ)** / **Monthly (ລາຍເດືອນ)** · เลือกได้ทีละ 1 · ค่าเริ่มต้น = **Monthly** · หน้าตาเหมือนปุ่มเลือกภาษา (พื้น `--soft`, ปุ่มที่เลือกพื้นขาว + ตัวหนังสือ `--m` + เงา `--sh-sm`) · **ไม่ใช้ toggle switch** (ระบบไม่มี component นี้) · ใช้ `aria-pressed` |
+| A1 | Compare by (ປຽບທຽບຕາມ) | Dropdown | M | ตัวเลือก **Monthly (ລາຍເດືອນ)** / **Yearly (ລາຍປີ)** · ค่าเริ่มต้น = **Monthly** · หน้าตาเหมือน dropdown Year และ Show data (DEC-348 เดิมเป็น segmented) · เปลี่ยนค่า → ช่องที่ 2 สลับเป็น Year (Monthly) หรือ Period (Yearly) ทันที |
 | A2 | Year (ປີ) | Dropdown | M | **แสดงเฉพาะ Monthly** · ตัวเลือก: ปีที่มีข้อมูล เรียงใหม่ → เก่า (mockup: 2026–2022) · ค่าเริ่มต้น = ปีปัจจุบัน · เปลี่ยนค่า → คำนวณใหม่ทันที (ไม่มีปุ่ม Search) |
 | A3 | Period (ໄລຍະ) | **Year Range Picker** (antd `DatePicker.RangePicker picker="year"`) | M | **แสดงเฉพาะ Yearly** แทน A2 · ค่าเริ่มต้น = `[ปีปัจจุบัน − 4, ปีปัจจุบัน]` (เช่น 2022 → 2026) · **ช่วงยาวสุด 5 ปี (ปีสิ้นสุด + ย้อนได้ไม่เกิน 4 ปี)** · `disabledDate`: ปีที่ไม่มีข้อมูล (ก่อนปีแรกที่มีข้อมูล / หลังปีปัจจุบัน) และหลังเลือกปีแรกแล้ว ปีที่ห่างเกิน 4 ปี · เลือกปีไหนก่อนก็ได้ (เรียงให้เอง) · ใต้ panel มีข้อความ "Select up to 5 years" (ເລືອກໄດ້ບໍ່ເກີນ 5 ປີ) · กดนอก panel หรือ Esc = ปิดโดยไม่เปลี่ยนช่วง · ไม่มีปุ่ม clear ในช่อง (ใช้ Clear ของการ์ด) · mockup: ปีที่มีข้อมูล 2019–2026 |
 | A4 | Show data (ຂໍ້ມູນທີ່ສະແດງ) | **Dropdown** | M | ตัวเลือก: **No. of enterprises** (ຈຳນວນວິສາຫະກິດ) / **Registered capital (M LAK)** (ທຶນຈົດທະບຽນ (ລ້ານກີບ)) · ค่าเริ่มต้น = Registered capital · เปลี่ยนค่า → KPI + ตารางเปลี่ยนหน่วยทันที |
@@ -228,7 +228,7 @@ flowchart TD
 
 ### Case 4 — เปลี่ยนเป็นรายปี
 ```
-1. Compare by → "Yearly"
+1. Compare by (dropdown) → "Yearly"
 ผล: ช่อง Year หาย → แสดง Period (Year Range Picker) ค่าเริ่มต้น 2022 → 2026
 → คอลัมน์ = 5 ปี + Total · ปีปัจจุบัน = ยอดตั้งแต่ ม.ค. ถึงเดือนล่าสุดที่มีข้อมูล
 → Active ในคอลัมน์ Total = ค่าปีล่าสุด
@@ -388,7 +388,7 @@ GET /api/public/statistics/registrations?mode=monthly|yearly&year=2026&metric=co
 | ฟอนต์ | IBM Plex Sans + Noto Sans Lao · ตัวเลข IBM Plex Mono (tabular-nums) | ทุกหน้า |
 
 Layout หน้า: เนื้อหากว้างสุด 1440px (สถิติ) / 1200px (รายละเอียด) · padding `24px 28px 32px` · ระยะระหว่าง block 16px
-Component ที่ใช้ซ้ำได้ (ใน mockup): `sd-tabs`/`sd-tab`, `sd-panel`, `sd-strip s4`, `sd-chip`, `.lang` (segmented), `.sel` (select), `.btn ghost`, `rgrid`/`rsec`/`sl` (การ์ด registration)
+Component ที่ใช้ซ้ำได้ (ใน mockup): `sd-tabs`/`sd-tab`, `sd-panel`, `sd-strip s4`, `sd-chip`, `.sel` (select), `.btn ghost`, `rgrid`/`rsec`/`sl` (การ์ด registration)
 
 ---
 
@@ -397,7 +397,7 @@ Component ที่ใช้ซ้ำได้ (ใน mockup): `sd-tabs`/`sd-ta
 **หน้าสถิติ**
 - [ ] มี 2 แท็บ · เปิดหน้าแล้วอยู่แท็บ Capital payment statistics · เนื้อหาแท็บนี้เหมือนเดิมทุกจุด
 - [ ] แท็บ Registration: ค่าเริ่มต้น Monthly / ปีปัจจุบัน / Registered capital
-- [ ] Compare by เป็น segmented 2 ปุ่ม · Show data เป็น **dropdown**
+- [ ] Compare by, Year และ Show data เป็น **dropdown** ทั้งหมด (Period เป็น Year Range Picker)
 - [ ] Year แสดงเฉพาะ Monthly · Period (Year Range Picker) แสดงเฉพาะ Yearly
 - [ ] Period เลือกได้ไม่เกิน 5 ปี · ปีที่ไม่มีข้อมูลและปีที่ห่างเกิน 4 ปีจากปีแรกที่เลือกกดไม่ได้
 - [ ] เปลี่ยนตัวกรองแล้ว KPI + ตารางเปลี่ยนทันที ไม่ reload ทั้งหน้า และไม่เปลี่ยนแท็บ
