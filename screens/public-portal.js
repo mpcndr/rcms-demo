@@ -45,7 +45,7 @@
     ppTabPay: ['Capital payment statistics', 'ສະຖິຕິການຊຳລະທຶນ'], ppTabReg: ['Registration statistics', 'ສະຖິຕິການຈົດທະບຽນ'],
     ppRegSub: ['Enterprise registrations by status and enterprise type, nationwide in Lao PDR', 'ການຈົດທະບຽນວິສາຫະກິດ ແຍກຕາມສະຖານະ ແລະ ປະເພດວິສາຫະກິດ ທົ່ວ ສປປ ລາວ'],
     ppCmp: ['Compare by', 'ປຽບທຽບຕາມ'], ppYearly: ['Yearly', 'ລາຍປີ'], ppMonthly: ['Monthly', 'ລາຍເດືອນ'], ppYear: ['Year', 'ປີ'], ppPeriod: ['Period', 'ໄລຍະ'],
-    ppRpEnd: ['End year', 'ປີສິ້ນສຸດ'], ppRpPrev: ['Previous decade', 'ທົດສະວັດກ່ອນ'], ppRpNext: ['Next decade', 'ທົດສະວັດຖັດໄປ'], ppRpHint: ['Select up to 5 years', 'ເລືອກໄດ້ບໍ່ເກີນ 5 ປີ'],
+    ppRpEnd: ['End year', 'ປີສິ້ນສຸດ'], ppRpPrev: ['Previous decade', 'ທົດສະວັດກ່ອນ'], ppRpNext: ['Next decade', 'ທົດສະວັດຖັດໄປ'], ppRpHint: ['Select up to 4 years', 'ເລືອກໄດ້ບໍ່ເກີນ 4 ປີ'],
     ppShow: ['Show data', 'ຂໍ້ມູນທີ່ສະແດງ'], ppMCount: ['No. of enterprises', 'ຈຳນວນວິສາຫະກິດ'], ppMCap: ['Registered capital (M LAK)', 'ທຶນຈົດທະບຽນ (ລ້ານກີບ)'],
     ppStNew: ['Newly registered', 'ຈົດທະບຽນໃໝ່'], ppStAct: ['Active', 'ດຳເນີນກິດຈະການຢູ່'], ppStDis: ['Dissolved', 'ເລີກກິດຈະການ'],
     ppStNewN: ['New in period', 'ໃໝ່ໃນໄລຍະ'], ppStActN: ['Balance at period end', 'ຍອດທ້າຍໄລຍະ'], ppStDisN: ['Closed in period', 'ປິດໃນໄລຍະ'],
@@ -166,8 +166,8 @@
     ['ORD_PART', 'Ordinary partnership', 'ຫ້າງຫຸ້ນສ່ວນສາມັນ'], ['LIM_PART', 'Limited partnership', 'ຫ້າງຫຸ້ນສ່ວນຈຳກັດ']];
   var REG_MON = { en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], lo: ['ມ.ກ.', 'ກ.ພ.', 'ມ.ນ.', 'ມ.ສ.', 'ພ.ພ.', 'ມິ.ຖ.', 'ກ.ລ.', 'ສ.ຫ.', 'ກ.ຍ.', 'ຕ.ລ.', 'ພ.ຈ.', 'ທ.ວ.'] };
   var REG_YEARS = [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019], REG_YF = { 2019: 0.72, 2020: 0.76, 2021: 0.81, 2022: 0.86, 2023: 0.91, 2024: 0.97, 2025: 1.02, 2026: 1 };
-  // 03/12 DEC-347: Yearly period = year range picker (antd RangePicker picker="year" look); a range spans at most 5 years (end year + up to 4 years back)
-  var REG_Y_MIN = 2019, REG_Y_MAX = 2026, REG_SPAN = 4;
+  // 03/12 DEC-347: Yearly period = year range picker (antd RangePicker picker="year" look); a range spans at most 4 years (end year + up to 3 years back; fixed 03/12, was 5)
+  var REG_Y_MIN = 2019, REG_Y_MAX = 2026, REG_SPAN = 3;   // REG_SPAN = years back from the end year (4-year range)
   // 2026 Jan–Jul per type, in REG_TYPES order; active = month-end balance
   var REG_DATA = {
     capital: {
@@ -229,7 +229,7 @@
     }).join('');
     return { s: s, cap: cap, isM: isM, cols: cols, rowsH: rowsH, tot: tot, f2: f2 };
   }
-  /* year range picker: a field "2022 → 2026" + a panel with a 12-year grid (decade, like antd); first click = one end, second click = the other end (order free).
+  /* year range picker: a field "2023 → 2026" + a panel with a 12-year grid (decade, like antd); first click = one end, second click = the other end (order free).
      Disabled: years with no data (< REG_Y_MIN, > REG_Y_MAX) and, after the first click, years more than REG_SPAN away from it. */
   function regRangePicker(s) {
     var ic = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>';
