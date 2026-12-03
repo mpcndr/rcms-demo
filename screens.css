@@ -56,3 +56,10 @@
 .scr-fill kbd{font:10.5px 'IBM Plex Mono',monospace;border:1px solid var(--line,#E4E6EF);border-radius:4px;padding:0 4px;background:var(--soft,#F4F5FA);color:var(--muted,#6B7290)}
 .scr-toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:9200;max-width:90vw;padding:8px 14px;border-radius:8px;background:var(--m-dark,#1B245C);color:#fff;
   font:500 12.5px/1.4 'IBM Plex Sans','Noto Sans Thai',system-ui,sans-serif;box-shadow:0 8px 24px rgba(20,26,51,.3);pointer-events:none}
+/* 03/12: flow of today / retired entries (screens/waive-request.states.js) */
+.scr-new,.scr-old{display:inline-block;font-size:10.5px;font-weight:600;line-height:1.5;padding:0 6px;border-radius:999px;margin:0 6px 2px 0;vertical-align:1px}
+.scr-new{background:#DCFCE7;color:#166534}
+.scr-old{background:#F1F2F6;color:#6B7290}
+.scr-item.scr-off{cursor:not-allowed;color:#9AA0B8}
+.scr-item.scr-off:hover{background:none}
+.scr-item.scr-off s-l,.scr-item.scr-off code{text-decoration:line-through}

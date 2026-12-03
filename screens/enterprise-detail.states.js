@@ -1,13 +1,13 @@
 // Screen states of "enterprise-detail" for the screen index (picker). Loaded by build.mjs inside the screens.js closure: helpers and R() come from screens/_lib.js;
 // the picker order is screens/_order.json (not the order of this file). Each R(...) call keeps its original comments.
   // 17/11 DEC-157: Waive moves to the enterprise detail page (Search Enterprises); patches/zzzzzzzzzzzzzzzz-review-1711 section C
-  R('checker-detail-waive', G.checker, 'ใหม่ 17/11 · Checker · หน้ารายละเอียดวิสาหกิจ (Search Enterprises) ELN-2025-1016 · การ์ด Penalties มีปุ่ม Waive ต่อใบค่าปรับที่ค้าง (DEC-157)', 'checker', 'detail', function (S) { S.sel = E1016; S.modal = null; });
+  R('checker-detail-waive', G.checker, 'แก้ 03/12 · Checker · หน้ารายละเอียดวิสาหกิจ ELN-2025-1016 · การ์ด Penalties ไม่มีปุ่ม Waive แล้ว: แสดงสถานะคำขอ waive (Waive requested / Waive checked) + ปุ่ม Review เปิดคำขอ (DEC-354 · เดิม DEC-157)', 'checker', 'detail', function (S) { S.sel = E1016; S.modal = null; });
   R('checker-detail-waive-modal', G.checker, 'ใหม่ 17/11 · Checker · Modal Waive จากหน้ารายละเอียดวิสาหกิจ (DEC-157 · ปุ่มยืนยันปิดจนกว่าจะกรอกเหตุผล)', 'checker', 'detail', function (S) {
     S.sel = E1016; S.modal = { type: 'pwaive', inv: pendOf(S, E1016)[0].id, reason: '' };
   });
-  R('approver-detail-waive', G.approver, 'แก้ 19/11 · Approver · หน้ารายละเอียดวิสาหกิจ ELN-2025-1016 · การ์ด Penalties แบบอ่านอย่างเดียว: เห็นใบที่ Checker waive แล้ว (Waived by Checker · เหตุผล) ไม่มีปุ่ม Waive และไม่มีคอลัมน์ Action เพราะมีแต่ Checker ที่ waive ได้ (DEC-215 · เดิม DEC-157)', 'approver', 'detail', function (S) {
+  R('approver-detail-waive', G.approver, 'แก้ 03/12 · Approver · หน้ารายละเอียดวิสาหกิจ ELN-2025-1016 · การ์ด Penalties อ่านอย่างเดียว: ใบที่ waive แล้วแสดง "Approved by Checker … and Approver …" + เหตุผล · ใบที่รอ Approver = ป้าย Waive checked (DEC-354 · เดิม DEC-215)', 'approver', 'detail', function (S) {
     S.sel = E1016; S.modal = null;
-    var iv = pendOf(S, E1016)[0]; iv.status = 'WAIVED'; iv.waivedBy = 'checker'; iv.waiveReason = 'Flood damage to the factory, owner request approved'; iv.waivedAt = '04/08/2026';
+    wrSet(S, pendOf(S, E1016)[0].id, 'APPROVED', { reason: 'Flood damage to the factory, owner request approved' });   // 03/12 DEC-354: waived after Checker + Approver
   });
   R('maker-detail-partial', G.maker, 'Maker · รายละเอียดวิสาหกิจ · PARTIAL (ชำระบางส่วน)', 'maker', 'detail', function (S) { S.sel = E1001; });
   R('maker-detail-pending', G.maker, 'Maker · รายละเอียดวิสาหกิจ · PENDING (มีรายการรอตรวจ · ปุ่มแจ้งชำระยังเปิด)', 'maker', 'detail', function (S) { S.sel = E1002; });

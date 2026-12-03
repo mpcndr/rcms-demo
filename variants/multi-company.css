@@ -72,3 +72,10 @@
 .d2-tin-res{font-size:11.5px;color:var(--ink2)}
 .d2-tin-res:not(:empty){margin-top:6px}
 .d2-tin-res .hint{margin-top:0}
+/* 03/12: case picker marks (flow of today / retired) */
+.d2c-today{margin:0 0 10px;padding:8px 10px;border-radius:8px;background:#F0FDF4;border:1px solid #BBF7D0;color:#166534;font-size:12px;line-height:1.5}
+.d2c-g.d2c-gnew{background:#F7FEF9;border:1px solid #BBF7D0;border-radius:10px;padding:8px 10px}
+.d2c-tag{display:inline-block;margin-right:5px;padding:0 6px;border-radius:999px;background:#DCFCE7;color:#166534;font-size:10.5px;font-weight:600;line-height:1.6}
+.d2c-tag-old{background:#E4E6EF;color:#6B7290}
+.d2c-chip.d2c-off{cursor:not-allowed;color:#9AA0B8;background:#F7F8FC}
+.d2c-chip.d2c-off:hover{background:#F7F8FC;border-color:var(--line,#E4E6EF)}

@@ -13,7 +13,7 @@ Object.assign(D.lo, { ckTabVerify: 'ລໍຖ້າກວດສອບ', ckTabFwd
 vCheckerDash = function () {
   var X = window.__rcmsRv;
   S.taskRo = null;   // 25/11 DEC-308: a stale view-only flag never leaks into the next review page
-  if (['queue', 'penproofs', 'atAp'].indexOf(S.dashTab) < 0) S.dashTab = 'queue';   // 20/11 d3-part2: no "Returned by me"; 23/11 DEC-283: three tabs, default To verify
+  if (['queue', 'penproofs', 'waivereq', 'atAp'].indexOf(S.dashTab) < 0) S.dashTab = 'queue';   // 03/12 DEC-354: + Waive requests tab   // 20/11 d3-part2: no "Returned by me"; 23/11 DEC-283: three tabs, default To verify
   var me = who().n, myQ = [], atAp = [];
   S.tasks.forEach(function (x, i) { if (x.stage === 'checker') myQ.push([x, i]); else if (x.stage === 'approve') atAp.push([x, i]); });
   // 08/11: no "High value" pill, 09/11: no "Assets" pill (the Capital type column says it); the unpaid-penalty pill stays
@@ -25,6 +25,8 @@ vCheckerDash = function () {
   var card;
   if (S.dashTab === 'penproofs') {
     card = X.ppvCard();
+  } else if (S.dashTab === 'waivereq') {   // 03/12 DEC-354 (shared/waive-request.js)
+    card = window.__rcmsWr.card('checker');
   } else if (S.dashTab === 'atAp') {   // 09/11: no stage-pill column (listCard adds the Status column, DEC-133)
     var waitPill = '<span class="pill p-proof" title="' + esc(t('ckWaitTrTip')) + '">' + t('ckWaitTr') + '</span>';
     card = listCard({ key: 'ckAtAp', title: t('ckAtApprover'), empty: t('ckNoApprover'), all: atAp, fields: taskFields, vals: taskVals,
@@ -54,7 +56,7 @@ vCheckerDash = function () {
       } });
     card = card.replace(/(<h3>[^<]*<\/h3>)<span class="cnt"[^>]*>[^<]*<\/span>/, '$1');   // 25/11: no count badge next to the title (the pager shows the total)
   }
-  var tabBar = '<div class="ftabs">' + [['queue', t('ckTabVerify'), myQ.length], ['penproofs', t('ppvMenu'), X.ppvPending()], ['atAp', t('ckTabFwd'), atAp.length, 1]].map(function (tb) {   // same pill tab strip as the Maker workspace
+  var tabBar = '<div class="ftabs">' + [['queue', t('ckTabVerify'), myQ.length], ['penproofs', t('ppvMenu'), X.ppvPending()], ['waivereq', t('wrMenu'), window.__rcmsWr.pending('checker')], ['atAp', t('ckTabFwd'), atAp.length, 1]].map(function (tb) {   // same pill tab strip as the Maker workspace
     return '<div class="ft' + (S.dashTab === tb[0] ? ' on' : '') + '" data-subtab="dash:' + tb[0] + '">' + tb[1] + ' <b class="num"' + (tb[3] ? ' style="color:var(--muted)"' : '') + '>' + tb[2] + '</b></div>';
   }).join('') + '</div>';
   return shell(t('ckTitle'), '', '<div class="toolbar">' + tabBar + '</div>' + card, '', t('mkGreeting') + ' <b>' + me + '</b>');

@@ -127,6 +127,13 @@
     pcSplitSub: 'ງວດທີ 1 ດຽວນີ້ ຢ່າງໜ້ອຍ 30% (<b class="num">{min}</b> ກີບ). ງວດທີ 2 ຊຳລະສ່ວນທີ່ເຫຼືອ.',
     pcOnceNo: 'ເລືອກບໍ່ໄດ້: ງວດທີ 1 {st}ແລ້ວ.', pcSplit2: 'ງວດທີ 2 ຊຳລະສ່ວນທີ່ເຫຼືອ <b class="num">{amt}</b> ກີບ (ງວດທີ 1: <b class="num">{paid}</b> ກີບ).',
     pcInfo2: 'ນີ້ແມ່ນການແຈ້ງຄັ້ງທີ 2 (ງວດທີ 2 ຈາກ 2): ທຶນແຕ່ລະປະເພດຕ້ອງເທົ່າກັບຈຳນວນທີ່ເຫຼືອ.', pcPaid: 'ຊຳລະ', pcSent: 'ສົ່ງ' });
+  /* 03/12 DEC-353: the plan options come from the backend (mock of the BE list below), so options can be added or removed in one place.
+     FULL = Pay once 100% (payMode 'full'), SPLIT = 2 instalments, instalment 1 at least 30% ('partial'), CUSTOM = new, the amount is chosen by the user ('custom').
+     The CUSTOM rule (minimum, number of instalments) is decided by the backend and is not confirmed yet: the mockup applies no minimum, only "not more than the remaining amount". */
+  var PAY_PLANS = [{ code: 'FULL', mode: 'full' }, { code: 'SPLIT', mode: 'partial' }, { code: 'CUSTOM', mode: 'custom' }];
+  X.payPlans = function () { return PAY_PLANS; };
+  Object.assign(D.en, { pcCustom: 'Custom amount', pcCustomSub: 'Pay the amount you choose now and the rest later. The conditions are set by the system.' });
+  Object.assign(D.lo, { pcCustom: 'ກຳນົດເອງ', pcCustomSub: 'ຊຳລະຕາມຈຳນວນທີ່ທ່ານກຳນົດໃນຕອນນີ້ ແລະ ສ່ວນທີ່ເຫຼືອພາຍຫຼັງ. ເງື່ອນໄຂກຳນົດໂດຍລະບົບ.' });
   Object.assign(D.lo, { ndRule: 'PDF, JPG, PNG · ບໍ່ເກີນ 5 ໄຟລ໌ຕໍ່ເອກະສານ · 15 MB ຕໍ່ໄຟລ໌' });
   // 24/11 DEC-264: asset type "Other" (LAND / BUILDING / VEHICLE / MACHINE / OTHER). Only the field every asset type has (the value) + free documents; other fields pending the team lead.
   D.en.otherType = 'Other'; D.lo.otherType = 'ອື່ນໆ';
@@ -344,7 +351,7 @@
     var ins = X.inst && X.inst(e, f), out = [];
     if (ins && !(ins.cx && ins.cx.rule.mode === 'BLOCKED') && total(f.pays) > ins.remain && !X.cbtBlockers(e, f).length) out.push(t('rvErrOver').replace('{amt}', fmt(ins.remain)));
     var mn = X.min30(e, f);   // 19/11 DEC-216 minimum joins the same box
-    if (ins && !f.rvPartial && f.payMode !== 'partial' && !isDecl2(e, ins) && !(ins.cx && ins.cx.rule.mode === 'BLOCKED') && payTotal(f.pays) < ins.remain) out.push(t('rvErrBelow').replace('{total}', fmt(payTotal(f.pays))).replace('{amt}', fmt(ins.remain)));   // 24/11 Pay once = the full amount
+    if (ins && !f.rvPartial && f.payMode !== 'partial' && f.payMode !== 'custom' && !isDecl2(e, ins) && !(ins.cx && ins.cx.rule.mode === 'BLOCKED') && payTotal(f.pays) < ins.remain) out.push(t('rvErrBelow').replace('{total}', fmt(payTotal(f.pays))).replace('{amt}', fmt(ins.remain)));   // 24/11 Pay once = the full amount
     if (mn != null && payTotal(f.pays) < mn) out.push(t('d1ErrMin').replace('{total}', fmt(payTotal(f.pays))).replace('{amt}', fmt(mn)));
     return out;
   };
@@ -750,15 +757,19 @@
     var opt = function (m, title, sub, on, off) {
       return '<button type="button" class="pc-opt' + (on ? ' on' : '') + '"' + (off ? ' disabled' : ' data-dcplan="' + m + '"') + '><span class="pc-rad"></span><span><b>' + title + '</b><span class="pc-sub">' + sub + '</span></span></button>';
     };
-    if (part) plan = '<div class="pc-plan" data-dcplan-box="1">' + opt('full', t('pcOnce'), '', f.payMode !== 'partial', true) + opt('partial', t('pcSplit'), '', f.payMode === 'partial', true) + '</div><div class="hint" style="margin:-8px 0 16px">' + t('rvPlanLocked') + '</div>';
+    var cur = f.payMode === 'partial' || f.payMode === 'custom' ? f.payMode : 'full', TTL = { full: 'pcOnce', partial: 'pcSplit', custom: 'pcCustom' };
+    if (part) plan = '<div class="pc-plan" data-dcplan-box="1">' + PAY_PLANS.map(function (p) { return opt(p.mode, t(TTL[p.mode]), '', cur === p.mode, true); }).join('') + '</div><div class="hint" style="margin:-8px 0 16px">' + t('rvPlanLocked') + '</div>';
     else {
       var ins = X.inst(e, f), d2 = isDecl2(e, ins), mn = d2 ? null : X.min30(e, Object.assign({}, f, { payMode: 'partial' }));
       if (d2) f.payMode = 'full';
       var base = ins.cx ? ins.cx.row.cap : ((e.paid > 0 && e.capChg && e.capChg.length) ? e.capChg[e.capChg.length - 1].to - e.capChg[e.capChg.length - 1].from : e.cap);
       var st = t(ins.pend > 0 ? 'pcSent' : 'pcPaid'), amt = fmt(ins.remain);
       plan = '<div class="pc-plan" data-dcplan-box="1">' +
-        (d2 ? opt('full', t('pcOnce'), t('pcOnceNo').replace('{st}', st), false, true) + opt('partial', t('pcSplit'), t('pcSplit2').replace('{amt}', amt).replace('{paid}', fmt(Math.max(0, base - ins.remain))), true, true)
-          : opt('full', t('pcOnce'), t('pcOnceSub').replace('{amt}', amt), f.payMode !== 'partial') + opt('partial', t('pcSplit'), t('pcSplitSub').replace('{min}', fmt(mn || 0)), f.payMode === 'partial')) + '</div>' +
+        PAY_PLANS.map(function (p) {   // DEC-353: one card per plan of the backend list
+          if (p.mode === 'full') return d2 ? opt('full', t('pcOnce'), t('pcOnceNo').replace('{st}', st), false, true) : opt('full', t('pcOnce'), t('pcOnceSub').replace('{amt}', amt), cur === 'full');
+          if (p.mode === 'partial') return d2 ? opt('partial', t('pcSplit'), t('pcSplit2').replace('{amt}', amt).replace('{paid}', fmt(Math.max(0, base - ins.remain))), true, true) : opt('partial', t('pcSplit'), t('pcSplitSub').replace('{min}', fmt(mn || 0)), cur === 'partial');
+          return opt(p.mode, t('pcCustom'), d2 ? t('pcOnceNo').replace('{st}', st) : t('pcCustomSub'), !d2 && cur === p.mode, d2);
+        }).join('') + '</div>' +
         (d2 ? '<div class="rv-info" data-dcplan-info="2" style="margin:-4px 0 16px">' + luSvg('info') + '<span>' + t('pcInfo2') + '</span></div>' : '');
     }
     var cbt = '', tail = '', errList = '';
@@ -1009,7 +1020,7 @@
     if (r === false) return false;
     if (e && !f.rvPartial) {   // valid: keep the internal plan consistent with the amount (never a user choice)
       var ins2 = X.inst && X.inst(e, f);
-      if (ins2 && !isDecl2(e, ins2) && f.payMode === 'partial' && total(f.pays) >= ins2.remain) f.payMode = 'full';   // 24/11: the user's choice; Split with the full amount = ONETIME
+      if (ins2 && !isDecl2(e, ins2) && (f.payMode === 'partial' || f.payMode === 'custom') && total(f.pays) >= ins2.remain) f.payMode = 'full';   // 24/11: the user's choice; Split with the full amount = ONETIME
     }
     var mn = X.min30(e, f);
     if (mn != null && payTotal(f.pays) < mn) { f.tried = true; render(); return false; }   // safety net; normally caught by X.totalLines

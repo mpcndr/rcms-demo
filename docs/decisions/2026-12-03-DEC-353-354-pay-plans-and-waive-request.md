@@ -1,0 +1,60 @@
+# DEC-353 – DEC-354: แผนชำระทุน 3 แบบจาก backend และขอยกเว้นค่าปรับแบบ Maker → Checker → Approver
+
+> 📅 วันที่: 03/12/2026
+> 📌 ต่อจาก: DEC-352 · DEC-354 แทน DEC-098 / DEC-157 / DEC-215 (Checker waive เอง)
+> 🧪 Mockup: เมนู "เลือกเคส" กลุ่ม **flow ใหม่ 03/12** (ป้ายเขียว = flow ใหม่ · ขีดฆ่า = ตัดออก กดไม่ได้)
+
+---
+
+## DEC-353: ตัวเลือกแผนชำระทุนมาจาก backend (3 แบบ)
+
+| Code (BE) | การ์ดบนหน้าจอ | กฎ |
+|---|---|---|
+| `FULL` | Pay once 100% | ชำระเต็มยอดคงเหลือ (เดิม) |
+| `SPLIT` | Split into 2 instalments | งวด 1 อย่างน้อย 30% งวด 2 ชำระส่วนที่เหลือ (เดิม DEC-216 / DEC-287) |
+| `CUSTOM` | **Custom amount (ใหม่)** | ชำระจำนวนที่กำหนดเองตอนนี้ ส่วนที่เหลือภายหลัง · **กฎ (ขั้นต่ำ / จำนวนงวด) มาจาก backend ยังไม่ยืนยัน** · mockup: ไม่มีขั้นต่ำ ห้ามเกินยอดคงเหลือ |
+
+- **FE วาดการ์ดตามรายการที่ BE ส่งมา** (ลำดับตาม API) เพิ่ม / เอาออกตัวเลือกได้ที่ backend ที่เดียว · การ์ดเรียงเป็นคอลัมน์ตามจำนวนตัวเลือก
+- การแจ้งครั้งที่ 2 (งวด 2): Custom เลือกไม่ได้เหมือน Pay once · แก้คำขอที่ถูกตีกลับบางส่วน: การ์ดทั้งหมดล็อกตามแผนเดิม
+- Custom ที่ใส่ยอดเท่ากับยอดคงเหลือ = ONETIME (เหมือน Split)
+- Mockup: `maker-declare-plans`, `maker-declare-custom`
+
+## DEC-354: ขอยกเว้นค่าปรับ (waive) = Maker ขอ → Checker → Approver
+
+ตามเอกสาร "Change spec: Penalty waive → Maker request + 2-step approval" ของทีม
+
+| | เดิม (DEC-098 → DEC-215) | ใหม่ |
+|---|---|---|
+| ใครเริ่ม | Checker กด Waive เอง | **Maker** กด **Request waive** |
+| อนุมัติ | ไม่มี ใบเป็น WAIVED ทันที | **Checker → Approver** ต้องผ่านทั้ง 2 คน |
+| Reject | ไม่มี | คนใดคนหนึ่ง Reject (เหตุผล *) → **กลับไปที่ Maker ทันที** (ไม่มี Cancel reject) · ใบยัง Pending Payment |
+
+- **Maker (การ์ด Penalties):** แถว Pending Payment มี **Request waive** + **Upload proof of payment** · Modal: สรุปใบ + "Full amount is waived" + เหตุผล * + เอกสารประกอบ (ไม่บังคับ) · Submit ปิดจนกว่าจะกรอกเหตุผล · ป้าย **Proposal**
+- **ระหว่างรอ:** ป้าย **Waive requested** (รอ Checker) / **Waive checked** (รอ Approver) ไม่มีปุ่ม · ใบยังนับเป็นค่าปรับค้าง (ปุ่มแจ้งชำระทุน / ขอใบรับรองยังล็อก) · Owner เห็นแค่ Pending Payment
+- **Checker / Approver:** แท็บ **Waive requests** ใน workspace (Pending / Done) · คอลัมน์ Invoice, Enterprise, TIN, Tier, Amount, Requested by, Requested at, Status · กดแถว = modal รีวิว: สรุปใบ + เหตุผล + เอกสาร · Checker ใส่โน้ตได้ (ไม่บังคับ) · Approver เห็นกล่อง **Checker result** · Approve / Reject
+- **การ์ด Penalties ของ Checker:** ไม่มีปุ่ม Waive แล้ว · แสดงสถานะคำขอ + ปุ่ม Review (เฉพาะคำขอที่รอตัวเอง) · ของ Approver อ่านอย่างเดียว
+- **Waived:** "Approved by Checker {name} and Approver {name}" + เหตุผล
+- **ถูก Reject:** Maker เห็น "Waive rejected by {role}: {เหตุผล}" แล้วแจ้ง Owner จ่ายที่หน้างาน (Upload proof of payment flow เดิม) หรือขอใหม่ได้ (เก็บประวัติคำขอเก่า)
+- ค่าธรรมเนียมระบบ APB waive ไม่ได้ (DEC-073) · 1 คำขอ = 1 ใบ เต็มจำนวน (Proposal)
+- Toast: Waive request sent / Waiting for the Checker · Waive request forwarded / Waiting for the Approver · Waive request rejected / Sent back to the Maker · Penalty waived
+
+### จอใน mockup
+
+| สถานะ | Screen id |
+|---|---|
+| ใหม่ | `maker-detail-waive`, `maker-waive-request-modal`, `maker-detail-waive-pending`, `maker-detail-waive-rejected`, `checker-waive-queue`, `checker-waive-review`, `checker-waive-reject-modal`, `approver-waive-queue`, `approver-waive-review`, `approver-waive-reject-modal` |
+| แก้ | `checker-detail-waive`, `checker-task-waive` (ไม่มีปุ่ม Waive), `approver-detail-waive`, `approver-task-waive` (Waived โดย Checker + Approver) |
+| ตัดออก (ขีดฆ่า กดไม่ได้ ยังเก็บไว้) | `checker-waive-modal`, `checker-detail-waive-modal` |
+
+## ❓ ยังค้าง
+
+| No | ประเด็น | ค่าที่ mockup สมมติไว้ | ถามใคร |
+|:-:|---|---|---|
+| 1 | กฎของ Custom amount (ขั้นต่ำ, จำนวนงวด, ใช้กับเพิ่มทุนได้ไหม) | ไม่มีขั้นต่ำ ไม่เกินยอดคงเหลือ | BA / BE |
+| 2 | ระหว่างรอ waive ปุ่มแจ้งชำระทุน / Request certificate ยังล็อกไหม | ยังล็อก | BA |
+| 3 | Reject แล้วขอ waive ใบเดิมซ้ำได้ไหม | ได้ ไม่จำกัด | BA |
+| 4 | Owner เห็นอะไรระหว่างรอ / ตอนถูก reject | Pending Payment เท่านั้น | BA |
+| 5 | ขอ waive หลายใบในคำขอเดียว | ไม่ได้ | BA |
+| 6 | เอกสารประกอบบังคับไหม | ไม่บังคับ | BA |
+| 7 | การแจ้งเตือน (กระดิ่ง / อีเมล) | ยังไม่ทำใน mockup | BA |
+| 8 | ชื่อสถานะ Waive requested / Waive checked และ field ของ record | placeholder | BA / BE |

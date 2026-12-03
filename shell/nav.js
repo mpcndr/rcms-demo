@@ -69,14 +69,14 @@
     if (S.role === 'external') return [['portal', I('globe'), 'portal']];
     // DEC-154 (+ 17/11 follow-up): Checker and Approver have no Finance and no Valuation Queue
     if (S.role === 'checker') {   // 23/11 DEC-283: flat; badge = To verify + Penalty proofs (the Forwarded tab is not counted)
-      var nc = nStage('checker') + X.ppvPending();
+      var nc = nStage('checker') + X.ppvPending() + (window.__rcmsWr ? window.__rcmsWr.pending('checker') : 0);   // 03/12 DEC-354: + Waive requests
       return [sdash, ent, ['dash', I('layoutDashboard'), 'nvChecker', nc || ''], rep];
     }
     if (S.role === 'approver') {   // the read-only Super Admin is approver + S.ro (DEC-141)
       // 02/12 DEC-343: Super Admin Dashboard parent, view only (no acting-role switch; c[3] = S.sdSys mode)
       if (S.ro) return [['grp:dash', I('chartPie'), 'nvDash', undefined, undefined, undefined, [['sdash', 'nvDashCap', '', 'cap'], ['sdash', 'nvDashSys', '', 'sys']]], ent, ['saMaker', I('layoutDashboard'), 'nvMaker'], ['valQueue', I('scale'), 'nvValJob'], ['saChecker', I('clipboardCheck'), 'nvChecker'], ['saApprover', I('signature'), 'apMenu'], rep];   // 25/11 DEC-310: Super Admin sees every role workspace, view only
       // 23/11 DEC-283: flat; badge = Pending approval + Pending reject (DEC-336: Penalty proofs are Checker-only; counts from screens/approver-dashboard.js: DEC-144 split, dec227 bundle exclusion)
-      var ac = X.apCounts(), na = ac.q + ac.rej;   // DEC-336: no Penalty proofs here
+      var ac = X.apCounts(), na = ac.q + ac.rej + (window.__rcmsWr ? window.__rcmsWr.pending('approver') : 0);   // 03/12 DEC-354: + Waive requests   // DEC-336: no Penalty proofs here
       return [sdash, ent, ['dash', I('layoutDashboard'), 'apMenu', na || ''], rep];
     }
     return [sdash, ent,   // 23/11 DEC-283/284: the Admin dashboard is the summary dashboard; 25/11 DEC-303: Settings = Parameter + Enterprise type and document (S.setTab 'param' / 'enttype')
