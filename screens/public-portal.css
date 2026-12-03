@@ -110,7 +110,6 @@
 .pp-rgt td.na{color:#B4B9CC}
 .pp-rgt .pp-rtot{background:#FAFBFD;border-left:1px solid var(--line)}
 .pp-rgt tr.pp-rsum td.pp-rtot{background:#E3E6F6}
-.pp-rfn{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:11.5px;color:var(--muted)}
 @media(max-width:700px){.pp-fclr{margin-left:0}.pp-rgt .pp-rs1{position:static}.pp-rgt .pp-rs2{left:0}}
 
 /* 03/12 DEC-345: public detail page - navy band with the name, card (regDetailCard opt.pub) lifted 24px into it, three equal columns, amber Remark strip */
@@ -134,3 +133,5 @@
 .pp-note ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px}
 @media(max-width:900px){.reg-pub-g{grid-template-columns:1fr}.reg-pub-g .rcol+.rcol{border-left:0;border-top:1px solid var(--line)}.pp-note ul{grid-template-columns:1fr}}
 @media(max-width:700px){.pp-dband{padding:16px 16px 40px}.pp-dband .pp-dn{font-size:21px}}
+/* 03/12 DEC-346: footer items side by side (no '·' separator) */
+.pp-foot{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 24px}

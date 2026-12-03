@@ -1,4 +1,4 @@
-# DEC-344 / DEC-345 · หน้าสถิติ (แท็บสถิติการจดทะเบียน) และหน้ารายละเอียดวิสาหกิจสาธารณะ
+# DEC-344 / DEC-345 / DEC-346 · หน้าสถิติ (แท็บสถิติการจดทะเบียน) และหน้ารายละเอียดวิสาหกิจสาธารณะ
 
 > 📅 วันที่: 03/12/2026
 > 📌 ต่อจาก: DEC-334 (หน้าสาธารณะ, ข้อ 4 หน้าสถิติ, ข้อ 5 หน้ารายละเอียด) · เลขล่าสุดในโค้ดก่อนหน้านี้คือ DEC-343
@@ -15,9 +15,19 @@
 | 2 | ตัวกรองของแท็บใหม่ (การ์ดเดียวแนวนอน): **Compare by** = ปุ่มสลับ Yearly / Monthly (หน้าตาเหมือนปุ่มเลือกภาษา ລາວ / EN เพราะระบบไม่มี toggle switch) · **Year** = dropdown (แสดงเฉพาะ Monthly) · Yearly แสดงช่วง 2022 – 2026 · **Show data** = **dropdown** (No. of enterprises / Registered capital (M LAK)) · ปุ่ม Clear คืนค่าเริ่มต้น (Monthly, 2026, Registered capital) |
 | 3 | KPI 4 ใบ: Active enterprises (ยอดทั้งงวด, การ์ดสีน้ำเงิน) · Newly registered · Dissolved · Net change (= ใหม่ − เลิก) ตามช่วงที่เลือก |
 | 4 | ตาราง: แถว = สถานะ 3 กลุ่ม (Newly registered / Active / Dissolved) × **ประเภทนิติบุคคล 6 แบบ** ตาม Admin › Parameter `ENTERPRISE_TYPE` (Individual enterprise, Limited company, Single-member limited company, Public company, Ordinary partnership, Limited partnership) + แถว Total ของแต่ละกลุ่ม · คอลัมน์ = เดือน (Monthly) หรือปี (Yearly) + คอลัมน์ Total ท้ายสุด · คอลัมน์ Status / Enterprise type ตรึงไว้เมื่อเลื่อนแนวนอน |
-| 5 | **Active เป็นยอดคงเหลือ ณ สิ้นงวด** ไม่ใช่ยอดสะสม → คอลัมน์ Total ของกลุ่ม Active แสดงยอดล่าสุด (ไม่บวกรวมเดือน) · มีหมายเหตุใต้ตาราง |
+| 5 | **Active เป็นยอดคงเหลือ ณ สิ้นงวด** ไม่ใช่ยอดสะสม → คอลัมน์ Total ของกลุ่ม Active แสดงยอดล่าสุด (ไม่บวกรวมเดือน) · หมายเหตุใต้ตารางถูกตัดใน DEC-346 |
 | 6 | งวดที่ยังไม่มีข้อมูลแสดง "–" · ใน mockup "วันนี้" = 04/08/2026 ดังนั้นปี 2026 มีข้อมูล ม.ค. – ก.ค. · Yearly ปี 2026 = ม.ค. – ก.ค. (มีหมายเหตุ) |
 | 7 | หน่วยทุนเป็น **ล้านกีบ (M LAK)** (รูปอ้างอิงเดิมเป็นล้านบาท / ปี พ.ศ. 2569 → ใช้ LAK / ค.ศ. 2026 ตามระบบลาว) |
+
+## DEC-346 · ไม่แสดงข้อความช่วงเวลา และไม่ใช้ตัวคั่น "·" บนหน้าจอ (03/12/2026)
+
+| ข้อ | การตัดสินใจ |
+|---|---|
+| 1 | เอาข้อความช่วงเวลา (เช่น "Jan – Jul 2026", "Balance at end of …") ออกจากหัวตาราง, บรรทัดล่างของ KPI และหมายเหตุใต้ตาราง เพราะตัวกรองบอกช่วงอยู่แล้ว และไม่ต้องคอยเปลี่ยนข้อความตามเดือน |
+| 2 | KPI Active เหลือบรรทัดล่าง "Balance at period end" (ไม่มีวันที่) · Newly registered / Dissolved ไม่มีบรรทัดล่าง · Net change คง "Newly registered − dissolved" |
+| 3 | ตัดหมายเหตุ "2026 = January to July (year to date)" ของโหมด Yearly |
+| 4 | **ห้ามใช้ตัวคั่น "·"** ในข้อความบนหน้าจอที่ออกแบบใหม่ · subtitle ตาราง = "Registered capital in million LAK, by status and enterprise type" / "Number of enterprises, by status and enterprise type" · footer ของหน้า public วาง 2 ข้อความข้างกันแทน "Ministry … · Data as of …" |
+| 5 | ตัดหมายเหตุใต้ตารางทั้งหมด ("Active" = balance…, "–" = no data…, Source: eBRS…) · กฎ Active = ยอดคงเหลือยังใช้ในการคำนวณ (ดู FSD 6.1) |
 
 ## DEC-345 · ปรับหน้ารายละเอียดวิสาหกิจสาธารณะ (`publicDetail`)
 

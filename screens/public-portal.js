@@ -49,15 +49,11 @@
     ppStNew: ['Newly registered', 'ຈົດທະບຽນໃໝ່'], ppStAct: ['Active', 'ດຳເນີນກິດຈະການຢູ່'], ppStDis: ['Dissolved', 'ເລີກກິດຈະການ'],
     ppStNewN: ['New in period', 'ໃໝ່ໃນໄລຍະ'], ppStActN: ['Balance at period end', 'ຍອດທ້າຍໄລຍະ'], ppStDisN: ['Closed in period', 'ປິດໃນໄລຍະ'],
     ppKAct: ['Active enterprises', 'ວິສາຫະກິດທີ່ດຳເນີນກິດຈະການ'], ppKNet: ['Net change', 'ປ່ຽນແປງສຸດທິ'], ppKNetS: ['Newly registered − dissolved', 'ຈົດທະບຽນໃໝ່ − ເລີກກິດຈະການ'],
-    ppKEndOf: ['Balance at end of', 'ຍອດທ້າຍ'],
     ppTblM: ['Monthly registration statistics', 'ສະຖິຕິການຈົດທະບຽນລາຍເດືອນ'], ppTblY: ['Yearly registration statistics', 'ສະຖິຕິການຈົດທະບຽນລາຍປີ'],
-    ppTblSub: ['By status and enterprise type · Unit:', 'ແຍກຕາມສະຖານະ ແລະ ປະເພດວິສາຫະກິດ · ຫົວໜ່ວຍ:'],
-    ppUCount: ['number of enterprises', 'ຈຳນວນວິສາຫະກິດ'], ppUCap: ['registered capital, million LAK', 'ທຶນຈົດທະບຽນ, ລ້ານກີບ'],
-    ppCEType: ['Enterprise type', 'ປະເພດວິສາຫະກິດ'], ppTot: ['Total', 'ລວມ'],
-    ppFn1: ['"Active" = balance at the end of each period; its total column shows the latest balance.', '"ດຳເນີນກິດຈະການຢູ່" = ຍອດທ້າຍແຕ່ລະໄລຍະ; ຖັນລວມສະແດງຍອດຫຼ້າສຸດ.'],
-    ppFn2: ['"–" = no data yet for that period.', '"–" = ຍັງບໍ່ມີຂໍ້ມູນໃນໄລຍະນັ້ນ.'],
-    ppFn3: ['Source: eBRS registration data synced to RCMS.', 'ແຫຼ່ງຂໍ້ມູນ: ຂໍ້ມູນການຈົດທະບຽນຈາກ eBRS ທີ່ sync ເຂົ້າ RCMS.'],
-    ppFnYtd: ['2026 = January to July (year to date).', '2026 = ມັງກອນ ຫາ ກໍລະກົດ (ນັບຮອດປັດຈຸບັນ).']
+    // 03/12 DEC-346: no '·' separators in this tab's copy
+    ppSubCount: ['Number of enterprises, by status and enterprise type', 'ຈຳນວນວິສາຫະກິດ ແຍກຕາມສະຖານະ ແລະ ປະເພດວິສາຫະກິດ'],
+    ppSubCap: ['Registered capital in million LAK, by status and enterprise type', 'ທຶນຈົດທະບຽນ (ລ້ານກີບ) ແຍກຕາມສະຖານະ ແລະ ປະເພດວິສາຫະກິດ'],
+    ppCEType: ['Enterprise type', 'ປະເພດວິສາຫະກິດ'], ppTot: ['Total', 'ລວມ']
   };
   Object.keys(TXT).forEach(function (k) { D.en[k] = TXT[k][0]; D.lo[k] = TXT[k][1]; });
 
@@ -106,7 +102,8 @@
     return '<div class="pp-top">' + brand() + (withBox ? '<div class="pp-hb">' + box(false) + '</div>' : '') +
       '<div class="pp-rt">' + nav(active) + langSw() + '<button class="btn" data-pplogin="1">' + luSvg('user') + ' ' + t('ppLogin') + '</button></div></div>';
   }
-  function footer() { return '<div class="pp-foot">' + t('ppMin') + ' · ' + t('ppAsOf') + ' <span class="num">' + AS_OF + '</span></div>'; }
+  // 03/12 DEC-346: two items side by side, no '·' separator
+  function footer() { return '<div class="pp-foot"><span>' + t('ppMin') + '</span><span>' + t('ppAsOf') + ' <span class="num">' + AS_OF + '</span></span></div>'; }
 
   function kpis() {
     var C = X.sdCountry(), chip = X.sdChip, U = t('sdUnitEnt');
@@ -161,7 +158,7 @@
   /* =================== 03/12 DEC-344: Registration statistics tab (publicStats) ===================
      Mock numbers (no eBRS statistics feed yet). Rows = status (Newly registered / Active / Dissolved) x the 6 enterprise types of Admin › Parameter ENTERPRISE_TYPE, + a Total row each.
      Monthly 2026 has data Jan–Jul (demo "now" = 04/08/2026), later months show '–'. Other years and the yearly view are scaled from 2026 (mock).
-     "Active" is a balance: its total column = the latest balance, not a sum. Filters: Compare by (Yearly | Monthly, segmented like the language switch),
+     "Active" is a balance: its total column = the latest balance, not a sum. 03/12 DEC-346: no period text ("Jan – Jul 2026") in titles, chips or notes - the filters show it. Filters: Compare by (Yearly | Monthly, segmented like the language switch),
      Year (monthly only), Show data (dropdown: No. of enterprises | Registered capital M LAK). State: S.pp.st = { tab: 'pay' | 'reg', mode, year, metric }. */
   var REG_TYPES = [['IND_ENT', 'Individual enterprise', 'ວິສາຫະກິດສ່ວນບຸກຄົນ'], ['LIM_COMP', 'Limited company', 'ບໍລິສັດຈໍາກັດ'],
     ['SLIM_COMP', 'Single-member limited company', 'ບໍລິສັດຈໍາກັດຜູ້ດຽວ'], ['PUB_COMP', 'Public company', 'ບໍລິສັດມະຫາຊົນ'],
@@ -225,8 +222,7 @@
           '<td class="pp-rs2">' + esc(lang === 'lo' ? REG_TYPES[i][2] : REG_TYPES[i][1]) + '</td>' + r.map(cell).join('') + '<td class="num pp-rtot">' + f2(agg(g[0], r)) + '</td></tr>';
       }).join('') + '<tr class="pp-rsum"><td class="pp-rs2">' + t('ppTot') + '</td>' + totals.map(cell).join('') + '<td class="num pp-rtot">' + f2(tot[g[0]]) + '</td></tr>';
     }).join('');
-    var per = isM ? (s.year === 2026 ? REG_MON[lang === 'lo' ? 'lo' : 'en'][0] + ' – ' + REG_MON[lang === 'lo' ? 'lo' : 'en'][6] + ' ' + s.year : REG_MON[lang === 'lo' ? 'lo' : 'en'][0] + ' – ' + REG_MON[lang === 'lo' ? 'lo' : 'en'][11] + ' ' + s.year) : '2022 – 2026';
-    return { s: s, cap: cap, isM: isM, cols: cols, rowsH: rowsH, tot: tot, per: per, f2: f2 };
+    return { s: s, cap: cap, isM: isM, cols: cols, rowsH: rowsH, tot: tot, f2: f2 };
   }
   function regFilters(s) {
     var seg = function (v, k) { return '<button type="button" class="' + (s.mode === v ? 'on' : '') + '" data-ppstmode="' + v + '" aria-pressed="' + (s.mode === v) + '">' + t(k) + '</button>'; };
@@ -242,13 +238,12 @@
   }
   function regTab() {
     var m = regModel(), U = m.cap ? t('sdUnitM') : t('sdUnitEnt'), net = m.tot.newly - m.tot.closed, chip = X.sdChip;
-    var strip = '<div class="sd-strip s4">' + chip(t('ppKAct'), m.f2(m.tot.active), U, { total: 1, sub: t('ppKEndOf') + ' ' + m.per }) +
-      chip(t('ppStNew'), m.f2(m.tot.newly), U, { dot: '#3BBB8F', col: '#137A41', sub: m.per }) + chip(t('ppStDis'), m.f2(m.tot.closed), U, { dot: '#CF5C71', col: '#C8202E', sub: m.per }) +
+    var strip = '<div class="sd-strip s4">' + chip(t('ppKAct'), m.f2(m.tot.active), U, { total: 1, sub: t('ppStActN') }) +
+      chip(t('ppStNew'), m.f2(m.tot.newly), U, { dot: '#3BBB8F', col: '#137A41' }) + chip(t('ppStDis'), m.f2(m.tot.closed), U, { dot: '#CF5C71', col: '#C8202E' }) +
       chip(t('ppKNet'), (net >= 0 ? '+' : '') + m.f2(net), U, { dot: '#8590D3', col: '#283579', sub: t('ppKNetS') }) + '</div>';
     var table = '<div class="pp-rtw"><table class="pp-rgt"><thead><tr><th class="pp-rs1">' + t('ppCStatus') + '</th><th class="pp-rs2">' + t('ppCEType') + '</th>' +
-      m.cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '<th class="pp-rtot">' + t('ppTot') + (m.isM ? ' ' + m.s.year : '') + '</th></tr></thead><tbody>' + m.rowsH + '</tbody></table></div>' +
-      '<div class="pp-rfn"><span>' + t('ppFn1') + '</span><span>' + t('ppFn2') + '</span>' + (m.isM ? '' : '<span>' + t('ppFnYtd') + '</span>') + '<span>' + t('ppFn3') + '</span></div>';
-    return regFilters(m.s) + strip + X.sdPanel(t(m.isM ? 'ppTblM' : 'ppTblY') + ' · ' + m.per, t('ppTblSub') + ' ' + t(m.cap ? 'ppUCap' : 'ppUCount'), table);
+      m.cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '<th class="pp-rtot">' + t('ppTot') + (m.isM ? ' ' + m.s.year : '') + '</th></tr></thead><tbody>' + m.rowsH + '</tbody></table></div>';
+    return regFilters(m.s) + strip + X.sdPanel(t(m.isM ? 'ppTblM' : 'ppTblY'), t(m.cap ? 'ppSubCap' : 'ppSubCount'), table);
   }
 
   X.ppView = function () {
