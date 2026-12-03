@@ -2,12 +2,12 @@
 
 > 📅 วันที่: 03/12/2026
 > 🎯 สำหรับ: Dev (FE / BE), QA
-> 📌 เทียบกับ: FSD v1.0 → v1.3 ([public-statistics-and-detail.md](public-statistics-and-detail.md))
+> 📌 เทียบกับ: FSD v1.0 → v1.4 ([public-statistics-and-detail.md](public-statistics-and-detail.md))
 > 🔗 Decision: DEC-346, DEC-347, DEC-348 ([decision log](../decisions/2026-12-03-DEC-344-345-public-statistics-and-detail.md))
 > 🖼️ ดีไซน์: Design canvas "RCMS /statistics – สถิติการจดทะเบียน" (artboard **Main**)
 > 💻 Mockup อ้างอิง: PR #4 ใน `mpcndr/rcms-demo` · screen id `public-stats-reg`, `public-stats-reg-yearly`
 
-ถ้าเริ่มทำจาก FSD v1.0 ไปแล้ว ให้แก้ตามรายการนี้ ถ้ายังไม่เริ่ม ใช้ FSD v1.3 ได้เลย (รวมทุกข้อแล้ว)
+ถ้าเริ่มทำจาก FSD v1.0 ไปแล้ว ให้แก้ตามรายการนี้ ถ้ายังไม่เริ่ม ใช้ FSD v1.4 ได้เลย (รวมทุกข้อแล้ว)
 
 ---
 
@@ -18,7 +18,7 @@
 | 1 | เอาข้อความช่วงเวลา (เช่น "Jan – Jul 2026") ออกทุกจุด | DEC-346 | S |
 | 2 | ห้ามใช้ตัวคั่น "·" ในข้อความบนหน้าจอ | DEC-346 | S |
 | 3 | เอาหมายเหตุใต้ตารางออกทั้งหมด | DEC-346 | XS |
-| 4 | Period (โหมด Yearly) เปลี่ยนเป็น Year Range Picker เลือกได้ไม่เกิน 5 ปี | DEC-347 | M |
+| 4 | Period (โหมด Yearly) เปลี่ยนเป็น Year Range Picker เลือกได้ไม่เกิน 4 ปี | DEC-347 | M |
 | 5 | Compare by เปลี่ยนจากปุ่มสลับเป็น dropdown | DEC-348 | XS |
 
 ---
@@ -69,8 +69,8 @@
 | | v1.0 (เดิม) | v1.3 (ใหม่) |
 |---|---|---|
 | Component | Dropdown ค่าคงที่ "2022 – 2026" | antd `DatePicker.RangePicker picker="year"` |
-| ค่าเริ่มต้น | — | `[ปีปัจจุบัน − 4, ปีปัจจุบัน]` |
-| ความยาวช่วง | คงที่ 5 ปี | เลือกเองได้ **ไม่เกิน 5 ปี** (ปีสิ้นสุด + ย้อนได้ไม่เกิน 4 ปี) |
+| ค่าเริ่มต้น | — | `[ปีปัจจุบัน − 3, ปีปัจจุบัน]` (เช่น 2023 → 2026) |
+| ความยาวช่วง | คงที่ 5 ปี | เลือกเองได้ **ไม่เกิน 4 ปี** (ปีสิ้นสุด + ย้อนได้ไม่เกิน 3 ปี) |
 | ปุ่ม Clear | ไม่แตะ Period | คืน Period เป็นค่าเริ่มต้นด้วย |
 
 **พฤติกรรม**
@@ -79,8 +79,8 @@
 - กดปีไหนก่อนก็ได้ ระบบเรียงให้เอง (from ≤ to)
 - ปีที่กดไม่ได้:
   - ปีที่ไม่มีข้อมูล (ก่อนปีแรกที่มีข้อมูล และหลังปีปัจจุบัน)
-  - หลังเลือกปีแรกแล้ว ปีที่ห่างจากปีนั้นเกิน 4 ปี
-- ใต้ panel มีข้อความ "Select up to 5 years" / "ເລືອກໄດ້ບໍ່ເກີນ 5 ປີ"
+  - หลังเลือกปีแรกแล้ว ปีที่ห่างจากปีนั้นเกิน 3 ปี
+- ใต้ panel มีข้อความ "Select up to 4 years" / "ເລືອກໄດ້ບໍ່ເກີນ 4 ປີ"
 - กดนอก panel หรือ Esc ระหว่างเลือก = ปิด ช่วงเดิมไม่เปลี่ยน
 - ไม่มีปุ่มล้างในช่อง (`allowClear={false}`) ใช้ปุ่ม Clear ของการ์ดแทน
 - คอลัมน์ตาราง = ทุกปีในช่วง + Total
@@ -88,7 +88,7 @@
 **ตัวอย่างโค้ด (React + antd + dayjs)**
 
 ```tsx
-const MAX_BACK = 4; // ย้อนได้ไม่เกิน 4 ปี = ช่วงยาวสุด 5 ปี
+const MAX_BACK = 3; // ย้อนได้ไม่เกิน 3 ปี = ช่วงยาวสุด 4 ปี
 const [range, setRange] = useState<[Dayjs, Dayjs]>([dayjs().subtract(MAX_BACK, 'year'), dayjs()]);
 const [first, setFirst] = useState<Dayjs | null>(null);
 
@@ -104,13 +104,13 @@ const [first, setFirst] = useState<Dayjs | null>(null);
     d.year() > dayjs().year() ||
     (first != null && Math.abs(d.year() - first.year()) > MAX_BACK)
   }
-  renderExtraFooter={() => t('ppRpHint')}   // "Select up to 5 years"
+  renderExtraFooter={() => t('ppRpHint')}   // "Select up to 4 years"
 />
 ```
 
-**เพิ่ม label:** `ppRpEnd` (End year / ປີສິ້ນສຸດ), `ppRpPrev`, `ppRpNext`, `ppRpHint` (Select up to 5 years / ເລືອກໄດ້ບໍ່ເກີນ 5 ປີ)
+**เพิ่ม label:** `ppRpEnd` (End year / ປີສິ້ນສຸດ), `ppRpPrev`, `ppRpNext`, `ppRpHint` (Select up to 4 years / ເລືອກໄດ້ບໍ່ເກີນ 4 ປີ)
 
-**ผลต่อ API** (ข้อเสนอใน FSD ข้อ 8): โหมด Yearly ต้องส่งช่วงปี เช่น `?mode=yearly&from=2022&to=2026&metric=count` และ BE ควรปฏิเสธช่วงที่เกิน 5 ปี
+**ผลต่อ API** (ข้อเสนอใน FSD ข้อ 8): โหมด Yearly ต้องส่งช่วงปี เช่น `?mode=yearly&from=2022&to=2026&metric=count` และ BE ควรปฏิเสธช่วงที่เกิน 4 ปี
 
 ## 5. Compare by เป็น dropdown (DEC-348)
 
@@ -132,11 +132,11 @@ const [first, setFirst] = useState<Dayjs | null>(null);
 - [ ] ใต้ตารางไม่มีหมายเหตุ
 - [ ] Active ในคอลัมน์ Total ยังเป็นค่างวดล่าสุด และงวดที่ไม่มีข้อมูลยังเป็น "–"
 - [ ] Compare by, Year และ Show data เป็น dropdown ทั้งหมด (Monthly อยู่บนสุดของ Compare by)
-- [ ] Yearly: Period ค่าเริ่มต้น = 5 ปีล่าสุด
-- [ ] เลือกปีแรกแล้ว ปีที่ห่างเกิน 4 ปีกดไม่ได้ และปีอนาคตกดไม่ได้
+- [ ] Yearly: Period ค่าเริ่มต้น = 4 ปีล่าสุด (เช่น 2023 → 2026)
+- [ ] เลือกปีแรกแล้ว ปีที่ห่างเกิน 3 ปีกดไม่ได้ (เลือกได้ไม่เกิน 4 ปี) และปีอนาคตกดไม่ได้
 - [ ] เลือก 2020 → 2023 แล้วตารางมีคอลัมน์ 2020, 2021, 2022, 2023, Total
 - [ ] กดนอก panel หรือ Esc ระหว่างเลือก ช่วงเดิมไม่เปลี่ยน
-- [ ] Clear → Monthly, ปีปัจจุบัน, Registered capital, Period = 5 ปีล่าสุด
+- [ ] Clear → Monthly, ปีปัจจุบัน, Registered capital, Period = 4 ปีล่าสุด
 
 ## ❓ ยังต้องตอบ
 
