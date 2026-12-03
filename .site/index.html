@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261203-1238-8d05158+pr8">
-<meta name="rcms-build-label" content="2026-12-03 12:38 · 8d05158+pr8">
+<meta name="rcms-build" content="20261203-1338-8d05158+pr9">
+<meta name="rcms-build-label" content="2026-12-03 13:38 · 8d05158+pr9">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261203-1238-8d05158+pr8","label":"2026-12-03 12:38 · 8d05158+pr8","short":"03/12 12:38 · 8d05158+pr8"};</script>
+<script>window.__RCMS_BUILD={"id":"20261203-1338-8d05158+pr9","label":"2026-12-03 13:38 · 8d05158+pr9","short":"03/12 13:38 · 8d05158+pr9"};</script>
 <script>
 (function(){
 'use strict';
@@ -13630,7 +13630,6 @@ vPortal = function () {
     ppShow: ['Show data', 'ຂໍ້ມູນທີ່ສະແດງ'], ppMCount: ['No. of enterprises', 'ຈຳນວນວິສາຫະກິດ'], ppMCap: ['Registered capital (M LAK)', 'ທຶນຈົດທະບຽນ (ລ້ານກີບ)'],
     ppStNew: ['Newly registered', 'ຈົດທະບຽນໃໝ່'], ppStAct: ['Active', 'ດຳເນີນກິດຈະການຢູ່'], ppStDis: ['Dissolved', 'ເລີກກິດຈະການ'],
     ppStNewN: ['New in period', 'ໃໝ່ໃນໄລຍະ'], ppStActN: ['Balance at period end', 'ຍອດທ້າຍໄລຍະ'], ppStDisN: ['Closed in period', 'ປິດໃນໄລຍະ'],
-    ppKAct: ['Active enterprises', 'ວິສາຫະກິດທີ່ດຳເນີນກິດຈະການ'], ppKNet: ['Net change', 'ປ່ຽນແປງສຸດທິ'], ppKNetS: ['Newly registered − dissolved', 'ຈົດທະບຽນໃໝ່ − ເລີກກິດຈະການ'],
     ppTblM: ['Monthly registration statistics', 'ສະຖິຕິການຈົດທະບຽນລາຍເດືອນ'], ppTblY: ['Yearly registration statistics', 'ສະຖິຕິການຈົດທະບຽນລາຍປີ'],
     // 03/12 DEC-346: no '·' separators in this tab's copy
     ppSubCount: ['Number of enterprises, by status and enterprise type', 'ຈຳນວນວິສາຫະກິດ ແຍກຕາມສະຖານະ ແລະ ປະເພດວິສາຫະກິດ'],
@@ -13845,14 +13844,12 @@ vPortal = function () {
       '<button class="btn ghost pp-fclr" data-ppstclear="1">' + t('ppClear') + '</button></div>';
   }
   function regTab() {
-    var m = regModel(), U = m.cap ? t('sdUnitM') : t('sdUnitEnt'), net = m.tot.newly - m.tot.closed, chip = X.sdChip;
-    var strip = '<div class="sd-strip s4">' + chip(t('ppKAct'), m.f2(m.tot.active), U, { total: 1, sub: t('ppStActN') }) +
-      chip(t('ppStNew'), m.f2(m.tot.newly), U, { dot: '#3BBB8F', col: '#137A41' }) + chip(t('ppStDis'), m.f2(m.tot.closed), U, { dot: '#CF5C71', col: '#C8202E' }) +
-      chip(t('ppKNet'), (net >= 0 ? '+' : '') + m.f2(net), U, { dot: '#8590D3', col: '#283579', sub: t('ppKNetS') }) + '</div>';
+    // 03/12: no KPI cards on this tab (removed after review) - filters, then the table
+    var m = regModel();
     var table = '<div class="pp-rtw"><table class="pp-rgt"><thead><tr><th class="pp-rs1">' + t('ppCStatus') + '</th><th class="pp-rs2">' + t('ppCEType') + '</th>' +
       m.cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '<th class="pp-rtot">' + t('ppTot') + (m.isM ? ' ' + m.s.year : '') + '</th></tr></thead><tbody>' + m.rowsH + '</tbody></table></div>';
     // 03/12: table runs edge to edge in its card (no side padding), header text padded above it - as the design canvas
-    return regFilters(m.s) + strip + '<div class="sd-panel pp-rpanel"><div class="pp-rhd"><div class="sd-ph">' + t(m.isM ? 'ppTblM' : 'ppTblY') + '</div><div class="sd-ps">' + t(m.cap ? 'ppSubCap' : 'ppSubCount') + '</div></div>' + table + '</div>';
+    return regFilters(m.s) + '<div class="sd-panel pp-rpanel"><div class="pp-rhd"><div class="sd-ph">' + t(m.isM ? 'ppTblM' : 'ppTblY') + '</div><div class="sd-ps">' + t(m.cap ? 'ppSubCap' : 'ppSubCount') + '</div></div>' + table + '</div>';
   }
 
   X.ppView = function () {
