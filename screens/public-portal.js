@@ -45,19 +45,16 @@
     ppTabPay: ['Capital payment statistics', 'ສະຖິຕິການຊຳລະທຶນ'], ppTabReg: ['Registration statistics', 'ສະຖິຕິການຈົດທະບຽນ'],
     ppRegSub: ['Enterprise registrations by status and enterprise type, nationwide in Lao PDR', 'ການຈົດທະບຽນວິສາຫະກິດ ແຍກຕາມສະຖານະ ແລະ ປະເພດວິສາຫະກິດ ທົ່ວ ສປປ ລາວ'],
     ppCmp: ['Compare by', 'ປຽບທຽບຕາມ'], ppYearly: ['Yearly', 'ລາຍປີ'], ppMonthly: ['Monthly', 'ລາຍເດືອນ'], ppYear: ['Year', 'ປີ'], ppPeriod: ['Period', 'ໄລຍະ'],
+    ppRpEnd: ['End year', 'ປີສິ້ນສຸດ'], ppRpPrev: ['Previous decade', 'ທົດສະວັດກ່ອນ'], ppRpNext: ['Next decade', 'ທົດສະວັດຖັດໄປ'], ppRpHint: ['Select up to 5 years', 'ເລືອກໄດ້ບໍ່ເກີນ 5 ປີ'],
     ppShow: ['Show data', 'ຂໍ້ມູນທີ່ສະແດງ'], ppMCount: ['No. of enterprises', 'ຈຳນວນວິສາຫະກິດ'], ppMCap: ['Registered capital (M LAK)', 'ທຶນຈົດທະບຽນ (ລ້ານກີບ)'],
     ppStNew: ['Newly registered', 'ຈົດທະບຽນໃໝ່'], ppStAct: ['Active', 'ດຳເນີນກິດຈະການຢູ່'], ppStDis: ['Dissolved', 'ເລີກກິດຈະການ'],
     ppStNewN: ['New in period', 'ໃໝ່ໃນໄລຍະ'], ppStActN: ['Balance at period end', 'ຍອດທ້າຍໄລຍະ'], ppStDisN: ['Closed in period', 'ປິດໃນໄລຍະ'],
     ppKAct: ['Active enterprises', 'ວິສາຫະກິດທີ່ດຳເນີນກິດຈະການ'], ppKNet: ['Net change', 'ປ່ຽນແປງສຸດທິ'], ppKNetS: ['Newly registered − dissolved', 'ຈົດທະບຽນໃໝ່ − ເລີກກິດຈະການ'],
-    ppKEndOf: ['Balance at end of', 'ຍອດທ້າຍ'],
     ppTblM: ['Monthly registration statistics', 'ສະຖິຕິການຈົດທະບຽນລາຍເດືອນ'], ppTblY: ['Yearly registration statistics', 'ສະຖິຕິການຈົດທະບຽນລາຍປີ'],
-    ppTblSub: ['By status and enterprise type · Unit:', 'ແຍກຕາມສະຖານະ ແລະ ປະເພດວິສາຫະກິດ · ຫົວໜ່ວຍ:'],
-    ppUCount: ['number of enterprises', 'ຈຳນວນວິສາຫະກິດ'], ppUCap: ['registered capital, million LAK', 'ທຶນຈົດທະບຽນ, ລ້ານກີບ'],
-    ppCEType: ['Enterprise type', 'ປະເພດວິສາຫະກິດ'], ppTot: ['Total', 'ລວມ'],
-    ppFn1: ['"Active" = balance at the end of each period; its total column shows the latest balance.', '"ດຳເນີນກິດຈະການຢູ່" = ຍອດທ້າຍແຕ່ລະໄລຍະ; ຖັນລວມສະແດງຍອດຫຼ້າສຸດ.'],
-    ppFn2: ['"–" = no data yet for that period.', '"–" = ຍັງບໍ່ມີຂໍ້ມູນໃນໄລຍະນັ້ນ.'],
-    ppFn3: ['Source: eBRS registration data synced to RCMS.', 'ແຫຼ່ງຂໍ້ມູນ: ຂໍ້ມູນການຈົດທະບຽນຈາກ eBRS ທີ່ sync ເຂົ້າ RCMS.'],
-    ppFnYtd: ['2026 = January to July (year to date).', '2026 = ມັງກອນ ຫາ ກໍລະກົດ (ນັບຮອດປັດຈຸບັນ).']
+    // 03/12 DEC-346: no '·' separators in this tab's copy
+    ppSubCount: ['Number of enterprises, by status and enterprise type', 'ຈຳນວນວິສາຫະກິດ ແຍກຕາມສະຖານະ ແລະ ປະເພດວິສາຫະກິດ'],
+    ppSubCap: ['Registered capital in million LAK, by status and enterprise type', 'ທຶນຈົດທະບຽນ (ລ້ານກີບ) ແຍກຕາມສະຖານະ ແລະ ປະເພດວິສາຫະກິດ'],
+    ppCEType: ['Enterprise type', 'ປະເພດວິສາຫະກິດ'], ppTot: ['Total', 'ລວມ']
   };
   Object.keys(TXT).forEach(function (k) { D.en[k] = TXT[k][0]; D.lo[k] = TXT[k][1]; });
 
@@ -106,7 +103,8 @@
     return '<div class="pp-top">' + brand() + (withBox ? '<div class="pp-hb">' + box(false) + '</div>' : '') +
       '<div class="pp-rt">' + nav(active) + langSw() + '<button class="btn" data-pplogin="1">' + luSvg('user') + ' ' + t('ppLogin') + '</button></div></div>';
   }
-  function footer() { return '<div class="pp-foot">' + t('ppMin') + ' · ' + t('ppAsOf') + ' <span class="num">' + AS_OF + '</span></div>'; }
+  // 03/12 DEC-346: two items side by side, no '·' separator
+  function footer() { return '<div class="pp-foot"><span>' + t('ppMin') + '</span><span>' + t('ppAsOf') + ' <span class="num">' + AS_OF + '</span></span></div>'; }
 
   function kpis() {
     var C = X.sdCountry(), chip = X.sdChip, U = t('sdUnitEnt');
@@ -161,13 +159,15 @@
   /* =================== 03/12 DEC-344: Registration statistics tab (publicStats) ===================
      Mock numbers (no eBRS statistics feed yet). Rows = status (Newly registered / Active / Dissolved) x the 6 enterprise types of Admin › Parameter ENTERPRISE_TYPE, + a Total row each.
      Monthly 2026 has data Jan–Jul (demo "now" = 04/08/2026), later months show '–'. Other years and the yearly view are scaled from 2026 (mock).
-     "Active" is a balance: its total column = the latest balance, not a sum. Filters: Compare by (Yearly | Monthly, segmented like the language switch),
+     "Active" is a balance: its total column = the latest balance, not a sum. 03/12 DEC-346: no period text ("Jan – Jul 2026") in titles, chips or notes - the filters show it. Filters: Compare by (Yearly | Monthly, segmented like the language switch),
      Year (monthly only), Show data (dropdown: No. of enterprises | Registered capital M LAK). State: S.pp.st = { tab: 'pay' | 'reg', mode, year, metric }. */
   var REG_TYPES = [['IND_ENT', 'Individual enterprise', 'ວິສາຫະກິດສ່ວນບຸກຄົນ'], ['LIM_COMP', 'Limited company', 'ບໍລິສັດຈໍາກັດ'],
     ['SLIM_COMP', 'Single-member limited company', 'ບໍລິສັດຈໍາກັດຜູ້ດຽວ'], ['PUB_COMP', 'Public company', 'ບໍລິສັດມະຫາຊົນ'],
     ['ORD_PART', 'Ordinary partnership', 'ຫ້າງຫຸ້ນສ່ວນສາມັນ'], ['LIM_PART', 'Limited partnership', 'ຫ້າງຫຸ້ນສ່ວນຈຳກັດ']];
   var REG_MON = { en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], lo: ['ມ.ກ.', 'ກ.ພ.', 'ມ.ນ.', 'ມ.ສ.', 'ພ.ພ.', 'ມິ.ຖ.', 'ກ.ລ.', 'ສ.ຫ.', 'ກ.ຍ.', 'ຕ.ລ.', 'ພ.ຈ.', 'ທ.ວ.'] };
-  var REG_YEARS = [2026, 2025, 2024, 2023, 2022], REG_YF = { 2022: 0.86, 2023: 0.91, 2024: 0.97, 2025: 1.02, 2026: 1 };
+  var REG_YEARS = [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019], REG_YF = { 2019: 0.72, 2020: 0.76, 2021: 0.81, 2022: 0.86, 2023: 0.91, 2024: 0.97, 2025: 1.02, 2026: 1 };
+  // 03/12 DEC-347: Yearly period = year range picker (antd RangePicker picker="year" look); a range spans at most 5 years (end year + up to 4 years back)
+  var REG_Y_MIN = 2019, REG_Y_MAX = 2026, REG_SPAN = 4;
   // 2026 Jan–Jul per type, in REG_TYPES order; active = month-end balance
   var REG_DATA = {
     capital: {
@@ -186,6 +186,7 @@
   function ST() {
     var p = P(), s = p.st = p.st || {};
     if (!s.tab) s.tab = 'pay'; if (!s.mode) s.mode = 'month'; if (!s.year) s.year = 2026; if (!s.metric) s.metric = 'capital';
+    if (!s.yTo) { s.yTo = REG_Y_MAX; s.yFrom = REG_Y_MAX - REG_SPAN; }
     return s;
   }
   function regSum(a) { return a.reduce(function (x, y) { return x + (y || 0); }, 0); }
@@ -195,6 +196,7 @@
     if (kind !== 'active') return D0[kind];
     return D0.start.map(function (st, i) { var a = st; return D0.newly[i].map(function (n, m) { a = a + n - D0.closed[i][m]; return a; }); });
   }
+  function regRange(s) { var r = []; for (var y = s.yFrom; y <= s.yTo; y++) r.push(y); return r; }
   function regModel() {
     var s = ST(), cap = s.metric === 'capital', isM = s.mode === 'month', cols, data = {};
     var f2 = function (v) { return v == null ? '–' : cap ? v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : fmt(Math.round(v)); };
@@ -207,13 +209,13 @@
           var fill = k === 'active' ? b[6] : regSum(b) / 7;
           return b.concat([fill, fill, fill, fill, fill]);
         }
-        return REG_YEARS.slice().reverse().map(function (y) {
+        return regRange(s).map(function (y) {
           if (y === 2026) return k === 'active' ? regLast(a) : regSum(a);
           return k === 'active' ? regLast(a) * REG_YF[y] * 0.96 : regSum(a) * 12 / 7 * REG_YF[y];
         });
       });
     });
-    cols = isM ? REG_MON[lang === 'lo' ? 'lo' : 'en'].map(function (m) { return m + ' ' + String(s.year).slice(2); }) : REG_YEARS.slice().reverse().map(String);
+    cols = isM ? REG_MON[lang === 'lo' ? 'lo' : 'en'].map(function (m) { return m + ' ' + String(s.year).slice(2); }) : regRange(s).map(String);
     var agg = function (k, r) { return k === 'active' ? regLast(r) : regSum(r); }, tot = {};
     var groups = [['newly', 'ppStNew', 'ppStNewN', '#3BBB8F'], ['active', 'ppStAct', 'ppStActN', '#4096F8'], ['closed', 'ppStDis', 'ppStDisN', '#CF5C71']];
     var rowsH = groups.map(function (g) {
@@ -225,15 +227,35 @@
           '<td class="pp-rs2">' + esc(lang === 'lo' ? REG_TYPES[i][2] : REG_TYPES[i][1]) + '</td>' + r.map(cell).join('') + '<td class="num pp-rtot">' + f2(agg(g[0], r)) + '</td></tr>';
       }).join('') + '<tr class="pp-rsum"><td class="pp-rs2">' + t('ppTot') + '</td>' + totals.map(cell).join('') + '<td class="num pp-rtot">' + f2(tot[g[0]]) + '</td></tr>';
     }).join('');
-    var per = isM ? (s.year === 2026 ? REG_MON[lang === 'lo' ? 'lo' : 'en'][0] + ' – ' + REG_MON[lang === 'lo' ? 'lo' : 'en'][6] + ' ' + s.year : REG_MON[lang === 'lo' ? 'lo' : 'en'][0] + ' – ' + REG_MON[lang === 'lo' ? 'lo' : 'en'][11] + ' ' + s.year) : '2022 – 2026';
-    return { s: s, cap: cap, isM: isM, cols: cols, rowsH: rowsH, tot: tot, per: per, f2: f2 };
+    return { s: s, cap: cap, isM: isM, cols: cols, rowsH: rowsH, tot: tot, f2: f2 };
+  }
+  /* year range picker: a field "2022 → 2026" + a panel with a 12-year grid (decade, like antd); first click = one end, second click = the other end (order free).
+     Disabled: years with no data (< REG_Y_MIN, > REG_Y_MAX) and, after the first click, years more than REG_SPAN away from it. */
+  function regRangePicker(s) {
+    var ic = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>';
+    var arr = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>';
+    var pk = s.rpPick, a = pk != null ? pk : s.yFrom, b = pk != null ? null : s.yTo;
+    var field = '<button type="button" class="pp-rpi' + (s.rpOpen ? ' open' : '') + '" data-pprp="toggle" aria-haspopup="dialog" aria-expanded="' + !!s.rpOpen + '" aria-labelledby="ppRpL">' +
+      '<span class="num' + (s.rpOpen && pk == null ? ' act' : '') + '">' + a + '</span><span class="pp-rpa">' + arr + '</span><span class="num' + (s.rpOpen && pk != null ? ' act' : '') + '">' + (b == null ? '<i>' + t('ppRpEnd') + '</i>' : b) + '</span><span class="pp-rpic">' + ic + '</span></button>';
+    if (!s.rpOpen) return '<div class="pp-rp">' + field + '</div>';
+    var d0 = s.rpDec, cells = '';
+    for (var y = d0 - 1; y <= d0 + 10; y++) {
+      var off = y < REG_Y_MIN || y > REG_Y_MAX || (pk != null && Math.abs(y - pk) > REG_SPAN);
+      var lo = pk != null ? pk : s.yFrom, hi = pk != null ? pk : s.yTo;
+      var cls = 'pp-rpc' + (y < d0 || y > d0 + 9 ? ' out' : '') + (off ? ' off' : '') + (y === lo || y === hi ? ' sel' : (y > lo && y < hi ? ' in' : ''));
+      cells += '<button type="button" class="' + cls + '"' + (off ? ' disabled' : ' data-pprp="' + y + '"') + '>' + y + '</button>';
+    }
+    return '<div class="pp-rp">' + field + '<div class="pp-rpp" role="dialog" aria-label="' + esc(t('ppPeriod')) + '">' +
+      '<div class="pp-rph"><button type="button" data-pprp="prev" aria-label="' + esc(t('ppRpPrev')) + '"' + (d0 - 1 <= REG_Y_MIN - 1 ? ' disabled' : '') + '>«</button><b class="num">' + d0 + '–' + (d0 + 9) + '</b>' +
+      '<button type="button" data-pprp="next" aria-label="' + esc(t('ppRpNext')) + '"' + (d0 + 10 > REG_Y_MAX ? ' disabled' : '') + '>»</button></div>' +
+      '<div class="pp-rpg">' + cells + '</div><div class="pp-rpf">' + t('ppRpHint') + '</div></div></div>';
   }
   function regFilters(s) {
     var seg = function (v, k) { return '<button type="button" class="' + (s.mode === v ? 'on' : '') + '" data-ppstmode="' + v + '" aria-pressed="' + (s.mode === v) + '">' + t(k) + '</button>'; };
     var yearSel = s.mode === 'month'
       ? '<div class="pp-ff"><label class="pp-fl" for="ppStYear">' + t('ppYear') + '</label><select id="ppStYear" class="sel" data-ppstyear="1">' +
         REG_YEARS.map(function (y) { return '<option value="' + y + '"' + (y === s.year ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select></div>'
-      : '<div class="pp-ff"><label class="pp-fl" for="ppStRange">' + t('ppPeriod') + '</label><select id="ppStRange" class="sel"><option>2022 – 2026</option></select></div>';
+      : '<div class="pp-ff"><div class="pp-fl" id="ppRpL">' + t('ppPeriod') + '</div>' + regRangePicker(s) + '</div>';
     return '<div class="sd-panel pp-flt"><div class="pp-ff"><div class="pp-fl">' + t('ppCmp') + '</div><div class="lang pp-seg" role="group" aria-label="' + esc(t('ppCmp')) + '">' + seg('year', 'ppYearly') + seg('month', 'ppMonthly') + '</div></div>' +
       yearSel +
       '<div class="pp-ff"><label class="pp-fl" for="ppStMetric">' + t('ppShow') + '</label><select id="ppStMetric" class="sel pp-fmet" data-ppstmetric="1">' +
@@ -242,13 +264,12 @@
   }
   function regTab() {
     var m = regModel(), U = m.cap ? t('sdUnitM') : t('sdUnitEnt'), net = m.tot.newly - m.tot.closed, chip = X.sdChip;
-    var strip = '<div class="sd-strip s4">' + chip(t('ppKAct'), m.f2(m.tot.active), U, { total: 1, sub: t('ppKEndOf') + ' ' + m.per }) +
-      chip(t('ppStNew'), m.f2(m.tot.newly), U, { dot: '#3BBB8F', col: '#137A41', sub: m.per }) + chip(t('ppStDis'), m.f2(m.tot.closed), U, { dot: '#CF5C71', col: '#C8202E', sub: m.per }) +
+    var strip = '<div class="sd-strip s4">' + chip(t('ppKAct'), m.f2(m.tot.active), U, { total: 1, sub: t('ppStActN') }) +
+      chip(t('ppStNew'), m.f2(m.tot.newly), U, { dot: '#3BBB8F', col: '#137A41' }) + chip(t('ppStDis'), m.f2(m.tot.closed), U, { dot: '#CF5C71', col: '#C8202E' }) +
       chip(t('ppKNet'), (net >= 0 ? '+' : '') + m.f2(net), U, { dot: '#8590D3', col: '#283579', sub: t('ppKNetS') }) + '</div>';
     var table = '<div class="pp-rtw"><table class="pp-rgt"><thead><tr><th class="pp-rs1">' + t('ppCStatus') + '</th><th class="pp-rs2">' + t('ppCEType') + '</th>' +
-      m.cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '<th class="pp-rtot">' + t('ppTot') + (m.isM ? ' ' + m.s.year : '') + '</th></tr></thead><tbody>' + m.rowsH + '</tbody></table></div>' +
-      '<div class="pp-rfn"><span>' + t('ppFn1') + '</span><span>' + t('ppFn2') + '</span>' + (m.isM ? '' : '<span>' + t('ppFnYtd') + '</span>') + '<span>' + t('ppFn3') + '</span></div>';
-    return regFilters(m.s) + strip + X.sdPanel(t(m.isM ? 'ppTblM' : 'ppTblY') + ' · ' + m.per, t('ppTblSub') + ' ' + t(m.cap ? 'ppUCap' : 'ppUCount'), table);
+      m.cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '<th class="pp-rtot">' + t('ppTot') + (m.isM ? ' ' + m.s.year : '') + '</th></tr></thead><tbody>' + m.rowsH + '</tbody></table></div>';
+    return regFilters(m.s) + strip + X.sdPanel(t(m.isM ? 'ppTblM' : 'ppTblY'), t(m.cap ? 'ppSubCap' : 'ppSubCount'), table);
   }
 
   X.ppView = function () {
@@ -314,7 +335,25 @@
       all('[data-ppstmode]').forEach(function (b) { b.onclick = function () { st.mode = b.dataset.ppstmode; again(); }; });
       all('[data-ppstyear]').forEach(function (el) { el.onchange = function () { st.year = +el.value; again(); }; });
       all('[data-ppstmetric]').forEach(function (el) { el.onchange = function () { st.metric = el.value; again(); }; });
-      all('[data-ppstclear]').forEach(function (b) { b.onclick = function () { st.mode = 'month'; st.year = 2026; st.metric = 'capital'; again(); }; });
+      all('[data-ppstclear]').forEach(function (b) { b.onclick = function () { st.mode = 'month'; st.year = 2026; st.metric = 'capital'; st.yTo = REG_Y_MAX; st.yFrom = REG_Y_MAX - REG_SPAN; st.rpOpen = false; st.rpPick = null; again(); }; });
+      // 03/12 DEC-347: year range picker
+      all('[data-pprp]').forEach(function (b) {
+        b.onclick = function (ev) {
+          ev.stopPropagation(); var v = b.dataset.pprp;
+          if (v === 'toggle') { st.rpOpen = !st.rpOpen; st.rpPick = null; st.rpDec = Math.floor(st.yTo / 10) * 10; }
+          else if (v === 'prev') st.rpDec -= 10;
+          else if (v === 'next') st.rpDec += 10;
+          else if (st.rpPick == null) st.rpPick = +v;
+          else { var y = +v; st.yFrom = Math.min(y, st.rpPick); st.yTo = Math.max(y, st.rpPick); st.rpPick = null; st.rpOpen = false; }
+          again();
+        };
+      });
+      if (!X.ppRpDoc) {   // close the panel on an outside click or Escape (an unfinished pick is dropped, the old range stays)
+        X.ppRpDoc = true;
+        var close = function () { var s2 = S.pp && S.pp.st; if (S.view === 'publicStats' && s2 && s2.rpOpen) { s2.rpOpen = false; s2.rpPick = null; render(); } };
+        document.addEventListener('mousedown', function (e) { if (!e.target.closest || !e.target.closest('.pp-rp')) close(); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+      }
       if (st.tab === 'pay') X.sdWirePies();
       return;
     }

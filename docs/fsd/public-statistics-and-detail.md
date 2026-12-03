@@ -3,9 +3,9 @@
 
 > 📅 Last updated: 03/12/2026
 > ✍️ เขียนโดย: Claude (จากดีไซน์ที่ตกลงกันวันที่ 03/12/2026)
-> 📌 Version: 1.0
+> 📌 Version: 1.2 (03/12: DEC-346 ตัดข้อความช่วงเวลา / ตัวคั่น / หมายเหตุ · DEC-347 Period เป็น Year Range Picker)
 > 🎯 ผู้อ่าน: Dev (FE / BE), QA
-> 🔗 Decision: [DEC-344 / DEC-345](../decisions/2026-12-03-DEC-344-345-public-statistics-and-detail.md)
+> 🔗 Decision: [DEC-344 – DEC-347](../decisions/2026-12-03-DEC-344-345-public-statistics-and-detail.md)
 > 🖼️ ดีไซน์: Design canvas "RCMS /statistics – สถิติการจดทะเบียน" (artboard **Main** = หน้าสถิติ, **PublicDetail** = หน้ารายละเอียด)
 > 🧪 Mockup ที่เล่นได้ (PR #1): screen id `public-stats`, `public-stats-reg`, `public-stats-reg-yearly`, `public-detail`
 > 💻 โค้ดอ้างอิงใน mockup: `screens/public-portal.js` (`X.ppStats`, `regTab`, `X.ppDetail`), `screens/enterprise-detail.js` (`regDetailCard(e, { pub: true })`), `screens/public-portal.css`
@@ -108,7 +108,7 @@ flowchart TD
 | 3 | Page subtitle | Label | — | เปลี่ยนตามแท็บ: แท็บชำระทุน = "Registered capital and capital payment status of all enterprises in Lao PDR" · แท็บจดทะเบียน = "Enterprise registrations by status and enterprise type, nationwide in Lao PDR" / "ການຈົດທະບຽນວິສາຫະກິດ ແຍກຕາມສະຖານະ ແລະ ປະເພດວິສາຫະກິດ ທົ່ວ ສປປ ລາວ" |
 | 4 | Tab: Capital payment statistics (ສະຖິຕິການຊຳລະທຶນ) | Tab | — | **แท็บเริ่มต้น** · กด → แสดง 4.1.2 |
 | 5 | Tab: Registration statistics (ສະຖິຕິການຈົດທະບຽນ) | Tab | — | กด → แสดง 4.1.3 · แท็บ active = ตัวหนังสือ `--m` + เส้นใต้ 2px `--m` (สไตล์ `sd-tabs` เดิม) |
-| 6 | Footer | Label | — | "Ministry of Industry and Commerce · Data as of `<วันที่>`" |
+| 6 | Footer | Label | — | 2 ข้อความวางข้างกัน (gap 24px) ไม่มีตัวคั่น: "Ministry of Industry and Commerce" กับ "Data as of `<วันที่>`" |
 
 ---
 
@@ -128,35 +128,35 @@ flowchart TD
 |----|------------|:-----------:|:---:|-----------------------------------|
 | A1 | Compare by (ປຽບທຽບຕາມ) | Segmented control (2 ปุ่ม) | M | ตัวเลือก **Yearly (ລາຍປີ)** / **Monthly (ລາຍເດືອນ)** · เลือกได้ทีละ 1 · ค่าเริ่มต้น = **Monthly** · หน้าตาเหมือนปุ่มเลือกภาษา (พื้น `--soft`, ปุ่มที่เลือกพื้นขาว + ตัวหนังสือ `--m` + เงา `--sh-sm`) · **ไม่ใช้ toggle switch** (ระบบไม่มี component นี้) · ใช้ `aria-pressed` |
 | A2 | Year (ປີ) | Dropdown | M | **แสดงเฉพาะ Monthly** · ตัวเลือก: ปีที่มีข้อมูล เรียงใหม่ → เก่า (mockup: 2026–2022) · ค่าเริ่มต้น = ปีปัจจุบัน · เปลี่ยนค่า → คำนวณใหม่ทันที (ไม่มีปุ่ม Search) |
-| A3 | Period (ໄລຍະ) | Dropdown (read-only) | — | **แสดงเฉพาะ Yearly** แทน A2 · mockup แสดง "2022 – 2026" (5 ปีล่าสุด) · [UNCLEAR] ให้เลือกช่วงปีได้ไหม |
+| A3 | Period (ໄລຍະ) | **Year Range Picker** (antd `DatePicker.RangePicker picker="year"`) | M | **แสดงเฉพาะ Yearly** แทน A2 · ค่าเริ่มต้น = `[ปีปัจจุบัน − 4, ปีปัจจุบัน]` (เช่น 2022 → 2026) · **ช่วงยาวสุด 5 ปี (ปีสิ้นสุด + ย้อนได้ไม่เกิน 4 ปี)** · `disabledDate`: ปีที่ไม่มีข้อมูล (ก่อนปีแรกที่มีข้อมูล / หลังปีปัจจุบัน) และหลังเลือกปีแรกแล้ว ปีที่ห่างเกิน 4 ปี · เลือกปีไหนก่อนก็ได้ (เรียงให้เอง) · ใต้ panel มีข้อความ "Select up to 5 years" (ເລືອກໄດ້ບໍ່ເກີນ 5 ປີ) · กดนอก panel หรือ Esc = ปิดโดยไม่เปลี่ยนช่วง · ไม่มีปุ่ม clear ในช่อง (ใช้ Clear ของการ์ด) · mockup: ปีที่มีข้อมูล 2019–2026 |
 | A4 | Show data (ຂໍ້ມູນທີ່ສະແດງ) | **Dropdown** | M | ตัวเลือก: **No. of enterprises** (ຈຳນວນວິສາຫະກິດ) / **Registered capital (M LAK)** (ທຶນຈົດທະບຽນ (ລ້ານກີບ)) · ค่าเริ่มต้น = Registered capital · เปลี่ยนค่า → KPI + ตารางเปลี่ยนหน่วยทันที |
-| A5 | Clear (ລ້າງ) | Button (ghost) | — | ชิดขวา · กด → คืนค่าเริ่มต้น (Monthly, ปีปัจจุบัน, Registered capital) |
+| A5 | Clear (ລ້າງ) | Button (ghost) | — | ชิดขวา · กด → คืนค่าเริ่มต้น (Monthly, ปีปัจจุบัน, Registered capital, Period = 5 ปีล่าสุด) |
 
 **B. KPI strip** (4 ใบ กว้างเท่ากัน · จอ < 900px เป็น 2×2) — ใช้ component chip เดิม (`sd-chip`)
 
 | No | Field Name | Object Type | M/O | Description / Action / Validation |
 |----|------------|:-----------:|:---:|-----------------------------------|
-| B1 | Active enterprises (ວິສາຫະກິດທີ່ດຳເນີນກິດຈະການ) | KPI chip (total, พื้น `--m`) | — | ค่า = ยอด Active **ณ สิ้นงวดล่าสุดที่มีข้อมูล** (รวมทุกประเภท) · บรรทัดล่าง "Balance at end of `<ช่วง>`" |
-| B2 | Newly registered (ຈົດທະບຽນໃໝ່) | KPI chip | — | ผลรวมจดทะเบียนใหม่ทั้งช่วง · จุดสี `#3BBB8F` · ตัวเลขสี `#137A41` · บรรทัดล่าง = ช่วง |
-| B3 | Dissolved (ເລີກກິດຈະການ) | KPI chip | — | ผลรวมเลิกกิจการทั้งช่วง · จุด `#CF5C71` · ตัวเลข `#C8202E` |
+| B1 | Active enterprises (ວິສາຫະກິດທີ່ດຳເນີນກິດຈະການ) | KPI chip (total, พื้น `--m`) | — | ค่า = ยอด Active **ณ สิ้นงวดล่าสุดที่มีข้อมูล** (รวมทุกประเภท) · บรรทัดล่าง "Balance at period end" (ຍອດທ້າຍໄລຍະ) |
+| B2 | Newly registered (ຈົດທະບຽນໃໝ່) | KPI chip | — | ผลรวมจดทะเบียนใหม่ทั้งช่วงที่เลือก · จุดสี `#3BBB8F` · ตัวเลขสี `#137A41` · ไม่มีบรรทัดล่าง |
+| B3 | Dissolved (ເລີກກິດຈະການ) | KPI chip | — | ผลรวมเลิกกิจการทั้งช่วงที่เลือก · จุด `#CF5C71` · ตัวเลข `#C8202E` · ไม่มีบรรทัดล่าง |
 | B4 | Net change (ປ່ຽນແປງສຸດທິ) | KPI chip | — | = B2 − B3 · ขึ้นต้นด้วย `+` เมื่อ ≥ 0 · จุด `#8590D3` · ตัวเลข `--m` · บรรทัดล่าง "Newly registered − dissolved" |
 
 หน่วยข้างตัวเลข: `enterprises` / `ວິສາຫະກິດ` หรือ `M LAK` / `ລ້ານກີບ` ตาม A4
-"ช่วง" = Monthly ปีปัจจุบัน → `Jan – <เดือนล่าสุดที่มีข้อมูล> <ปี>` · Monthly ปีก่อน → `Jan – Dec <ปี>` · Yearly → `2022 – 2026`
+**ไม่แสดงข้อความช่วงเวลา** (เช่น "Jan – Jul 2026") ใน KPI, หัวตาราง หรือหมายเหตุ เพราะตัวกรองบอกอยู่แล้ว (DEC-346)
 
 **C. Table panel**
 
 | No | Field Name | Object Type | M/O | Description / Action / Validation |
 |----|------------|:-----------:|:---:|-----------------------------------|
-| C1 | Panel title | Label | — | Monthly: "Monthly registration statistics · `<ช่วง>`" (ສະຖິຕິການຈົດທະບຽນລາຍເດືອນ) · Yearly: "Yearly registration statistics · `<ช่วง>`" (ສະຖິຕິການຈົດທະບຽນລາຍປີ) |
-| C2 | Panel subtitle | Label | — | "By status and enterprise type · Unit: `<number of enterprises \| registered capital, million LAK>`" |
+| C1 | Panel title | Label | — | Monthly: "Monthly registration statistics" (ສະຖິຕິການຈົດທະບຽນລາຍເດືອນ) · Yearly: "Yearly registration statistics" (ສະຖິຕິການຈົດທະບຽນລາຍປີ) · ไม่ต่อท้ายช่วงเวลา |
+| C2 | Panel subtitle | Label | — | No. of enterprises: "Number of enterprises, by status and enterprise type" (ຈຳນວນວິສາຫະກິດ ແຍກຕາມສະຖານະ ແລະ ປະເພດວິສາຫະກິດ) · Registered capital: "Registered capital in million LAK, by status and enterprise type" (ທຶນຈົດທະບຽນ (ລ້ານກີບ) ແຍກຕາມສະຖານະ ແລະ ປະເພດວິສາຫະກິດ) |
 | C3 | Column: Status (ສະຖານະ) | Table column (sticky ซ้าย) | — | กว้าง 140px · ตรึงไว้ตอนเลื่อนแนวนอน · 1 cell ต่อกลุ่ม (rowspan = 7) · แสดงจุดสี + ชื่อสถานะ (ตัวหนา) + คำอธิบายเล็กใต้ (ดู 6.2) |
 | C4 | Column: Enterprise type (ປະເພດວິສາຫະກິດ) | Table column (sticky ซ้ายถัดจาก C3) | — | กว้างขั้นต่ำ 200px · 6 แถวตามลำดับ `ENTERPRISE_TYPE` (ดู 6.3) + แถว **Total (ລວມ)** |
 | C5 | Period columns | Table columns | — | Monthly = 12 คอลัมน์ `Jan 26 … Dec 26` (LO: `ມ.ກ. 26 …`) · Yearly = `2022 … 2026` · ตัวเลขชิดขวา ฟอนต์ mono · งวดที่ยังไม่มีข้อมูลแสดง **"–"** สีจาง `#B4B9CC` |
 | C6 | Column: Total (ລວມ) | Table column | — | หัว = "Total `<ปี>`" (Monthly) / "Total" (Yearly) · พื้น `#FAFBFD` + เส้นซ้าย · Newly / Dissolved = ผลรวม · **Active = ค่างวดล่าสุดที่มีข้อมูล (ไม่บวกรวม)** |
 | C7 | Total row (ต่อกลุ่ม) | Table row | — | ผลรวม 6 ประเภทต่องวด · พื้น `--m-lite` ตัวหนังสือ `--m` ตัวหนา · cell Total ของแถวนี้พื้น `#E3E6F6` · งวดที่ไม่มีข้อมูล = "–" |
 | C8 | Number format | — | — | Registered capital: ทศนิยม 2 ตำแหน่ง มี comma (`22,912.14`) · No. of enterprises: จำนวนเต็มมี comma (`1,180`) |
-| C9 | Footnotes | Label | — | ใต้ตาราง (11.5px, `--muted`): `"Active" = balance at the end of each period; its total column shows the latest balance.` · `"–" = no data yet for that period.` · (Yearly เท่านั้น) `<ปีปัจจุบัน> = January to <เดือนล่าสุด> (year to date).` · `Source: eBRS registration data synced to RCMS.` — คำแปล LO อยู่ในโค้ด mockup (`ppFn1`–`ppFn3`, `ppFnYtd`) |
+| C9 | Footnotes | — | — | **ไม่มีหมายเหตุใต้ตาราง** (DEC-346) · กฎ Active = ยอดคงเหลือ ยังใช้ตามข้อ 6.1 แต่ไม่ต้องอธิบายบนหน้าจอ |
 | C10 | Horizontal scroll | Container | — | ตารางอยู่ในกล่อง `overflow-x:auto` ขอบ `--line` มุม 10px · จอ < 700px คอลัมน์ Status เลิก sticky, Enterprise type sticky ที่ left:0 |
 
 ---
@@ -222,22 +222,31 @@ flowchart TD
 ### Case 3 — เปลี่ยนเป็นจำนวนวิสาหกิจ
 ```
 1. Show data → "No. of enterprises"
-ผล: KPI + ตารางเป็นจำนวนเต็ม · หน่วย "enterprises" · subtitle ตาราง "Unit: number of enterprises"
+ผล: KPI + ตารางเป็นจำนวนเต็ม · หน่วย "enterprises" · subtitle ตาราง "Number of enterprises, by status and enterprise type"
 → ตัวกรองอื่นคงเดิม
 ```
 
 ### Case 4 — เปลี่ยนเป็นรายปี
 ```
 1. Compare by → "Yearly"
-ผล: ช่อง Year หาย → แสดง Period "2022 – 2026"
-→ คอลัมน์ = 5 ปี + Total · ปีปัจจุบัน = ยอดตั้งแต่ ม.ค. ถึงเดือนล่าสุด (มีหมายเหตุใต้ตาราง)
+ผล: ช่อง Year หาย → แสดง Period (Year Range Picker) ค่าเริ่มต้น 2022 → 2026
+→ คอลัมน์ = 5 ปี + Total · ปีปัจจุบัน = ยอดตั้งแต่ ม.ค. ถึงเดือนล่าสุดที่มีข้อมูล
 → Active ในคอลัมน์ Total = ค่าปีล่าสุด
+```
+
+### Case 4.1 — เลือกช่วงปี (Yearly)
+```
+1. กดช่อง Period → panel ปีแบบทศวรรษ (12 ช่อง) เปิด
+2. กด 2020 → ปีที่ห่างจาก 2020 เกิน 4 ปี และปีที่ไม่มีข้อมูลกดไม่ได้
+3. กด 2023
+ผล: panel ปิด · ช่องแสดง 2020 → 2023 · ตารางมีคอลัมน์ 2020–2023 + Total
+→ กดนอก panel / Esc ระหว่างเลือก = ปิด ช่วงเดิมไม่เปลี่ยน
 ```
 
 ### Case 5 — เลือกปีที่ผ่านมา (Monthly)
 ```
 1. Year → 2025
-ผล: ครบ 12 เดือน ไม่มี "–" (ถ้ามีข้อมูลครบ) · KPI ช่วง "Jan – Dec 2025"
+ผล: ครบ 12 เดือน ไม่มี "–" (ถ้ามีข้อมูลครบ) · KPI เป็นยอดของปี 2025
 ```
 
 ### Case 6 — กด Clear
@@ -365,6 +374,8 @@ GET /api/public/statistics/registrations?mode=monthly|yearly&year=2026&metric=co
 
 ## 🎨 9. Design Tokens & Layout
 
+> ⛔ **กฎข้อความบนหน้าจอ (DEC-346):** ห้ามใช้ตัวคั่น "·" ในข้อความที่ผู้ใช้เห็นบนหน้าจอที่อยู่ในเอกสารนี้ ใช้ประโยคปกติ วงเล็บ หรือวาง 2 ข้อความแยกกันแทน
+
 | Token | ค่า | ใช้ที่ |
 |---|---|---|
 | `--m-dark` / `--m` / `--m-600` | `#1B245C` / `#283579` / `#3A48A0` | แถบน้ำเงิน (gradient), tab active, KPI total |
@@ -387,11 +398,15 @@ Component ที่ใช้ซ้ำได้ (ใน mockup): `sd-tabs`/`sd-ta
 - [ ] มี 2 แท็บ · เปิดหน้าแล้วอยู่แท็บ Capital payment statistics · เนื้อหาแท็บนี้เหมือนเดิมทุกจุด
 - [ ] แท็บ Registration: ค่าเริ่มต้น Monthly / ปีปัจจุบัน / Registered capital
 - [ ] Compare by เป็น segmented 2 ปุ่ม · Show data เป็น **dropdown**
-- [ ] Year แสดงเฉพาะ Monthly · Period แสดงเฉพาะ Yearly
+- [ ] Year แสดงเฉพาะ Monthly · Period (Year Range Picker) แสดงเฉพาะ Yearly
+- [ ] Period เลือกได้ไม่เกิน 5 ปี · ปีที่ไม่มีข้อมูลและปีที่ห่างเกิน 4 ปีจากปีแรกที่เลือกกดไม่ได้
 - [ ] เปลี่ยนตัวกรองแล้ว KPI + ตารางเปลี่ยนทันที ไม่ reload ทั้งหน้า และไม่เปลี่ยนแท็บ
 - [ ] ตารางมี 3 กลุ่ม × 6 ประเภท + Total ต่อกลุ่ม · ลำดับตาม `ENTERPRISE_TYPE`
 - [ ] Active ในคอลัมน์ Total และ KPI = ค่างวดล่าสุด ไม่ใช่ผลรวม
 - [ ] งวดไม่มีข้อมูลเป็น "–" ไม่ใช่ 0
+- [ ] ไม่มีตัวคั่น "·" ในข้อความบนหน้าจอ (รวม footer)
+- [ ] ไม่มีหมายเหตุใต้ตาราง
+- [ ] ไม่มีข้อความช่วงเวลา (เช่น "Jan – Jul 2026") ใน KPI, หัวตาราง และหมายเหตุ
 - [ ] คอลัมน์ Status / Enterprise type ตรึงตอนเลื่อนแนวนอน
 - [ ] รูปแบบตัวเลขตามข้อ C8 · สลับ EN/ລາວ แล้วข้อความเปลี่ยนครบ และตัวกรองคงเดิม
 
@@ -430,7 +445,7 @@ Component ที่ใช้ซ้ำได้ (ใน mockup): `sd-tabs`/`sd-ta
 | 1 | แหล่งข้อมูลสถิติ: eBRS ส่งยอดรายเดือนต่อประเภทให้ หรือ RCMS คำนวณจากข้อมูลที่ sync | BA / BE / eBRS | _เติมตรงนี้_ | ⏳ |
 | 2 | "Dissolved" ตรงกับ code ไหนของ eBRS · Active นับ SUSPENDED / UNDER-LIQUIDATION ด้วยไหม · ต้องมีแถวสถานะอื่นเพิ่มไหม | BA | _เติมตรงนี้_ | ⏳ |
 | 3 | เดือนปัจจุบันที่ยังไม่จบ: แสดงยอดถึงวันนี้ หรือ "–" | BA | _เติมตรงนี้_ | ⏳ |
-| 4 | Yearly: ช่วงปีเลือกได้ไหม หรือคงที่ 5 ปีล่าสุด · ปีเริ่มต้นที่มีข้อมูลคือปีไหน | BA | _เติมตรงนี้_ | ⏳ |
+| 4 | ~~Yearly: ช่วงปีเลือกได้ไหม~~ → เลือกได้ ไม่เกิน 5 ปี (DEC-347) · ปีแรกที่มีข้อมูลคือปีไหน | BA | ช่วงปี: ✅ DEC-347 · ปีแรก: _เติมตรงนี้_ | ⏳ |
 | 5 | ทุนของ Dissolved ใช้ค่า ณ วันเลิกกิจการ ใช่ไหม | BA | _เติมตรงนี้_ | ⏳ |
 | 6 | URL / query string ของหน้าสถิติและหน้ารายละเอียด | Dev | _เติมตรงนี้_ | ⏳ |
 | 7 | ข้อความ loading / empty / error (EN + LO) | BA / ทีม LO | _เติมตรงนี้_ | ⏳ |
