@@ -94,7 +94,6 @@
   vDash = function () {
     if (S.view === 'apBundle' && S.role === 'approver') return X.apbView();   // DEC-227 tranche bundle
     if (S.view === 'penproofs') return X.ppvView();
-    if (S.view === 'wrTask' && X.wrView) return X.wrView();   // 03/12 DEC-354 waive request review page (shared/waive-request.js)
     if (S.role === 'owner' || S.role === 'newuser') return vOwnerList();   // DEC-152: every Owner (one enterprise too) lands on My enterprises
     var dash = function () {
       return S.role === 'admin' ? vAdminDash() : S.role === 'maker' ? vMakerDash() : S.role === 'checker' ? vCheckerDash() : S.role === 'approver' ? vApproverDash() : vStaffDash();

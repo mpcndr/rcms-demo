@@ -110,7 +110,7 @@
     }
     return k === v || (k === 'ent' && (v === 'detail' || v === 'declare' || v === 'cert' || v === 'tx')) ||
       (k === 'dash' && S.role === 'owner' && (v === 'tx' || v === 'mycap' || v === 'declare' || v === 'cert')) ||
-      ((k === 'inspect' || k === 'approveQ') && v === 'task') || (k === 'dash' && (S.role === 'approver' || S.role === 'checker') && (v === 'task' || v === 'penproofs' || v === 'apBundle' || v === 'wrTask')) || (k === 'valfirm' && v === 'valjobdetail');
+      ((k === 'inspect' || k === 'approveQ') && v === 'task') || (k === 'dash' && (S.role === 'approver' || S.role === 'checker') && (v === 'task' || v === 'penproofs' || v === 'apBundle')) || (k === 'valfirm' && v === 'valjobdetail');
   }
   /* sidebar: a parent with children is collapsible (nav-groups 17/11): chevron, click toggles; default = only the active parent open,
      a user toggle is kept in S.navX until the active parent changes */
