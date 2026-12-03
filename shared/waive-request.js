@@ -28,10 +28,10 @@
     wrMenu: ['Waive requests', 'ຄຳຂໍຍົກເວັ້ນ'], wrQTitle: ['Penalty waive requests', 'ຄຳຂໍຍົກເວັ້ນຄ່າປັບໄໝ'], wrEmpty: ['No waive requests in this list', 'ບໍ່ມີຄຳຂໍຍົກເວັ້ນໃນລາຍການນີ້'],
     wrColReqBy: ['Requested by', 'ຂໍໂດຍ'], wrColReqAt: ['Requested at', 'ຂໍເມື່ອ'], wrColTin: ['TIN', 'TIN'],
     wrRevTitle: ['Waive request', 'ຄຳຂໍຍົກເວັ້ນ'], wrBack: ['Waive requests', 'ຄຳຂໍຍົກເວັ້ນ'],
-    wrInvCard: ['Penalty invoice', 'ໃບແຈ້ງໜີ້ຄ່າປັບໄໝ'], wrReqCard: ['Waive request', 'ຄຳຂໍຍົກເວັ້ນ'], wrDecCard: ['Decision', 'ການຕັດສິນ'],
+    wrAmtLbl: ['Penalty to waive', 'ຄ່າປັບໄໝທີ່ຂໍຍົກເວັ້ນ'],
     wrCbCk: ['This waive request is waiting for verification.', 'ຄຳຂໍຍົກເວັ້ນນີ້ກຳລັງລໍຖ້າການກວດສອບ.'], wrCbAp: ['This waive request is waiting for approval.', 'ຄຳຂໍຍົກເວັ້ນນີ້ກຳລັງລໍຖ້າການອະນຸມັດ.'],
     wrClTitle: ['Start reviewing this request?', 'ເລີ່ມກວດສອບຄຳຂໍນີ້ບໍ?'],
-    wrClMsg: ['{item} will be reserved for you for {min} minutes. Other {role}s will not see it in their lists until you decide, cancel or the time runs out.', '{item} ຈະຖືກຈອງໄວ້ໃຫ້ທ່ານ {min} ນາທີ. {role} ຄົນອື່ນຈະບໍ່ເຫັນລາຍການນີ້ ຈົນກວ່າທ່ານຈະຕັດສິນ, ຍົກເລີກ ຫຼື ໝົດເວລາ.'], wrReason: ['Reason from the Maker', 'ເຫດຜົນຈາກ Maker'],
+    wrClMsg: ['{item} will be reserved for you for {min} minutes. Other {role}s will not see it in their lists until you decide, cancel or the time runs out.', '{item} ຈະຖືກຈອງໄວ້ໃຫ້ທ່ານ {min} ນາທີ. {role} ຄົນອື່ນຈະບໍ່ເຫັນລາຍການນີ້ ຈົນກວ່າທ່ານຈະຕັດສິນ, ຍົກເລີກ ຫຼື ໝົດເວລາ.'], wrReason: ["Maker's waive reason", 'ເຫດຜົນຂໍຍົກເວັ້ນຂອງ Maker'],
     wrCkBox: ['Checker result', 'ຜົນຂອງ Checker'], wrCkApproved: ['Approved', 'ອະນຸມັດ'],
     wrNote: ['Note (optional)', 'ໝາຍເຫດ (ບໍ່ບັງຄັບ)'], wrNotePh: ['Visible to the Approver', 'Approver ຈະເຫັນໝາຍເຫດນີ້'],
     wrRejTitle: ['Reject waive request', 'ປະຕິເສດຄຳຂໍຍົກເວັ້ນ'], wrRejLbl: ['Reason *', 'ເຫດຜົນ *'], wrRejPh: ['Tell the Maker why the request is rejected', 'ບອກ Maker ວ່າເປັນຫຍັງຈຶ່ງປະຕິເສດ'],
@@ -101,17 +101,18 @@
     var isPend = function (iv) { return open(iv) && iv.wr.st === (role === 'approver' ? 'CHECKED' : 'REQUESTED'); };
     return { pend: mine.filter(isPend), done: mine.filter(function (iv) { return !isPend(iv); }) };
   }
-  function card(role) {
-    var tab = S.wrTab === 'done' ? 'done' : 'pending', r = rowsFor(role), list = tab === 'pending' ? r.pend : r.done;
-    var chip = function (k, lbl, n) { return '<button type="button" class="fs-chip' + (tab === k ? ' on' : '') + '" data-wrtab="' + k + '">' + t(lbl) + ' <span>' + n + '</span></button>'; };
-    var pg = paginate('wr' + role + tab, list, tab);
-    var body = list.length ? '<table><thead><tr><th style="padding-left:16px">' + t('ppvColInv') + '</th><th>' + t('ppvColEnt') + '</th><th>' + t('wrColTin') + '</th><th>' + t('pwTier') + '</th><th class="r">' + t('ppvColAmt') + '</th><th>' + t('wrColReqBy') + '</th><th>' + t('wrColReqAt') + '</th><th style="padding-right:16px">' + t('cStatus') + '</th></tr></thead><tbody>' +
-      pg.items.map(function (iv) {
+  function card(role) {   // 03/12 (fix): same list card as "Pending reject" (filters + table + pager, only the requests waiting for this role, oldest first, row opens the page)
+    var list = rowsFor(role).pend.slice().sort(function (a, b) { return a.wr.at < b.wr.at ? -1 : 1; });
+    var c = listCard({ key: 'wrQ' + role, title: t('wrQTitle'), empty: t('wrEmpty'), all: list,
+      fields: [['inv', t('ppvColInv')], ['ent', t('cEnt')], ['reg', t('regNo')]],
+      vals: function (iv) { var e = entOf(iv); return { inv: iv.id, ent: e ? e.name + ' ' + (e.nameEn || '') : '', reg: iv.ent }; },
+      heads: [[t('ppvColInv')], [t('cEnt')], [t('regNo')], [t('pwTier')], [t('cAmt'), 1], [t('wrColReqBy')], [t('mxSubmitted')]],
+      row: function (iv) {
         var e = entOf(iv);
-        return '<tr class="fs-row" data-wropen="' + iv.id + '"><td style="padding-left:16px" class="num">' + iv.id + '</td><td><b>' + esc(entName(e)) + '</b></td><td class="num">' + iv.ent + '</td><td>' + window.__rcmsPw.tierLbl(iv) +
-          '</td><td class="r num">' + fmt(iv.amt) + '</td><td>' + esc(iv.wr.byName) + '</td><td class="num">' + iv.wr.at + '</td><td style="padding-right:16px">' + stPill(iv) + '</td></tr>';
-      }).join('') + '</tbody></table>' + pg.bar : '<div class="empty">' + t('wrEmpty') + '</div>';
-    return '<div class="card" data-wrcard="' + role + '"><div class="h"><h3>' + t('wrQTitle') + '</h3></div><div class="c" style="padding:12px 0 0"><div class="fs-chips">' + chip('pending', 'ppvPending', r.pend.length) + chip('done', 'ppvDone', r.done.length) + '</div>' + body + '</div></div>';
+        return '<tr data-wropen="' + iv.id + '"><td style="padding-left:16px" class="num">' + iv.id + '</td><td><span class="co">' + esc(e ? e.name : '') + '</span></td><td class="num">' + iv.ent + '</td>' +
+          '<td>' + window.__rcmsPw.tierLbl(iv) + '</td><td class="r num">' + fmt(iv.amt) + '</td><td>' + esc(iv.wr.byName) + '</td><td class="num" style="padding-right:16px;white-space:nowrap">' + iv.wr.at.slice(0, 10) + '</td></tr>';
+      } });
+    return c.replace(/(<h3>[^<]*<\/h3>)<span class="cnt"[^>]*>[^<]*<\/span>/, '$1');   // no count badge next to the title (as Pending reject)
   }
   window.__rcmsWr = { pill: pill, sub: sub, makerAct: makerAct, card: card, seed: seed, pending: function (role) { return rowsFor(role).pend.length; } };
 
@@ -155,25 +156,26 @@
       '<div class="acts"><button class="btn" data-wrclaimok="' + iv.id + '">' + t('ppvClOk') + '</button><button class="btn ghost" data-close>' + t('cancel') + '</button></div></div></div>';
   };
   function mine(iv) { return !S.ro && open(iv) && iv.wr.st === (S.role === 'approver' ? 'CHECKED' : 'REQUESTED'); }
-  function page() {
+  function page() {   // 03/12 (fix): same layout as the Pending reject page: claim bar, reason banner, Enterprise Registration Details, capital block, Case detail, Penalties, decide card
     var iv = invOf(S.wrSel);
     if (!iv || !iv.wr) { S.view = 'dash'; S.dashTab = 'waivereq'; return vDash(); }
     var e = entOf(iv), w = iv.wr, role = S.role === 'approver' ? 'approver' : 'checker', can = mine(iv), claimed = can && S.wrRev === iv.id;
-    var kv = function (k, v, cls) { return '<div><span class="k">' + k + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span></div>'; };
-    var card = function (h, body) { return '<div class="card"><div class="h"><h3>' + h + '</h3></div><div class="c">' + body + '</div></div>'; };
-    var claim = can && !claimed ? window.__rcmsRv.claimBar(role === 'approver' ? 'wrCbAp' : 'wrCbCk', '<button class="btn" data-wrclaim="' + iv.id + '">' + t('ppvReview') + '</button>') : '';
-    var inv = card(t('wrInvCard'), '<div class="kv">' + kv(t('ppvColEnt'), esc(entName(e)) + '<div class="fs-sub num">' + iv.ent + '</div>') + kv(t('ppvColInv'), '<span class="num">' + iv.id + '</span>') +
-      kv(t('pwTier'), window.__rcmsPw.tierLbl(iv)) + kv(t('pwTranche'), esc(window.__rcmsPw.trLbl(e, iv))) + kv(t('ppvColAmt'), fmt(iv.amt) + ' LAK', 'num') +
-      kv(t('ppvIssued'), iv.iss || '-', 'num') + kv(t('ppvDue'), iv.due || '-', 'num') + '</div><div class="hint" style="margin-top:8px">' + t('pwFull') + '</div>');
-    var rej = w.st === 'REJECTED' ? kv(t('wrStRej'), esc(roleLbl(w.rejRole) + ': ' + ((w[w.rejRole] || {}).note || ''))) : '';
-    var req = card(t('wrReqCard') + ' ' + stPill(iv), '<div class="kv">' + kv(t('wrColReqBy'), esc(w.byName) + ' (Maker)') + kv(t('wrColReqAt'), w.at, 'num') + kv(t('wrReason'), esc(w.reason)) + rej + '</div>' +
-      (w.checker && w.checker.dec === 'APPROVE' ? '<div class="wr-ckbox"><b>' + t('wrCkBox') + '</b><div>' + t('wrCkApproved') + ' ' + esc(w.checker.name) + ' <span class="num">' + w.checker.at + '</span></div>' +
-        (w.checker.note ? '<div class="fs-sub">' + esc(w.checker.note) + '</div>' : '') + '</div>' : ''));
-    var dec = claimed ? card(t('wrDecCard'), (role === 'checker' ? '<div class="field"><label>' + t('wrNote') + '</label><textarea rows="2" id="wrNote" placeholder="' + esc(t('wrNotePh')) + '">' + esc(S.wrNote || '') + '</textarea></div>' : '') +
-      '<div class="acts" style="margin-top:12px"><button class="btn" data-wrdo="approve">' + t('ppvApprove') + '</button><button class="btn danger" data-wrdo="reject">' + t('ppvReject') + '</button></div>') : '';
-    var inner = claim + '<div class="vstack wr-page">' + inv + req + dec + '</div>';
-    var sv = S.view; S.view = 'dash';   // sidebar: keep the workspace lit
-    try { return shell(t('wrRevTitle') + ' <small class="num">' + esc(iv.id) + '</small>', [t('wrBack'), 'dash'], inner, '', esc(entName(e))); } finally { S.view = sv; }
+    var claim = can && !claimed ? window.__rcmsRv.claimBar(role === 'approver' ? 'wrCbAp' : 'wrCbCk', '<button class="btn" data-wrclaim="' + iv.id + '">' + t('apReviewBtn') + '</button>') : '';
+    var ck = w.checker && w.checker.dec === 'APPROVE' ? '<div class="rv-bsub"><b>' + t('wrCkBox') + ':</b> ' + t('wrCkApproved') + ' ' + esc(w.checker.name) + ' <span class="num">' + esc(w.checker.at) + '</span>' + (w.checker.note ? ' ' + esc(w.checker.note) : '') + '</div>' : '';
+    var rj = w.st === 'REJECTED' ? '<div class="rv-bsub"><b>' + t('wrStRej') + ' (' + roleLbl(w.rejRole) + '):</b> ' + esc((w[w.rejRole] || {}).note || '') + '</div>' : '';
+    var banner = '<div class="rv-banner mx-rjr wr-banner" data-rvstate="waivereq"><span class="ni">' + luSvg('badgePercent') + '</span><div class="nt"><b class="rv-bh1">' + t('wrReason') + '</b>' +
+      '<div class="rv-bmut">' + esc(w.byName) + ' (Maker) · <span class="num">' + esc(w.at) + '</span></div><div class="rv-bsub">' + esc(w.reason) + '</div>' + ck + rj + '</div></div>';
+    var row = function (k, v) { return '<div class="rv-case-row"><span class="rv-case-k">' + k + '</span><span class="rv-case-v">' + v + '</span></div>'; };
+    var caseC = '<div class="card"><div class="h"><h3>' + t('reqDetail') + '</h3></div><div class="c"><div class="rv-case-box">' +
+      '<div class="rv-case-hero"><div class="rv-case-lbl">' + t('wrAmtLbl') + '</div><div class="rv-case-amt"><span class="num">' + fmt(iv.amt) + '</span><span class="rv-case-cur"> LAK</span></div>' +
+      '<div class="rv-case-chips"><span class="rv-case-chip">' + window.__rcmsPw.tierLbl(iv) + '</span></div><div class="rv-case-hint">' + t('pwFull') + '</div></div>' +
+      '<div class="rv-case-info">' + row(t('ppvColInv'), '<span class="num">' + iv.id + '</span>') + row(t('pwTranche'), esc(window.__rcmsPw.trLbl(e, iv))) +
+      row(t('ppvIssued'), '<span class="num">' + (iv.iss || '-') + '</span>') + row(t('ppvDue'), '<span class="num">' + (iv.due || '-') + '</span>') + row(t('cStatus'), stPill(iv)) + '</div></div></div></div>';
+    var act = function (cls, attr, label) { return '<div class="rv-act"><button class="btn ' + cls + '" data-wrdo="' + attr + '">' + label + '</button></div>'; };
+    var dec = claimed ? '<div class="card decide rv-dec rv-dec-ap mx-dec"><div class="c"><div class="rv-acts">' + act('danger', 'reject', t('rvRejectBtn')) + act('', 'approve', t('rvActApprove')) + '</div></div></div>' : '';
+    var inner = claim + banner + '<div class="vstack rv-task-stack">' + window.__rcmsRv.realRegCard(entBrief(e)) + window.__rcmsRv.capBlock(e) + caseC +
+      window.__rcmsPw.penCard(e, true) + dec + '</div>';
+    return shell(iv.id, [role === 'approver' ? t('apTitle') : t('ckTitle'), 'dash'], inner);
   }
   window.__rcmsRv.wrView = page;
 
@@ -188,14 +190,13 @@
     each('[data-wrclaim]', function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.modal = { type: 'wrclaim', inv: b.dataset.wrclaim }; render(); }; });
     each('[data-wrclaimok]', function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.wrRev = b.dataset.wrclaimok; S.modal = null; render(); }; });
     if (S.view === 'wrTask') {
-      var nt = $1('#wrNote'); if (nt) nt.oninput = function () { S.wrNote = nt.value; };
       var piv = invOf(S.wrSel), back = function () { S.wrRev = null; S.wrNote = ''; S.view = 'dash'; S.dashTab = 'waivereq'; };
       each('[data-wrdo]', function (b) {
         b.onclick = function (ev) {
           ev.stopPropagation(); if (!piv || !piv.wr || S.wrRev !== piv.id) return;
           var role = S.role === 'approver' ? 'approver' : 'checker';
           if (b.dataset.wrdo === 'reject') { S.modal = { type: 'wrreject', inv: piv.id, reason: '' }; render(); return; }
-          piv.wr[role] = { name: who().n, at: at(), dec: 'APPROVE', note: (S.wrNote || '').trim() };
+          piv.wr[role] = { name: who().n, at: at(), dec: 'APPROVE', note: '' };
           if (role === 'checker') { piv.wr.st = 'CHECKED'; back(); toast(t('wrFwd'), t('wrFwdS'), true); render(); return; }
           piv.wr.st = 'APPROVED'; piv.status = 'WAIVED'; piv.waivedBy = 'approver'; piv.waiveReason = piv.wr.reason; piv.waivedAt = TODAY;
           back(); toast(t('wrDone'), t('wrDoneS'), true); render();

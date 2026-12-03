@@ -88,6 +88,7 @@
     return '<div class="ck-alert ck-info" role="status" data-dec213="over"><span class="ck-ic">' + luSvg('info') + '</span><div class="ck-body"><div class="ck-d">' + txt + '</div></div></div>';
   }
   // Case detail: the amount submitted is the focal point; capital no. + channel (+ the Owner contact the Maker entered, 09/11) below it
+  X.realRegCard = function (h) { return realRegCard(h); };   // 03/12: also used by the waive request page (shared/waive-request.js)
   function caseCard(tk, below) {
     var types = [];
     taskPays(tk).forEach(function (p) { if (types.indexOf(p.type) < 0) types.push(p.type); });

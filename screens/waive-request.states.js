@@ -27,13 +27,13 @@
   });
   /* Checker */
   R('checker-waive-queue', G.checker, 'ใหม่ 03/12 · Checker · workspace แท็บ Waive requests (Pending / Done) · คอลัมน์ Invoice, Enterprise, TIN, Tier, Amount, Requested by, Requested at' + WR_NEW, 'checker', 'dash', function (S) { S.dashTab = 'waivereq'; });
-  R('checker-waive-review', G.checker, 'ใหม่ 03/12 · Checker · กดแถวคำขอ = หน้ารีวิวคำขอ waive (อ่านอย่างเดียว) + แถบด้านบน "This waive request is waiting for verification." ปุ่ม Review (เหมือน Pending approval)' + WR_NEW, 'checker', 'dash', function (S) {
+  R('checker-waive-review', G.checker, 'ใหม่ 03/12 · Checker · กดแถวคำขอ = หน้ารีวิวคำขอ waive แบบเดียวกับ Pending reject (อ่านอย่างเดียว): แถบ Review + กล่องเหตุผลของ Maker + Enterprise Registration Details + ทุน + Case detail + Penalties' + WR_NEW, 'checker', 'dash', function (S) {
     S.dashTab = 'waivereq'; window.__rcmsWr.seed(); S.view = 'wrTask'; S.wrSel = 'INV-2026-1223'; S.wrRev = null;
   });
   R('checker-waive-claim', G.checker, 'ใหม่ 03/12 · Checker · กด Review = Modal "Start reviewing this request?" (จองไว้ 15 นาที Checker คนอื่นไม่เห็น)' + WR_NEW, 'checker', 'dash', function (S) {
     S.dashTab = 'waivereq'; window.__rcmsWr.seed(); S.view = 'wrTask'; S.wrSel = 'INV-2026-1223'; S.wrRev = null; S.modal = { type: 'wrclaim', inv: 'INV-2026-1223' };
   });
-  R('checker-waive-decide', G.checker, 'ใหม่ 03/12 · Checker · หลัง Start reviewing = การ์ด Decision: โน้ต (ไม่บังคับ) + Approve (ส่งต่อ Approver) / Reject' + WR_NEW, 'checker', 'dash', function (S) {
+  R('checker-waive-decide', G.checker, 'ใหม่ 03/12 · Checker · หลัง Start reviewing = การ์ดปุ่มท้ายหน้า Reject + Approve (ส่งต่อ Approver) เหมือน Pending reject' + WR_NEW, 'checker', 'dash', function (S) {
     S.dashTab = 'waivereq'; window.__rcmsWr.seed(); S.view = 'wrTask'; S.wrSel = 'INV-2026-1223'; S.wrRev = 'INV-2026-1223';
   });
   R('checker-waive-reject-modal', G.checker, 'ใหม่ 03/12 · Checker · Modal Reject คำขอ waive (เหตุผล * · กลับไปที่ Maker ทันที ไม่มี Cancel reject)' + WR_NEW, 'checker', 'dash', function (S) {
@@ -45,7 +45,7 @@
   R('approver-waive-review', G.approver, 'ใหม่ 03/12 · Approver · หน้ารีวิวคำขอ waive (อ่านอย่างเดียว) + ผลของ Checker + แถบด้านบน ปุ่ม Review (เหมือน Pending approval)' + WR_NEW, 'approver', 'dash', function (S) {
     S.dashTab = 'waivereq'; window.__rcmsWr.seed(); S.view = 'wrTask'; S.wrSel = 'INV-2026-1225'; S.wrRev = null;
   });
-  R('approver-waive-decide', G.approver, 'ใหม่ 03/12 · Approver · หลัง Review → Start reviewing = การ์ด Decision: Approve (ใบเป็น WAIVED) / Reject' + WR_NEW, 'approver', 'dash', function (S) {
+  R('approver-waive-decide', G.approver, 'ใหม่ 03/12 · Approver · หลัง Review → Start reviewing = การ์ดปุ่มท้ายหน้า Reject + Approve (ใบเป็น WAIVED)' + WR_NEW, 'approver', 'dash', function (S) {
     S.dashTab = 'waivereq'; window.__rcmsWr.seed(); S.view = 'wrTask'; S.wrSel = 'INV-2026-1225'; S.wrRev = 'INV-2026-1225';
   });
   R('approver-waive-reject-modal', G.approver, 'ใหม่ 03/12 · Approver · Modal Reject คำขอ waive (เหตุผล * · กลับไปที่ Maker ทันที)' + WR_NEW, 'approver', 'dash', function (S) {
