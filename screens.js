@@ -80,8 +80,10 @@
         html += '<div class="scr-grp"><div class="scr-gh" data-g="' + esc(g) + '"><i>' + (closed ? '▸' : '▾') + '</i>' + esc(g) +
           '<span>' + items.length + '</span></div>';
         if (!closed) items.forEach(function (s) {
-          html += '<button type="button" class="scr-item' + (s.id === curId ? ' scr-cur' : '') + '" data-id="' + esc(s.id) + '">' +
-            esc(s.label) + '<code>#' + esc(s.id) + '</code></button>';
+          // 03/12: s.fresh = flow of today (badge), s.retired = no longer part of the flow (struck through, disabled; the state is kept): screens/waive-request.states.js
+          html += '<button type="button" class="scr-item' + (s.id === curId ? ' scr-cur' : '') + (s.retired ? ' scr-off' : '') + '" data-id="' + esc(s.id) + '"' + (s.retired ? ' disabled title="' + esc(s.retired) + '"' : '') + '>' +
+            (s.fresh ? '<span class="scr-new">flow ใหม่ ' + esc(s.fresh) + '</span>' : '') + (s.retired ? '<span class="scr-old">ตัดออก</span>' : '') +
+            '<s-l>' + esc(s.label) + '</s-l><code>#' + esc(s.id) + '</code></button>';
         });
         html += '</div>';
       });
@@ -127,7 +129,7 @@
       var g = ev.target.closest && ev.target.closest('.scr-gh');
       if (g) { var n = g.getAttribute('data-g'); collapsed[n] = !collapsed[n]; renderList(); return; }
       var it = ev.target.closest && ev.target.closest('.scr-item');
-      if (it) jump(it.getAttribute('data-id'));
+      if (it && !it.disabled) jump(it.getAttribute('data-id'));
     });
     document.addEventListener('keydown', function (ev) {
       if (ev.key !== '\\' || ev.altKey || ev.ctrlKey || ev.metaKey) return;

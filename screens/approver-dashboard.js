@@ -61,6 +61,8 @@
           return '<tr data-open="' + r.e.id + '"><td style="padding-left:16px"><span class="co">' + r.e.name + '</span></td><td class="num">' + r.e.id + '</td>' +
             '<td class="num">' + r.h.d + '</td><td class="r num" style="padding-right:16px">' + (r.h.v ? fmt(r.h.v) : '-') + '</td></tr>';
         } });
+    } else if (S.dashTab === 'waivereq') {   // 03/12 DEC-354 (shared/waive-request.js)
+      card = window.__rcmsWr.card('approver');
     } else {   // Pending approval (and 'rejq'); 09/11 plain card; 17/11 DEC-159: no "Verified by" filter / column
       // DEC-144: Pending approval and "Awaiting Approve Reject" (S.dashTab 'rejq') split the queue by rvRejPending; DEC-143 oldest first + "Submitted" age column
       // (window.__rcmsRv.queueByAge / queueAgeCell, shared/staff-dashboards.js); key apQueueAge / apRejQAge = own pager / filter state, out of the newest-first sort table
@@ -79,7 +81,7 @@
       card = card.replace(/(<h3>[^<]*<\/h3>)<span class="cnt"[^>]*>[^<]*<\/span>/, '$1');   // 25/11: no count badge next to the title (the pager shows the total)
     }
     var ac = X.apCounts();
-    var tabBar = '<div class="ftabs">' + [['queue', t('ckMAtAp'), ac.q], ['rejq', t('mxMenuRejQ'), ac.rej]].map(function (tb) {   // same pill tab strip as the Maker workspace
+    var tabBar = '<div class="ftabs">' + [['queue', t('ckMAtAp'), ac.q], ['rejq', t('mxMenuRejQ'), ac.rej], ['waivereq', t('wrMenu'), window.__rcmsWr.pending('approver')]].map(function (tb) {   // same pill tab strip as the Maker workspace
       return '<div class="ft' + (S.dashTab === tb[0] ? ' on' : '') + '" data-subtab="dash:' + tb[0] + '">' + tb[1] + ' <b class="num">' + tb[2] + '</b></div>';
     }).join('') + '</div>';
     return shell(t('apTitle'), '', '<div class="toolbar">' + tabBar + '</div>' + card, '', greet);
@@ -145,7 +147,7 @@
 
   vApproverDash = function () {
     var held = X.apbHold();   // DEC-227 (screens/approver-bundle.js)
-    if (['queue', 'rejq'].indexOf(S.dashTab) < 0) S.dashTab = 'queue';   // 23/11 DEC-283: two tabs (no Overview, no Pending signature, no Penalty proofs: DEC-336), default Pending approval
+    if (['queue', 'rejq', 'waivereq'].indexOf(S.dashTab) < 0) S.dashTab = 'queue';   // 03/12 DEC-354: + Waive requests tab   // 23/11 DEC-283: two tabs (no Overview, no Pending signature, no Penalty proofs: DEC-336), default Pending approval
     try { return page(held.open); }
     finally { held.restore(); }
   };

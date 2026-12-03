@@ -116,10 +116,13 @@
     var pad = ro ? ' style="padding-right:16px"' : '';
     var rows = pens(e).map(function (iv) {
       var act = '', sub = '';
-      if (iv.status === 'PENDING') act = '<button class="btn ghost sm" data-waive="' + iv.id + '">' + luSvg('badgePercent') + t('pwWaive') + '</button>';
-      if (iv.status === 'WAIVED' && iv.waivedBy) sub = '<div class="hint" style="margin-top:4px;white-space:normal">' + t('pwBy').replace('{who}', t(iv.waivedBy === 'approver' ? 'pwApprover' : 'pwChecker')).replace('{why}', esc(iv.waiveReason || '')) + '</div>';
+      // 03/12 DEC-354: no Waive button (the Maker requests, Checker then Approver decide in the Waive requests tab); a row with an open request opens it
+      var W = window.__rcmsWr;
+      if (W && iv.wr && iv.status === 'PENDING' && iv.wr.st === (S.role === 'approver' ? 'CHECKED' : 'REQUESTED') && !S.ro) act = '<button class="btn ghost sm" data-wropen="' + iv.id + '">' + t('ppvReview') + '</button>';
+      if (W) sub = W.sub(iv);
+      if (!sub && iv.status === 'WAIVED' && iv.waivedBy) sub = '<div class="hint" style="margin-top:4px;white-space:normal">' + t('pwBy').replace('{who}', t(iv.waivedBy === 'approver' ? 'pwApprover' : 'pwChecker')).replace('{why}', esc(iv.waiveReason || '')) + '</div>';
       return '<tr><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + tierLbl(iv) + '</td><td>' + esc(trLbl(e, iv)) + '</td>' +
-        '<td class="r num">' + fmt(iv.amt) + '</td><td class="r"' + pad + '>' + rvInvPill(iv) + sub + '</td>' + (ro ? '' : '<td class="r pw-act" style="padding-right:16px">' + act + '</td>') + '</tr>';
+        '<td class="r num">' + fmt(iv.amt) + '</td><td class="r"' + pad + '>' + (window.__rcmsWr ? window.__rcmsWr.pill(iv) : rvInvPill(iv)) + sub + '</td>' + (ro ? '' : '<td class="r pw-act" style="padding-right:16px">' + act + '</td>') + '</tr>';
     }).join('');
     if (!rows) return '';
     return '<div class="card pw-card" data-pwcard="1"' + (gap ? ' style="margin-bottom:16px"' : '') + '><div class="h"><h3>' + t('pwCard') + '</h3></div><div class="c" style="padding:12px 0 0">' +

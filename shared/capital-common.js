@@ -793,11 +793,11 @@
   function rvInst(e, f) {
     var T = window.__rcmsRv.tr, cx = T && T.ctx(e, f);   // 10/11 tranches (DEC-082/084): the rules come from TR.payRule (mock of the BE response) when the enterprise has more than one tranche
     if (cx) {
-      var rl = cx.rule, sp = rl.mode === 'CHOOSE' && f.payMode === 'partial', mn = rl.mode === 'BLOCKED' ? 0 : sp ? rl.min : rl.max;
+      var cu = f.payMode === 'custom', rl = cx.rule, sp = rl.mode === 'CHOOSE' && (f.payMode === 'partial' || cu), mn = rl.mode === 'BLOCKED' ? 0 : sp ? (cu ? 0 : rl.min) : rl.max;   // 03/12 DEC-353 Custom: no minimum (rule from the backend, to be confirmed)
       return { remain: rl.max, split: sp, min: mn, target: mn, pend: cx.pend, cx: cx };
     }
     var pendSum = rvPendSum(e), remain = e.cap - e.paid - pendSum;
-    var split = rvCanPartial(e, pendSum) && f.payMode === 'partial', min = pendSum > 0 ? 0 : split ? rvSplitMin(e) : remain;   // 09/11 increase capital: was e.paid === 0 && pendSum === 0 / e.cap * 0.3
+    var split = rvCanPartial(e, pendSum) && (f.payMode === 'partial' || f.payMode === 'custom'), min = pendSum > 0 ? 0 : split ? (f.payMode === 'custom' ? 0 : rvSplitMin(e)) : remain;   // 03/12 DEC-353 Custom = split with no minimum   // 09/11 increase capital: was e.paid === 0 && pendSum === 0 / e.cap * 0.3
     return { remain: remain, split: split, min: min, target: pendSum > 0 ? remain : min, pend: pendSum };
   }
   window.__rcmsRv.inst = rvInst;   // 17/11: used by zzzzzzzzzzzzzzzzz-capital-by-type-2026-11-17.js (remain = outstanding / tranche max)

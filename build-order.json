@@ -41,6 +41,7 @@
     "screens/owner-mobile.js",
     "screens/documents-viewers.js",
     "screens/penalty-proofs.js",
+    "shared/waive-request.js",
     "screens/enterprise-search.js",
     "screens/reports.js",
     "screens/maker-dashboard.js",
@@ -78,6 +79,7 @@
     "shared/req-audit.css",
     "shared/penalty-waive.css",
     "screens/penalty-proofs.css",
+    "shared/waive-request.css",
     "shared/moic-review-1611.css",
     "screens/reports.css",
     "shell/nav.css",
@@ -130,6 +132,7 @@
     "screens/admin-dashboard.states.js",
     "screens/admin-settings.states.js",
     "screens/viewer-overview.states.js",
-    "screens/summary-dashboard.states.js"
+    "screens/summary-dashboard.states.js",
+    "screens/waive-request.states.js"
   ]
 }

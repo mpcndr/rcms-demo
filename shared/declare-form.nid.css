@@ -31,7 +31,7 @@
 .nid-decl .field.ferr input, .nid-decl .field.ferr select, .nid-decl .field.ferr textarea { border-color: #C8202E; }
 .nid-decl .field.ferr input:focus, .nid-decl .field.ferr select:focus, .nid-decl .field.ferr textarea:focus { border-color: #C8202E; box-shadow: 0 0 0 3px rgba(200, 32, 46, .15); }
 /* 24/11 Pay once / Split radio cards (Capital being paid) */
-.pc-plan{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 0 16px}
+.pc-plan{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:16px;margin:0 0 16px}   /* 03/12 DEC-353: one column per plan of the backend list */
 .pc-opt{display:flex;align-items:flex-start;gap:12px;text-align:left;padding:14px 16px;border:1px solid var(--line,#DADDE8);border-radius:10px;background:#fff;font:inherit;color:var(--ink,#141A33);cursor:pointer}
 .pc-opt b{display:block;font-size:14px;margin-bottom:2px}
 .pc-opt .pc-sub{display:block;font-size:12.5px;line-height:1.55;color:var(--muted,#5B6178)}
@@ -41,7 +41,7 @@
 .pc-opt:disabled b,.pc-opt:disabled .pc-sub b{color:var(--muted,#5B6178)}
 .pc-rad{flex:0 0 18px;width:18px;height:18px;margin-top:1px;border:1.5px solid #B6BACB;border-radius:50%;background:#fff;box-sizing:border-box}
 .pc-opt.on .pc-rad{border:5px solid var(--m-dark,#1B245C)}
-@media (max-width:720px){.pc-plan{grid-template-columns:1fr}}
+@media (max-width:720px){.pc-plan{grid-auto-flow:row;grid-template-columns:1fr}}
 .pc-opt.on:disabled{background:var(--m-lite,#EEF0FA);border-color:#8C93B8;color:var(--ink,#141A33)}
 .pc-opt.on:disabled b{color:var(--ink,#141A33)}
 .pc-opt.on:disabled .pc-rad{border-color:#8C93B8}
