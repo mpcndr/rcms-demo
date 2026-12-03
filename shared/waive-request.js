@@ -28,7 +28,7 @@
     wrMenu: ['Waive requests', 'ຄຳຂໍຍົກເວັ້ນ'], wrQTitle: ['Penalty waive requests', 'ຄຳຂໍຍົກເວັ້ນຄ່າປັບໄໝ'], wrEmpty: ['No waive requests in this list', 'ບໍ່ມີຄຳຂໍຍົກເວັ້ນໃນລາຍການນີ້'],
     wrColReqBy: ['Requested by', 'ຂໍໂດຍ'], wrColReqAt: ['Requested at', 'ຂໍເມື່ອ'], wrColTin: ['TIN', 'TIN'],
     wrRevTitle: ['Waive request', 'ຄຳຂໍຍົກເວັ້ນ'], wrBack: ['Waive requests', 'ຄຳຂໍຍົກເວັ້ນ'],
-    wrAmtLbl: ['Penalty to waive', 'ຄ່າປັບໄໝທີ່ຂໍຍົກເວັ້ນ'], wrTrReq: ['Waive requested', 'ຂໍຍົກເວັ້ນ'], wrResult: ['Waive result', 'ຜົນການຂໍຍົກເວັ້ນ'], wrInvTitle: ['Penalty invoice', 'ໃບແຈ້ງໜີ້ຄ່າປັບໄໝ'],
+    wrAmtLbl: ['Penalty to waive', 'ຄ່າປັບໄໝທີ່ຂໍຍົກເວັ້ນ'], wrTrReq: ['Waive requested', 'ຂໍຍົກເວັ້ນ'], wrResult: ['Waive result', 'ຜົນການຂໍຍົກເວັ້ນ'], wrInvTitle: ['Penalty invoice', 'ໃບແຈ້ງໜີ້ຄ່າປັບໄໝ'], wrWaivedLast: ['Approved by {n} (Approver)', 'ອະນຸມັດໂດຍ {n} (Approver)'],
     wrCbCk: ['This waive request is waiting for verification.', 'ຄຳຂໍຍົກເວັ້ນນີ້ກຳລັງລໍຖ້າການກວດສອບ.'], wrCbAp: ['This waive request is waiting for approval.', 'ຄຳຂໍຍົກເວັ້ນນີ້ກຳລັງລໍຖ້າການອະນຸມັດ.'],
     wrClTitle: ['Start reviewing this request?', 'ເລີ່ມກວດສອບຄຳຂໍນີ້ບໍ?'],
     wrClMsg: ['{item} will be reserved for you for {min} minutes. Other {role}s will not see it in their lists until you decide, cancel or the time runs out.', '{item} ຈະຖືກຈອງໄວ້ໃຫ້ທ່ານ {min} ນາທີ. {role} ຄົນອື່ນຈະບໍ່ເຫັນລາຍການນີ້ ຈົນກວ່າທ່ານຈະຕັດສິນ, ຍົກເລີກ ຫຼື ໝົດເວລາ.'], wrReason: ["Maker's waive reason", 'ເຫດຜົນຂໍຍົກເວັ້ນຂອງ Maker'],
@@ -152,7 +152,7 @@
     if (w) {
       if (w.st === 'REQUESTED') res = t('wrReqTip');
       else if (w.st === 'CHECKED') res = t('wrChkTip');
-      else if (w.st === 'APPROVED') res = esc(t('wrWaivedBy').replace('{c}', w.checker.name).replace('{a}', w.approver.name));
+      else if (w.st === 'APPROVED') res = esc(t('wrWaivedLast').replace('{n}', w.approver.name)) + ' <span class="num">' + esc(w.approver.at) + '</span>';   // 03/12: only the last person who acted (the Approver)
       else if (w.st === 'REJECTED') res = esc(t('wrRejHint').replace('{role}', roleLbl(w.rejRole)).replace('{why}', (w[w.rejRole] || {}).note || ''));
     }
     return '<div class="veil" id="veil"><div class="modal fs-modal"><h3>' + t('wrInvTitle') + ' · <span class="num">' + iv.id + '</span> ' + pill(iv) + '</h3>' +

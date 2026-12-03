@@ -5,7 +5,7 @@
   R('checker-detail-waive-modal', G.checker, 'ใหม่ 17/11 · Checker · Modal Waive จากหน้ารายละเอียดวิสาหกิจ (DEC-157 · ปุ่มยืนยันปิดจนกว่าจะกรอกเหตุผล)', 'checker', 'detail', function (S) {
     S.sel = E1016; S.modal = { type: 'pwaive', inv: pendOf(S, E1016)[0].id, reason: '' };
   });
-  R('approver-detail-waive', G.approver, 'แก้ 03/12 · Approver · หน้ารายละเอียดวิสาหกิจ ELN-2025-1016 · การ์ด Penalties อ่านอย่างเดียว: กดแถว = Modal ดูข้อมูล (เหตุผล + "Approved by Checker … and Approver …") ปุ่ม Close อย่างเดียว · ในแถวไม่มีบรรทัดเหตุผลแล้ว · ใบที่รอ Approver = ป้าย Waive checked (DEC-354 · เดิม DEC-215)', 'approver', 'detail', function (S) {
+  R('approver-detail-waive', G.approver, 'แก้ 03/12 · Approver · หน้ารายละเอียดวิสาหกิจ ELN-2025-1016 · การ์ด Penalties อ่านอย่างเดียว: กดแถว = Modal ดูข้อมูล (เหตุผล + "Approved by … (Approver)" คนล่าสุด) ปุ่ม Close อย่างเดียว · ในแถวไม่มีบรรทัดเหตุผลแล้ว · ใบที่รอ Approver = ป้าย Waive checked (DEC-354 · เดิม DEC-215)', 'approver', 'detail', function (S) {
     S.sel = E1016; S.modal = null;
     wrSet(S, pendOf(S, E1016)[0].id, 'APPROVED', { reason: 'Flood damage to the factory, owner request approved' });   // 03/12 DEC-354: waived after Checker + Approver
   });

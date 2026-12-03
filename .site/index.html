@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261203-2035-8d05158+pr17">
-<meta name="rcms-build-label" content="2026-12-03 20:35 · 8d05158+pr17">
+<meta name="rcms-build" content="20261203-2048-8d05158+pr17">
+<meta name="rcms-build-label" content="2026-12-03 20:48 · 8d05158+pr17">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261203-2035-8d05158+pr17","label":"2026-12-03 20:35 · 8d05158+pr17","short":"03/12 20:35 · 8d05158+pr17"};</script>
+<script>window.__RCMS_BUILD={"id":"20261203-2048-8d05158+pr17","label":"2026-12-03 20:48 · 8d05158+pr17","short":"03/12 20:48 · 8d05158+pr17"};</script>
 <script>
 (function(){
 'use strict';
@@ -10767,7 +10767,7 @@ docRow = function (f, opt) {
     wrMenu: ['Waive requests', 'ຄຳຂໍຍົກເວັ້ນ'], wrQTitle: ['Penalty waive requests', 'ຄຳຂໍຍົກເວັ້ນຄ່າປັບໄໝ'], wrEmpty: ['No waive requests in this list', 'ບໍ່ມີຄຳຂໍຍົກເວັ້ນໃນລາຍການນີ້'],
     wrColReqBy: ['Requested by', 'ຂໍໂດຍ'], wrColReqAt: ['Requested at', 'ຂໍເມື່ອ'], wrColTin: ['TIN', 'TIN'],
     wrRevTitle: ['Waive request', 'ຄຳຂໍຍົກເວັ້ນ'], wrBack: ['Waive requests', 'ຄຳຂໍຍົກເວັ້ນ'],
-    wrAmtLbl: ['Penalty to waive', 'ຄ່າປັບໄໝທີ່ຂໍຍົກເວັ້ນ'], wrTrReq: ['Waive requested', 'ຂໍຍົກເວັ້ນ'], wrResult: ['Waive result', 'ຜົນການຂໍຍົກເວັ້ນ'], wrInvTitle: ['Penalty invoice', 'ໃບແຈ້ງໜີ້ຄ່າປັບໄໝ'],
+    wrAmtLbl: ['Penalty to waive', 'ຄ່າປັບໄໝທີ່ຂໍຍົກເວັ້ນ'], wrTrReq: ['Waive requested', 'ຂໍຍົກເວັ້ນ'], wrResult: ['Waive result', 'ຜົນການຂໍຍົກເວັ້ນ'], wrInvTitle: ['Penalty invoice', 'ໃບແຈ້ງໜີ້ຄ່າປັບໄໝ'], wrWaivedLast: ['Approved by {n} (Approver)', 'ອະນຸມັດໂດຍ {n} (Approver)'],
     wrCbCk: ['This waive request is waiting for verification.', 'ຄຳຂໍຍົກເວັ້ນນີ້ກຳລັງລໍຖ້າການກວດສອບ.'], wrCbAp: ['This waive request is waiting for approval.', 'ຄຳຂໍຍົກເວັ້ນນີ້ກຳລັງລໍຖ້າການອະນຸມັດ.'],
     wrClTitle: ['Start reviewing this request?', 'ເລີ່ມກວດສອບຄຳຂໍນີ້ບໍ?'],
     wrClMsg: ['{item} will be reserved for you for {min} minutes. Other {role}s will not see it in their lists until you decide, cancel or the time runs out.', '{item} ຈະຖືກຈອງໄວ້ໃຫ້ທ່ານ {min} ນາທີ. {role} ຄົນອື່ນຈະບໍ່ເຫັນລາຍການນີ້ ຈົນກວ່າທ່ານຈະຕັດສິນ, ຍົກເລີກ ຫຼື ໝົດເວລາ.'], wrReason: ["Maker's waive reason", 'ເຫດຜົນຂໍຍົກເວັ້ນຂອງ Maker'],
@@ -10891,7 +10891,7 @@ docRow = function (f, opt) {
     if (w) {
       if (w.st === 'REQUESTED') res = t('wrReqTip');
       else if (w.st === 'CHECKED') res = t('wrChkTip');
-      else if (w.st === 'APPROVED') res = esc(t('wrWaivedBy').replace('{c}', w.checker.name).replace('{a}', w.approver.name));
+      else if (w.st === 'APPROVED') res = esc(t('wrWaivedLast').replace('{n}', w.approver.name)) + ' <span class="num">' + esc(w.approver.at) + '</span>';   // 03/12: only the last person who acted (the Approver)
       else if (w.st === 'REJECTED') res = esc(t('wrRejHint').replace('{role}', roleLbl(w.rejRole)).replace('{why}', (w[w.rejRole] || {}).note || ''));
     }
     return '<div class="veil" id="veil"><div class="modal fs-modal"><h3>' + t('wrInvTitle') + ' · <span class="num">' + iv.id + '</span> ' + pill(iv) + '</h3>' +
@@ -17766,7 +17766,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
   R('checker-detail-waive-modal', G.checker, 'ใหม่ 17/11 · Checker · Modal Waive จากหน้ารายละเอียดวิสาหกิจ (DEC-157 · ปุ่มยืนยันปิดจนกว่าจะกรอกเหตุผล)', 'checker', 'detail', function (S) {
     S.sel = E1016; S.modal = { type: 'pwaive', inv: pendOf(S, E1016)[0].id, reason: '' };
   });
-  R('approver-detail-waive', G.approver, 'แก้ 03/12 · Approver · หน้ารายละเอียดวิสาหกิจ ELN-2025-1016 · การ์ด Penalties อ่านอย่างเดียว: กดแถว = Modal ดูข้อมูล (เหตุผล + "Approved by Checker … and Approver …") ปุ่ม Close อย่างเดียว · ในแถวไม่มีบรรทัดเหตุผลแล้ว · ใบที่รอ Approver = ป้าย Waive checked (DEC-354 · เดิม DEC-215)', 'approver', 'detail', function (S) {
+  R('approver-detail-waive', G.approver, 'แก้ 03/12 · Approver · หน้ารายละเอียดวิสาหกิจ ELN-2025-1016 · การ์ด Penalties อ่านอย่างเดียว: กดแถว = Modal ดูข้อมูล (เหตุผล + "Approved by … (Approver)" คนล่าสุด) ปุ่ม Close อย่างเดียว · ในแถวไม่มีบรรทัดเหตุผลแล้ว · ใบที่รอ Approver = ป้าย Waive checked (DEC-354 · เดิม DEC-215)', 'approver', 'detail', function (S) {
     S.sel = E1016; S.modal = null;
     wrSet(S, pendOf(S, E1016)[0].id, 'APPROVED', { reason: 'Flood damage to the factory, owner request approved' });   // 03/12 DEC-354: waived after Checker + Approver
   });
@@ -17997,7 +17997,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 /* ---- screens/approver-task-review.states.js ---- */
 // Screen states of "approver-task-review" for the screen index (picker). Loaded by build.mjs inside the screens.js closure: helpers and R() come from screens/_lib.js;
 // the picker order is screens/_order.json (not the order of this file). Each R(...) call keeps its original comments.
-  R('approver-task-waive', G.approver, 'แก้ 03/12 · Approver · หน้าอนุมัติ · การ์ด Penalties อ่านอย่างเดียว: กดแถว = Modal ดูข้อมูล (เหตุผล + "Approved by Checker … and Approver …") ปุ่ม Close อย่างเดียว · ในแถวไม่มีบรรทัดเหตุผลแล้ว (DEC-354 · เดิม DEC-215 Checker waive เอง)' + WV, 'approver', 'task', function (S) {
+  R('approver-task-waive', G.approver, 'แก้ 03/12 · Approver · หน้าอนุมัติ · การ์ด Penalties อ่านอย่างเดียว: กดแถว = Modal ดูข้อมูล (เหตุผล + "Approved by … (Approver)" คนล่าสุด) ปุ่ม Close อย่างเดียว · ในแถวไม่มีบรรทัดเหตุผลแล้ว (DEC-354 · เดิม DEC-215 Checker waive เอง)' + WV, 'approver', 'task', function (S) {
     penTask(S, E1016, 'approve'); S.modal = null; S.view = 'task';
     wrSet(S, pendOf(S, E1016)[0].id, 'APPROVED', { reason: 'Flood damage to the factory, owner request approved' });   // 03/12 DEC-354: waived after Checker + Approver
   });
