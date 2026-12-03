@@ -1,0 +1,40 @@
+# Publish the built mockup (.site/index.html) to GitHub Pages on every push to main.
+# Pages source must be set to "GitHub Actions" (Settings > Pages > Build and deployment > Source).
+# The site shows whatever .site/index.html is committed: build it first (node tools/demo-mockup/build.mjs + deploy.sh --dry-run in the monorepo), then commit.
+name: Deploy mockup to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare site
+        run: |
+          mkdir -p _site
+          cp .site/index.html _site/index.html
+          cp .site/index.html _site/rcms-role-screens.html   # same alias as the Vercel rewrite
+          [ -f .site/version.json ] && cp .site/version.json _site/
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
