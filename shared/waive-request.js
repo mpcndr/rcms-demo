@@ -164,9 +164,11 @@
       : (can ? '<button class="btn" data-wrclaim="' + iv.id + '">' + t('ppvReview') + '</button>' : '') + '<button class="btn ghost" data-close>' + t('ppvClose') + '</button>';
     return '<div class="veil" id="veil"><div class="modal fs-modal"><h3>' + t('wrRevTitle') + ' · <span class="num">' + iv.id + '</span> ' + stPill(iv) + '</h3>' +
       '<div class="fs-slip"><span class="fs-ico">' + luSvg('badgePercent') + '</span><div><b>' + t('wrAmtLbl') + ' <span class="num">' + fmt(iv.amt) + ' LAK</span></b><div class="fs-sub">' + t('pwFull') + '</div></div></div>' +
+      '<div class="wr-why"><div class="wr-why-h">' + luSvg('info') + t('wrReason') + '</div><div class="wr-why-t">' + esc(w.reason) + '</div>' +   // 03/12: the reason is what the reviewer decides on, so it gets its own box right under the amount
+      '<div class="wr-why-by">' + esc(w.byName) + ' (Maker) <span class="num">' + esc(w.at) + '</span></div></div>' +
       '<div class="kv">' + kv(t('ppvColEnt'), esc(entName(e)) + '<div class="fs-sub num">' + iv.ent + '</div>') + kv(t('ppvColInv'), '<span class="num">' + iv.id + '</span> · ' + window.__rcmsPw.tierLbl(iv)) +
       kv(t('pwTranche'), esc(window.__rcmsPw.trLbl(e, iv))) + kv(t('ppvColAmt'), fmt(iv.amt) + ' LAK', 'num') + kv(t('ppvIssued'), iv.iss || '-', 'num') + kv(t('ppvDue'), iv.due || '-', 'num') +
-      kv(t('wrColReqBy'), esc(w.byName) + ' (Maker)') + kv(t('wrColReqAt'), w.at, 'num') + kv(t('wrReason'), esc(w.reason)) + kv(t('ppvTrail'), trail(iv)) + '</div>' +
+      kv(t('ppvTrail'), trail(iv)) + '</div>' +
       (on ? '<div class="field" style="margin-top:14px"><label>' + t('ppvReasonLbl') + '</label><textarea rows="3" data-wrrsn placeholder="' + esc(t('wrRejPh')) + '">' + esc(S.wrReason || '') + '</textarea>' +
         (S.wrErr ? '<div class="fs-err">' + t('ppvReasonErr') + '</div>' : '') + '</div>' : '') +
       '<div class="acts" style="margin-top:16px">' + foot + '</div></div></div>';
