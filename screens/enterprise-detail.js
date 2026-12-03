@@ -161,8 +161,8 @@
     var rows = pens(e).map(function (iv) {
       var W = window.__rcmsWr, wopen = W && iv.wr && iv.status === 'PENDING' && (iv.wr.st === 'REQUESTED' || iv.wr.st === 'CHECKED');   // 03/12 DEC-354: no buttons while a waive request is open
       var act = iv.status === 'PENDING' && !wopen ? '<span class="pw-acts">' + (W ? W.makerAct(iv) : '') + '<button class="btn ghost sm" data-pproof="' + iv.id + '">' + luSvg('upload') + t('ppBtn') + '</button></span>' : '';
-      return '<tr><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + tierLbl(iv) + '</td><td>' + esc(window.__rcmsPw.trLbl(e, iv)) + '</td>' +
-        '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + iv.due + '</td><td class="r">' + (W ? W.pill(iv) : rvInvPill(iv)) + X.ppRejHint(iv) + (W ? W.sub(iv) : '') + '</td><td class="r pw-act" style="padding-right:16px">' + act + '</td></tr>';
+      return '<tr class="pw-row" data-wrinfo="' + iv.id + '"><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + tierLbl(iv) + '</td><td>' + esc(window.__rcmsPw.trLbl(e, iv)) + '</td>' +   // 03/12: row = info modal (Close only); no waive lines
+        '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + iv.due + '</td><td class="r">' + (W ? W.pill(iv) : rvInvPill(iv)) + X.ppRejHint(iv) + '</td><td class="r pw-act" style="padding-right:16px">' + act + '</td></tr>';
     }).join('');
     if (!rows) return '';
     return penHead(' pw-card') +

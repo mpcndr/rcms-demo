@@ -114,15 +114,12 @@
   function trLbl(e, iv) { try { return X.tr && iv.tr ? X.tr.label(e, iv.tr) : '-'; } catch (x) { return '-'; } }
   function tierLbl(iv) { return iv.tier ? t(iv.tier === 1 ? 'rvTier1' : 'rvTier2') : L(iv.title); }
   function penCard(e, ro, gap) {   // gap: bottom margin (enterprise page)
+    ro = true;   // 03/12 DEC-354: no action on the staff card any more (no Waive, no Review); a row opens the read-only info modal (shared/waive-request.js)
     var pad = ro ? ' style="padding-right:16px"' : '';
     var rows = pens(e).map(function (iv) {
       var act = '', sub = '';
-      // 03/12 DEC-354: no Waive button (the Maker requests, Checker then Approver decide in the Waive requests tab); a row with an open request opens it
-      var W = window.__rcmsWr;
-      if (W && iv.wr && iv.status === 'PENDING' && iv.wr.st === (S.role === 'approver' ? 'CHECKED' : 'REQUESTED') && !S.ro) act = '<button class="btn ghost sm" data-wropen="' + iv.id + '">' + t('ppvReview') + '</button>';
-      if (W) sub = W.sub(iv);
-      if (!sub && iv.status === 'WAIVED' && iv.waivedBy) sub = '<div class="hint" style="margin-top:4px;white-space:normal">' + t('pwBy').replace('{who}', t(iv.waivedBy === 'approver' ? 'pwApprover' : 'pwChecker')).replace('{why}', esc(iv.waiveReason || '')) + '</div>';
-      return '<tr><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + tierLbl(iv) + '</td><td>' + esc(trLbl(e, iv)) + '</td>' +
+      // 03/12 DEC-354: no buttons and no waive / reason lines in the row; the row opens the info modal (Close only)
+      return '<tr class="pw-row" data-wrinfo="' + iv.id + '"><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + tierLbl(iv) + '</td><td>' + esc(trLbl(e, iv)) + '</td>' +
         '<td class="r num">' + fmt(iv.amt) + '</td><td class="r"' + pad + '>' + (window.__rcmsWr ? window.__rcmsWr.pill(iv) : rvInvPill(iv)) + sub + '</td>' + (ro ? '' : '<td class="r pw-act" style="padding-right:16px">' + act + '</td>') + '</tr>';
     }).join('');
     if (!rows) return '';

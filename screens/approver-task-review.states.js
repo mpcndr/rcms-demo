@@ -1,6 +1,6 @@
 // Screen states of "approver-task-review" for the screen index (picker). Loaded by build.mjs inside the screens.js closure: helpers and R() come from screens/_lib.js;
 // the picker order is screens/_order.json (not the order of this file). Each R(...) call keeps its original comments.
-  R('approver-task-waive', G.approver, 'แก้ 03/12 · Approver · หน้าอนุมัติ · การ์ด Penalties อ่านอย่างเดียว: ใบที่ waive แล้วแสดง "Approved by Checker … and Approver …" + เหตุผล (DEC-354 · เดิม DEC-215 Checker waive เอง)' + WV, 'approver', 'task', function (S) {
+  R('approver-task-waive', G.approver, 'แก้ 03/12 · Approver · หน้าอนุมัติ · การ์ด Penalties อ่านอย่างเดียว: กดแถว = Modal ดูข้อมูล (เหตุผล + "Approved by Checker … and Approver …") ปุ่ม Close อย่างเดียว · ในแถวไม่มีบรรทัดเหตุผลแล้ว (DEC-354 · เดิม DEC-215 Checker waive เอง)' + WV, 'approver', 'task', function (S) {
     penTask(S, E1016, 'approve'); S.modal = null; S.view = 'task';
     wrSet(S, pendOf(S, E1016)[0].id, 'APPROVED', { reason: 'Flood damage to the factory, owner request approved' });   // 03/12 DEC-354: waived after Checker + Approver
   });

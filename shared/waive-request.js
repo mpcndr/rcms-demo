@@ -6,7 +6,7 @@
          the Maker sees "Waive rejected by {role}: {reason}" and can ask the Owner to pay (Upload proof of payment, unchanged) or request again.
    The invoice status stays 'PENDING' while a request is open (locks / penalty counts unchanged, md Q1), only the pill of the staff cards changes:
    'Waive requested' / 'Waive checked'. The Owner sees Pending Payment only (md Q3). 1 request = 1 invoice, full amount only (Proposal).
-   Record: iv.wr = { st, byName, at, reason, checker: { name, at, dec, note }, approver: { ... }, rejRole }; earlier rejected requests in iv.wrHist.
+   Record: iv.wr = { st, byName, at, reason, checker: { name, at, dec, note }, approver: { ... }, rejRole }; one record per invoice (a new request replaces a rejected one, only the latest reason is kept).
    Queues: tab "Waive requests" of the Checker workspace (wr.st REQUESTED) and of the Approver workspace (CHECKED), same look as Penalty proofs (fs-* table, Pending / Done chips).
    Review MODAL 'wrreview' like Penalty payment proofs (read-only + Review -> 'wrclaim' -> reason field + Approve / Reject, reason required to reject). Seed (lazy, first staff queue render): INV-2026-1223 REQUESTED, INV-2026-1225 CHECKED.
    Shared through window.__rcmsWr: pill(iv), sub(iv), makerAct(iv), card(role), pending(role), seed().
@@ -28,7 +28,7 @@
     wrMenu: ['Waive requests', 'ຄຳຂໍຍົກເວັ້ນ'], wrQTitle: ['Penalty waive requests', 'ຄຳຂໍຍົກເວັ້ນຄ່າປັບໄໝ'], wrEmpty: ['No waive requests in this list', 'ບໍ່ມີຄຳຂໍຍົກເວັ້ນໃນລາຍການນີ້'],
     wrColReqBy: ['Requested by', 'ຂໍໂດຍ'], wrColReqAt: ['Requested at', 'ຂໍເມື່ອ'], wrColTin: ['TIN', 'TIN'],
     wrRevTitle: ['Waive request', 'ຄຳຂໍຍົກເວັ້ນ'], wrBack: ['Waive requests', 'ຄຳຂໍຍົກເວັ້ນ'],
-    wrAmtLbl: ['Penalty to waive', 'ຄ່າປັບໄໝທີ່ຂໍຍົກເວັ້ນ'], wrTrReq: ['Waive requested', 'ຂໍຍົກເວັ້ນ'],
+    wrAmtLbl: ['Penalty to waive', 'ຄ່າປັບໄໝທີ່ຂໍຍົກເວັ້ນ'], wrTrReq: ['Waive requested', 'ຂໍຍົກເວັ້ນ'], wrResult: ['Waive result', 'ຜົນການຂໍຍົກເວັ້ນ'], wrInvTitle: ['Penalty invoice', 'ໃບແຈ້ງໜີ້ຄ່າປັບໄໝ'],
     wrCbCk: ['This waive request is waiting for verification.', 'ຄຳຂໍຍົກເວັ້ນນີ້ກຳລັງລໍຖ້າການກວດສອບ.'], wrCbAp: ['This waive request is waiting for approval.', 'ຄຳຂໍຍົກເວັ້ນນີ້ກຳລັງລໍຖ້າການອະນຸມັດ.'],
     wrClTitle: ['Start reviewing this request?', 'ເລີ່ມກວດສອບຄຳຂໍນີ້ບໍ?'],
     wrClMsg: ['{item} will be reserved for you for {min} minutes. Other {role}s will not see it in their lists until you decide, cancel or the time runs out.', '{item} ຈະຖືກຈອງໄວ້ໃຫ້ທ່ານ {min} ນາທີ. {role} ຄົນອື່ນຈະບໍ່ເຫັນລາຍການນີ້ ຈົນກວ່າທ່ານຈະຕັດສິນ, ຍົກເລີກ ຫຼື ໝົດເວລາ.'], wrReason: ["Maker's waive reason", 'ເຫດຜົນຂໍຍົກເວັ້ນຂອງ Maker'],
@@ -145,6 +145,22 @@
     ['checker', 'approver'].forEach(function (r) { var d = w[r]; if (d) l.push([d.at, d.name + ' (' + roleLbl(r) + ')', d.dec === 'APPROVE' ? t('ppvApprove') : t('ppvReject'), d.dec === 'REJECT' ? d.note : '']); });
     return l.map(function (x) { return '<div class="fs-sub" style="margin-top:3px"><span class="num">' + esc(x[0]) + '</span> · ' + esc(x[1]) + ' · ' + x[2] + (x[3] ? ' · ' + esc(x[3]) : '') + '</div>'; }).join('');
   }
+  function infoModal(iv) {   // 03/12: penalty row click (Maker / Checker / Approver cards) = read-only info, Close only; waive part = the latest request only
+    var e = entOf(iv), w = iv.wr;
+    var kv = function (k, v, cls) { return '<div><span class="k">' + k + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span></div>'; };
+    var res = '';
+    if (w) {
+      if (w.st === 'REQUESTED') res = t('wrReqTip');
+      else if (w.st === 'CHECKED') res = t('wrChkTip');
+      else if (w.st === 'APPROVED') res = esc(t('wrWaivedBy').replace('{c}', w.checker.name).replace('{a}', w.approver.name));
+      else if (w.st === 'REJECTED') res = esc(t('wrRejHint').replace('{role}', roleLbl(w.rejRole)).replace('{why}', (w[w.rejRole] || {}).note || ''));
+    }
+    return '<div class="veil" id="veil"><div class="modal fs-modal"><h3>' + t('wrInvTitle') + ' · <span class="num">' + iv.id + '</span> ' + pill(iv) + '</h3>' +
+      '<div class="kv">' + kv(t('ppvColEnt'), esc(entName(e)) + '<div class="fs-sub num">' + iv.ent + '</div>') + kv(t('pwTier'), window.__rcmsPw.tierLbl(iv)) +
+      kv(t('pwTranche'), esc(window.__rcmsPw.trLbl(e, iv))) + kv(t('ppvColAmt'), fmt(iv.amt) + ' LAK', 'num') + kv(t('ppvIssued'), iv.iss || '-', 'num') + kv(t('ppvDue'), iv.due || '-', 'num') +
+      (w ? kv(t('wrReason'), esc(w.reason)) + kv(t('wrColReqBy'), esc(w.byName) + ' (Maker) <span class="num">' + esc(w.at) + '</span>') + kv(t('wrResult'), res) : '') + '</div>' +
+      '<div class="acts" style="margin-top:16px"><button class="btn ghost" data-close>' + t('ppvClose') + '</button></div></div></div>';
+  }
   var _vModal2 = vModal;
   vModal = function () {
     var m = S.modal;
@@ -155,6 +171,7 @@
         '<p>' + t('wrClMsg').replace('{item}', item).replace('{min}', '<b class="num">15</b>').replace('{role}', roleLbl(S.role)) + '</p>' +
         '<div class="acts"><button class="btn" data-wrclaimok="' + civ.id + '">' + t('ppvClOk') + '</button><button class="btn ghost" data-wrclaimno="' + civ.id + '">' + t('cancel') + '</button></div></div></div>';
     }
+    if (m && m.type === 'wrinfo') { var fiv = invOf(m.inv); return fiv ? infoModal(fiv) : ''; }
     if (!m || m.type !== 'wrreview') return _vModal2.apply(this, arguments);
     var iv = invOf(m.inv); if (!iv || !iv.wr) return '';
     var e = entOf(iv), w = iv.wr, can = mine(iv), on = can && S.wrRev === iv.id;
@@ -164,7 +181,7 @@
       : (can ? '<button class="btn" data-wrclaim="' + iv.id + '">' + t('ppvReview') + '</button>' : '') + '<button class="btn ghost" data-close>' + t('ppvClose') + '</button>';
     return '<div class="veil" id="veil"><div class="modal fs-modal"><h3>' + t('wrRevTitle') + ' · <span class="num">' + iv.id + '</span> ' + stPill(iv) + '</h3>' +
       '<div class="fs-slip"><span class="fs-ico">' + luSvg('badgePercent') + '</span><div><b>' + t('wrAmtLbl') + ' <span class="num">' + fmt(iv.amt) + ' LAK</span></b><div class="fs-sub">' + t('pwFull') + '</div></div></div>' +
-      '<div class="wr-why"><div class="wr-why-h">' + luSvg('info') + t('wrReason') + '</div><div class="wr-why-t">' + esc(w.reason) + '</div>' +   // 03/12: the reason is what the reviewer decides on, so it gets its own box right under the amount
+      '<div class="wr-why"><div class="wr-why-h">' + t('wrReason') + '</div><div class="wr-why-t">' + esc(w.reason) + '</div>' +   // 03/12: reason right under the amount, plain style
       '<div class="wr-why-by">' + esc(w.byName) + ' (Maker) <span class="num">' + esc(w.at) + '</span></div></div>' +
       '<div class="kv">' + kv(t('ppvColEnt'), esc(entName(e)) + '<div class="fs-sub num">' + iv.ent + '</div>') + kv(t('ppvColInv'), '<span class="num">' + iv.id + '</span> · ' + window.__rcmsPw.tierLbl(iv)) +
       kv(t('pwTranche'), esc(window.__rcmsPw.trLbl(e, iv))) + kv(t('ppvColAmt'), fmt(iv.amt) + ' LAK', 'num') + kv(t('ppvIssued'), iv.iss || '-', 'num') + kv(t('ppvDue'), iv.due || '-', 'num') +
@@ -182,6 +199,7 @@
     each('[data-wrreq]', function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.modal = { type: 'wrreq', inv: b.dataset.wrreq, reason: '' }; render(); }; });
     each('[data-wrtab]', function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.wrTab = b.dataset.wrtab; render(); }; });
     each('[data-wropen]', function (r) { r.onclick = function (ev) { ev.stopPropagation(); S.wrRev = null; S.wrReason = ''; S.wrErr = false; S.modal = { type: 'wrreview', inv: r.dataset.wropen }; render(); }; });
+    each('[data-wrinfo]', function (r) { r.onclick = function (ev) { if (ev.target.closest && ev.target.closest('button, a')) return; S.modal = { type: 'wrinfo', inv: r.dataset.wrinfo }; render(); }; });
     each('[data-wrclaim]', function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.modal = { type: 'wrclaim', inv: b.dataset.wrclaim }; render(); }; });
     each('[data-wrclaimok]', function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.wrRev = b.dataset.wrclaimok; S.modal = { type: 'wrreview', inv: S.wrRev }; render(); }; });
     each('[data-wrclaimno]', function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.modal = { type: 'wrreview', inv: b.dataset.wrclaimno }; render(); }; });   // Cancel: back to the read-only modal
@@ -210,7 +228,7 @@
       if (ta) ta.oninput = function () { m.reason = ta.value; if (ok) ok.disabled = !ta.value.trim(); };
       if (ok) ok.onclick = function () {
         var why = (m.reason || '').trim(); if (!iv || !why) return;
-        if (iv.wr) (iv.wrHist = iv.wrHist || []).push(iv.wr);   // keep the rejected request
+        // 03/12: one waive record per invoice; a new request replaces the rejected one (only the latest reason is kept)
         iv.wr = { st: 'REQUESTED', byName: who().n, at: at(), reason: why };
         S.modal = null; toast(t('wrSent'), t('wrSentS'), true); render();
       };

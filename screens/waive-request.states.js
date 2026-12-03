@@ -22,7 +22,7 @@
   R('maker-detail-waive-pending', G.maker, 'ใหม่ 03/12 · Maker · ใบที่ขอ waive แล้ว = ป้าย Waive requested (รอ Checker) / Waive checked (รอ Approver) ไม่มีปุ่ม' + WR_NEW, 'maker', 'detail', function (S) {
     S.sel = E1016; wrSet(S, 'INV-2026-1223', 'REQUESTED'); wrSet(S, 'INV-2026-1225', 'CHECKED', { reason: 'Late payment caused by the bank system outage in June' });
   });
-  R('maker-detail-waive-rejected', G.maker, 'ใหม่ 03/12 · Maker · คำขอถูก Reject = ใบกลับเป็น Pending Payment + "Waive rejected by Checker: เหตุผล" + ปุ่ม Waive / Upload proof of payment กลับมา (แจ้ง Owner ให้จ่ายที่หน้างาน)' + WR_NEW, 'maker', 'detail', function (S) {
+  R('maker-detail-waive-rejected', G.maker, 'ใหม่ 03/12 · Maker · คำขอถูก Reject = ใบกลับเป็น Pending Payment + ปุ่ม Waive / Upload proof of payment กลับมา · กดแถว = Modal ดูข้อมูล (เหตุผลล่าสุด + ผล "Waive rejected by Checker: …") ปุ่ม Close อย่างเดียว (แจ้ง Owner ให้จ่ายที่หน้างาน)' + WR_NEW, 'maker', 'detail', function (S) {
     S.sel = E1016; wrSet(S, 'INV-2026-1223', 'REJECTED', { ckNote: 'No supporting document for the flood. Please collect the payment from the owner.' });
   });
   /* Checker */

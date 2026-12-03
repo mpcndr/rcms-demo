@@ -1,6 +1,6 @@
 // Screen states of "checker-task-review" for the screen index (picker). Loaded by build.mjs inside the screens.js closure: helpers and R() come from screens/_lib.js;
 // the picker order is screens/_order.json (not the order of this file). Each R(...) call keeps its original comments.
-  R('checker-task-waive', G.checker, 'แก้ 03/12 · Checker · หน้าตรวจคำขอของวิสาหกิจที่มีค่าปรับค้าง (ELN-2025-1016) · การ์ด Penalties ไม่มีปุ่ม Waive แล้ว (Maker เป็นคนขอ, DEC-354) · แสดงสถานะคำขอ waive · ค่าธรรมเนียมระบบ APB waive ไม่ได้ (DEC-073)', 'checker', 'task', function (S) {
+  R('checker-task-waive', G.checker, 'แก้ 03/12 · Checker · หน้าตรวจคำขอของวิสาหกิจที่มีค่าปรับค้าง (ELN-2025-1016) · การ์ด Penalties ไม่มีปุ่มแล้ว (Maker เป็นคนขอ, DEC-354) · แสดงป้ายสถานะ · กดแถว = Modal ดูข้อมูล · ค่าธรรมเนียมระบบ APB waive ไม่ได้ (DEC-073)', 'checker', 'task', function (S) {
     penTask(S, E1016, 'checker'); S.modal = null; S.view = 'task';
   });
   R('checker-waive-modal', G.checker, 'ใหม่ 16/11 · Checker · Modal Waive ค่าปรับ (สรุปใบแจ้งหนี้ + ช่องเหตุผล · ปุ่มยืนยันปิดจนกว่าจะกรอก) (DEC-098)' + WV, 'checker', 'task', function (S) {

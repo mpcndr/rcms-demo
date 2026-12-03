@@ -5,9 +5,11 @@
 .wr-ckbox b{display:block;margin-bottom:2px;color:var(--ink)}
 .wr-doc{display:inline-flex;align-items:center;gap:6px}
 .wr-doc svg{width:15px;height:15px;color:var(--muted)}
-/* 03/12: Maker's waive reason box in the review modal (under the amount, above the invoice rows) */
-.wr-why{margin:0 0 14px;padding:14px 16px;border-radius:10px;background:#FFF8EB;border:1px solid #F5D9A8;border-left:4px solid #D98E04}
-.wr-why-h{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#8A5A00;margin-bottom:6px}
-.wr-why-h svg{width:14px;height:14px}
-.wr-why-t{font-size:15px;line-height:1.55;color:var(--ink);font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere}
-.wr-why-by{margin-top:8px;font-size:12px;color:var(--muted)}
+/* 03/12: Maker's waive reason in the review modal (under the amount, plain) */
+.wr-why{margin:0 0 12px;padding:12px 14px;border-radius:8px;background:var(--soft,#F7F8FC);border:1px solid var(--line)}
+.wr-why-h{font-size:11.5px;color:var(--muted);margin-bottom:4px}
+.wr-why-t{font-size:13px;line-height:1.55;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.wr-why-by{margin-top:6px;font-size:11.5px;color:var(--muted)}
+/* 03/12: penalty rows open the info modal */
+.pw-card tr.pw-row{cursor:pointer}
+.pw-card tr.pw-row:hover td{background:var(--soft,#F7F8FC)}
