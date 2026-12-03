@@ -1,4 +1,4 @@
-# DEC-344 – DEC-349 · หน้าสถิติ (แท็บสถิติการจดทะเบียน) และหน้ารายละเอียดวิสาหกิจสาธารณะ
+# DEC-344 – DEC-350 · หน้าสถิติ (แท็บสถิติการจดทะเบียน) และหน้ารายละเอียดวิสาหกิจสาธารณะ
 
 > 📅 วันที่: 03/12/2026
 > 📌 ต่อจาก: DEC-334 (หน้าสาธารณะ, ข้อ 4 หน้าสถิติ, ข้อ 5 หน้ารายละเอียด) · เลขล่าสุดในโค้ดก่อนหน้านี้คือ DEC-343
@@ -12,8 +12,8 @@
 | ข้อ | การตัดสินใจ |
 |---|---|
 | 1 | หน้า Statistics (`publicStats`) มี 2 แท็บใต้หัวข้อ ใช้สไตล์ `sd-tabs` เดิม · **Capital payment statistics** = เนื้อหาเดิมทั้งหมด (KPI 4 ใบ + Capital payment status) และเปิดเป็นแท็บแรก · **Registration statistics** = แท็บใหม่ |
-| 2 | ตัวกรองของแท็บใหม่ (การ์ดเดียวแนวนอน): **Compare by** = ปุ่มสลับ Yearly / Monthly (หน้าตาเหมือนปุ่มเลือกภาษา ລາວ / EN เพราะระบบไม่มี toggle switch) · **Year** = dropdown (แสดงเฉพาะ Monthly) · Yearly แสดงช่วง 2022 – 2026 · **Show data** = **dropdown** (No. of enterprises / Registered capital (M LAK)) · ปุ่ม Clear คืนค่าเริ่มต้น (Monthly, 2026, Registered capital) |
-| 3 | KPI 4 ใบ: Active enterprises (ยอดทั้งงวด, การ์ดสีน้ำเงิน) · Newly registered · Dissolved · Net change (= ใหม่ − เลิก) ตามช่วงที่เลือก |
+| 2 | ตัวกรองของแท็บใหม่ (การ์ดเดียวแนวนอน): **Compare by** = ปุ่มสลับ Yearly / Monthly (หน้าตาเหมือนปุ่มเลือกภาษา ລາວ / EN เพราะระบบไม่มี toggle switch) · **Year** = dropdown (แสดงเฉพาะ Monthly) · Yearly แสดงช่วง 2022 – 2026 · **Show data** = **dropdown** (Enterprise / Registered capital (M LAK)) · ปุ่ม Clear คืนค่าเริ่มต้น (Monthly, 2026, Registered capital) |
+| 3 | ~~KPI 4 ใบ (Active / Newly registered / Dissolved / Net change)~~ **ตัดออก 03/12 13:38** แท็บนี้มีแค่ตัวกรองกับตาราง |
 | 4 | ตาราง: แถว = สถานะ 3 กลุ่ม (Newly registered / Active / Dissolved) × **ประเภทนิติบุคคล 6 แบบ** ตาม Admin › Parameter `ENTERPRISE_TYPE` (Individual enterprise, Limited company, Single-member limited company, Public company, Ordinary partnership, Limited partnership) + แถว Total ของแต่ละกลุ่ม · คอลัมน์ = เดือน (Monthly) หรือปี (Yearly) + คอลัมน์ Total ท้ายสุด · คอลัมน์ Status / Enterprise type ตรึงไว้เมื่อเลื่อนแนวนอน |
 | 5 | **Active เป็นยอดคงเหลือ ณ สิ้นงวด** ไม่ใช่ยอดสะสม → คอลัมน์ Total ของกลุ่ม Active แสดงยอดล่าสุด (ไม่บวกรวมเดือน) · หมายเหตุใต้ตารางถูกตัดใน DEC-346 |
 | 6 | งวดที่ยังไม่มีข้อมูลแสดง "–" · ใน mockup "วันนี้" = 04/08/2026 ดังนั้นปี 2026 มีข้อมูล ม.ค. – ก.ค. · Yearly ปี 2026 = ม.ค. – ก.ค. (มีหมายเหตุ) |
@@ -43,13 +43,19 @@
 |---|---|
 | 1 | Compare by เปลี่ยนจากปุ่มสลับ (segmented) เป็น dropdown แบบเดียวกับ Year และ Show data · ตัวเลือก Monthly / Yearly · ค่าเริ่มต้น Monthly (แทน DEC-344 ข้อ 2 ส่วน Compare by) |
 
+## DEC-350 · ตัวเลือก Show data: "Enterprise" (03/12/2026)
+
+| ข้อ | การตัดสินใจ |
+|---|---|
+| 1 | ตัวเลือกแรกของ dropdown Show data เปลี่ยนจาก "No. of enterprises" เป็น **"Enterprise"** (LO: ວິສາຫະກິດ) · อีกตัวเลือกคง "Registered capital (M LAK)" |
+
 ## DEC-349 · หน้า detail: แถบน้ำเงินอยู่ในการ์ด และตัด ISIC / Capital account (03/12/2026 15:07)
 
 | ข้อ | การตัดสินใจ |
 |---|---|
 | 1 | หน้ารายละเอียดสาธารณะ: ลิงก์ Back อยู่เหนือการ์ด · แถบน้ำเงิน (ไอคอน + ชื่อ 2 ภาษา) ย้ายเข้าไปอยู่ด้านบน**ในการ์ด** Enterprise Registration Details (แทน DEC-345 ข้อ 1 และ 3 ที่เป็นแถบเต็มจอ + การ์ดยกขึ้น 24px) |
 | 2 | หัวคอลัมน์ในการ์ดสาธารณะ = กล่องไอคอน + ชื่อหัวข้อตัวหนา · label Remark ไม่ใช่ตัวพิมพ์ใหญ่ |
-| 3 | **ตัด ISIC และ Capital account ออกจากการ์ด Enterprise Registration Details ทุกที่** (หน้าสาธารณะ, หน้าเจ้าหน้าที่ / Owner และการ์ดย่อแบบพับได้) · Identity = TIN, ผู้ถือทะเบียน, ประเภท · Registration = วันที่, สถานะ, ทุนจดทะเบียน |
+| 3 | **ตัด ISIC และ Capital account ออกจากการ์ด Enterprise Registration Details ทุกที่** เหตุผล: **eBRS ไม่ส่งข้อมูล 2 ค่านี้มาให้ RCMS** จึงไม่มีแหล่งข้อมูลจะแสดง · (หน้าสาธารณะ, หน้าเจ้าหน้าที่ / Owner และการ์ดย่อแบบพับได้) · Identity = TIN, ผู้ถือทะเบียน, ประเภท · Registration = วันที่, สถานะ, ทุนจดทะเบียน |
 
 ## DEC-345 · ปรับหน้ารายละเอียดวิสาหกิจสาธารณะ (`publicDetail`)
 

@@ -3,7 +3,7 @@
 
 > 📅 Last updated: 03/12/2026
 > ✍️ เขียนโดย: Claude (จากดีไซน์ที่ตกลงกันวันที่ 03/12/2026)
-> 📌 Version: 1.6 (03/12: DEC-346 ตัดข้อความช่วงเวลา / ตัวคั่น / หมายเหตุ · DEC-347 Period เป็น Year Range Picker · DEC-348 Compare by เป็น dropdown · แก้ Period สูงสุด 4 ปี · ตารางชิดขอบการ์ด · หน้า detail แถบน้ำเงินในการ์ด + ตัด ISIC / Capital account)
+> 📌 Version: 1.7 (03/12: DEC-346 ตัดข้อความช่วงเวลา / ตัวคั่น / หมายเหตุ · DEC-347 Period เป็น Year Range Picker · DEC-348 Compare by เป็น dropdown · แก้ Period สูงสุด 4 ปี · ตารางชิดขอบการ์ด · หน้า detail แถบน้ำเงินในการ์ด + ตัด ISIC / Capital account · Show data: Enterprise)
 > 🎯 ผู้อ่าน: Dev (FE / BE), QA
 > 🔗 Decision: [DEC-344 – DEC-348](../decisions/2026-12-03-DEC-344-345-public-statistics-and-detail.md)
 > 🖼️ ดีไซน์: Design canvas "RCMS /statistics – สถิติการจดทะเบียน" (artboard **Main** = หน้าสถิติ, **PublicDetail** = หน้ารายละเอียด)
@@ -78,7 +78,7 @@ flowchart TD
     R -->|"เมนู Statistics"| S1
     S1 -->|"กดแท็บ Registration statistics"| S2
     S2 -->|"กดแท็บ Capital payment statistics"| S1
-    S2 -->|"เปลี่ยนตัวกรอง → ตาราง + KPI คำนวณใหม่"| S2
+    S2 -->|"เปลี่ยนตัวกรอง → ตารางคำนวณใหม่"| S2
     H -->|"ค้นหา ≥ 3 ตัวอักษร"| R
     R -->|"คลิกแถววิสาหกิจ"| D
     D -->|"← Back (คงคำค้นเดิม)"| R
@@ -129,33 +129,23 @@ flowchart TD
 | A1 | Compare by (ປຽບທຽບຕາມ) | Dropdown | M | ตัวเลือก **Monthly (ລາຍເດືອນ)** / **Yearly (ລາຍປີ)** · ค่าเริ่มต้น = **Monthly** · หน้าตาเหมือน dropdown Year และ Show data (DEC-348 เดิมเป็น segmented) · เปลี่ยนค่า → ช่องที่ 2 สลับเป็น Year (Monthly) หรือ Period (Yearly) ทันที |
 | A2 | Year (ປີ) | Dropdown | M | **แสดงเฉพาะ Monthly** · ตัวเลือก: ปีที่มีข้อมูล เรียงใหม่ → เก่า (mockup: 2026–2022) · ค่าเริ่มต้น = ปีปัจจุบัน · เปลี่ยนค่า → คำนวณใหม่ทันที (ไม่มีปุ่ม Search) |
 | A3 | Period (ໄລຍະ) | **Year Range Picker** (antd `DatePicker.RangePicker picker="year"`) | M | **แสดงเฉพาะ Yearly** แทน A2 · ค่าเริ่มต้น = `[ปีปัจจุบัน − 3, ปีปัจจุบัน]` (เช่น 2023 → 2026) · **ช่วงยาวสุด 4 ปี (ปีสิ้นสุด + ย้อนได้ไม่เกิน 3 ปี)** · `disabledDate`: ปีที่ไม่มีข้อมูล (ก่อนปีแรกที่มีข้อมูล / หลังปีปัจจุบัน) และหลังเลือกปีแรกแล้ว ปีที่ห่างเกิน 3 ปี · เลือกปีไหนก่อนก็ได้ (เรียงให้เอง) · ใต้ panel มีข้อความ "Select up to 4 years" (ເລືອກໄດ້ບໍ່ເກີນ 4 ປີ) · กดนอก panel หรือ Esc = ปิดโดยไม่เปลี่ยนช่วง · ไม่มีปุ่ม clear ในช่อง (ใช้ Clear ของการ์ด) · mockup: ปีที่มีข้อมูล 2019–2026 |
-| A4 | Show data (ຂໍ້ມູນທີ່ສະແດງ) | **Dropdown** | M | ตัวเลือก: **No. of enterprises** (ຈຳນວນວິສາຫະກິດ) / **Registered capital (M LAK)** (ທຶນຈົດທະບຽນ (ລ້ານກີບ)) · ค่าเริ่มต้น = Registered capital · เปลี่ยนค่า → KPI + ตารางเปลี่ยนหน่วยทันที |
+| A4 | Show data (ຂໍ້ມູນທີ່ສະແດງ) | **Dropdown** | M | ตัวเลือก: **Enterprise** (ວິສາຫະກິດ) / **Registered capital (M LAK)** (ທຶນຈົດທະບຽນ (ລ້ານກີບ)) · ค่าเริ่มต้น = Registered capital · เปลี่ยนค่า → KPI + ตารางเปลี่ยนหน่วยทันที |
 | A5 | Clear (ລ້າງ) | Button (ghost) | — | ชิดขวา · กด → คืนค่าเริ่มต้น (Monthly, ปีปัจจุบัน, Registered capital, Period = 4 ปีล่าสุด) |
 
-**B. KPI strip** (4 ใบ กว้างเท่ากัน · จอ < 900px เป็น 2×2) — ใช้ component chip เดิม (`sd-chip`)
-
-| No | Field Name | Object Type | M/O | Description / Action / Validation |
-|----|------------|:-----------:|:---:|-----------------------------------|
-| B1 | Active enterprises (ວິສາຫະກິດທີ່ດຳເນີນກິດຈະການ) | KPI chip (total, พื้น `--m`) | — | ค่า = ยอด Active **ณ สิ้นงวดล่าสุดที่มีข้อมูล** (รวมทุกประเภท) · บรรทัดล่าง "Balance at period end" (ຍອດທ້າຍໄລຍະ) |
-| B2 | Newly registered (ຈົດທະບຽນໃໝ່) | KPI chip | — | ผลรวมจดทะเบียนใหม่ทั้งช่วงที่เลือก · จุดสี `#3BBB8F` · ตัวเลขสี `#137A41` · ไม่มีบรรทัดล่าง |
-| B3 | Dissolved (ເລີກກິດຈະການ) | KPI chip | — | ผลรวมเลิกกิจการทั้งช่วงที่เลือก · จุด `#CF5C71` · ตัวเลข `#C8202E` · ไม่มีบรรทัดล่าง |
-| B4 | Net change (ປ່ຽນແປງສຸດທິ) | KPI chip | — | = B2 − B3 · ขึ้นต้นด้วย `+` เมื่อ ≥ 0 · จุด `#8590D3` · ตัวเลข `--m` · บรรทัดล่าง "Newly registered − dissolved" |
-
-หน่วยข้างตัวเลข: `enterprises` / `ວິສາຫະກິດ` หรือ `M LAK` / `ລ້ານກີບ` ตาม A4
-**ไม่แสดงข้อความช่วงเวลา** (เช่น "Jan – Jul 2026") ใน KPI, หัวตาราง หรือหมายเหตุ เพราะตัวกรองบอกอยู่แล้ว (DEC-346)
+**B. KPI strip** — ❌ **ตัดออก (03/12 13:38)** แท็บนี้ไม่มีการ์ด KPI ต่อจากตัวกรองเป็นตารางเลย
 
 **C. Table panel**
 
 | No | Field Name | Object Type | M/O | Description / Action / Validation |
 |----|------------|:-----------:|:---:|-----------------------------------|
 | C1 | Panel title | Label | — | Monthly: "Monthly registration statistics" (ສະຖິຕິການຈົດທະບຽນລາຍເດືອນ) · Yearly: "Yearly registration statistics" (ສະຖິຕິການຈົດທະບຽນລາຍປີ) · ไม่ต่อท้ายช่วงเวลา |
-| C2 | Panel subtitle | Label | — | No. of enterprises: "Number of enterprises, by status and enterprise type" (ຈຳນວນວິສາຫະກິດ ແຍກຕາມສະຖານະ ແລະ ປະເພດວິສາຫະກິດ) · Registered capital: "Registered capital in million LAK, by status and enterprise type" (ທຶນຈົດທະບຽນ (ລ້ານກີບ) ແຍກຕາມສະຖານະ ແລະ ປະເພດວິສາຫະກິດ) |
+| C2 | Panel subtitle | Label | — | Enterprise: "Number of enterprises, by status and enterprise type" (ຈຳນວນວິສາຫະກິດ ແຍກຕາມສະຖານະ ແລະ ປະເພດວິສາຫະກິດ) · Registered capital: "Registered capital in million LAK, by status and enterprise type" (ທຶນຈົດທະບຽນ (ລ້ານກີບ) ແຍກຕາມສະຖານະ ແລະ ປະເພດວິສາຫະກິດ) |
 | C3 | Column: Status (ສະຖານະ) | Table column (sticky ซ้าย) | — | กว้าง 140px · ตรึงไว้ตอนเลื่อนแนวนอน · 1 cell ต่อกลุ่ม (rowspan = 7) · แสดงจุดสี + ชื่อสถานะ (ตัวหนา) + คำอธิบายเล็กใต้ (ดู 6.2) |
 | C4 | Column: Enterprise type (ປະເພດວິສາຫະກິດ) | Table column (sticky ซ้ายถัดจาก C3) | — | กว้างขั้นต่ำ 200px · 6 แถวตามลำดับ `ENTERPRISE_TYPE` (ดู 6.3) + แถว **Total (ລວມ)** |
 | C5 | Period columns | Table columns | — | Monthly = 12 คอลัมน์ `Jan 26 … Dec 26` (LO: `ມ.ກ. 26 …`) · Yearly = `2022 … 2026` · ตัวเลขชิดขวา ฟอนต์ mono · งวดที่ยังไม่มีข้อมูลแสดง **"–"** สีจาง `#B4B9CC` |
 | C6 | Column: Total (ລວມ) | Table column | — | หัว = "Total `<ปี>`" (Monthly) / "Total" (Yearly) · พื้น `#FAFBFD` + เส้นซ้าย · Newly / Dissolved = ผลรวม · **Active = ค่างวดล่าสุดที่มีข้อมูล (ไม่บวกรวม)** |
 | C7 | Total row (ต่อกลุ่ม) | Table row | — | ผลรวม 6 ประเภทต่องวด · พื้น `--m-lite` ตัวหนังสือ `--m` ตัวหนา · cell Total ของแถวนี้พื้น `#E3E6F6` · งวดที่ไม่มีข้อมูล = "–" |
-| C8 | Number format | — | — | Registered capital: ทศนิยม 2 ตำแหน่ง มี comma (`22,912.14`) · No. of enterprises: จำนวนเต็มมี comma (`1,180`) |
+| C8 | Number format | — | — | Registered capital: ทศนิยม 2 ตำแหน่ง มี comma (`22,912.14`) · Enterprise: จำนวนเต็มมี comma (`1,180`) |
 | C9 | Footnotes | — | — | **ไม่มีหมายเหตุใต้ตาราง** (DEC-346) · กฎ Active = ยอดคงเหลือ ยังใช้ตามข้อ 6.1 แต่ไม่ต้องอธิบายบนหน้าจอ |
 | C10 | Table layout + horizontal scroll | Container | — | **ตารางชิดขอบการ์ดซ้าย ขวา และล่าง (ไม่มี padding ข้าง)** · หัวการ์ด (C1, C2) มี padding `16px 20px 12px` · ระหว่างหัวการ์ดกับตารางมีเส้น `--line` 1px · ตารางอยู่ในกล่อง `overflow-x:auto` · จอ < 700px คอลัมน์ Status เลิก sticky และ Enterprise type sticky ที่ left:0 |
 
@@ -195,7 +185,7 @@ flowchart TD
 | B4 | **Location** (คอลัมน์ 3) | Section | — | ไอคอนหมุดแผนที่ · Province / District / Village ตามภาษา |
 | B5 | Remark | Read-only Text | O | แถบเต็มความกว้างใต้ 3 คอลัมน์ · พื้น `--accent-lite` เส้นบน `--accent` · label ตัวหนา 11.5px สี `--accent-ink` (ไม่ใช่ตัวพิมพ์ใหญ่) · ไม่มีค่า → "-" |
 | — | Layout | — | — | 3 คอลัมน์ **กว้างเท่ากัน** คั่นด้วยเส้นตั้ง `--line` · padding คอลัมน์ `16px 20px` · จอ < 900px เป็น 1 คอลัมน์ |
-| — | ❌ ไม่แสดง | — | — | **ISIC และ Capital account (ตัดออกทุกที่ 03/12)** · Enterprise name ในการ์ด (อยู่ในแถบแล้ว) · TIN / type / status ในแถบ |
+| — | ❌ ไม่แสดง | — | — | **ISIC และ Capital account (ตัดออกทุกที่ 03/12 เพราะ eBRS ไม่ส่งข้อมูลนี้มา)** · Enterprise name ในการ์ด (อยู่ในแถบแล้ว) · TIN / type / status ในแถบ |
 
 **C. Notes card** — ข้อความเดิม 5 ข้อ (`ppN1`–`ppN5`) · จัด **2 คอลัมน์** บนจอ ≥ 900px (1 คอลัมน์บนจอแคบ) · ข้อที่มีรูปแบบ "label : text" ให้ label ตัวหนา · ไม่มีลิงก์หลักเกณฑ์ (ตัดออก 02/12)
 
@@ -213,14 +203,14 @@ flowchart TD
 ```
 1. กดแท็บ "Registration statistics"
 ผล: ค่าเริ่มต้น Monthly · ปีปัจจุบัน · Registered capital
-→ KPI 4 ใบ + ตาราง 12 เดือน (เดือนที่ยังไม่ถึง/ไม่มีข้อมูลเป็น "–")
+→ ตาราง 12 เดือน (เดือนที่ยังไม่ถึง/ไม่มีข้อมูลเป็น "–")
 → subtitle ของหน้าเปลี่ยนเป็นข้อความของแท็บจดทะเบียน
 ```
 
 ### Case 3 — เปลี่ยนเป็นจำนวนวิสาหกิจ
 ```
-1. Show data → "No. of enterprises"
-ผล: KPI + ตารางเป็นจำนวนเต็ม · หน่วย "enterprises" · subtitle ตาราง "Number of enterprises, by status and enterprise type"
+1. Show data → "Enterprise"
+ผล: ตารางเป็นจำนวนเต็ม · หน่วย "enterprises" · subtitle ตาราง "Number of enterprises, by status and enterprise type"
 → ตัวกรองอื่นคงเดิม
 ```
 
@@ -244,12 +234,12 @@ flowchart TD
 ### Case 5 — เลือกปีที่ผ่านมา (Monthly)
 ```
 1. Year → 2025
-ผล: ครบ 12 เดือน ไม่มี "–" (ถ้ามีข้อมูลครบ) · KPI เป็นยอดของปี 2025
+ผล: ครบ 12 เดือน ไม่มี "–" (ถ้ามีข้อมูลครบ)
 ```
 
 ### Case 6 — กด Clear
 ```
-1. ตั้ง Yearly + No. of enterprises
+1. ตั้ง Yearly + Enterprise
 2. กด "Clear"
 ผล: กลับเป็น Monthly · ปีปัจจุบัน · Registered capital · อยู่แท็บเดิม
 ```
@@ -281,7 +271,7 @@ flowchart TD
 ผล: [UNCLEAR] ข้อความ error — ข้อเสนอ: แสดงใน panel ตาราง
    EN: "Statistics could not be loaded. Please try again later."
    LO: [UNCLEAR — รอทีม LO]
-→ ตัวกรองยังใช้งานได้ · KPI แสดง "–"
+→ ตัวกรองยังใช้งานได้
 ```
 
 ---
@@ -291,7 +281,7 @@ flowchart TD
 ### 6.1 ตัวเลข
 - **Newly registered** = จำนวน (หรือทุนจดทะเบียน) ของวิสาหกิจที่จดทะเบียน **ภายในงวด**
 - **Dissolved** = ที่เลิกกิจการ **ภายในงวด**
-- **Active** = **ยอดคงเหลือ ณ สิ้นงวด** (stock) → ห้ามบวกรวมข้ามงวด · Total / KPI = งวดล่าสุดที่มีข้อมูล
+- **Active** = **ยอดคงเหลือ ณ สิ้นงวด** (stock) → ห้ามบวกรวมข้ามงวด · Total = งวดล่าสุดที่มีข้อมูล
 - Total row = ผลรวม 6 ประเภทของงวดนั้น
 - Net change = Newly − Dissolved ของทั้งช่วง (ไม่ใช่ผลต่าง Active ต้น–ปลาย)
 - โหมด Registered capital ใช้ **ทุนจดทะเบียนปัจจุบัน** (หลังเพิ่ม/ลดทุนที่อนุมัติแล้ว) หน่วยล้านกีบ · [UNCLEAR] สำหรับ Dissolved ใช้ทุน ณ วันเลิกกิจการ ใช่ไหม
