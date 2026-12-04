@@ -144,6 +144,7 @@
     var w = iv.wr; if (!w) return '';
     var r = w.approver ? 'approver' : w.checker ? 'checker' : null; if (!r) return '';
     var d = w[r], line = esc(t(d.dec === 'APPROVE' ? 'wrActApr' : 'wrActRej').replace('{n}', d.name).replace('{r}', roleLbl(r))) + ' <span class="num">' + esc(d.at) + '</span>';
+    if (d.dec === 'REJECT' && d.note) line += '<div style="margin-top:4px">' + esc(t('wrWhy').replace('{why}', d.note)) + '</div>';   // 04/12: reject reason on its own line under the action
     return line;
   }
   function infoModal(iv) {   // 03/12: penalty row click (Maker / Checker / Approver cards) = read-only info, Close only; waive part = the latest request only
