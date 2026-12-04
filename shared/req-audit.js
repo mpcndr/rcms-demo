@@ -188,17 +188,17 @@
   function changeLines(en) {
     var d = X.auditDiff(en.old, en.nw), out = [];
     if (/^ap(Approve|Return|Reject)$/.test(en.act)) {   // 04/12: the Approver decides on the whole request, not per item: one request-level line (status), no item lines
-      return d.status ? '<div class="ra-cls"><div class="ra-cl"><span class="ra-tag">[' + t('raBChanged') + ']</span> ' + t('raReqStatus') + ': ' + esc(statusLbl(d.status.old)) + ' &rarr; ' + esc(statusLbl(d.status.nw)) + '</div></div>' : '';
+      return d.status ? '<div class="ra-cls"><div class="ra-cl">' + t('raReqStatus') + ': ' + esc(statusLbl(d.status.old)) + ' &rarr; ' + esc(statusLbl(d.status.nw)) + '</div></div>' : '';
     }
     var v = function (f, x) { return x == null ? '-' : f === 'status' ? esc(statusLbl(x)) : '<span class="num">' + fmt(x) + '</span>'; };
     d.groups.forEach(function (gr) {
       gr.lines.forEach(function (ln) {
-        var tag = t({ submitted: 'raBSubmitted', added: 'raBAdded', removed: 'raBRemoved', changed: 'raBChanged' }[ln.kind]);
+        // 04/12: no [tag] in front; changed = old -> new, removed = old -> -, added = - -> new, first submit = value only
         var parts = ln.fields.map(function (f) {
-          var val = ln.kind === 'changed' ? v(f.k, f.ov) + ' &rarr; ' + v(f.k, f.nv) : ln.kind === 'removed' ? v(f.k, f.ov) : v(f.k, f.nv);
+          var val = ln.kind === 'submitted' ? v(f.k, f.nv) : v(f.k, ln.kind === 'added' ? null : f.ov) + ' &rarr; ' + v(f.k, ln.kind === 'removed' ? null : f.nv);
           return t(f.f) + ' ' + val;
         });
-        out.push('<div class="ra-cl"><span class="ra-tag">[' + tag + ']</span> ' + esc(ln.item) + (parts.length ? ': ' + parts.join(', ') : '') + '</div>');
+        out.push('<div class="ra-cl">' + esc(ln.item) + (parts.length ? ': ' + parts.join(', ') : '') + '</div>');
       });
     });
     return out.length ? '<div class="ra-cls">' + out.join('') + '</div>' : '';
