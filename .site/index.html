@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261204-1528-8d05158+pr25">
-<meta name="rcms-build-label" content="2026-12-04 15:28 · 8d05158+pr25">
+<meta name="rcms-build" content="20261204-1537-8d05158+pr25">
+<meta name="rcms-build-label" content="2026-12-04 15:37 · 8d05158+pr25">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261204-1528-8d05158+pr25","label":"2026-12-04 15:28 · 8d05158+pr25","short":"04/12 15:28 · 8d05158+pr25"};</script>
+<script>window.__RCMS_BUILD={"id":"20261204-1537-8d05158+pr25","label":"2026-12-04 15:37 · 8d05158+pr25","short":"04/12 15:37 · 8d05158+pr25"};</script>
 <script>
 (function(){
 'use strict';
@@ -10471,7 +10471,7 @@ docRow = function (f, opt) {
   var TODAY = '04/08/2026', NOW = '10:42', FEE = 100000, INV_0 = 'INV-ERC-2026-0001', NO_0 = 'ERC-2026-0001', UNK = 'ไม่ทราบ — ถามผู้ใช้';
 
   Object.assign(D.en, {
-    erBtn: 'e-Receipt', erPrint: 'Tracking slip', erAct: 'Action', erTitle: 'Request e-Receipt',
+    erBtn: 'e-Receipt', erPrint: 'Document Tracking', erAct: 'Action', erTitle: 'Request e-Receipt',
     erInfo: 'An e-Receipt costs 100,000 LAK. After payment, it is sent to your email {email}.',
     erPvDate: 'Date', erPvAct: 'Activity', erPvAmt: 'Amount (LAK)', erNext: 'Next', erBackBtn: 'Back', erClose: 'Close',
     erFeeItem: 'e-Receipt fee', erScan: 'Scan with your APB banking app to pay', erQrTag: 'APB',
@@ -18522,7 +18522,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
   // 03/12: a chip may carry a 3rd item: 'new' = flow of today (green badge), 'old' = no longer part of the flow (struck through, disabled; the screen is kept). A group with a 4th item 'new' is highlighted.
   window.RCMS_CASES = [
     ['flow ใหม่ 04/12: History ของคำขอ + Valuation firm + Login (DEC-362 – 364)', 'history', [['owner-tx-history', 'History: แก้ไข / Add / Remove + Checker / ประเมิน (TIN 0020251010)', 'new'], ['owner-tx-multi-items', 'History: คำขอ 5 รายการ + Show more (TIN 0020251010)', 'new'],
-      ['owner-tx', 'History: Approver approve บรรทัดเดียวทั้งคำขอ', 'new'], ['owner-declare-docs', 'Valuation firm เป็น dropdown', 'new'], ['login-cred', 'Login ตัด Verify + ตัวเลขสถิติ', 'new'], ['owner-cert-modal', 'Modal Capital certificate แบบใบรับเงิน (Close / Download)', 'new'], ['owner-mycap-completed', 'Capital & History: ปุ่ม Tracking slip (ใบติดตามเอกสาร)', 'new']], 'new'],
+      ['owner-tx', 'History: Approver approve บรรทัดเดียวทั้งคำขอ', 'new'], ['owner-declare-docs', 'Valuation firm เป็น dropdown', 'new'], ['login-cred', 'Login ตัด Verify + ตัวเลขสถิติ', 'new'], ['owner-cert-modal', 'Modal Capital certificate แบบใบรับเงิน (Close / Download)', 'new'], ['owner-mycap-completed', 'Capital & History: ปุ่ม Document Tracking (ใบติดตามเอกสาร)', 'new']], 'new'],
     ['flow ใหม่ 04/12: Report / ISIC / Waive result (DEC-358 – 361)', 'fileText', [['mx-viewer-reports', 'Report: ช่วงเดือนสูงสุด 3 เดือน + Province (i)', 'new'], ['maker-detail-pending', 'ISIC บรรทัดเดียว + View all', 'new'],
       ['maker-detail-waive-rejected', 'Waive result: ถูก Reject + เหตุผลบรรทัดล่าง', 'new'], ['approver-detail-waive', 'Waive result: Approved by คนล่าสุด', 'new']], 'new'],
     ['flow ใหม่ 03/12 · ขอยกเว้นค่าปรับ Maker → Checker → Approver (DEC-354)', 'badgePercent', [['maker-detail-waive', 'Maker · การ์ดค่าปรับ + ปุ่ม Waive (ส่งคำขอ)', 'new'], ['maker-waive-request-modal', 'Maker · Modal Waive penalty', 'new'],
