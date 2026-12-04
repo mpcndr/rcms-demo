@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261204-1428-8d05158+pr25">
-<meta name="rcms-build-label" content="2026-12-04 14:28 · 8d05158+pr25">
+<meta name="rcms-build" content="20261204-1437-8d05158+pr25">
+<meta name="rcms-build-label" content="2026-12-04 14:37 · 8d05158+pr25">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261204-1428-8d05158+pr25","label":"2026-12-04 14:28 · 8d05158+pr25","short":"04/12 14:28 · 8d05158+pr25"};</script>
+<script>window.__RCMS_BUILD={"id":"20261204-1437-8d05158+pr25","label":"2026-12-04 14:37 · 8d05158+pr25","short":"04/12 14:37 · 8d05158+pr25"};</script>
 <script>
 (function(){
 'use strict';
@@ -9591,12 +9591,12 @@ vModal = function () {
   Object.assign(D.en, {
     ocReq: 'Request certificate', ocBlock: 'Certificate cannot be requested while the capital is overdue or a penalty is unpaid', ocQrTitle: 'Certificate fee',
     ocModalTitle: 'Capital certificate', ocModalNote: 'Download is available for 15 minutes after payment.', ocCovers: 'The certificate covers only capital fully paid so far', ocCum: 'Fully paid capital',
-    ocPreview: 'Preview', ocDownload: 'Download', ocDlDone: 'Certificate downloaded'
+    ocScope: 'Coverage', ocPreview: 'Preview', ocDownload: 'Download', ocDlDone: 'Certificate downloaded'
   });
   Object.assign(D.lo, {
     ocReq: 'ຂໍໃບຢັ້ງຢືນ', ocBlock: 'ບໍ່ສາມາດຂໍໃບຢັ້ງຢືນໄດ້ ໃນຂະນະທີ່ທຶນເກີນກຳນົດ ຫຼື ມີຄ່າປັບຄ້າງຊຳລະ', ocQrTitle: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນ',
     ocModalTitle: 'ໃບຢັ້ງຢືນທຶນ', ocModalNote: 'ດາວໂຫຼດໄດ້ພາຍໃນ 15 ນາທີ ຫຼັງຊຳລະ.', ocCovers: 'ໃບຢັ້ງຢືນຄຸ້ມຄອງສະເພາະທຶນທີ່ຊຳລະຄົບແລ້ວຈົນເຖິງປັດຈຸບັນ', ocCum: 'ທຶນທີ່ຊຳລະຄົບແລ້ວ',
-    ocPreview: 'ເບິ່ງຕົວຢ່າງ', ocDownload: 'ດາວໂຫຼດ', ocDlDone: 'ດາວໂຫຼດໃບຢັ້ງຢືນແລ້ວ'
+    ocScope: 'ຂອບເຂດ', ocPreview: 'ເບິ່ງຕົວຢ່າງ', ocDownload: 'ດາວໂຫຼດ', ocDlDone: 'ດາວໂຫຼດໃບຢັ້ງຢືນແລ້ວ'
   });
   // eligibility of the legacy seed (no e.certs), DEC-290: at least ONE tranche fully paid and signed (a fully paid tranche is signed unless e.sigPendAt / e.unsignedTr marks it pending);
   // other tranches (e.g. a capital increase) may still be unpaid - the certificate then covers only the fully paid capital
@@ -10173,11 +10173,15 @@ vModal = function () {
   vModal = function () {
     if (S.modal && S.modal.type === 'certmodal') {   // DEC-290: certificate modal (Preview opens a watermarked tab, Download saves the mock PDF)
       var cm = certEnt(S.modal.ent), cmi = certInfo(cm);
-      return '<div class="veil" id="veil"><div class="modal er-modal"><h3>' + t('ocModalTitle') + '</h3>' +
-        '<p class="hint" style="margin:6px 0 10px">' + t('ocModalNote') + '</p>' +
-        '<div class="pw-sum"><span class="k">' + t('ocCovers') + '</span><span></span><span class="k">' + t('ocCum') + '</span><b class="num">' + fmt(cmi ? cmi.cum : 0) + ' LAK</b></div>' +
-        '<div class="acts" style="margin-top:16px;justify-content:space-between"><button class="btn" data-certdl="1">' + luSvg('download') + t('ocDownload') + '</button>' +   // .acts is row-reverse: first = right
-        '<button class="btn ghost" data-certprev="1">' + luSvg('eye') + t('ocPreview') + '</button></div></div></div>';
+      // 04/12: same layout as the e-receipt modal (title, note, label / value rows, buttons with Close)
+      return '<div class="veil" id="veil"><div class="modal"><h3>' + t('ocModalTitle') + '</h3><p>' + t('ocModalNote') + '</p>' +
+        '<div class="kv">' +
+        '<div><span class="k">' + t('cEnt') + '</span><span class="v">' + esc(cm ? cm.name : S.modal.ent) + '</span></div>' +
+        '<div><span class="k">' + t('ocCum') + '</span><span class="v num">' + fmt(cmi ? cmi.cum : 0) + ' LAK</span></div>' +
+        '<div><span class="k">' + t('ocScope') + '</span><span class="v">' + t('ocCovers') + '</span></div></div>' +
+        '<div class="acts" style="margin-top:16px"><button class="btn" data-certdl="1">' + luSvg('download') + t('ocDownload') + '</button>' +   // .acts is row-reverse: first = right
+        '<button class="btn ghost" data-certprev="1">' + luSvg('eye') + t('ocPreview') + '</button>' +
+        '<button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';
     }
     if (S.modal && S.modal.type === 'certqr') {   // DEC-280 / DEC-290: certificate fee by QR straight to APB (same look as the submission-fee modal 'sbfqr' in shared/declare-form.js, which is tied to S.form); click on the QR = paid
       var qr = fakeQR('APB-CERT-FEE').replace('width:180px;height:180px', 'width:160px;height:160px');
@@ -18496,7 +18500,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
   // 03/12: a chip may carry a 3rd item: 'new' = flow of today (green badge), 'old' = no longer part of the flow (struck through, disabled; the screen is kept). A group with a 4th item 'new' is highlighted.
   window.RCMS_CASES = [
     ['flow ใหม่ 04/12: History ของคำขอ + Valuation firm + Login (DEC-362 – 364)', 'history', [['owner-tx-history', 'History: แก้ไข / Add / Remove + Checker / ประเมิน (TIN 0020251010)', 'new'], ['owner-tx-multi-items', 'History: คำขอ 5 รายการ (TIN 0020251010)', 'new'],
-      ['owner-tx', 'History: Approver approve บรรทัดเดียวทั้งคำขอ', 'new'], ['owner-declare-docs', 'Valuation firm เป็น dropdown', 'new'], ['login-cred', 'Login ตัด Verify + ตัวเลขสถิติ', 'new']], 'new'],
+      ['owner-tx', 'History: Approver approve บรรทัดเดียวทั้งคำขอ', 'new'], ['owner-declare-docs', 'Valuation firm เป็น dropdown', 'new'], ['login-cred', 'Login ตัด Verify + ตัวเลขสถิติ', 'new'], ['owner-cert-modal', 'Modal Capital certificate แบบใบรับเงิน + ปุ่ม Close', 'new']], 'new'],
     ['flow ใหม่ 04/12: Report / ISIC / Waive result (DEC-358 – 361)', 'fileText', [['mx-viewer-reports', 'Report: ช่วงเดือนสูงสุด 3 เดือน + Province (i)', 'new'], ['maker-detail-pending', 'ISIC บรรทัดเดียว + View all', 'new'],
       ['maker-detail-waive-rejected', 'Waive result: ถูก Reject + เหตุผลบรรทัดล่าง', 'new'], ['approver-detail-waive', 'Waive result: Approved by คนล่าสุด', 'new']], 'new'],
     ['flow ใหม่ 03/12 · ขอยกเว้นค่าปรับ Maker → Checker → Approver (DEC-354)', 'badgePercent', [['maker-detail-waive', 'Maker · การ์ดค่าปรับ + ปุ่ม Waive (ส่งคำขอ)', 'new'], ['maker-waive-request-modal', 'Maker · Modal Waive penalty', 'new'],

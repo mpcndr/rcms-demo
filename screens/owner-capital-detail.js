@@ -25,12 +25,12 @@
   Object.assign(D.en, {
     ocReq: 'Request certificate', ocBlock: 'Certificate cannot be requested while the capital is overdue or a penalty is unpaid', ocQrTitle: 'Certificate fee',
     ocModalTitle: 'Capital certificate', ocModalNote: 'Download is available for 15 minutes after payment.', ocCovers: 'The certificate covers only capital fully paid so far', ocCum: 'Fully paid capital',
-    ocPreview: 'Preview', ocDownload: 'Download', ocDlDone: 'Certificate downloaded'
+    ocScope: 'Coverage', ocPreview: 'Preview', ocDownload: 'Download', ocDlDone: 'Certificate downloaded'
   });
   Object.assign(D.lo, {
     ocReq: 'ຂໍໃບຢັ້ງຢືນ', ocBlock: 'ບໍ່ສາມາດຂໍໃບຢັ້ງຢືນໄດ້ ໃນຂະນະທີ່ທຶນເກີນກຳນົດ ຫຼື ມີຄ່າປັບຄ້າງຊຳລະ', ocQrTitle: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນ',
     ocModalTitle: 'ໃບຢັ້ງຢືນທຶນ', ocModalNote: 'ດາວໂຫຼດໄດ້ພາຍໃນ 15 ນາທີ ຫຼັງຊຳລະ.', ocCovers: 'ໃບຢັ້ງຢືນຄຸ້ມຄອງສະເພາະທຶນທີ່ຊຳລະຄົບແລ້ວຈົນເຖິງປັດຈຸບັນ', ocCum: 'ທຶນທີ່ຊຳລະຄົບແລ້ວ',
-    ocPreview: 'ເບິ່ງຕົວຢ່າງ', ocDownload: 'ດາວໂຫຼດ', ocDlDone: 'ດາວໂຫຼດໃບຢັ້ງຢືນແລ້ວ'
+    ocScope: 'ຂອບເຂດ', ocPreview: 'ເບິ່ງຕົວຢ່າງ', ocDownload: 'ດາວໂຫຼດ', ocDlDone: 'ດາວໂຫຼດໃບຢັ້ງຢືນແລ້ວ'
   });
   // eligibility of the legacy seed (no e.certs), DEC-290: at least ONE tranche fully paid and signed (a fully paid tranche is signed unless e.sigPendAt / e.unsignedTr marks it pending);
   // other tranches (e.g. a capital increase) may still be unpaid - the certificate then covers only the fully paid capital
