@@ -58,3 +58,9 @@
 .rq-rt td.b{font-weight:600;color:var(--ink)}
 @media(max-width:900px){.rq-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .rq-mpf{gap:8px;align-items:center}.rq-mpf button{white-space:nowrap}
+/* 04/12 info icon + tooltip next to Province ("Only the areas you are responsible for") */
+.rq-tip{position:relative;display:inline-flex;vertical-align:-2px;margin-left:4px;color:#9AA0B8;cursor:help}
+.rq-tip:hover,.rq-tip:focus{color:var(--m);outline:none}
+.rq-tt{position:absolute;bottom:calc(100% + 8px);left:-8px;background:var(--ink,#141A33);color:#fff;font-size:11.5px;font-weight:400;line-height:1.4;padding:6px 10px;border-radius:6px;white-space:nowrap;box-shadow:0 6px 16px rgba(20,26,51,.2);opacity:0;visibility:hidden;transition:opacity .12s;pointer-events:none;z-index:30}
+.rq-tt::after{content:"";position:absolute;top:100%;left:10px;border:5px solid transparent;border-top-color:var(--ink,#141A33)}
+.rq-tip:hover .rq-tt,.rq-tip:focus .rq-tt{opacity:1;visibility:visible}
