@@ -144,8 +144,6 @@
     var w = iv.wr; if (!w) return '';
     var r = w.approver ? 'approver' : w.checker ? 'checker' : null; if (!r) return '';
     var d = w[r], line = esc(t(d.dec === 'APPROVE' ? 'wrActApr' : 'wrActRej').replace('{n}', d.name).replace('{r}', roleLbl(r))) + ' <span class="num">' + esc(d.at) + '</span>';
-    if (d.dec === 'REJECT' && d.note) line += '<div class="fs-sub">' + esc(t('wrWhy').replace('{why}', d.note)) + '</div>';
-    if (w.st === 'CHECKED') line += '<div class="fs-sub">' + t('wrChkTip') + '</div>';
     return line;
   }
   function infoModal(iv) {   // 03/12: penalty row click (Maker / Checker / Approver cards) = read-only info, Close only; waive part = the latest request only
@@ -153,12 +151,12 @@
     var kv = function (k, v, cls) { return '<div><span class="k">' + k + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span></div>'; };
     var res = '';
     if (w) {
-      res = w.st === 'REQUESTED' ? t('wrReqTip') : lastAct(iv);   // 04/12: the latest action only (who approved / rejected last, date, reason when rejected)
+      res = lastAct(iv);   // 04/12: who acted last (name, role, date) only; no row while nobody has acted
     }
     return '<div class="veil" id="veil"><div class="modal fs-modal"><h3>' + t('wrInvTitle') + ' · <span class="num">' + iv.id + '</span> ' + pill(iv) + '</h3>' +
       '<div class="kv">' + kv(t('ppvColEnt'), esc(entName(e)) + '<div class="fs-sub num">' + iv.ent + '</div>') + kv(t('pwTier'), window.__rcmsPw.tierLbl(iv)) +
       kv(t('pwTranche'), esc(window.__rcmsPw.trLbl(e, iv))) + kv(t('ppvColAmt'), fmt(iv.amt) + ' LAK', 'num') + kv(t('ppvIssued'), iv.iss || '-', 'num') + kv(t('ppvDue'), iv.due || '-', 'num') +
-      (w ? kv(t('wrReason'), esc(w.reason)) + kv(t('wrColReqBy'), esc(w.byName) + ' (Maker) <span class="num">' + esc(w.at) + '</span>') + kv(t('wrResult'), res) : '') + '</div>' +
+      (w ? kv(t('wrReason'), esc(w.reason)) + kv(t('wrColReqBy'), esc(w.byName) + ' (Maker) <span class="num">' + esc(w.at) + '</span>') + (res ? kv(t('wrResult'), res) : '') : '') + '</div>' +
       '<div class="acts" style="margin-top:16px"><button class="btn ghost" data-close>' + t('ppvClose') + '</button></div></div></div>';
   }
   var _vModal2 = vModal;
