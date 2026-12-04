@@ -188,7 +188,7 @@
   // 04/12: change details inside the Activity cell (one line per item, like a change log): "[Changed] Cash #1: Amount 100,000,000 → 120,000,000"
   function changeLines(en) {
     var d = X.auditDiff(en.old, en.nw), out = [];
-    if (/^ap(Approve|Return|Reject)$/.test(en.act)) {   // 04/12: the Approver decides on the whole request, not per item: one request-level line (status), no item lines
+    if (/^(ap(Approve|Return|Reject)|ck(Return|Reject))$/.test(en.act)) {   // 04/12: the Approver (and a Checker reject) decides on the whole request, not per item: one request-level line (status), no item lines; the reason is in Note
       return d.status ? '<div class="ra-cls"><div class="ra-cl">' + t('raReqStatus') + ': ' + esc(statusLbl(d.status.old)) + ' &rarr; ' + esc(statusLbl(d.status.nw)) + '</div></div>' : '';
     }
     var owner = /^(submit|edit|resub)/i.test(en.act) || /Owner|Maker/.test(en.act);
@@ -210,6 +210,7 @@
         out.push('<div class="ra-cl">' + esc(ln.item) + (parts.length ? ': ' + parts.join(', ') : '') + '</div>');
       });
     });
+    if (owner && en.old && d.status) out.unshift('<div class="ra-cl">' + t('raReqStatus') + ': ' + esc(statusLbl(d.status.old)) + ' &rarr; ' + esc(statusLbl(d.status.nw)) + '</div>');   // 04/12: edit and resubmit = Request status Returned -> Pending Review (other edits than Amount are not detailed)
     return out.length ? '<div class="ra-cls">' + out.join('') + '</div>' : '';
   }
   X.histCard = function (e, req) {   // 04/12: always open, no collapse and no row expand; same table as the History tab of Capital & History (Date | Activity | Status | By | Note + pager)

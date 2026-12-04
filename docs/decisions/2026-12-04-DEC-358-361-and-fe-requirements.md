@@ -236,8 +236,10 @@ Owner เห็นแค่ Pending Payment / Waived (ไม่เห็นป�
 - **Activity = คำอธิบาย (ตัวหนา) + รายการที่เปลี่ยน 1 บรรทัดต่อ 1 รายการทุน** (คำนวณจาก snapshot ก่อน / หลังของ action นั้น ไม่ hard-code):
   - รูปแบบ `{รายการ}: {field} {ค่าเดิม} → {ค่าใหม่}, {field} …` (04/12: ไม่มี `[tag]` ประเภทการเปลี่ยนนำหน้า)
   - ชื่อรายการ: เลขต่อกลุ่มเสมอ Cash #1, Cash #2, Labour #1, Land #1, Vehicle #2 (asset นับรวมทุกหมวด) ชื่อเดียวกันทุกแถว · **จับคู่รายการระหว่าง snapshot ด้วย item id จากหลังบ้าน ไม่ใช่ลำดับ** (ลบรายการตรงกลางแล้วรายการอื่นต้องไม่กลายเป็น "เปลี่ยนยอด") · field ที่แสดง: Amount (Owner / Maker) หรือสถานะ (Checker / Appraisal / System) · ไม่มี Approved amount (Checker แก้ยอดไม่ได้ ยอดไม่ตรง = return พร้อมเหตุผล) · ค่าว่าง = "-"
-  - **Approver (approve / return / reject) ตัดสินทั้งคำขอ ไม่ใช่รายการ** → ไม่มีบรรทัดรายการ มีบรรทัดเดียว `Request status: {เดิม} → {ใหม่}`
+  - **Approver (approve / return / reject) และ Checker (return / reject) ตัดสินทั้งคำขอ ไม่ใช่รายการ** → ไม่มีบรรทัดรายการ มีบรรทัดเดียว `Request status: {เดิม} → {ใหม่}` เช่น `Request status: Pending Review → Rejected` · เหตุผลอยู่ใน Note
   - **Owner / Maker (submit, edit and resubmit):** ส่งครั้งแรกแสดงค่าอย่างเดียว `Cash #1: Amount 100,000,000` · แก้ไข `Amount 100,000,000 → 120,000,000` · **เพิ่มรายการ (เดิม null, ใหม่ > 0) `Amount Add → 30,000,000`** · **ตัดรายการออก (เดิม > 0, ใหม่ null) `Amount 50,000,000 → Remove`** (LO: ເພີ່ມ / ລຶບ)
+  - **Owner / Maker แก้แล้วส่งใหม่:** บรรทัดแรก `Request status: Returned → Pending Review` ตามด้วยบรรทัด Amount (ถ้ามี) · **การแก้อย่างอื่นที่ไม่ใช่ Amount (เอกสาร, บัญชี, บริษัทประเมิน ฯลฯ) ไม่แสดงรายละเอียด** เพราะหลังบ้านไม่ได้เก็บว่าแก้อะไร มีแค่สถานะ RETURNED → PENDING
+  - **เปลี่ยนประเภทรายการ** (เช่น Vehicle เป็น Land) = ตัดรายการเก่า + เพิ่มรายการใหม่ (2 บรรทัด: `Vehicle #2: Amount 50,000,000 → Remove` และ `Land #2: Amount Add → 50,000,000`)
   - **Checker / Appraisal / System (assign):** แสดงแค่สถานะของรายการ ไม่มีคำว่า Status และไม่แสดง Approved amount / Appraised value เช่น `Cash #1: Pending Review → Approved`
   - action ที่ไม่มีรายการเปลี่ยน (เช่น Return) = คำอธิบายอย่างเดียว
   - บรรทัดรายการ: ตัวเล็กกว่าคำอธิบาย (12px) · ตัวเลข mono
