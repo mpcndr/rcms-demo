@@ -143,7 +143,7 @@ Screen: `mx-viewer-maker`, `mx-viewer-checker`, `mx-viewer-approver`, `mx-viewer
 
 | แบนเนอร์ (หน้าวิสาหกิจ) | ก่อน | ตอนนี้ |
 |---|---|---|
-| คำขอถูกตีกลับ | **Fix** + View returned item | **View returned item** อย่างเดียว → เลื่อนไปที่แถวของคำขอในแท็บ Capital → คลิกแถว = หน้า Payment request |
+| คำขอถูกตีกลับ | **Fix** + View returned item (เลื่อนไปที่แถวในแท็บ Capital) | **View returned item** อย่างเดียว → **เปิดหน้า Payment request ของคำขอนั้นทันที** (ไม่เลื่อนไปที่แถวแล้ว) · ลิงก์ย้อนกลับ = หน้าวิสาหกิจ |
 | Asset ถูกบริษัทประเมินตีกลับ | **Fix** | **View returned item** → เปิดหน้า Payment request ของคำขอนั้นตรงๆ |
 
 หน้า Payment request (เปิดจาก Maker workspace หรือจากหน้าวิสาหกิจ ได้หน้าเดียวกัน หน้าตาเดียวกัน): claim bar "This request was returned. Edit it to resubmit." + **Edit** → modal "Start editing this request?" → จอง → ฟอร์มแก้
@@ -151,7 +151,7 @@ Screen: `mx-viewer-maker`, `mx-viewer-checker`, `mx-viewer-approver`, `mx-viewer
 **FE:** ไม่ต้องแยกการแสดงผลตามเมนูที่เข้ามา หน้าวิสาหกิจและหน้า Payment request แสดงแบบเดียวทุกทาง · ปุ่ม Edit โชว์ตามข้อมูลของคำขอ (แก้ได้ + ไม่มีคนอื่นจอง) ไม่ใช่ตาม path
 **BE:** ปฏิเสธการแก้ / ส่งคำขอจากคนที่ไม่ได้จองอยู่ (กันอีกชั้นถ้า FE หลุด)
 
-Screen: `maker-detail-returned` → View returned item → แถวที่ถูกตีกลับ → `maker-tx-returned`
+Screen: `maker-detail-returned` → View returned item → `maker-tx-returned`
 
 ## 5. ⚠️ ข้อสังเกตอื่นใน mockup
 

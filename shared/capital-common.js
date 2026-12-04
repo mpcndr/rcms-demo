@@ -981,25 +981,8 @@
         if (row) { S.sel = e.id; S.tx = { ent: e.id, idx: row.idx, back: S.view }; go('tx'); }
       };
     });
-    all('[data-rvgoret]').forEach(function (b) {   // banner button: stay on the page, scroll to the returned row of the history table (click the row to open the View page)
-      b.onclick = function (ev) {
-        ev.stopPropagation();
-        var e = rvEntOf(b.dataset.rvgoret); if (!e) return;
-        var curIdx = rvCurRetIdx(e), needRender = false;
-        if (S.histTab === 'log') { S.histTab = 'pay'; needRender = true; }
-        if (curIdx >= 0) {   // put the history pagination on the page that holds the returned row
-          var sorted = rvSortBy(rvPayRows(e), function (r) { return [parseD(r.h.d), r.idx]; });
-          var at = -1; sorted.forEach(function (r, i) { if (r.idx === curIdx) at = i; });
-          var pg = S.pg.hist || (S.pg.hist = { p: 1, n: 10, sig: e.id });
-          var page = at >= 0 ? Math.floor(at / pg.n) + 1 : pg.p;
-          if (pg.p !== page) { pg.p = page; needRender = true; }
-        }
-        if (needRender) render();
-        var row = document.querySelector('tr[data-rvretrow]'), card = document.getElementById('rv-hist');
-        var target = row || card; if (!target) return;
-        if (target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        if (row) { row.classList.remove('rv-flashhi'); void row.offsetWidth; row.classList.add('rv-flashhi'); setTimeout(function () { row.classList.remove('rv-flashhi'); }, 5200); }
-      };
+    all('[data-rvgoret]').forEach(function (b) {   // 04/12: View returned item opens the View page of the returned request directly (was: scroll to its row in Capital & History)
+      b.onclick = function (ev) { ev.stopPropagation(); var e = rvEntOf(b.dataset.rvgoret); if (e) rvOpenRetView(e); };
     });
     all('[data-rvfix]').forEach(function (b) {   // 23/11 DEC-251: Maker banner "Fix" -> the edit form of the returned request (Cancel there returns to its View page)
       b.onclick = function (ev) { ev.stopPropagation(); var e = rvEntOf(b.dataset.rvfix), i = e ? rvCurRetIdx(e) : -1; if (i >= 0) rvOpenResub(e.id, { ent: e.id, idx: i, back: S.view }); };

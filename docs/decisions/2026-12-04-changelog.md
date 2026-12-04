@@ -22,7 +22,7 @@
 
 อื่นๆ: Open question 9 ("·" ในหัว modal) → ให้ FE ตัดสินเอง (#23)
 
-เอกสารเพิ่ม 04/12 17:30: `2026-12-04-fe-fix-to-detail-claim.md` รายการหน้าที่ย้ายปุ่ม Fix / Review จากตารางไปหน้า detail (claim) ตั้งแต่ 25/11 ให้ FE implement · 23:52 ตัดปุ่ม Fix บนแบนเนอร์หน้าวิสาหกิจ (Maker) เหลือ View returned item ให้แก้ผ่าน Edit + การจองในหน้า Payment request ที่เดียว
+เอกสารเพิ่ม 04/12 17:30: `2026-12-04-fe-fix-to-detail-claim.md` รายการหน้าที่ย้ายปุ่ม Fix / Review จากตารางไปหน้า detail (claim) ตั้งแต่ 25/11 ให้ FE implement · 23:52 ตัดปุ่ม Fix บนแบนเนอร์หน้าวิสาหกิจ (Maker) เหลือ View returned item ให้แก้ผ่าน Edit + การจองในหน้า Payment request ที่เดียว · View returned item เปิดหน้า Payment request ทันที (เดิมเลื่อนไปที่แถวใน Capital & History)
 
 ---
 
