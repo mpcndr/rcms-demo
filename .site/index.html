@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261204-1132-8d05158+pr25">
-<meta name="rcms-build-label" content="2026-12-04 11:32 · 8d05158+pr25">
+<meta name="rcms-build" content="20261204-1152-8d05158+pr25">
+<meta name="rcms-build-label" content="2026-12-04 11:52 · 8d05158+pr25">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261204-1132-8d05158+pr25","label":"2026-12-04 11:32 · 8d05158+pr25","short":"04/12 11:32 · 8d05158+pr25"};</script>
+<script>window.__RCMS_BUILD={"id":"20261204-1152-8d05158+pr25","label":"2026-12-04 11:52 · 8d05158+pr25","short":"04/12 11:52 · 8d05158+pr25"};</script>
 <script>
 (function(){
 'use strict';
@@ -8008,11 +8008,27 @@ vModal = function () {
     });
     return h || '<div class="ra-none">' + t('raNoDiff') + '</div>';
   }
+  // 04/12: change details inside the Activity cell (one line per item, like a change log): "[Changed] Cash #1: Amount 100,000,000 → 120,000,000"
+  function changeLines(en) {
+    var d = X.auditDiff(en.old, en.nw), out = [];
+    var v = function (f, x) { return x == null ? '-' : f === 'status' ? esc(statusLbl(x)) : '<span class="num">' + fmt(x) + '</span>'; };
+    d.groups.forEach(function (gr) {
+      gr.lines.forEach(function (ln) {
+        var tag = t({ submitted: 'raBSubmitted', added: 'raBAdded', removed: 'raBRemoved', changed: 'raBChanged' }[ln.kind]);
+        var parts = ln.fields.map(function (f) {
+          var val = ln.kind === 'changed' ? v(f.k, f.ov) + ' &rarr; ' + v(f.k, f.nv) : ln.kind === 'removed' ? v(f.k, f.ov) : v(f.k, f.nv);
+          return t(f.f) + ' ' + val;
+        });
+        out.push('<div class="ra-cl"><span class="ra-tag">[' + tag + ']</span> ' + esc(ln.item) + (parts.length ? ': ' + parts.join(', ') : '') + '</div>');
+      });
+    });
+    return out.length ? '<div class="ra-cls">' + out.join('') + '</div>' : '';
+  }
   X.histCard = function (e, req) {   // 04/12: always open, no collapse and no row expand; same table as the History tab of Capital & History (Date | Activity | Status | By | Note + pager)
     var list = X.auditOf(e, req).slice().reverse(), ref = req.ref || '-', owner = S.role === 'owner';
     var pg = paginate('rqhist', list, ref);
     var rows = list.length ? pg.items.map(function (en) {
-      return '<tr><td style="padding-left:16px" class="num">' + esc(en.at || '') + '</td><td>' + esc((typeof en.desc === 'string' ? en.desc : L(en.desc)) || '') + '</td>' +
+      return '<tr><td style="padding-left:16px" class="num">' + esc(en.at || '') + '</td><td><div class="ra-desc">' + esc((typeof en.desc === 'string' ? en.desc : L(en.desc)) || '') + '</div>' + changeLines(en) + '</td>' +
         '<td style="white-space:nowrap"><span class="pill ' + ACT_PILL[en.act] + '">' + t(ACT[en.act]) + '</span></td><td>' + esc(en.by || '') + '</td>' +
         '<td style="padding-right:16px">' + (!owner && en.note ? esc(en.note) : '-') + '</td></tr>';
     }).join('') : '<tr><td colspan="5" style="padding:24px;text-align:center;color:var(--muted)">' + t('raEmpty') + '</td></tr>';
@@ -15978,6 +15994,11 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 .ra-ln i{font-style:normal;color:var(--muted,#6B7290);margin:0 4px}
 .ra-nil{color:var(--muted,#6B7290)}
 .ra-none{padding:16px 18px;color:var(--muted,#6B7290);font-size:13px}
+/* 04/12: change details in the Activity cell of the History table */
+.ra-desc{font-weight:500;color:var(--ink,#141A33)}
+.ra-cls{margin-top:6px;display:flex;flex-direction:column;gap:3px}
+.ra-cl{font-size:12px;line-height:1.5;color:var(--ink2,#3B4260)}
+.ra-tag{color:var(--muted,#6B7290)}
 
 /* 16/11 penalty waive (DEC-098) + walk-in proof of payment (DEC-099) */
 .pill.p-proof{background:#EEF3FB;color:#2F5597}

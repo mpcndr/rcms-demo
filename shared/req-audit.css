@@ -24,3 +24,8 @@
 .ra-ln i{font-style:normal;color:var(--muted,#6B7290);margin:0 4px}
 .ra-nil{color:var(--muted,#6B7290)}
 .ra-none{padding:16px 18px;color:var(--muted,#6B7290);font-size:13px}
+/* 04/12: change details in the Activity cell of the History table */
+.ra-desc{font-weight:500;color:var(--ink,#141A33)}
+.ra-cls{margin-top:6px;display:flex;flex-direction:column;gap:3px}
+.ra-cl{font-size:12px;line-height:1.5;color:var(--ink2,#3B4260)}
+.ra-tag{color:var(--muted,#6B7290)}

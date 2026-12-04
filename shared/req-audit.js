@@ -184,11 +184,27 @@
     });
     return h || '<div class="ra-none">' + t('raNoDiff') + '</div>';
   }
+  // 04/12: change details inside the Activity cell (one line per item, like a change log): "[Changed] Cash #1: Amount 100,000,000 → 120,000,000"
+  function changeLines(en) {
+    var d = X.auditDiff(en.old, en.nw), out = [];
+    var v = function (f, x) { return x == null ? '-' : f === 'status' ? esc(statusLbl(x)) : '<span class="num">' + fmt(x) + '</span>'; };
+    d.groups.forEach(function (gr) {
+      gr.lines.forEach(function (ln) {
+        var tag = t({ submitted: 'raBSubmitted', added: 'raBAdded', removed: 'raBRemoved', changed: 'raBChanged' }[ln.kind]);
+        var parts = ln.fields.map(function (f) {
+          var val = ln.kind === 'changed' ? v(f.k, f.ov) + ' &rarr; ' + v(f.k, f.nv) : ln.kind === 'removed' ? v(f.k, f.ov) : v(f.k, f.nv);
+          return t(f.f) + ' ' + val;
+        });
+        out.push('<div class="ra-cl"><span class="ra-tag">[' + tag + ']</span> ' + esc(ln.item) + (parts.length ? ': ' + parts.join(', ') : '') + '</div>');
+      });
+    });
+    return out.length ? '<div class="ra-cls">' + out.join('') + '</div>' : '';
+  }
   X.histCard = function (e, req) {   // 04/12: always open, no collapse and no row expand; same table as the History tab of Capital & History (Date | Activity | Status | By | Note + pager)
     var list = X.auditOf(e, req).slice().reverse(), ref = req.ref || '-', owner = S.role === 'owner';
     var pg = paginate('rqhist', list, ref);
     var rows = list.length ? pg.items.map(function (en) {
-      return '<tr><td style="padding-left:16px" class="num">' + esc(en.at || '') + '</td><td>' + esc((typeof en.desc === 'string' ? en.desc : L(en.desc)) || '') + '</td>' +
+      return '<tr><td style="padding-left:16px" class="num">' + esc(en.at || '') + '</td><td><div class="ra-desc">' + esc((typeof en.desc === 'string' ? en.desc : L(en.desc)) || '') + '</div>' + changeLines(en) + '</td>' +
         '<td style="white-space:nowrap"><span class="pill ' + ACT_PILL[en.act] + '">' + t(ACT[en.act]) + '</span></td><td>' + esc(en.by || '') + '</td>' +
         '<td style="padding-right:16px">' + (!owner && en.note ? esc(en.note) : '-') + '</td></tr>';
     }).join('') : '<tr><td colspan="5" style="padding:24px;text-align:center;color:var(--muted)">' + t('raEmpty') + '</td></tr>';
