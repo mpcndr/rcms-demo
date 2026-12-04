@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261204-1007-8d05158+pr19">
-<meta name="rcms-build-label" content="2026-12-04 10:07 · 8d05158+pr19">
+<meta name="rcms-build" content="20261204-1011-8d05158+pr19">
+<meta name="rcms-build-label" content="2026-12-04 10:11 · 8d05158+pr19">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261204-1007-8d05158+pr19","label":"2026-12-04 10:07 · 8d05158+pr19","short":"04/12 10:07 · 8d05158+pr19"};</script>
+<script>window.__RCMS_BUILD={"id":"20261204-1011-8d05158+pr19","label":"2026-12-04 10:11 · 8d05158+pr19","short":"04/12 10:11 · 8d05158+pr19"};</script>
 <script>
 (function(){
 'use strict';
@@ -11215,7 +11215,8 @@ exportActs = function () { return ''; };
       '<div><label class="rq-fl" for="rqEType">' + t('rqEType') + '</label><select id="rqEType" class="rq-in">' + opt('', t('rqAll'), true) + ETYPES.map(function (x) { return opt(x, x); }).join('') + '</select></div>',
       '<div><label class="rq-fl" for="rqESt">' + t('rqESt') + '</label><select id="rqESt" class="rq-in">' + opt('', t('rqAll'), true) + ESTAT.map(function (x) { return opt(x, x); }).join('') + '</select></div>',
       rangeField(true));
-    var area = sel('rqProv', t('rqProv'), opt('vte', 'Vientiane Capital', true), ' disabled') +
+    var tip = '<span class="rq-tip" tabindex="0" aria-label="' + esc(t('rqArea')) + '"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg><span class="rq-tt" role="tooltip">' + t('rqArea') + '</span></span>';
+    var area = '<div><div class="rq-fl"><label for="rqProv">' + t('rqProv') + '</label>' + tip + '</div><select id="rqProv" class="rq-in" disabled>' + opt('vte', 'Vientiane Capital', true) + '</select></div>' +   // 04/12: area note as an info icon tooltip on Province
       sel('rqDist', t('rqDist'), opt('', t('rqAllDist'), true) + opt('chanthabuly', 'Chanthabuly') + opt('sikhottabong', 'Sikhottabong')) +
       sel('rqVil', t('rqVil'), opt('', t('rqAllVil'), true) + opt('haisok', 'Ban Hai Sok') + opt('phonsinuan', 'Ban Phonsinuan')) +
       '<div class="rq-acts"><button type="button" class="rq-clear" data-rqclear="1">' + t('rqClear') + '</button><button type="button" class="rq-search" data-rqsearch="1">' +
@@ -16139,6 +16140,12 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 .rq-rt td.b{font-weight:600;color:var(--ink)}
 @media(max-width:900px){.rq-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .rq-mpf{gap:8px;align-items:center}.rq-mpf button{white-space:nowrap}
+/* 04/12 info icon + tooltip next to Province ("Only the areas you are responsible for") */
+.rq-tip{position:relative;display:inline-flex;vertical-align:-2px;margin-left:4px;color:#9AA0B8;cursor:help}
+.rq-tip:hover,.rq-tip:focus{color:var(--m);outline:none}
+.rq-tt{position:absolute;bottom:calc(100% + 8px);left:-8px;background:var(--ink,#141A33);color:#fff;font-size:11.5px;font-weight:400;line-height:1.4;padding:6px 10px;border-radius:6px;white-space:nowrap;box-shadow:0 6px 16px rgba(20,26,51,.2);opacity:0;visibility:hidden;transition:opacity .12s;pointer-events:none;z-index:30}
+.rq-tt::after{content:"";position:absolute;top:100%;left:10px;border:5px solid transparent;border-top-color:var(--ink,#141A33)}
+.rq-tip:hover .rq-tt,.rq-tip:focus .rq-tt{opacity:1;visibility:visible}
 
 /* Collapsible sidebar parents (nav-groups 17/11) */
 .mi .nvchev{margin-left:auto;display:inline-flex;align-items:center;opacity:.7;transition:transform .15s}
