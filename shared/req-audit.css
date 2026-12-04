@@ -33,16 +33,5 @@
 /* 04/12: Show more / Show less under a long change list */
 .ra-more{display:block;align-self:flex-start;margin:4px 0 0;text-align:left;width:auto;padding:2px 0;min-height:24px;border:0;background:none;color:var(--m);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .ra-more:hover{text-decoration:underline}
-/* 04/12 mobile: each History row becomes a stacked block (date + status on top, activity, then By / Note with labels) */
-@media (max-width:640px){
-  .ra-tbl thead{display:none}
-  .ra-tbl,.ra-tbl tbody,.ra-tbl tr{display:block;width:100%}
-  .ra-tbl tr{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:12px 16px;border-bottom:1px solid var(--line,#E6E8F0)}
-  .ra-tbl td{display:block;padding:0!important;border:0!important;background:none!important;white-space:normal!important}
-  .ra-tbl td.ra-at{grid-column:1;font-size:12px;color:var(--muted)}
-  .ra-tbl td.ra-st{grid-column:2;grid-row:1;justify-self:end}
-  .ra-tbl td.ra-act,.ra-tbl td.ra-by,.ra-tbl td.ra-note{grid-column:1 / -1}
-  .ra-tbl td.ra-by::before,.ra-tbl td.ra-note::before{content:attr(data-l) ": ";color:var(--muted);font-size:12px}
-  .ra-tbl td.ra-by,.ra-tbl td.ra-note{font-size:12.5px}
-  .ra-tbl td[colspan]{grid-column:1 / -1}
-}
+/* 04/12: responsive like the other tables - the card scrolls sideways on narrow screens, the table keeps its columns */
+.ra-tbl{min-width:860px}

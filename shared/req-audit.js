@@ -20,7 +20,7 @@
     raAssign: 'Assign appraisal company', raApprRes: 'Appraisal result', raCkApprove: 'Checker approve', raCkReturn: 'Checker return', raCkReject: 'Checker reject',
     raApApprove: 'Approver approve', raApReturn: 'Approver return', raApReject: 'Approver confirm reject',
     raDSubmit: 'Capital payment request submitted', raDResub: 'Request corrected and sent again', raDAssign: 'Asset items sent to the appraisal company',
-    raDAppr: 'Appraisal company confirmed the value of the asset items', raDCkApprove: 'Verified and sent to the Approver', raDApApprove: 'Request approved, capital recorded',
+    raDAppr: 'Appraisal company confirmed the value of the asset items', raDAssign1: 'Asset item sent to the appraisal company', raDAppr1: 'Appraisal company confirmed the value of the asset item', raDCkApprove: 'Verified and sent to the Approver', raDApApprove: 'Request approved, capital recorded',
     raDCkReturn: 'Request sent back for correction', raDReject: 'Request rejected',
     raNoDiff: 'No item changes in this action', raReqStatus: 'Request status',
     raFAmt: 'Amount', raFAppr: 'Appraised value', raFApproved: 'Approved amount', raFStatus: 'Status',
@@ -35,7 +35,7 @@
     raAssign: 'ມອບໝາຍບໍລິສັດປະເມີນ', raApprRes: 'ຜົນການປະເມີນ', raCkApprove: 'Checker ອະນຸມັດ', raCkReturn: 'Checker ສົ່ງກັບ', raCkReject: 'Checker ປະຕິເສດ',
     raApApprove: 'Approver ອະນຸມັດ', raApReturn: 'Approver ສົ່ງກັບ', raApReject: 'Approver ຢືນຢັນປະຕິເສດ',
     raDSubmit: 'ຍື່ນຄຳຂໍແຈ້ງຊຳລະທຶນ', raDResub: 'ແກ້ໄຂຄຳຂໍ ແລະ ສົ່ງໃໝ່', raDAssign: 'ສົ່ງລາຍການຊັບສິນໃຫ້ບໍລິສັດປະເມີນ',
-    raDAppr: 'ບໍລິສັດປະເມີນຢືນຢັນມູນຄ່າຂອງຊັບສິນແລ້ວ', raDCkApprove: 'ກວດສອບແລ້ວ ສົ່ງຕໍ່ຜູ້ອະນຸມັດ', raDApApprove: 'ອະນຸມັດຄຳຂໍ ບັນທຶກທຶນແລ້ວ',
+    raDAppr: 'ບໍລິສັດປະເມີນຢືນຢັນມູນຄ່າຂອງຊັບສິນແລ້ວ', raDAssign1: 'ສົ່ງຊັບສິນໃຫ້ບໍລິສັດປະເມີນ', raDAppr1: 'ບໍລິສັດປະເມີນຢືນຢັນມູນຄ່າຂອງຊັບສິນແລ້ວ', raDCkApprove: 'ກວດສອບແລ້ວ ສົ່ງຕໍ່ຜູ້ອະນຸມັດ', raDApApprove: 'ອະນຸມັດຄຳຂໍ ບັນທຶກທຶນແລ້ວ',
     raDCkReturn: 'ສົ່ງຄຳຂໍກັບໃຫ້ແກ້ໄຂ', raDReject: 'ປະຕິເສດຄຳຂໍ',
     raNoDiff: 'ບໍ່ມີການປ່ຽນແປງລາຍການໃນການດຳເນີນການນີ້', raReqStatus: 'ສະຖານະຄຳຂໍ',
     raFAmt: 'ຈຳນວນເງິນ', raFAppr: 'ມູນຄ່າປະເມີນ', raFApproved: 'ຈຳນວນທີ່ອະນຸມັດ', raFStatus: 'ສະຖານະ',
@@ -128,8 +128,8 @@
       { act: m ? 'submitMaker' : 'submitOwner', by: req.by, at: '01/08/2026 09:10', desc: t('raDSubmit'), old: null, nw: first },
       { act: 'ckReturn', by: 'ນ. ສີວິໄລ (Checker)', at: '01/08/2026 14:20', desc: t('raDCkReturn'), note: 'Vehicle registration copy is unreadable; cash amount does not match the bank slip', old: first, nw: ret },
       { act: m ? 'resubMaker' : 'resubOwner', by: req.by, at: '02/08/2026 10:05', desc: t('raDResub'), old: ret, nw: resub },
-      { act: 'assign', by: t('raSystem'), at: '02/08/2026 10:06', desc: t('raDAssign'), old: resub, nw: asg },
-      { act: 'apprRes', by: firm, at: '03/08/2026 16:40', desc: t('raDAppr'), old: asg, nw: res },
+      { act: 'assign', by: t('raSystem'), at: '02/08/2026 10:06', desc: t('raDAssign1'), old: resub, nw: asg },
+      { act: 'apprRes', by: firm, at: '03/08/2026 16:40', desc: t('raDAppr1'), old: asg, nw: res },
       { act: 'ckApprove', by: 'ນ. ສີວິໄລ (Checker)', at: '04/08/2026 10:04', desc: t('raDCkApprove'), note: 'Appraised value matches the declared value', old: res, nw: ck },
       { act: 'apApprove', by: 'ທ. ບຸນມີ (Approver)', at: '04/08/2026 11:30', desc: t('raDApApprove'), old: ck, nw: ap }];
     return all.slice(0, cut);
@@ -144,13 +144,23 @@
     var maker = !!req.counter || !!(tk && tk.trail && tk.trail[0] && /\(Maker\)/.test(tk.trail[0].who || '')), out = [];
     var firm = hasFirm(pays), subSt = firm ? 'PENDING' : 'PENDING', prev = snap(pays, subSt);
     out.push({ act: maker ? 'submitMaker' : 'submitOwner', by: req.by, at: when(req), desc: t('raDSubmit'), old: null, nw: prev });
-    if (firm) {
-      var a = snap(pays, 'APPRAISAL_PENDING', { itemStatus: 'APPRAISAL_PENDING' });
-      out.push({ act: 'assign', by: t('raSystem'), at: when(req, '09:30'), desc: t('raDAssign'), old: prev, nw: a }); prev = a;
-      if (hasAppr(pays)) {
-        var r = snap(pays, 'APPRAISAL_COMPLETED', { appr: true, itemStatus: 'APPRAISAL_COMPLETED' }), fn = (pays.filter(function (p) { return p.type === 'asset' && p.firmName; })[0] || {}).firmName || t('raSystem');
-        out.push({ act: 'apprRes', by: fn, at: when(req, '15:00'), desc: t('raDAppr'), old: prev, nw: r }); prev = r;
-      }
+    if (firm) {   // 04/12: one row per asset - each asset is its own appraisal job (own firm, own timing)
+      var step = function (base, id, set, reqSt) {
+        return { status: reqSt, items: base.items.map(function (it) { return it.id === id ? Object.assign({}, it, set) : it; }) };
+      };
+      var full = snap(pays, 'APPRAISAL_COMPLETED', { appr: true, itemStatus: 'APPRAISAL_COMPLETED' });
+      var assets = [];
+      pays.forEach(function (p, i) { if (p.type === 'asset') assets.push({ p: p, id: p.rqId || ('p' + i) }); });
+      assets.forEach(function (x) {
+        var n = step(prev, x.id, { status: 'APPRAISAL_PENDING' }, 'APPRAISAL_PENDING');
+        out.push({ act: 'assign', by: t('raSystem'), at: when(req), desc: t('raDAssign1')   /* sent by the system right at submit */, old: prev, nw: n }); prev = n;
+      });
+      var done = assets.filter(function (x) { return x.p.appraised != null; });
+      done.forEach(function (x, k) {
+        var fi = full.items.filter(function (it) { return it.id === x.id; })[0] || {};
+        var n = step(prev, x.id, { status: 'APPRAISAL_COMPLETED', appraised: fi.appraised }, k === assets.length - 1 ? 'APPRAISAL_COMPLETED' : 'APPRAISAL_PENDING');
+        out.push({ act: 'apprRes', by: x.p.firmName || t('raSystem'), at: when(req, (15 + Math.floor(k / 3)) + ':' + ['00', '20', '40'][k % 3]), desc: t('raDAppr1'), old: prev, nw: n }); prev = n;
+      });
     }
     var apprOn = hasAppr(pays), have = {};
     var push = function (act, by, at, desc, note, status) {
@@ -234,8 +244,8 @@
     var pg = paginate('rqhist', list, ref);
     var rows = list.length ? pg.items.map(function (en) {
       return '<tr><td style="padding-left:16px" class="num ra-at">' + esc(en.at || '') + '</td><td class="ra-act"><div class="ra-desc">' + esc(logAct(en)) + '</div>' + changeLines(en) + '</td>' +
-        '<td class="ra-st" style="white-space:nowrap"><span class="pill ' + logSt(en)[1] + '">' + esc(logSt(en)[0]) + '</span></td><td class="ra-by" data-l="' + esc(t('hlBy')) + '" style="white-space:nowrap">' + esc(en.by || '') + '</td>' +
-        '<td class="ra-note" data-l="' + esc(t('hlNote')) + '" style="padding-right:16px">' + (en.note ? esc(en.note) : '-')   /* 04/12: Note = the reason / comment of the action, seen by everyone incl. the Owner */ + '</td></tr>';
+        '<td class="ra-st" style="white-space:nowrap"><span class="pill ' + logSt(en)[1] + '">' + esc(logSt(en)[0]) + '</span></td><td class="ra-by" style="white-space:nowrap">' + esc(en.by || '') + '</td>' +
+        '<td class="ra-note" style="padding-right:16px">' + (en.note ? esc(en.note) : '-')   /* 04/12: Note = the reason / comment of the action, seen by everyone incl. the Owner */ + '</td></tr>';
     }).join('') : '<tr><td colspan="5" style="padding:24px;text-align:center;color:var(--muted)">' + t('raEmpty') + '</td></tr>';
     return '<div class="card" data-rqhist="' + esc(ref) + '"><div class="h"><h3>' + t('raTitle') + '</h3></div><div class="c" style="padding:0">' +
       '<table class="rv-logtbl ra-tbl"><thead><tr><th style="padding-left:16px;width:150px">' + t('cDate') + '</th><th style="width:38%">' + t('cAct') + '</th><th>' + t('cStatus') + '</th><th>' + t('hlBy') + '</th><th style="padding-right:16px;width:28%">' + t('hlNote') + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
