@@ -1,6 +1,7 @@
 /* screens/reports.js - code of screen reports. Screen states: screens/reports.states.js.
    03/12 DEC-352: Reports page = FIVE report types (design canvas "Reports" artboards), replacing the one tracking report (DEC-101 / DEC-265).
    Filter card: Report type + filters of that type (row 1), Province (locked to the user's area) / District / Village + Clear / Search (row 2).
+   04/12: no hint text under any filter (area, From eBRS, Leave empty to show all removed).
      1 Monthly capital tracking: paid        Registration date = month picker (current month by default, up to 3 months)
      2 Monthly capital tracking: overdue     Registered date (Before 09/09/2025 | On or after 09/09/2025) + Start date - End date
                                              (before: up to 08/09/2025; on or after: from 09/09/2025, up to 90 days; rules only, no hint shown)
@@ -135,7 +136,7 @@
   }
   function rangeField(hint) {
     return '<div><div class="rq-fl" id="rqRangeL">' + t('rqRange') + '</div><button type="button" class="rq-range" aria-labelledby="rqRangeL"><span>' + t('rqStart') + '</span>' + IC_ARR + '<span>' + t('rqEnd') + '</span><span class="rq-ic">' + IC_CAL + '</span></button>' +
-      (hint ? '<div class="rq-hint">' + t('rqAllHint') + '</div>' : '') + '</div>';
+      '</div>';   // 04/12: no hint under filters
   }
   function filters(s) {
     var ty = s.type, row = [sel('rqType', t('rqType'), ['1', '2', '3', '4', '5'].map(function (v) { return opt(v, t('rqT' + v), v === ty); }).join(''), ' data-rqtype="1"')];
@@ -143,15 +144,15 @@
     if (ty === '4') row.push(monthField(s, 'rqSubMonth'), sel('rqTask', t('rqTask'), opt('all', t('rqAll'), true) + opt('prog', t('rqProg')) + opt('done', t('rqDone'))));
     if (ty === '2') row.push(sel('rqLaw', t('rqLaw'), opt('before', t('rqLawB'), s.law === 'before') + opt('after', t('rqLawA'), s.law !== 'before'), ' data-rqlaw="1"'), rangeField(false));
     if (ty === '5') row.push(
-      '<div><label class="rq-fl" for="rqEType">' + t('rqEType') + '</label><select id="rqEType" class="rq-in">' + opt('', t('rqAll'), true) + ETYPES.map(function (x) { return opt(x, x); }).join('') + '</select><div class="rq-hint">' + t('rqEbrs') + '</div></div>',
-      '<div><label class="rq-fl" for="rqESt">' + t('rqESt') + '</label><select id="rqESt" class="rq-in">' + opt('', t('rqAll'), true) + ESTAT.map(function (x) { return opt(x, x); }).join('') + '</select><div class="rq-hint">' + t('rqEbrs') + '</div></div>',
+      '<div><label class="rq-fl" for="rqEType">' + t('rqEType') + '</label><select id="rqEType" class="rq-in">' + opt('', t('rqAll'), true) + ETYPES.map(function (x) { return opt(x, x); }).join('') + '</select></div>',
+      '<div><label class="rq-fl" for="rqESt">' + t('rqESt') + '</label><select id="rqESt" class="rq-in">' + opt('', t('rqAll'), true) + ESTAT.map(function (x) { return opt(x, x); }).join('') + '</select></div>',
       rangeField(true));
     var area = sel('rqProv', t('rqProv'), opt('vte', 'Vientiane Capital', true), ' disabled') +
       sel('rqDist', t('rqDist'), opt('', t('rqAllDist'), true) + opt('chanthabuly', 'Chanthabuly') + opt('sikhottabong', 'Sikhottabong')) +
       sel('rqVil', t('rqVil'), opt('', t('rqAllVil'), true) + opt('haisok', 'Ban Hai Sok') + opt('phonsinuan', 'Ban Phonsinuan')) +
       '<div class="rq-acts"><button type="button" class="rq-clear" data-rqclear="1">' + t('rqClear') + '</button><button type="button" class="rq-search" data-rqsearch="1">' +
       '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>' + t('rqSearch') + '</button></div>' +
-      '<div class="rq-area">' + t('rqArea') + '</div>';
+      '';
     return '<section class="rq-flt" aria-label="Filters"><div class="rq-row">' + row.join('') + '</div><div class="rq-row rq-row2">' + area + '</div></section>';
   }
 
