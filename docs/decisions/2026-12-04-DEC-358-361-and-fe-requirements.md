@@ -21,6 +21,7 @@
 | **DEC-363** | Valuation firm ของ Asset เป็น dropdown | ในรายการทุนประเภท Asset ช่อง **Valuation firm** เป็น **dropdown** (MOIC (Checker) / In-network / Out-of-network) แทน radio 3 ตัว · เลือก In-network = ช่อง Valuation firm name เป็น dropdown บริษัทในเครือข่าย · Out-of-network = ช่องพิมพ์ชื่อ · MOIC = ข้อความ hint เดิม | ตัวเลือกในฟอร์มหน้าตาเดียวกันทั้งหมด และประหยัดที่ | DEC-089 (radio) |
 | **DEC-364** | History ของคำขอไม่พับ | การ์ด **History** ในหน้าคำขอ (Owner / Maker / Checker / Approver / viewer) **เปิดตลอด ไม่มี dropdown พับ และไม่มีการขยายแถว** · ใช้ตารางแบบเดียวกับแท็บ History ของ Capital & History: **Date \| Activity \| Status \| By \| Note** + pager · ใหม่สุดอยู่บน · Activity = ขั้นตอนของ action อย่างเดียว เหตุผล / คอมเมนต์อยู่ใน Note และทุก role เห็น Note (รวม Owner) | ให้ประวัติของคำขอหน้าตาเหมือนประวัติของวิสาหกิจ | DEC-299 (การ์ดพับได้ + กดแถวดูรายการที่เปลี่ยน) |
 | **DEC-365** | Modal ใบรับรองทุน (Capital certificate) หน้าตาเดียวกับ modal ใบรับเงินอิเล็กทรอนิกส์ | หัวข้อ + บรรทัดใต้หัว "Download is available for 15 minutes after payment." · แถว label / value: Enterprise, Fully paid capital (LAK), Coverage (The certificate covers only capital fully paid so far) · ปุ่ม Close / Download (เดิมไม่มี Close · ตัดปุ่ม Preview ออก) |
+| **DEC-366** | ปุ่ม Print ใน Capital & History เปลี่ยนชื่อตามเอกสาร | ปุ่มในคอลัมน์ Action ของแถวที่ดำเนินการสำเร็จ เปลี่ยนจาก "Print / ພິມ" เป็น **"Tracking slip / ໃບຕິດຕາມເອກະສານ"** (ไอคอนเครื่องพิมพ์เดิม) ไฟล์ที่ได้คือใบติดตามเอกสาร (เลขที่ติดตามคำร้อง, วันที่ยื่น, ผู้ยื่น, ข้อมูลบริการ, สถานที่รับผล) |
 
 **ยืนยันซ้ำวันนี้ (ไม่ใช่ decision ใหม่):** การ์ด Penalties ของ Checker / Approver **ไม่มีคอลัมน์ Action และไม่มีปุ่ม** (DEC-357)
 
@@ -256,6 +257,11 @@ Owner เห็นแค่ Pending Payment / Waived (ไม่เห็นป�
 - แถว: Enterprise (ชื่อวิสาหกิจ) · Fully paid capital `{จำนวน} LAK` · Coverage (ข้อความอธิบายขอบเขต)
 - ปุ่ม (ซ้ายไปขวา): Close · Download (primary) · **ไม่มีปุ่ม Preview** · Close ปิด modal ไม่เปลี่ยนอะไร
 - mockup: `owner-cert-modal`
+
+### 2.4.5 ปุ่ม Tracking slip ใน Capital & History (DEC-366)
+- Label: EN "Tracking slip" / LO "ໃບຕິດຕາມເອກະສານ" ไอคอน printer อยู่ข้างปุ่ม e-Receipt (แสดงเฉพาะแถวที่ดำเนินการสำเร็จ เหมือนเดิม)
+- กดแล้วดาวน์โหลด / พิมพ์ใบติดตามเอกสารจาก API (mockup ยังเป็น toast "เร็วๆ นี้")
+- mockup: `owner-mycap-completed` แท็บ Capital
 
 ### 2.5 หน้าสถิติ และหน้ารายละเอียดสาธารณะ (DEC-344 – 350)
 

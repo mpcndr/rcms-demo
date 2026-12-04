@@ -379,7 +379,7 @@
       var curRet = rvCurRetIdx(e) === r.idx && (owner || S.role === 'maker');
       var ext = !ownerSide && h.a ? String(L(h.a)).split(' - ').slice(1).join(' - ') : '';   // DEC-139: staff see the external reason above the internal note
       var er = r.st === 'complete' ? '<span class="er-acts"><button class="btn ghost sm er-btn" data-erq="' + idx + '" data-erent="' + e.id + '">' + luSvg('receipt') + t('erBtn') + '</button>' +
-        '<button class="btn ghost sm er-btn" data-soon="' + t('erPrint') + '">' + luSvg('printer') + t('erPrint') + '</button></span>' : '<span class="er-dash">–</span>';   // DEC-338: Print downloads a file once the API is ready (which file: pending)
+        '<button class="btn ghost sm er-btn" data-soon="' + t('erPrint') + '">' + luSvg('printer') + t('erPrint') + '</button></span>' : '<span class="er-dash">–</span>';   // DEC-338: Print downloads a file once the API is ready. 04/12 DEC-366: the file is the document tracking slip (ໃບຕິດຕາມເອກະສານ), label renamed to match
       return '<tr data-histrow="' + e.id + '|' + idx + '"' + (curRet ? ' class="rv-retrow" data-rvretrow="1"' : '') + '><td style="padding-left:16px" class="num">' + h.d + '</td><td>' +
         ((owner || S.role === 'maker') && window.__rcmsRv.assetRetIcon ? window.__rcmsRv.assetRetIcon(r) : '') + rvActText(r, chrono) +
         (r.ev || []).map(function (ev) { return '<div class="rv-hev">' + esc(L(ev.a)) + ' · ' + esc(ev.u) + ' · <span class="num">' + ev.d + '</span></div>' +
