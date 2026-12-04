@@ -234,9 +234,11 @@ Owner เห็นแค่ Pending Payment / Waived (ไม่เห็นป�
 - ไม่มีปุ่มพับ ไม่มีการกดแถว
 - **Activity = คำอธิบาย (ตัวหนา) + รายการที่เปลี่ยน 1 บรรทัดต่อ 1 รายการทุน** (คำนวณจาก snapshot ก่อน / หลังของ action นั้น ไม่ hard-code):
   - รูปแบบ `{รายการ}: {field} {ค่าเดิม} → {ค่าใหม่}, {field} …` (04/12: ไม่มี `[tag]` ประเภทการเปลี่ยนนำหน้า)
-  - ชื่อรายการ: Cash #1, Cash #2, Labour #1 · Asset ใช้ชื่อหมวด (Land, Vehicle #2) · field: Amount, Appraised value, Approved amount, Status · ค่าว่าง = "-"
+  - ชื่อรายการ: Cash #1, Cash #2, Labour #1 · Asset ใช้ชื่อหมวด (Land, Vehicle #2) · field ที่แสดง: Amount (Owner / Maker) หรือสถานะ (Checker / Appraisal / System) · ค่าว่าง = "-"
   - **Approver (approve / return / reject) ตัดสินทั้งคำขอ ไม่ใช่รายการ** → ไม่มีบรรทัดรายการ มีบรรทัดเดียว `Request status: {เดิม} → {ใหม่}`
-  - ส่งครั้งแรก (Submitted) แสดงค่าอย่างเดียว เช่น `Cash #1: Amount 100,000,000` · แก้ไข (Changed) `ค่าเดิม → ค่าใหม่` · **ตัดรายการออก (Removed) `ค่าเดิม → -`** เช่น `Vehicle #2: Amount 50,000,000 → -` · เพิ่มรายการ (Added) `- → ค่าใหม่` · action ที่ไม่มีรายการเปลี่ยน (เช่น Return) = คำอธิบายอย่างเดียว
+  - **Owner / Maker (submit, edit and resubmit):** ส่งครั้งแรกแสดงค่าอย่างเดียว `Cash #1: Amount 100,000,000` · แก้ไข `Amount 100,000,000 → 120,000,000` · **เพิ่มรายการ (เดิม null, ใหม่ > 0) `Amount Add → 30,000,000`** · **ตัดรายการออก (เดิม > 0, ใหม่ null) `Amount 50,000,000 → Remove`** (LO: ເພີ່ມ / ລຶບ)
+  - **Checker / Appraisal / System (assign):** แสดงแค่สถานะของรายการ ไม่มีคำว่า Status และไม่แสดง Approved amount / Appraised value เช่น `Cash #1: Pending Review → Approved`
+  - action ที่ไม่มีรายการเปลี่ยน (เช่น Return) = คำอธิบายอย่างเดียว
   - บรรทัดรายการ: ตัวเล็กกว่าคำอธิบาย (12px) · ตัวเลข mono
 
 ### 2.5 หน้าสถิติ และหน้ารายละเอียดสาธารณะ (DEC-344 – 350)

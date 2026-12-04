@@ -24,7 +24,7 @@
     raDCkReturn: 'Request sent back for correction', raDReject: 'Request rejected',
     raNoDiff: 'No item changes in this action', raReqStatus: 'Request status',
     raFAmt: 'Amount', raFAppr: 'Appraised value', raFApproved: 'Approved amount', raFStatus: 'Status',
-    raBAdded: 'Added', raBRemoved: 'Removed', raBChanged: 'Changed', raBSubmitted: 'Submitted', raSystem: 'System'
+    raBAdded: 'Added', raBRemoved: 'Removed', raBChanged: 'Changed', raBSubmitted: 'Submitted', raAddW: 'Add', raRmW: 'Remove', raSystem: 'System'
   });
   Object.assign(D.lo, {
     raTitle: 'ປະຫວັດ', raEntries: 'ລາຍການ', raEntry: 'ລາຍການ', raEmpty: 'ຍັງບໍ່ມີປະຫວັດ',
@@ -37,7 +37,7 @@
     raDCkReturn: 'ສົ່ງຄຳຂໍກັບໃຫ້ແກ້ໄຂ', raDReject: 'ປະຕິເສດຄຳຂໍ',
     raNoDiff: 'ບໍ່ມີການປ່ຽນແປງລາຍການໃນການດຳເນີນການນີ້', raReqStatus: 'ສະຖານະຄຳຂໍ',
     raFAmt: 'ຈຳນວນເງິນ', raFAppr: 'ມູນຄ່າປະເມີນ', raFApproved: 'ຈຳນວນທີ່ອະນຸມັດ', raFStatus: 'ສະຖານະ',
-    raBAdded: 'ເພີ່ມ', raBRemoved: 'ລຶບ', raBChanged: 'ປ່ຽນແປງ', raBSubmitted: 'ຍື່ນແລ້ວ', raSystem: 'ລະບົບ'
+    raBAdded: 'ເພີ່ມ', raBRemoved: 'ລຶບ', raBChanged: 'ປ່ຽນແປງ', raBSubmitted: 'ຍື່ນແລ້ວ', raAddW: 'ເພີ່ມ', raRmW: 'ລຶບ', raSystem: 'ລະບົບ'
   });
 
   var GROUPS = ['cash', 'asset', 'labour', 'other'];
@@ -190,12 +190,20 @@
     if (/^ap(Approve|Return|Reject)$/.test(en.act)) {   // 04/12: the Approver decides on the whole request, not per item: one request-level line (status), no item lines
       return d.status ? '<div class="ra-cls"><div class="ra-cl">' + t('raReqStatus') + ': ' + esc(statusLbl(d.status.old)) + ' &rarr; ' + esc(statusLbl(d.status.nw)) + '</div></div>' : '';
     }
+    var owner = /^(submit|edit|resub)/i.test(en.act) || /Owner|Maker/.test(en.act);
     var v = function (f, x) { return x == null ? '-' : f === 'status' ? esc(statusLbl(x)) : '<span class="num">' + fmt(x) + '</span>'; };
     d.groups.forEach(function (gr) {
       gr.lines.forEach(function (ln) {
-        // 04/12: no [tag] in front; changed = old -> new, removed = old -> -, added = - -> new, first submit = value only
+        // 04/12: no [tag] in front. Owner / Maker: changed = old -> new, added = Add -> new, removed = old -> Remove, first submit = value only.
+        // Checker / Appraisal / System: status only, without the "Status" label (Cash #1: Pending Review -> Approved)
+        if (!owner) {
+          var st = ln.fields.filter(function (f) { return f.k === 'status'; })[0];
+          if (!st) return;
+          out.push('<div class="ra-cl">' + esc(ln.item) + ': ' + v('status', st.ov) + ' &rarr; ' + v('status', st.nv) + '</div>');
+          return;
+        }
         var parts = ln.fields.map(function (f) {
-          var val = ln.kind === 'submitted' ? v(f.k, f.nv) : v(f.k, ln.kind === 'added' ? null : f.ov) + ' &rarr; ' + v(f.k, ln.kind === 'removed' ? null : f.nv);
+          var val = ln.kind === 'submitted' ? v(f.k, f.nv) : ln.kind === 'added' ? t('raAddW') + ' &rarr; ' + v(f.k, f.nv) : ln.kind === 'removed' ? v(f.k, f.ov) + ' &rarr; ' + t('raRmW') : v(f.k, f.ov) + ' &rarr; ' + v(f.k, f.nv);
           return t(f.f) + ' ' + val;
         });
         out.push('<div class="ra-cl">' + esc(ln.item) + (parts.length ? ': ' + parts.join(', ') : '') + '</div>');
