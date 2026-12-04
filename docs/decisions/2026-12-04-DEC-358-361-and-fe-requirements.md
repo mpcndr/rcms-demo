@@ -19,7 +19,7 @@
 | **DEC-362** | หน้า Login ไม่มีลิงก์ตรวจสถานะและตัวเลขสรุป | แผงซ้ายของหน้า Login เหลือโลโก้ ชื่อระบบ และข้อความ MOIC / APB · ตัดลิงก์ **"◎ Verify enterprise status"** และตัวเลข 3 ช่อง (**Registered enterprises**, **Trillion LAK registered capital**, **Business processes**) | หน้า Login ใช้สำหรับเข้าสู่ระบบเท่านั้น · การตรวจสถานะวิสาหกิจทำที่หน้าสาธารณะอยู่แล้ว | – |
 
 | **DEC-363** | Valuation firm ของ Asset เป็น dropdown | ในรายการทุนประเภท Asset ช่อง **Valuation firm** เป็น **dropdown** (MOIC (Checker) / In-network / Out-of-network) แทน radio 3 ตัว · เลือก In-network = ช่อง Valuation firm name เป็น dropdown บริษัทในเครือข่าย · Out-of-network = ช่องพิมพ์ชื่อ · MOIC = ข้อความ hint เดิม | ตัวเลือกในฟอร์มหน้าตาเดียวกันทั้งหมด และประหยัดที่ | DEC-089 (radio) |
-| **DEC-364** | History ของคำขอไม่พับ | การ์ด **History** ในหน้าคำขอ (Owner / Maker / Checker / Approver / viewer) **เปิดตลอด ไม่มี dropdown พับ และไม่มีการขยายแถว** · ใช้ตารางแบบเดียวกับแท็บ History ของ Capital & History: **Date \| Activity \| Status \| By \| Note** + pager · ใหม่สุดอยู่บน · Note แสดงเฉพาะเจ้าหน้าที่ (Owner เห็น "-") | ให้ประวัติของคำขอหน้าตาเหมือนประวัติของวิสาหกิจ | DEC-299 (การ์ดพับได้ + กดแถวดูรายการที่เปลี่ยน) |
+| **DEC-364** | History ของคำขอไม่พับ | การ์ด **History** ในหน้าคำขอ (Owner / Maker / Checker / Approver / viewer) **เปิดตลอด ไม่มี dropdown พับ และไม่มีการขยายแถว** · ใช้ตารางแบบเดียวกับแท็บ History ของ Capital & History: **Date \| Activity \| Status \| By \| Note** + pager · ใหม่สุดอยู่บน · Activity = ขั้นตอนของ action อย่างเดียว เหตุผล / คอมเมนต์อยู่ใน Note และทุก role เห็น Note (รวม Owner) | ให้ประวัติของคำขอหน้าตาเหมือนประวัติของวิสาหกิจ | DEC-299 (การ์ดพับได้ + กดแถวดูรายการที่เปลี่ยน) |
 
 **ยืนยันซ้ำวันนี้ (ไม่ใช่ decision ใหม่):** การ์ด Penalties ของ Checker / Approver **ไม่มีคอลัมน์ Action และไม่มีปุ่ม** (DEC-357)
 
@@ -230,11 +230,12 @@ Owner เห็นแค่ Pending Payment / Waived (ไม่เห็นป�
 ### 2.4.3 การ์ด History ของคำขอ (DEC-364)
 
 - อยู่ท้ายหน้าคำขอ (หน้าดูคำขอ และหน้าตรวจ / อนุมัติ) · หัวการ์ด "History" · เปิดตลอด
-- ตาราง Date (dd/mm/yyyy hh:mm) · Activity (คำอธิบาย) · Status (ป้ายของ action เช่น Owner submit, Checker return, Appraisal result) · By · Note (internal note เฉพาะเจ้าหน้าที่, Owner = "-") · ใหม่สุดอยู่บน · pager แบบเดียวกับตารางอื่น
+- ตาราง Date (dd/mm/yyyy hh:mm) · Activity · Status (ป้ายของ action เช่น Owner submit, Checker return, Appraisal result) · By · Note
+- **Activity แสดงแค่ขั้นตอนของ action** (ข้อความมาตรฐานต่อ action เช่น "Request sent back for correction") + บรรทัดรายการที่เปลี่ยน · **เหตุผล / คอมเมนต์ทั้งหมดอยู่ในช่อง Note** (เช่น เหตุผลที่ return / reject) ไม่มีคำนำหน้าซ้ำกับ Activity · **ทุก role เห็นช่อง Note รวมถึง Owner** · ไม่มี action ไหนมีเหตุผล = "-"
 - ไม่มีปุ่มพับ ไม่มีการกดแถว
 - **Activity = คำอธิบาย (ตัวหนา) + รายการที่เปลี่ยน 1 บรรทัดต่อ 1 รายการทุน** (คำนวณจาก snapshot ก่อน / หลังของ action นั้น ไม่ hard-code):
   - รูปแบบ `{รายการ}: {field} {ค่าเดิม} → {ค่าใหม่}, {field} …` (04/12: ไม่มี `[tag]` ประเภทการเปลี่ยนนำหน้า)
-  - ชื่อรายการ: Cash #1, Cash #2, Labour #1 · Asset ใช้ชื่อหมวด (Land, Vehicle #2) · field ที่แสดง: Amount (Owner / Maker) หรือสถานะ (Checker / Appraisal / System) · ค่าว่าง = "-"
+  - ชื่อรายการ: เลขต่อกลุ่มเสมอ Cash #1, Cash #2, Labour #1, Land #1, Vehicle #2 (asset นับรวมทุกหมวด) ชื่อเดียวกันทุกแถว · **จับคู่รายการระหว่าง snapshot ด้วย item id จากหลังบ้าน ไม่ใช่ลำดับ** (ลบรายการตรงกลางแล้วรายการอื่นต้องไม่กลายเป็น "เปลี่ยนยอด") · field ที่แสดง: Amount (Owner / Maker) หรือสถานะ (Checker / Appraisal / System) · ไม่มี Approved amount (Checker แก้ยอดไม่ได้ ยอดไม่ตรง = return พร้อมเหตุผล) · ค่าว่าง = "-"
   - **Approver (approve / return / reject) ตัดสินทั้งคำขอ ไม่ใช่รายการ** → ไม่มีบรรทัดรายการ มีบรรทัดเดียว `Request status: {เดิม} → {ใหม่}`
   - **Owner / Maker (submit, edit and resubmit):** ส่งครั้งแรกแสดงค่าอย่างเดียว `Cash #1: Amount 100,000,000` · แก้ไข `Amount 100,000,000 → 120,000,000` · **เพิ่มรายการ (เดิม null, ใหม่ > 0) `Amount Add → 30,000,000`** · **ตัดรายการออก (เดิม > 0, ใหม่ null) `Amount 50,000,000 → Remove`** (LO: ເພີ່ມ / ລຶບ)
   - **Checker / Appraisal / System (assign):** แสดงแค่สถานะของรายการ ไม่มีคำว่า Status และไม่แสดง Approved amount / Appraised value เช่น `Cash #1: Pending Review → Approved`

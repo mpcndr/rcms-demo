@@ -41,7 +41,7 @@
   });
 
   var GROUPS = ['cash', 'asset', 'labour', 'other'];
-  var FIELDS = [['amt', 'raFAmt'], ['appraised', 'raFAppr'], ['approved', 'raFApproved'], ['status', 'raFStatus']];
+  var FIELDS = [['amt', 'raFAmt'], ['appraised', 'raFAppr'], ['status', 'raFStatus']];
   var ACT = { submitOwner: 'raSubmitOwner', submitMaker: 'raSubmitMaker', resubOwner: 'raResubOwner', resubMaker: 'raResubMaker', assign: 'raAssign', apprRes: 'raApprRes',
     ckApprove: 'raCkApprove', ckReturn: 'raCkReturn', ckReject: 'raCkReject', apApprove: 'raApApprove', apReturn: 'raApReturn', apReject: 'raApReject' };
   var ACT_PILL = { submitOwner: 'p-pend', submitMaker: 'p-pend', resubOwner: 'p-pend', resubMaker: 'p-pend', assign: 'p-appr', apprRes: 'p-appr', ckApprove: 'p-rev', ckReturn: 'p-warn', ckReject: 'p-bad', apApprove: 'p-ok', apReturn: 'p-warn', apReject: 'p-bad' };
@@ -77,7 +77,7 @@
     ((n && n.items) || []).forEach(function (it) { ni[it.id] = it; if (ids.indexOf(it.id) < 0) ids.push(it.id); });
     var label = function (it) {   // "Cash #2" (number in its group inside its own snapshot) / the asset category name
       var g = keyOf(it), list = ((ni[it.id] ? n : o).items).filter(function (x) { return keyOf(x) === g; }), k = list.indexOf(it) + 1;
-      return g === 'asset' ? t(it.cat + 'Type') + (list.length > 1 ? ' #' + k : '') : grpLbl(g) + ' #' + k;
+      return (g === 'asset' ? t(it.cat + 'Type') : grpLbl(g)) + ' #' + k;   // 04/12: always numbered, so an item keeps one name on every row (Land #1)
     };
     GROUPS.forEach(function (g) {
       var lines = [];
@@ -115,7 +115,7 @@
     var ret = { items: first.items, status: 'RETURNED' }, m = req.counter, firm = (pays.filter(function (p) { return p.type === 'asset' && p.firmName; })[0] || {}).firmName || 'Mekong Appraisal';
     var all = [
       { act: m ? 'submitMaker' : 'submitOwner', by: req.by, at: '01/08/2026 09:10', desc: t('raDSubmit'), old: null, nw: first },
-      { act: 'ckReturn', by: 'ນ. ສີວິໄລ (Checker)', at: '01/08/2026 14:20', desc: 'Vehicle registration copy is unreadable; cash amount does not match the bank slip', note: 'Slip shows 120,000,000 - ask the owner to correct the cash item', old: first, nw: ret },
+      { act: 'ckReturn', by: 'ນ. ສີວິໄລ (Checker)', at: '01/08/2026 14:20', desc: t('raDCkReturn'), note: 'Vehicle registration copy is unreadable; cash amount does not match the bank slip', old: first, nw: ret },
       { act: m ? 'resubMaker' : 'resubOwner', by: req.by, at: '02/08/2026 10:05', desc: t('raDResub'), old: ret, nw: resub },
       { act: 'assign', by: t('raSystem'), at: '02/08/2026 10:06', desc: t('raDAssign'), old: resub, nw: asg },
       { act: 'apprRes', by: firm, at: '03/08/2026 16:40', desc: t('raDAppr'), old: asg, nw: res },
@@ -146,12 +146,13 @@
       var withAppr = apprOn && (status === 'APPROVED' || status === 'COMPLETED'), n = snap(pays, status, { appr: apprOn, approved: withAppr, itemStatus: status });
       out.push({ act: act, by: by, at: at, desc: desc, note: note || '', old: prev, nw: n }); prev = n; have[act] = 1;
     };
+    var why = function (h) { return String(L(h.a) || '').replace(/^(Returned for correction|Rejected|ຕີກັບໃຫ້ແກ້ໄຂ|ປະຕິເສດ)\s*-\s*/, ''); };   // the step is in Activity already: Note keeps the reason only
     var rows = (e && e.hist || []).filter(function (h) { return h && req.ref && h.ref === req.ref && h.u !== 'System'; });
     rows.forEach(function (h, i) {
       var at = h.d + ' ' + (10 + i) + ':00', ap = h.rvBy === 'approver';
-      if (K.isReturn && K.isReturn(h)) push(ap ? 'apReturn' : 'ckReturn', h.u, at, L(h.a), h.internal, 'RETURNED');
-      else if (h.st === 'rejected') push(ap ? 'apReject' : 'ckReject', h.u, at, L(h.a), h.internal, 'REJECTED');
-      else if (K.isVerified && K.isVerified(h)) push('ckApprove', h.u, at, t('raDCkApprove'), h.internal, 'APPROVED');
+      if (K.isReturn && K.isReturn(h)) push(ap ? 'apReturn' : 'ckReturn', h.u, at, t('raDCkReturn'), why(h), 'RETURNED');   // 04/12: Activity = the step only, the reason goes to Note
+      else if (h.st === 'rejected') push(ap ? 'apReject' : 'ckReject', h.u, at, t('raDReject'), why(h), 'REJECTED');
+      else if (K.isVerified && K.isVerified(h)) push('ckApprove', h.u, at, t('raDCkApprove'), '', 'APPROVED');
       else if (h.st === 'complete' && Number(h.v) > 0) push('apApprove', h.u, at, t('raDApApprove'), '', 'COMPLETED');
     });
     if (tk && tk.trail) tk.trail.slice(1).forEach(function (x) {
@@ -212,15 +213,15 @@
     return out.length ? '<div class="ra-cls">' + out.join('') + '</div>' : '';
   }
   X.histCard = function (e, req) {   // 04/12: always open, no collapse and no row expand; same table as the History tab of Capital & History (Date | Activity | Status | By | Note + pager)
-    var list = X.auditOf(e, req).slice().reverse(), ref = req.ref || '-', owner = S.role === 'owner';
+    var list = X.auditOf(e, req).slice().reverse(), ref = req.ref || '-';
     var pg = paginate('rqhist', list, ref);
     var rows = list.length ? pg.items.map(function (en) {
       return '<tr><td style="padding-left:16px" class="num">' + esc(en.at || '') + '</td><td><div class="ra-desc">' + esc((typeof en.desc === 'string' ? en.desc : L(en.desc)) || '') + '</div>' + changeLines(en) + '</td>' +
-        '<td style="white-space:nowrap"><span class="pill ' + ACT_PILL[en.act] + '">' + t(ACT[en.act]) + '</span></td><td>' + esc(en.by || '') + '</td>' +
-        '<td style="padding-right:16px">' + (!owner && en.note ? esc(en.note) : '-') + '</td></tr>';
+        '<td style="white-space:nowrap"><span class="pill ' + ACT_PILL[en.act] + '">' + t(ACT[en.act]) + '</span></td><td style="white-space:nowrap">' + esc(en.by || '') + '</td>' +
+        '<td style="padding-right:16px">' + (en.note ? esc(en.note) : '-')   /* 04/12: Note = the reason / comment of the action, seen by everyone incl. the Owner */ + '</td></tr>';
     }).join('') : '<tr><td colspan="5" style="padding:24px;text-align:center;color:var(--muted)">' + t('raEmpty') + '</td></tr>';
     return '<div class="card" data-rqhist="' + esc(ref) + '"><div class="h"><h3>' + t('raTitle') + '</h3></div><div class="c" style="padding:0">' +
-      '<table class="rv-logtbl"><thead><tr><th style="padding-left:16px">' + t('cDate') + '</th><th>' + t('cAct') + '</th><th>' + t('cStatus') + '</th><th>' + t('hlBy') + '</th><th style="padding-right:16px">' + t('hlNote') + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<table class="rv-logtbl ra-tbl"><thead><tr><th style="padding-left:16px;width:150px">' + t('cDate') + '</th><th style="width:38%">' + t('cAct') + '</th><th>' + t('cStatus') + '</th><th>' + t('hlBy') + '</th><th style="padding-right:16px;width:28%">' + t('hlNote') + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
       (list.length ? pg.bar : '') + '</div></div>';
   };
 
