@@ -187,6 +187,9 @@
   // 04/12: change details inside the Activity cell (one line per item, like a change log): "[Changed] Cash #1: Amount 100,000,000 → 120,000,000"
   function changeLines(en) {
     var d = X.auditDiff(en.old, en.nw), out = [];
+    if (/^ap(Approve|Return|Reject)$/.test(en.act)) {   // 04/12: the Approver decides on the whole request, not per item: one request-level line (status), no item lines
+      return d.status ? '<div class="ra-cls"><div class="ra-cl"><span class="ra-tag">[' + t('raBChanged') + ']</span> ' + t('raReqStatus') + ': ' + esc(statusLbl(d.status.old)) + ' &rarr; ' + esc(statusLbl(d.status.nw)) + '</div></div>' : '';
+    }
     var v = function (f, x) { return x == null ? '-' : f === 'status' ? esc(statusLbl(x)) : '<span class="num">' + fmt(x) + '</span>'; };
     d.groups.forEach(function (gr) {
       gr.lines.forEach(function (ln) {

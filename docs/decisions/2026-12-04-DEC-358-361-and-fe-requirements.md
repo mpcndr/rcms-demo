@@ -235,6 +235,7 @@ Owner เห็นแค่ Pending Payment / Waived (ไม่เห็นป�
 - **Activity = คำอธิบาย (ตัวหนา) + รายการที่เปลี่ยน 1 บรรทัดต่อ 1 รายการทุน** (คำนวณจาก snapshot ก่อน / หลังของ action นั้น ไม่ hard-code):
   - รูปแบบ `[{ประเภทการเปลี่ยน}] {รายการ}: {field} {ค่าเดิม} → {ค่าใหม่}, {field} …` · ประเภท: Submitted / Added / Removed / Changed (LO: ຍື່ນແລ້ວ / ເພີ່ມ / ລຶບ / ປ່ຽນແປງ)
   - ชื่อรายการ: Cash #1, Cash #2, Labour #1 · Asset ใช้ชื่อหมวด (Land, Vehicle #2) · field: Amount, Appraised value, Approved amount, Status · ค่าว่าง = "-"
+  - **Approver (approve / return / reject) ตัดสินทั้งคำขอ ไม่ใช่รายการ** → ไม่มีบรรทัดรายการ มีบรรทัดเดียว `[Changed] Request status: {เดิม} → {ใหม่}`
   - Submitted / Added แสดงค่าใหม่อย่างเดียว · Removed แสดงค่าเดิม · Changed แสดง เดิม → ใหม่ · action ที่ไม่มีรายการเปลี่ยน (เช่น Return) = คำอธิบายอย่างเดียว
   - บรรทัดรายการ: ตัวเล็กกว่าคำอธิบาย (12px) · `[tag]` สีเทา · ตัวเลข mono
 
