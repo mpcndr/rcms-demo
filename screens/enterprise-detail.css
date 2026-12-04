@@ -21,3 +21,8 @@
 .isic-df b{color:var(--ink)}
 .isic-close{margin-left:auto;height:36px;background:var(--m);border:1px solid var(--m);color:#fff;border-radius:8px;padding:0 18px;font-family:inherit;font-size:12.5px;font-weight:500;cursor:pointer}
 .isic-close:hover{background:var(--m-dark)}
+/* 04/12: ISIC on one line in the card */
+.isic-1{display:flex;align-items:center;gap:8px;min-width:0}
+.isic-1 .isic-c{margin-top:0}
+.isic-1 .isic-n{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.isic-1 .isic-b{margin-top:0;flex:0 0 auto;white-space:nowrap}
