@@ -500,13 +500,13 @@
     if (fr) {
       return '<div class="rv-banner warn" data-rvstate="assetret"><span class="ni">' + luSvg('triangleAlert') + '</span><div class="nt"><b class="rv-bh1">' + t('cfAssetRetBanner') + '</b>' +
         '<div class="rv-bsub"><b>' + t('rvReason') + '</b>' + esc(L(fr.pay.ret.reason) || '') + '</div><div class="rv-bmeta">' + esc(fr.pay.ret.by || '') + ' · <span class="num">' + esc(fr.pay.ret.at || '') + '</span></div></div>' +
-        '<div class="acts"><button class="btn" data-cfpedit="' + e.id + '|' + esc(fr.tk.ref) + '">' + luSvg('squarePen') + t('mkFix') + '</button></div></div>';
+        '<div class="acts"><button class="btn ghost" data-rvgoasset="' + e.id + '|' + esc(fr.tk.ref) + '">' + t('rvViewRet') + '</button></div></div>';   // 04/12: no Fix on the enterprise page (it skipped the claim); View returned item -> the View page, Edit there (claim bar)
     }
     if (r) {
       return '<div class="rv-banner warn" data-rvstate="returned"><span class="ni">' + luSvg('triangleAlert') + '</span><div class="nt"><b class="rv-bh1">' +
         t('rvRetHead').replace('{ref}', '<span class="num">' + esc(r.ref) + '</span>').replace('{stage}', rvStageName(r) + (S.role !== 'owner' && r.by ? ' - ' + esc(r.by) : '')).replace('{date}', '<span class="num">' + esc(r.at) + '</span>') +
         '</b>' + rvReasonLines(r) + '</div>' +
-        (canAct && rvCurRetIdx(e) >= 0 ? '<div class="acts">' + (S.role === 'maker' ? '<button class="btn" data-rvfix="' + e.id + '">' + luSvg('squarePen') + t('mkFix') + '</button>' : '') + '<button class="btn ghost" data-rvgoret="' + e.id + '">' + t('rvViewRet') + '</button></div>' : '') + '</div>';
+        (canAct && rvCurRetIdx(e) >= 0 ? '<div class="acts">' + /* 04/12: no Fix here (it opened the edit form without the claim); View returned item, then Edit on the View page */ '<button class="btn ghost" data-rvgoret="' + e.id + '">' + t('rvViewRet') + '</button></div>' : '') + '</div>';
     }
     if (j) {
       return '<div class="rv-banner" data-rvstate="rejected"><span class="ni">' + luSvg('triangleAlert') + '</span><div class="nt"><b class="rv-bh1">' +
@@ -972,6 +972,14 @@
     // R1: Edit & resubmit entry points (banner / button, history row, Maker rework list, owner enterprise list)
     all('[data-histtab]').forEach(function (b) {
       b.onclick = function (ev) { ev.stopPropagation(); S.histTab = b.dataset.histtab; render(); };
+    });
+    all('[data-rvgoasset]').forEach(function (b) {   // 04/12: asset returned by the valuation firm -> the View page of that request (Edit there, with the claim)
+      b.onclick = function (ev) {
+        ev.stopPropagation();
+        var p = String(b.dataset.rvgoasset).split('|'), e = rvEntOf(p[0]); if (!e) return;
+        var row = rvPayRows(e).filter(function (r) { var q = window.__rcmsRv.reqOf ? window.__rcmsRv.reqOf(e, r) : null; return (q && q.ref) === p[1] || r.ref === p[1]; })[0];
+        if (row) { S.sel = e.id; S.tx = { ent: e.id, idx: row.idx, back: S.view }; go('tx'); }
+      };
     });
     all('[data-rvgoret]').forEach(function (b) {   // banner button: stay on the page, scroll to the returned row of the history table (click the row to open the View page)
       b.onclick = function (ev) {

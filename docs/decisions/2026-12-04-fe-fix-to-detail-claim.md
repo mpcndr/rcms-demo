@@ -3,7 +3,7 @@
 > 📅 จัดทำ 04/12/2026 · ครอบคลุมการเปลี่ยนแปลงตั้งแต่ **25/11/2026** ถึงปัจจุบัน
 > 🧪 ตรวจกับ mockup `mpcndr/rcms-demo` main `dacff97` (merge PR #25 แล้ว) · เปิดจอด้วย `…/index.html#<screen-id>@en` หรือปุ่ม **เลือกเคส**
 > 📚 DEC อ้างอิง: DEC-306 – 311 (25/11), DEC-332, 335 – 337 (01/12), DEC-354 – 357 (03/12)
-> ⚠️ ข้อ 4 = จุดที่ mockup ยังไม่ปรับ ต้องตัดสินใจก่อน implement
+> ข้อ 4 = ตัดปุ่ม Fix ออกจากหน้าวิสาหกิจ (ตัดสินใจ 04/12)
 
 ---
 
@@ -131,14 +131,31 @@ Screen: `mx-viewer-maker`, `mx-viewer-checker`, `mx-viewer-approver`, `mx-viewer
 | 7 | ลบตัวกรอง Submit by (Checker) · ลบตัวเลขต่อท้ายชื่อการ์ด | Checker To verify, ทุกตารางคิว |
 | 8 | การ์ด Penalties: ซ่อนคอลัมน์ Action สำหรับ Checker / Approver | หน้าวิสาหกิจ |
 | 9 | **ไม่ต้องเปลี่ยน** Valuation firm (Appraise อยู่ในตารางตามเดิม) | My Valuation Jobs |
+| 10 | **ตัดปุ่ม Fix บนแบนเนอร์หน้าวิสาหกิจ** (คำขอถูกตีกลับ / asset ถูกบริษัทประเมินตีกลับ) เหลือ View returned item | หน้าวิสาหกิจ (ข้อ 4) |
 
 ---
 
-## 4. ⚠️ จุดที่ mockup ยังไม่ปรับ (ต้องตัดสินใจ)
+## 4. หน้าวิสาหกิจ: ตัดปุ่ม Fix ออก (ตัดสินใจ 04/12 23:52)
 
-| # | เรื่อง | ตอนนี้ใน mockup | ข้อเสนอ |
-|---|---|---|---|
-| 1 | **ปุ่ม Fix บนแบนเนอร์หน้าวิสาหกิจ (Maker)** | แบนเนอร์ "คำขอถูกตีกลับ" มีปุ่ม **Fix** + View returned item · แบนเนอร์ "asset ถูกบริษัทประเมินตีกลับ" มีปุ่ม **Fix** · กด Fix แล้ว**เข้าฟอร์มแก้ทันที ไม่มี modal claim** (ข้ามการจอง 15 นาที) | ตัด Fix ออก เหลือ **View returned item** → หน้า View → Edit ใน claim bar (ให้ทุกทางเข้าผ่าน claim เหมือนกัน) |
-| 2 | State `checker-task-readonly` / `checker-task-claim-modal` | เปิดแล้วขึ้นหน้าอื่น (บั๊กของ mockup) | ใช้หน้าตา Approver (ข้อ 2.4) เป็นแบบไปก่อน |
+**ปัญหาเดิม:** แบนเนอร์บนหน้าวิสาหกิจของ Maker (เข้าได้จาก Search Enterprises และเป็นหน้าเดียวกับที่ FE เปิดจาก Maker workspace) มีปุ่ม **Fix** ที่เข้าฟอร์มแก้ทันที **ไม่ผ่าน modal จอง 15 นาที** ทำให้ Maker 2 คนแก้คำขอเดียวกันพร้อมกันได้ ปุ่มนี้มีมาตั้งแต่ 23/11 (DEC-251 / 252) ก่อนมีระบบจอง และไม่ได้ถูกแก้ตอนย้ายปุ่มไปหน้า detail (DEC-335)
 
-Screen ของข้อ 1: `maker-detail-returned` (Fix ในแบนเนอร์)
+**ตัดสินใจ:** ตัด Fix ออก ให้การแก้คำขอทำได้ที่เดียว คือหน้า Payment request ผ่าน claim bar
+
+| แบนเนอร์ (หน้าวิสาหกิจ) | ก่อน | ตอนนี้ |
+|---|---|---|
+| คำขอถูกตีกลับ | **Fix** + View returned item | **View returned item** อย่างเดียว → เลื่อนไปที่แถวของคำขอในแท็บ Capital → คลิกแถว = หน้า Payment request |
+| Asset ถูกบริษัทประเมินตีกลับ | **Fix** | **View returned item** → เปิดหน้า Payment request ของคำขอนั้นตรงๆ |
+
+หน้า Payment request (เปิดจาก Maker workspace หรือจากหน้าวิสาหกิจ ได้หน้าเดียวกัน หน้าตาเดียวกัน): claim bar "This request was returned. Edit it to resubmit." + **Edit** → modal "Start editing this request?" → จอง → ฟอร์มแก้
+
+**FE:** ไม่ต้องแยกการแสดงผลตามเมนูที่เข้ามา หน้าวิสาหกิจและหน้า Payment request แสดงแบบเดียวทุกทาง · ปุ่ม Edit โชว์ตามข้อมูลของคำขอ (แก้ได้ + ไม่มีคนอื่นจอง) ไม่ใช่ตาม path
+**BE:** ปฏิเสธการแก้ / ส่งคำขอจากคนที่ไม่ได้จองอยู่ (กันอีกชั้นถ้า FE หลุด)
+
+Screen: `maker-detail-returned` → View returned item → แถวที่ถูกตีกลับ → `maker-tx-returned`
+
+## 5. ⚠️ ข้อสังเกตอื่นใน mockup
+
+| # | เรื่อง | รายละเอียด |
+|---|---|---|
+| 1 | State `checker-task-readonly` / `checker-task-claim-modal` | เปิดแล้วขึ้นหน้าอื่น (บั๊กของ mockup) ใช้หน้าตา Approver (ข้อ 2.4) เป็นแบบไปก่อน |
+| 2 | หน้า Payment request ที่เปิดจาก Maker workspace | เมนูซ้ายไฮไลต์ Search Enterprises แทน Maker workspace (ใน FE ให้ไฮไลต์ตามเมนูที่เปิดมา) |
