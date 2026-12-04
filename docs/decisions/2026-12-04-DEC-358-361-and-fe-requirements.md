@@ -16,6 +16,8 @@
 | **DEC-360** | ISIC บรรทัดเดียวในการ์ด | การ์ด Enterprise Registration Details (เจ้าหน้าที่ / Owner) แสดง ISIC **บรรทัดเดียว** = รายการแรก (ชิปรหัส + ชื่อตัดด้วย … hover เห็นชื่อเต็ม) + ท้ายบรรทัด **"View all (n)"** เมื่อมีมากกว่า 1 รายการ → เปิดหน้าต่างเดิม · ไม่มี Show more / Show less ในการ์ด | แถว ISIC ต้องสูงไม่เกินแถวอื่นในการ์ด | DEC-351 (แสดง 2 รายการ + Show more / View all เกิน 6) |
 | **DEC-361** | Waive result แทน History | ใน modal รีวิวคำขอ waive และ modal ดูข้อมูลใบค่าปรับ แสดงแถว **Waive result** = **ใครทำ action ล่าสุด** (ชื่อ, role, วันเวลา) ไม่มีข้อความเสริม · ถูก Reject = บรรทัดถัดไป "Reason: …" · ยังไม่มีใครทำ = **ไม่มีแถวนี้** · **Owner ไม่เห็นคำขอ waive** เห็นแค่สถานะใบ (ยืนยัน) | หลังบ้านไม่ต้องมี table ประวัติ (ใช้ field checker / approver ใน record เดิม) · คนรีวิวต้องรู้แค่ว่าใครตัดสินล่าสุด | DEC-356 (History ใน modal รีวิว) · DEC-357 (ผล Waived เฉพาะ Approver) |
 
+| **DEC-362** | หน้า Login ไม่มีลิงก์ตรวจสถานะและตัวเลขสรุป | แผงซ้ายของหน้า Login เหลือโลโก้ ชื่อระบบ และข้อความ MOIC / APB · ตัดลิงก์ **"◎ Verify enterprise status"** และตัวเลข 3 ช่อง (**Registered enterprises**, **Trillion LAK registered capital**, **Business processes**) | หน้า Login ใช้สำหรับเข้าสู่ระบบเท่านั้น · การตรวจสถานะวิสาหกิจทำที่หน้าสาธารณะอยู่แล้ว | – |
+
 **ยืนยันซ้ำวันนี้ (ไม่ใช่ decision ใหม่):** การ์ด Penalties ของ Checker / Approver **ไม่มีคอลัมน์ Action และไม่มีปุ่ม** (DEC-357)
 
 ---
@@ -210,6 +212,10 @@ Owner เห็นแค่ Pending Payment / Waived (ไม่เห็นป�
 - การแจ้งครั้งที่ 2: Pay once และ Custom เลือกไม่ได้ (ล็อกที่ Split ตามเดิม)
 
 ---
+
+### 2.4.1 หน้า Login (DEC-362)
+
+- แผงซ้าย: โลโก้ · ชื่อระบบ 2 ภาษา + ป้าย RCMS · ข้อความ "Capital Contribution Module (Phase 1) - a joint effort of MOIC and the Agricultural Promotion Bank (APB)" · **ไม่มี** ลิงก์ Verify enterprise status และ**ไม่มี**แถบตัวเลข 3 ช่อง · แผงขวา (ฟอร์ม login) ไม่เปลี่ยน
 
 ### 2.5 หน้าสถิติ และหน้ารายละเอียดสาธารณะ (DEC-344 – 350)
 

@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261204-1034-8d05158+pr21">
-<meta name="rcms-build-label" content="2026-12-04 10:34 · 8d05158+pr21">
+<meta name="rcms-build" content="20261204-1108-8d05158+pr24">
+<meta name="rcms-build-label" content="2026-12-04 11:08 · 8d05158+pr24">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261204-1034-8d05158+pr21","label":"2026-12-04 10:34 · 8d05158+pr21","short":"04/12 10:34 · 8d05158+pr21"};</script>
+<script>window.__RCMS_BUILD={"id":"20261204-1108-8d05158+pr24","label":"2026-12-04 11:08 · 8d05158+pr24","short":"04/12 11:08 · 8d05158+pr24"};</script>
 <script>
 (function(){
 'use strict';
@@ -9185,7 +9185,10 @@ vModal = function () {
     var h = _vLogin2.apply(this, arguments);
     return h.replace(/<div class="lang" style="width:max-content;margin:0 0 28px auto">([\s\S]*?)<\/div>/, function (m, inner) {
       return '<div style="display:flex;align-items:center;justify-content:space-between;margin:0 0 28px"><span class="lnk" style="font-size:12px" data-pphome="1">\u2190 ' + t('ppHome') + '</span><div class="lang" style="width:max-content">' + inner + '</div></div>';
-    }).replace('id="loginLogo"', 'id="loginLogo" data-pphome="1" style="cursor:pointer"');
+    }).replace('id="loginLogo"', 'id="loginLogo" data-pphome="1" style="cursor:pointer"')
+      // 04/12: login left panel without the "Verify enterprise status" link and the 3 figures (Registered enterprises / Trillion LAK / Business processes)
+      .replace(/<div><span class="vlink" data-verify="1">[\s\S]*?<\/span><\/div>/, '')
+      .replace(/<div class="stat">(?:<div><div class="n num">[^<]*<\/div><div class="l">[^<]*<\/div><\/div>){3}<\/div>/, '');
   };
 })();
 
