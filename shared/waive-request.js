@@ -28,7 +28,7 @@
     wrMenu: ['Waive requests', 'ຄຳຂໍຍົກເວັ້ນ'], wrQTitle: ['Penalty waive requests', 'ຄຳຂໍຍົກເວັ້ນຄ່າປັບໄໝ'], wrEmpty: ['No waive requests in this list', 'ບໍ່ມີຄຳຂໍຍົກເວັ້ນໃນລາຍການນີ້'],
     wrColReqBy: ['Requested by', 'ຂໍໂດຍ'], wrColReqAt: ['Requested at', 'ຂໍເມື່ອ'], wrColTin: ['TIN', 'TIN'],
     wrRevTitle: ['Waive request', 'ຄຳຂໍຍົກເວັ້ນ'], wrBack: ['Waive requests', 'ຄຳຂໍຍົກເວັ້ນ'],
-    wrAmtLbl: ['Penalty to waive', 'ຄ່າປັບໄໝທີ່ຂໍຍົກເວັ້ນ'], wrTrReq: ['Waive requested', 'ຂໍຍົກເວັ້ນ'], wrResult: ['Waive result', 'ຜົນການຂໍຍົກເວັ້ນ'], wrInvTitle: ['Penalty invoice', 'ໃບແຈ້ງໜີ້ຄ່າປັບໄໝ'], wrWaivedLast: ['Approved by {n} (Approver)', 'ອະນຸມັດໂດຍ {n} (Approver)'],
+    wrAmtLbl: ['Penalty to waive', 'ຄ່າປັບໄໝທີ່ຂໍຍົກເວັ້ນ'], wrResult: ['Waive result', 'ຜົນການຂໍຍົກເວັ້ນ'], wrInvTitle: ['Penalty invoice', 'ໃບແຈ້ງໜີ້ຄ່າປັບໄໝ'], wrWaivedLast: ['Approved by {n} (Approver)', 'ອະນຸມັດໂດຍ {n} (Approver)'], wrActApr: ['Approved by {n} ({r})', 'ອະນຸມັດໂດຍ {n} ({r})'], wrActRej: ['Rejected by {n} ({r})', 'ປະຕິເສດໂດຍ {n} ({r})'],
     wrCbCk: ['This waive request is waiting for verification.', 'ຄຳຂໍຍົກເວັ້ນນີ້ກຳລັງລໍຖ້າການກວດສອບ.'], wrCbAp: ['This waive request is waiting for approval.', 'ຄຳຂໍຍົກເວັ້ນນີ້ກຳລັງລໍຖ້າການອະນຸມັດ.'],
     wrClTitle: ['Start reviewing this request?', 'ເລີ່ມກວດສອບຄຳຂໍນີ້ບໍ?'],
     wrClMsg: ['{item} will be reserved for you for {min} minutes. Other {role}s will not see it in their lists until you decide, cancel or the time runs out.', '{item} ຈະຖືກຈອງໄວ້ໃຫ້ທ່ານ {min} ນາທີ. {role} ຄົນອື່ນຈະບໍ່ເຫັນລາຍການນີ້ ຈົນກວ່າທ່ານຈະຕັດສິນ, ຍົກເລີກ ຫຼື ໝົດເວລາ.'], wrReason: ["Maker's waive reason", 'ເຫດຜົນຂໍຍົກເວັ້ນຂອງ Maker'],
@@ -140,20 +140,20 @@
   /* 03/12 (fix 2): review = MODAL, same play as Penalty payment proofs: row click opens 'wrreview' READ-ONLY (Review + Close) -> claim modal 'wrclaim'
      ("Start reviewing this request?", 15 min, Cancel = back to the read-only modal) -> Start reviewing (S.wrRev = id) -> reason field + Approve / Reject / Close (reason required to reject). */
   function mine(iv) { return !S.ro && open(iv) && iv.wr.st === (S.role === 'approver' ? 'CHECKED' : 'REQUESTED'); }
-  function trail(iv) {
-    var w = iv.wr, l = [[w.at, w.byName + ' (Maker)', t('wrTrReq')]];
-    ['checker', 'approver'].forEach(function (r) { var d = w[r]; if (d) l.push([d.at, d.name + ' (' + roleLbl(r) + ')', d.dec === 'APPROVE' ? t('ppvApprove') : t('ppvReject'), d.dec === 'REJECT' ? d.note : '']); });
-    return l.map(function (x) { return '<div class="fs-sub" style="margin-top:3px"><span class="num">' + esc(x[0]) + '</span> · ' + esc(x[1]) + ' · ' + x[2] + (x[3] ? ' · ' + esc(x[3]) : '') + '</div>'; }).join('');
+  function lastAct(iv) {   // 04/12: "Waive result" = the latest action only (Checker or Approver), '' when nobody has acted yet
+    var w = iv.wr; if (!w) return '';
+    var r = w.approver ? 'approver' : w.checker ? 'checker' : null; if (!r) return '';
+    var d = w[r], line = esc(t(d.dec === 'APPROVE' ? 'wrActApr' : 'wrActRej').replace('{n}', d.name).replace('{r}', roleLbl(r))) + ' <span class="num">' + esc(d.at) + '</span>';
+    if (d.dec === 'REJECT' && d.note) line += '<div class="fs-sub">' + esc(t('wrWhy').replace('{why}', d.note)) + '</div>';
+    if (w.st === 'CHECKED') line += '<div class="fs-sub">' + t('wrChkTip') + '</div>';
+    return line;
   }
   function infoModal(iv) {   // 03/12: penalty row click (Maker / Checker / Approver cards) = read-only info, Close only; waive part = the latest request only
     var e = entOf(iv), w = iv.wr;
     var kv = function (k, v, cls) { return '<div><span class="k">' + k + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span></div>'; };
     var res = '';
     if (w) {
-      if (w.st === 'REQUESTED') res = t('wrReqTip');
-      else if (w.st === 'CHECKED') res = t('wrChkTip');
-      else if (w.st === 'APPROVED') res = esc(t('wrWaivedLast').replace('{n}', w.approver.name)) + ' <span class="num">' + esc(w.approver.at) + '</span>';   // 03/12: only the last person who acted (the Approver)
-      else if (w.st === 'REJECTED') res = esc(t('wrRejHint').replace('{role}', roleLbl(w.rejRole)).replace('{why}', (w[w.rejRole] || {}).note || ''));
+      res = w.st === 'REQUESTED' ? t('wrReqTip') : lastAct(iv);   // 04/12: the latest action only (who approved / rejected last, date, reason when rejected)
     }
     return '<div class="veil" id="veil"><div class="modal fs-modal"><h3>' + t('wrInvTitle') + ' · <span class="num">' + iv.id + '</span> ' + pill(iv) + '</h3>' +
       '<div class="kv">' + kv(t('ppvColEnt'), esc(entName(e)) + '<div class="fs-sub num">' + iv.ent + '</div>') + kv(t('pwTier'), window.__rcmsPw.tierLbl(iv)) +
@@ -185,7 +185,7 @@
       '<div class="wr-why-by">' + esc(w.byName) + ' (Maker) <span class="num">' + esc(w.at) + '</span></div></div>' +
       '<div class="kv">' + kv(t('ppvColEnt'), esc(entName(e)) + '<div class="fs-sub num">' + iv.ent + '</div>') + kv(t('ppvColInv'), '<span class="num">' + iv.id + '</span> · ' + window.__rcmsPw.tierLbl(iv)) +
       kv(t('pwTranche'), esc(window.__rcmsPw.trLbl(e, iv))) + kv(t('ppvColAmt'), fmt(iv.amt) + ' LAK', 'num') + kv(t('ppvIssued'), iv.iss || '-', 'num') + kv(t('ppvDue'), iv.due || '-', 'num') +
-      kv(t('ppvTrail'), trail(iv)) + '</div>' +
+      (lastAct(iv) ? kv(t('wrResult'), lastAct(iv)) : '') + '</div>' +   // 04/12: Waive result instead of History (no history table in the backend)
       (on ? '<div class="field" style="margin-top:14px"><label>' + t('ppvReasonLbl') + '</label><textarea rows="3" data-wrrsn placeholder="' + esc(t('wrRejPh')) + '">' + esc(S.wrReason || '') + '</textarea>' +
         (S.wrErr ? '<div class="fs-err">' + t('ppvReasonErr') + '</div>' : '') + '</div>' : '') +
       '<div class="acts" style="margin-top:16px">' + foot + '</div></div></div>';
