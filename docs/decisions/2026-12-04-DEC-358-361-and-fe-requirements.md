@@ -244,4 +244,4 @@ Owner เห็นแค่ Pending Payment / Waived (ไม่เห็นป�
 | 6 | "ຈທວ" ในรายงาน 4 และวิธีนับ Total duration (days) | – | BA | ⏳ |
 | 7 | ชนิดไฟล์ Export ของ Reports | – | BA | ⏳ |
 | 8 | ข้อความ LO ของ Reports / Waive (บางส่วนแปลชั่วคราว) | – | ทีม LO | ⏳ |
-| 9 | หัว modal "Waive request · INV-…" / "Penalty invoice · INV-…" ยังใช้ "·" ตาม modal Penalty proofs เดิม · ต้องตัดตาม DEC-346 ไหม | คงตาม pattern เดิม | Design | ⏳ |
+| 9 | หัว modal "Waive request · INV-…" / "Penalty invoice · INV-…" ยังใช้ "·" ตาม modal Penalty proofs เดิม · ต้องตัดตาม DEC-346 ไหม | คงตาม pattern เดิม | Design | ✅ 04/12: **ให้ FE ตัดสินเอง** (ใช้ตัวคั่นหรือเว้นวรรคตาม pattern ของ modal อื่นในระบบ) |
