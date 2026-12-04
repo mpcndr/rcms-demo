@@ -51,8 +51,8 @@
   LU.mapPin = LU.mapPin || '<path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>';
   function pubT(icon, title) { return '<span class="reg-pub-ic">' + luSvg(icon) + '</span>' + title; }   // public card: icon tile + title as the column heading
   /* 03/12 DEC-351: ISIC is back in the staff / Owner registration card (Registration column), from registration.isic[] = { code, nameLo, nameEn }
-     (code sent separately by the backend; no parsing of the name). Order = API order. 04/12: card shows ONE line (first item, ellipsis) + "+N";
-     "+N" opens a window (Code | Business activity, "Total n" bottom left, Close bottom right; no ×). Public detail page has no ISIC.
+     (code sent separately by the backend; no parsing of the name). Order = API order. 04/12: card shows ONE line (first item, ellipsis) + "View all (n)";
+     "View all (n)" opens a window (Code | Business activity, "Total n" bottom left, Close bottom right; no ×). Public detail page has no ISIC.
      Mock lists: ELN-2025-1016 = 15 activities (window), ELN-2025-1001 = 4 (in-card expand), every other enterprise = 2. */
   var ISIC_ALL = [
     ['10620', 'ການຜະລິດແປ້ງ ແລະຜະລິດຕະພັນແປ້ງ', 'Manufacture of starches and starch products'], ['01110', null, 'Growing of cereals (except rice), leguminous crops and oil seeds'],
@@ -68,12 +68,13 @@
   Object.keys(ISIC_TXT).forEach(function (k) { D.en[k] = ISIC_TXT[k][0]; D.lo[k] = ISIC_TXT[k][1]; });
   function isicOf(e) { return ISIC_ALL.slice(0, ISIC_N[e.id] || 2); }
   function isicName(r) { return (lang === 'lo' ? (r.nameLo || r.nameEn) : (r.nameEn || r.nameLo)) || '-'; }
-  function isicCell(e) {   // 04/12: ONE line in the card (first item, name cut with ellipsis, full name on hover) so the row is no taller than the others; "+N" opens the window
+  function isicCell(e) {   // 04/12: ONE line in the card (first item, name cut with ellipsis, full name on hover) so the row is no taller than the others; "View all (n)" opens the window
     var list = isicOf(e);
     if (!list.length) return '-';
     var r = list[0], nm = isicName(r);
     return '<div class="isic-1"><span class="isic-c num">' + esc(r.code) + '</span><span class="isic-n" title="' + esc(nm) + '">' + esc(nm) + '</span>' +
-      (list.length > 1 ? '<button type="button" class="isic-b" data-isicall="' + esc(e.id) + '" aria-haspopup="dialog" aria-label="' + esc(t('isicAll').replace('{n}', list.length)) + '">+' + (list.length - 1) + '</button>' : '') + '</div>';
+      (list.length > 1 ? '<button type="button" class="isic-b" data-isicall="' + esc(e.id) + '" aria-haspopup="dialog">' + t('isicAll').replace('{n}', list.length) +
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg></button>' : '') + '</div>';
   }
   function isicModal(e) {
     if (S.isicModal !== e.id) return '';
