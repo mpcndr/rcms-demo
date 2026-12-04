@@ -41,13 +41,13 @@
     c.innerHTML =
       '<button type="button" class="d2n-x" id="d2-cases-x" aria-label="ปิด">✕</button>' +
       '<h3>เลือกเคสตัวอย่าง</h3><p class="d2c-hint">กดเพื่อเปิดจอของเคสนั้น · ภาษาตามจอที่เปิดอยู่</p>' +
-      '<div class="d2c-today"><b>flow ใหม่วันนี้ (03/12)</b> ป้ายสีเขียว = flow ใหม่ · ขีดฆ่า = ตัดออกแล้ว ยังเก็บไว้ดูแต่กดไม่ได้</div>' +
+      '<div class="d2c-today"><b>flow ใหม่วันนี้ (04/12)</b> ป้ายสีเขียว = flow ใหม่ · ขีดฆ่า = ตัดออกแล้ว ยังเก็บไว้ดูแต่กดไม่ได้</div>' +
       caseGroups().map(function (g) {
         // 03/12: e[2] 'new' = flow of today (badge), 'old' = no longer in the flow (struck through, not a link); g[3] 'new' = highlighted group
         return '<div class="d2c-g' + (g[3] === 'new' ? ' d2c-gnew' : '') + '"><div class="d2c-gh">' + icon(g[1]) + esc(g[0]) + '</div><div class="d2c-chips">' +
           g[2].map(function (e) {
             if (e[2] === 'old') return '<span class="d2c-chip d2c-off" aria-disabled="true" title="ตัดออกแล้ว 03/12 (ไม่อยู่ใน flow แล้ว)"><span class="d2c-tag d2c-tag-old">ตัดออก</span><s>' + esc(e[1]) + '</s></span>';
-            return '<a class="d2c-chip' + (e[0] === cur.id ? ' d2c-on' : '') + '" href="#' + esc(e[0]) + suffix + '">' + (e[2] === 'new' ? '<span class="d2c-tag">ใหม่ 03/12</span>' : '') + esc(e[1]) + '</a>';
+            return '<a class="d2c-chip' + (e[0] === cur.id ? ' d2c-on' : '') + '" href="#' + esc(e[0]) + suffix + '">' + (e[2] === 'new' ? '<span class="d2c-tag">ใหม่ ' + ((/ใหม่ (\d\d\/\d\d)/.exec(g[0]) || [0, '03/12'])[1]) + '</span>' : '') + esc(e[1]) + '</a>';
           }).join('') +
           '</div></div>';
       }).join('') +
