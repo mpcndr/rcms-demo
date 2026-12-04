@@ -27,7 +27,7 @@
   });
   /* Checker */
   R('checker-waive-queue', G.checker, 'ใหม่ 03/12 · Checker · workspace แท็บ Waive requests (Pending / Done) · คอลัมน์ Invoice, Enterprise, TIN, Tier, Amount, Requested by, Requested at' + WR_NEW, 'checker', 'dash', function (S) { S.dashTab = 'waivereq'; });
-  R('checker-waive-review', G.checker, 'ใหม่ 03/12 · Checker · กดแถว = Modal คำขอ waive แบบอ่านอย่างเดียว (เหมือน Penalty payment proofs): ยอดค่าปรับ + ข้อมูลใบ + เหตุผลของ Maker + History · ปุ่ม Review / Close' + WR_NEW, 'checker', 'dash', function (S) {
+  R('checker-waive-review', G.checker, 'ใหม่ 03/12 · Checker · กดแถว = Modal คำขอ waive แบบอ่านอย่างเดียว (เหมือน Penalty payment proofs): ยอดค่าปรับ + เหตุผลของ Maker + ข้อมูลใบ (ไม่มี History / Waive result เพราะยังไม่มีใครทำ action) · ปุ่ม Review / Close' + WR_NEW, 'checker', 'dash', function (S) {
     S.dashTab = 'waivereq'; window.__rcmsWr.seed(); S.wrRev = null; S.modal = { type: 'wrreview', inv: 'INV-2026-1223' };
   });
   R('checker-waive-claim', G.checker, 'ใหม่ 03/12 · Checker · กด Review = Modal "Start reviewing this request?" (จอง 15 นาที Checker คนอื่นไม่เห็น · Cancel กลับไป modal อ่านอย่างเดียว)' + WR_NEW, 'checker', 'dash', function (S) {
@@ -41,7 +41,7 @@
   });
   /* Approver */
   R('approver-waive-queue', G.approver, 'ใหม่ 03/12 · Approver · workspace แท็บ Waive requests (เฉพาะใบที่ Checker ผ่านแล้ว)' + WR_NEW, 'approver', 'dash', function (S) { S.dashTab = 'waivereq'; });
-  R('approver-waive-review', G.approver, 'ใหม่ 03/12 · Approver · Modal คำขอ waive แบบอ่านอย่างเดียว (History มีผลของ Checker) · ปุ่ม Review / Close (เหมือน Penalty payment proofs)' + WR_NEW, 'approver', 'dash', function (S) {
+  R('approver-waive-review', G.approver, 'ใหม่ 03/12 · Approver · Modal คำขอ waive แบบอ่านอย่างเดียว (Waive result = action ล่าสุดของ Checker) · ปุ่ม Review / Close (เหมือน Penalty payment proofs)' + WR_NEW, 'approver', 'dash', function (S) {
     S.dashTab = 'waivereq'; window.__rcmsWr.seed(); S.wrRev = null; S.modal = { type: 'wrreview', inv: 'INV-2026-1225' };
   });
   R('approver-waive-decide', G.approver, 'ใหม่ 03/12 · Approver · หลัง Review → Start reviewing = ช่องเหตุผล + Approve (ใบเป็น WAIVED) / Reject / Close' + WR_NEW, 'approver', 'dash', function (S) {
