@@ -147,7 +147,8 @@
       '<div><label class="rq-fl" for="rqEType">' + t('rqEType') + '</label><select id="rqEType" class="rq-in">' + opt('', t('rqAll'), true) + ETYPES.map(function (x) { return opt(x, x); }).join('') + '</select></div>',
       '<div><label class="rq-fl" for="rqESt">' + t('rqESt') + '</label><select id="rqESt" class="rq-in">' + opt('', t('rqAll'), true) + ESTAT.map(function (x) { return opt(x, x); }).join('') + '</select></div>',
       rangeField(true));
-    var area = sel('rqProv', t('rqProv'), opt('vte', 'Vientiane Capital', true), ' disabled') +
+    var tip = '<span class="rq-tip" tabindex="0" aria-label="' + esc(t('rqArea')) + '"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg><span class="rq-tt" role="tooltip">' + t('rqArea') + '</span></span>';
+    var area = '<div><div class="rq-fl"><label for="rqProv">' + t('rqProv') + '</label>' + tip + '</div><select id="rqProv" class="rq-in" disabled>' + opt('vte', 'Vientiane Capital', true) + '</select></div>' +   // 04/12: area note as an info icon tooltip on Province
       sel('rqDist', t('rqDist'), opt('', t('rqAllDist'), true) + opt('chanthabuly', 'Chanthabuly') + opt('sikhottabong', 'Sikhottabong')) +
       sel('rqVil', t('rqVil'), opt('', t('rqAllVil'), true) + opt('haisok', 'Ban Hai Sok') + opt('phonsinuan', 'Ban Phonsinuan')) +
       '<div class="rq-acts"><button type="button" class="rq-clear" data-rqclear="1">' + t('rqClear') + '</button><button type="button" class="rq-search" data-rqsearch="1">' +

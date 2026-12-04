@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261204-1007-8d05158+pr19">
-<meta name="rcms-build-label" content="2026-12-04 10:07 · 8d05158+pr19">
+<meta name="rcms-build" content="20261204-1020-8d05158+pr20">
+<meta name="rcms-build-label" content="2026-12-04 10:20 · 8d05158+pr20">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261204-1007-8d05158+pr19","label":"2026-12-04 10:07 · 8d05158+pr19","short":"04/12 10:07 · 8d05158+pr19"};</script>
+<script>window.__RCMS_BUILD={"id":"20261204-1020-8d05158+pr20","label":"2026-12-04 10:20 · 8d05158+pr20","short":"04/12 10:20 · 8d05158+pr20"};</script>
 <script>
 (function(){
 'use strict';
@@ -9717,8 +9717,8 @@ vModal = function () {
   LU.mapPin = LU.mapPin || '<path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>';
   function pubT(icon, title) { return '<span class="reg-pub-ic">' + luSvg(icon) + '</span>' + title; }   // public card: icon tile + title as the column heading
   /* 03/12 DEC-351: ISIC is back in the staff / Owner registration card (Registration column), from registration.isic[] = { code, nameLo, nameEn }
-     (code sent separately by the backend; no parsing of the name). Order = API order. Card shows 2; up to 6: "Show N more" / "Show less" in the card;
-     more than 6: "View all (n)" opens a window (Code | Business activity, "Total n" bottom left, Close bottom right; no ×). Public detail page has no ISIC.
+     (code sent separately by the backend; no parsing of the name). Order = API order. 04/12: card shows ONE line (first item, ellipsis) + "View all (n)";
+     "View all (n)" opens a window (Code | Business activity, "Total n" bottom left, Close bottom right; no ×). Public detail page has no ISIC.
      Mock lists: ELN-2025-1016 = 15 activities (window), ELN-2025-1001 = 4 (in-card expand), every other enterprise = 2. */
   var ISIC_ALL = [
     ['10620', 'ການຜະລິດແປ້ງ ແລະຜະລິດຕະພັນແປ້ງ', 'Manufacture of starches and starch products'], ['01110', null, 'Growing of cereals (except rice), leguminous crops and oil seeds'],
@@ -9734,14 +9734,13 @@ vModal = function () {
   Object.keys(ISIC_TXT).forEach(function (k) { D.en[k] = ISIC_TXT[k][0]; D.lo[k] = ISIC_TXT[k][1]; });
   function isicOf(e) { return ISIC_ALL.slice(0, ISIC_N[e.id] || 2); }
   function isicName(r) { return (lang === 'lo' ? (r.nameLo || r.nameEn) : (r.nameEn || r.nameLo)) || '-'; }
-  function isicCell(e) {
-    var list = isicOf(e), many = list.length > 6, open = !many && S.isicOpen === e.id, shown = open ? list : list.slice(0, 2);
+  function isicCell(e) {   // 04/12: ONE line in the card (first item, name cut with ellipsis, full name on hover) so the row is no taller than the others; "View all (n)" opens the window
+    var list = isicOf(e);
     if (!list.length) return '-';
-    var chev = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"' + (open ? ' style="transform:rotate(180deg)"' : '') + '><path d="m6 9 6 6 6-6"></path></svg>';
-    var ext = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>';
-    return '<ul class="isic-l">' + shown.map(function (r) { return '<li><span class="isic-c num">' + esc(r.code) + '</span><span class="isic-n">' + esc(isicName(r)) + '</span></li>'; }).join('') + '</ul>' +
-      (many ? '<button type="button" class="isic-b" data-isicall="' + esc(e.id) + '" aria-haspopup="dialog">' + t('isicAll').replace('{n}', list.length) + ext + '</button>'
-        : list.length > 2 ? '<button type="button" class="isic-b" data-isicmore="' + esc(e.id) + '" aria-expanded="' + open + '">' + (open ? t('isicLess') : t('isicMore').replace('{n}', list.length - 2)) + chev + '</button>' : '');
+    var r = list[0], nm = isicName(r);
+    return '<div class="isic-1"><span class="isic-c num">' + esc(r.code) + '</span><span class="isic-n" title="' + esc(nm) + '">' + esc(nm) + '</span>' +
+      (list.length > 1 ? '<button type="button" class="isic-b" data-isicall="' + esc(e.id) + '" aria-haspopup="dialog">' + t('isicAll').replace('{n}', list.length) +
+        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg></button>' : '') + '</div>';
   }
   function isicModal(e) {
     if (S.isicModal !== e.id) return '';
@@ -11215,7 +11214,8 @@ exportActs = function () { return ''; };
       '<div><label class="rq-fl" for="rqEType">' + t('rqEType') + '</label><select id="rqEType" class="rq-in">' + opt('', t('rqAll'), true) + ETYPES.map(function (x) { return opt(x, x); }).join('') + '</select></div>',
       '<div><label class="rq-fl" for="rqESt">' + t('rqESt') + '</label><select id="rqESt" class="rq-in">' + opt('', t('rqAll'), true) + ESTAT.map(function (x) { return opt(x, x); }).join('') + '</select></div>',
       rangeField(true));
-    var area = sel('rqProv', t('rqProv'), opt('vte', 'Vientiane Capital', true), ' disabled') +
+    var tip = '<span class="rq-tip" tabindex="0" aria-label="' + esc(t('rqArea')) + '"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4M12 8h.01"></path></svg><span class="rq-tt" role="tooltip">' + t('rqArea') + '</span></span>';
+    var area = '<div><div class="rq-fl"><label for="rqProv">' + t('rqProv') + '</label>' + tip + '</div><select id="rqProv" class="rq-in" disabled>' + opt('vte', 'Vientiane Capital', true) + '</select></div>' +   // 04/12: area note as an info icon tooltip on Province
       sel('rqDist', t('rqDist'), opt('', t('rqAllDist'), true) + opt('chanthabuly', 'Chanthabuly') + opt('sikhottabong', 'Sikhottabong')) +
       sel('rqVil', t('rqVil'), opt('', t('rqAllVil'), true) + opt('haisok', 'Ban Hai Sok') + opt('phonsinuan', 'Ban Phonsinuan')) +
       '<div class="rq-acts"><button type="button" class="rq-clear" data-rqclear="1">' + t('rqClear') + '</button><button type="button" class="rq-search" data-rqsearch="1">' +
@@ -16139,6 +16139,12 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 .rq-rt td.b{font-weight:600;color:var(--ink)}
 @media(max-width:900px){.rq-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .rq-mpf{gap:8px;align-items:center}.rq-mpf button{white-space:nowrap}
+/* 04/12 info icon + tooltip next to Province ("Only the areas you are responsible for") */
+.rq-tip{position:relative;display:inline-flex;vertical-align:-2px;margin-left:4px;color:#9AA0B8;cursor:help}
+.rq-tip:hover,.rq-tip:focus{color:var(--m);outline:none}
+.rq-tt{position:absolute;bottom:calc(100% + 8px);left:-8px;background:var(--ink,#141A33);color:#fff;font-size:11.5px;font-weight:400;line-height:1.4;padding:6px 10px;border-radius:6px;white-space:nowrap;box-shadow:0 6px 16px rgba(20,26,51,.2);opacity:0;visibility:hidden;transition:opacity .12s;pointer-events:none;z-index:30}
+.rq-tt::after{content:"";position:absolute;top:100%;left:10px;border:5px solid transparent;border-top-color:var(--ink,#141A33)}
+.rq-tip:hover .rq-tt,.rq-tip:focus .rq-tt{opacity:1;visibility:visible}
 
 /* Collapsible sidebar parents (nav-groups 17/11) */
 .mi .nvchev{margin-left:auto;display:inline-flex;align-items:center;opacity:.7;transition:transform .15s}
@@ -16726,6 +16732,11 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 .isic-df b{color:var(--ink)}
 .isic-close{margin-left:auto;height:36px;background:var(--m);border:1px solid var(--m);color:#fff;border-radius:8px;padding:0 18px;font-family:inherit;font-size:12.5px;font-weight:500;cursor:pointer}
 .isic-close:hover{background:var(--m-dark)}
+/* 04/12: ISIC on one line in the card */
+.isic-1{display:flex;align-items:center;gap:8px;min-width:0}
+.isic-1 .isic-c{margin-top:0}
+.isic-1 .isic-n{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.isic-1 .isic-b{margin-top:0;flex:0 0 auto;white-space:nowrap}
 .pp-note-l{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:12.5px}
 .pp-note-l a{color:var(--m);font-weight:600;cursor:pointer;text-decoration:underline}
 
