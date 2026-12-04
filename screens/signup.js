@@ -99,6 +99,9 @@
     var h = _vLogin2.apply(this, arguments);
     return h.replace(/<div class="lang" style="width:max-content;margin:0 0 28px auto">([\s\S]*?)<\/div>/, function (m, inner) {
       return '<div style="display:flex;align-items:center;justify-content:space-between;margin:0 0 28px"><span class="lnk" style="font-size:12px" data-pphome="1">\u2190 ' + t('ppHome') + '</span><div class="lang" style="width:max-content">' + inner + '</div></div>';
-    }).replace('id="loginLogo"', 'id="loginLogo" data-pphome="1" style="cursor:pointer"');
+    }).replace('id="loginLogo"', 'id="loginLogo" data-pphome="1" style="cursor:pointer"')
+      // 04/12: login left panel without the "Verify enterprise status" link and the 3 figures (Registered enterprises / Trillion LAK / Business processes)
+      .replace(/<div><span class="vlink" data-verify="1">[\s\S]*?<\/span><\/div>/, '')
+      .replace(/<div class="stat">(?:<div><div class="n num">[^<]*<\/div><div class="l">[^<]*<\/div><\/div>){3}<\/div>/, '');
   };
 })();

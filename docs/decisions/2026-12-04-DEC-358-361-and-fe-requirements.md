@@ -1,4 +1,4 @@
-# RCMS · Decisions 04/12/2026 (DEC-358 – DEC-361) และ requirement ที่หน้าบ้านต้อง implement
+# RCMS · Decisions 04/12/2026 (DEC-358 – DEC-366) และ requirement ที่หน้าบ้านต้อง implement
 
 > 📅 วันที่: 04/12/2026
 > 📌 ต่อจาก: DEC-357 (03/12, ดู `claude/2026-12-03-decisions-DEC-344-357-full.md` ใน Project RCMS) · เลข DEC-355 – 361 เป็นเลขเสนอ ถ้า decision log ของทีมใช้เลขอื่นให้เปลี่ยนตาม
@@ -15,6 +15,11 @@
 | **DEC-359** | Reports: ไม่มี hint ใต้ตัวกรอง | ตัด "Only the areas you are responsible for", "From eBRS", "Leave empty to show all" ออก · ข้อความเรื่องพื้นที่ย้ายเป็น **ไอคอน i ข้าง label Province** hover / focus แล้วขึ้น tooltip "Only the areas you are responsible for" | หน้าจอสะอาดขึ้น ข้อความเรื่องสิทธิ์พื้นที่ยังหาเจอได้ | DEC-352 (hint ใต้ช่อง) |
 | **DEC-360** | ISIC บรรทัดเดียวในการ์ด | การ์ด Enterprise Registration Details (เจ้าหน้าที่ / Owner) แสดง ISIC **บรรทัดเดียว** = รายการแรก (ชิปรหัส + ชื่อตัดด้วย … hover เห็นชื่อเต็ม) + ท้ายบรรทัด **"View all (n)"** เมื่อมีมากกว่า 1 รายการ → เปิดหน้าต่างเดิม · ไม่มี Show more / Show less ในการ์ด | แถว ISIC ต้องสูงไม่เกินแถวอื่นในการ์ด | DEC-351 (แสดง 2 รายการ + Show more / View all เกิน 6) |
 | **DEC-361** | Waive result แทน History | ใน modal รีวิวคำขอ waive และ modal ดูข้อมูลใบค่าปรับ แสดงแถว **Waive result** = **ใครทำ action ล่าสุด** (ชื่อ, role, วันเวลา) ไม่มีข้อความเสริม · ถูก Reject = บรรทัดถัดไป "Reason: …" · ยังไม่มีใครทำ = **ไม่มีแถวนี้** · **Owner ไม่เห็นคำขอ waive** เห็นแค่สถานะใบ (ยืนยัน) | หลังบ้านไม่ต้องมี table ประวัติ (ใช้ field checker / approver ใน record เดิม) · คนรีวิวต้องรู้แค่ว่าใครตัดสินล่าสุด | DEC-356 (History ใน modal รีวิว) · DEC-357 (ผล Waived เฉพาะ Approver) |
+| **DEC-362** | หน้า Login ไม่มีลิงก์ตรวจสถานะและตัวเลขสรุป | แผงซ้ายของหน้า Login เหลือโลโก้ ชื่อระบบ และข้อความ MOIC / APB · ตัดลิงก์ **"◎ Verify enterprise status"** และตัวเลข 3 ช่อง (**Registered enterprises**, **Trillion LAK registered capital**, **Business processes**) | หน้า Login ใช้สำหรับเข้าสู่ระบบเท่านั้น · การตรวจสถานะวิสาหกิจทำที่หน้าสาธารณะอยู่แล้ว | – |
+| **DEC-363** | Valuation firm ของ Asset เป็น dropdown | ในรายการทุนประเภท Asset ช่อง **Valuation firm** เป็น **dropdown** (MOIC (Checker) / In-network / Out-of-network) แทน radio 3 ตัว · เลือก In-network = ช่อง Valuation firm name เป็น dropdown บริษัทในเครือข่าย · Out-of-network = ช่องพิมพ์ชื่อ · MOIC = ข้อความ hint เดิม | ตัวเลือกในฟอร์มหน้าตาเดียวกันทั้งหมด และประหยัดที่ | DEC-089 (radio) |
+| **DEC-364** | History ของคำขอไม่พับ | การ์ด **History** ในหน้าคำขอ (Owner / Maker / Checker / Approver / viewer) **เปิดตลอด ไม่มี dropdown พับ และไม่มีการขยายแถว** · ใช้ตารางแบบเดียวกับแท็บ History ของ Capital & History: **Date \| Activity \| Status \| By \| Note** + pager · ใหม่สุดอยู่บน · Activity = ขั้นตอนของ action อย่างเดียว เหตุผล / คอมเมนต์อยู่ใน Note และทุก role เห็น Note (รวม Owner) | ให้ประวัติของคำขอหน้าตาเหมือนประวัติของวิสาหกิจ | DEC-299 (การ์ดพับได้ + กดแถวดูรายการที่เปลี่ยน) |
+| **DEC-365** | Modal ใบรับรองทุน (Capital certificate) หน้าตาเดียวกับ modal ใบรับเงินอิเล็กทรอนิกส์ | หัวข้อ + บรรทัดใต้หัว "Download is available for 15 minutes after payment." · แถว label / value: Enterprise, Fully paid capital (LAK), Coverage (The certificate covers only capital fully paid so far) · ปุ่ม Close / Download (เดิมไม่มี Close · ตัดปุ่ม Preview ออก) | ให้เหมือน modal อื่นในระบบ / ปุ่มตรงกับเอกสารจริง | - |
+| **DEC-366** | ปุ่ม Print ใน Capital & History เปลี่ยนชื่อตามเอกสาร | ปุ่มในคอลัมน์ Action ของแถวที่ดำเนินการสำเร็จ เปลี่ยนจาก "Print / ພິມ" เป็น **"Document Tracking / ໃບຕິດຕາມເອກະສານ"** (ไอคอนเครื่องพิมพ์เดิม) ไฟล์ที่ได้คือใบติดตามเอกสาร (เลขที่ติดตามคำร้อง, วันที่ยื่น, ผู้ยื่น, ข้อมูลบริการ, สถานที่รับผล) | ให้เหมือน modal อื่นในระบบ / ปุ่มตรงกับเอกสารจริง | - |
 
 **ยืนยันซ้ำวันนี้ (ไม่ใช่ decision ใหม่):** การ์ด Penalties ของ Checker / Approver **ไม่มีคอลัมน์ Action และไม่มีปุ่ม** (DEC-357)
 
@@ -210,6 +215,51 @@ Owner เห็นแค่ Pending Payment / Waived (ไม่เห็นป�
 - การแจ้งครั้งที่ 2: Pay once และ Custom เลือกไม่ได้ (ล็อกที่ Split ตามเดิม)
 
 ---
+
+### 2.4.1 หน้า Login (DEC-362)
+
+- แผงซ้าย: โลโก้ · ชื่อระบบ 2 ภาษา + ป้าย RCMS · ข้อความ "Capital Contribution Module (Phase 1) - a joint effort of MOIC and the Agricultural Promotion Bank (APB)" · **ไม่มี** ลิงก์ Verify enterprise status และ**ไม่มี**แถบตัวเลข 3 ช่อง · แผงขวา (ฟอร์ม login) ไม่เปลี่ยน
+
+### 2.4.2 Valuation firm ของ Asset (DEC-363)
+
+| No | Field | Object Type | M/O | Description |
+|----|-------|:-----------:|:---:|-------------|
+| 1 | Valuation firm | Dropdown | M | ตัวเลือก MOIC (Checker) · In-network · Out-of-network · เปลี่ยนค่า = ล้างชื่อบริษัท (In-network เลือกบริษัทแรกให้) |
+| 2 | Valuation firm name | Dropdown / Text Input | M (ยกเว้น MOIC) | In-network = dropdown บริษัทในเครือข่าย · Out-of-network = ช่องพิมพ์ · MOIC = ไม่มีช่องนี้ แสดง hint "MOIC Checker reviews the declared value — no appraisal document needed." |
+
+### 2.4.3 การ์ด History ของคำขอ (DEC-364)
+
+- อยู่ท้ายหน้าคำขอ (หน้าดูคำขอ และหน้าตรวจ / อนุมัติ) · หัวการ์ด "History" · เปิดตลอด
+- ตาราง Date (dd/mm/yyyy hh:mm) · **Activity = `activity.nameEn / nameLo`** ของ log + บรรทัดรายการ · **Status = `status.nameEn / nameLo`** ของ log (ป้าย) · By = `by.nameEn / nameLo` · Note = `note` (null = "-")
+  - ค่าที่เห็นใน log จริง (04/12): `FULL_PAYMENT` Full Capital Payment Submitted / ຍື່ນຊຳລະທຶນທັງໝົດ 100% · `RESUBMIT_WORKFLOW_CAPITAL` Resubmitted after revision / ຍື່ນຄືນໃໝ່ຫຼັງແກ້ໄຂ · `CHECKER_RETURN` Returned for revision by Checker / ສົ່ງກັບໃຫ້ແກ້ໄຂໂດຍ Checker · `CHECKER_APPROVE` Approved by the Checker / ກວດສອບໂດຍ Checker · status `SUBMITTED` Submitted / ຍື່ນແລ້ວ, `RETURNED` Returned / ສົ່ງກັບແກ້ໄຂ, `VERIFIED` Verified / ກວດສອບແລ້ວ
+  - ยังไม่เห็นใน log (mockup ใช้ข้อความของตัวเองไปก่อน): ยื่นแบบแบ่งจ่าย / Custom, Assign appraisal company, Appraisal result, Checker reject, Approver approve / return / reject
+  - FE ไม่ต้อง map ข้อความเอง ใช้ name จาก log ตรงๆ · สีป้าย Status ตาม `status.code`
+- **Activity แสดงแค่ขั้นตอนของ action** (ข้อความมาตรฐานต่อ action เช่น "Request sent back for correction") + บรรทัดรายการที่เปลี่ยน · **เหตุผล / คอมเมนต์ทั้งหมดอยู่ในช่อง Note** (เช่น เหตุผลที่ return / reject) ไม่มีคำนำหน้าซ้ำกับ Activity · **ทุก role เห็นช่อง Note รวมถึง Owner** · ไม่มี action ไหนมีเหตุผล = "-"
+- ไม่มีปุ่มพับ ไม่มีการกดแถว
+- **Activity = คำอธิบาย (ตัวหนา) + รายการที่เปลี่ยน 1 บรรทัดต่อ 1 รายการทุน** (คำนวณจาก snapshot ก่อน / หลังของ action นั้น ไม่ hard-code):
+  - รูปแบบ `{รายการ}: {field} {ค่าเดิม} → {ค่าใหม่}, {field} …` (04/12: ไม่มี `[tag]` ประเภทการเปลี่ยนนำหน้า)
+  - ชื่อรายการ: เลขต่อกลุ่มเสมอ Cash #1, Cash #2, Labour #1, Land #1, Vehicle #2 (asset นับรวมทุกหมวด) ชื่อเดียวกันทุกแถว · **จับคู่รายการระหว่าง snapshot ด้วย item id จากหลังบ้าน ไม่ใช่ลำดับ** (ลบรายการตรงกลางแล้วรายการอื่นต้องไม่กลายเป็น "เปลี่ยนยอด") · field ที่แสดง: Amount (Owner / Maker) หรือสถานะ (Checker / Appraisal / System) · ไม่มี Approved amount (Checker แก้ยอดไม่ได้ ยอดไม่ตรง = return พร้อมเหตุผล) · ค่าว่าง = "-"
+  - **Approver (approve / return / reject) และ Checker (approve / return / reject) ตัดสินทั้งคำขอ ไม่ใช่รายการ** → ไม่มีบรรทัดรายการ มีบรรทัดเดียว `Request status: {เดิม} → {ใหม่}` เช่น `Request status: Pending Review → Rejected` · เหตุผลอยู่ใน Note
+  - **Owner / Maker (submit, edit and resubmit):** บรรทัดแรกเป็นสถานะคำขอเสมอ (ส่งครั้งแรก `Request status: - → Pending Review` เพราะ log ส่ง status oldData = null) · แก้ไข `Amount 100,000,000 → 120,000,000` · **รายการใหม่ (oldData null, newData > 0) `Amount Add → 30,000,000`** รวมถึงทุกรายการตอนส่งครั้งแรก · **ตัดรายการออก (oldData > 0, newData null) `Amount 50,000,000 → Remove`** (LO: ເພີ່ມ / ລຶບ)
+  - **Owner / Maker แก้แล้วส่งใหม่:** บรรทัดแรก `Request status: Returned → Pending Review` ตามด้วยบรรทัด Amount (ถ้ามี) · **การแก้อย่างอื่นที่ไม่ใช่ Amount (เอกสาร, บัญชี, บริษัทประเมิน ฯลฯ) ไม่แสดงรายละเอียด** เพราะหลังบ้านไม่ได้เก็บว่าแก้อะไร มีแค่สถานะ RETURNED → PENDING
+  - **เปลี่ยนประเภทรายการ** (เช่น Vehicle เป็น Land) = ตัดรายการเก่า + เพิ่มรายการใหม่ (2 บรรทัด: `Vehicle #2: Amount 50,000,000 → Remove` และ `Land #2: Amount Add → 50,000,000`)
+  - **Appraisal / System (assign):** แสดงแค่สถานะของรายการ ไม่มีคำว่า Status เช่น `Land #1: Pending Appraisal → Appraised Completed`
+  - **ส่งให้บริษัทประเมิน / ผลประเมิน เป็นแถวละ asset** เพราะ asset แต่ละชิ้นเป็นงานประเมินของตัวเอง (Owner เลือกบริษัทแยกชิ้น, ยืนยันไม่พร้อมกัน): asset 3 ชิ้น = แถว assign 3 แถว (By System, เวลาเดียวกับที่ยื่น) + แถวผลประเมิน 3 แถว (By = บริษัทของชิ้นนั้น) · สถานะคำขอเป็น Appraised Completed เมื่อชิ้นสุดท้ายประเมินเสร็จ
+  - action ที่ไม่มีรายการเปลี่ยน (เช่น Return) = คำอธิบายอย่างเดียว
+  - บรรทัดรายการ: ตัวเล็กกว่าคำอธิบาย (12px) · ตัวเลข mono
+  - **รายการยาว:** ถ้ามีมากกว่า 4 บรรทัด แสดง 3 บรรทัดแรก + ปุ่ม "Show more ({จำนวนที่ซ่อน})" / "Show less" (LO: ເບິ່ງເພີ່ມເຕີມ / ຫຍໍ້ລົງ) กดสลับได้ทีละแถว · 4 บรรทัดหรือน้อยกว่าแสดงทั้งหมด (ไม่ซ่อนแค่ 1 บรรทัด)
+  - **Mobile:** responsive แบบเดียวกับตารางอื่นในระบบ คือคอลัมน์ครบ ตารางกว้างอย่างน้อย 860px และเลื่อนซ้าย-ขวาในการ์ด (ไม่ล้นทั้งหน้า)
+
+### 2.4.4 Modal Capital certificate (DEC-365)
+- Layout เดียวกับ modal E-receipt: title, ข้อความใต้ title, ตาราง label / value มีเส้นคั่น, ปุ่มชิดขวา
+- แถว: Enterprise (ชื่อวิสาหกิจ) · Fully paid capital `{จำนวน} LAK` · Coverage (ข้อความอธิบายขอบเขต)
+- ปุ่ม (ซ้ายไปขวา): Close · Download (primary) · **ไม่มีปุ่ม Preview** · Close ปิด modal ไม่เปลี่ยนอะไร
+- mockup: `owner-cert-modal`
+
+### 2.4.5 ปุ่ม Document Tracking ใน Capital & History (DEC-366)
+- Label: EN "Document Tracking" / LO "ໃບຕິດຕາມເອກະສານ" ไอคอน printer อยู่ข้างปุ่ม e-Receipt (แสดงเฉพาะแถวที่ดำเนินการสำเร็จ เหมือนเดิม)
+- กดแล้วดาวน์โหลด / พิมพ์ใบติดตามเอกสารจาก API (mockup ยังเป็น toast "เร็วๆ นี้")
+- mockup: `owner-mycap-completed` แท็บ Capital
 
 ### 2.5 หน้าสถิติ และหน้ารายละเอียดสาธารณะ (DEC-344 – 350)
 

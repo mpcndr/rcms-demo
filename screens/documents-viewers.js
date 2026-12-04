@@ -151,7 +151,7 @@ docRow = function (f, opt) {
   var TODAY = '04/08/2026', NOW = '10:42', FEE = 100000, INV_0 = 'INV-ERC-2026-0001', NO_0 = 'ERC-2026-0001', UNK = 'ไม่ทราบ — ถามผู้ใช้';
 
   Object.assign(D.en, {
-    erBtn: 'e-Receipt', erPrint: 'Print', erAct: 'Action', erTitle: 'Request e-Receipt',
+    erBtn: 'e-Receipt', erPrint: 'Document Tracking', erAct: 'Action', erTitle: 'Request e-Receipt',
     erInfo: 'An e-Receipt costs 100,000 LAK. After payment, it is sent to your email {email}.',
     erPvDate: 'Date', erPvAct: 'Activity', erPvAmt: 'Amount (LAK)', erNext: 'Next', erBackBtn: 'Back', erClose: 'Close',
     erFeeItem: 'e-Receipt fee', erScan: 'Scan with your APB banking app to pay', erQrTag: 'APB',
@@ -164,7 +164,7 @@ docRow = function (f, opt) {
     erVerify: 'Verify at rcms…', erCode: 'code', erSign: 'Signature / stamp', erDraft: 'Draft layout — scope pending Q-tim-75', erPdf: 'Download PDF'
   });
   Object.assign(D.lo, {
-    erBtn: 'ໃບຮັບເງິນ', erPrint: 'ພິມ', erAct: 'ການດຳເນີນການ', erTitle: 'ຂໍໃບຮັບເງິນເອເລັກໂຕຣນິກ',
+    erBtn: 'ໃບຮັບເງິນ', erPrint: 'ໃບຕິດຕາມເອກະສານ', erAct: 'ການດຳເນີນການ', erTitle: 'ຂໍໃບຮັບເງິນເອເລັກໂຕຣນິກ',
     erInfo: 'ໃບຮັບເງິນເອເລັກໂຕຣນິກມີຄ່າທຳນຽມ 100,000 LAK. ຫຼັງຊຳລະແລ້ວ ຈະສົ່ງໄປທີ່ອີເມວ {email} ຂອງທ່ານ.',
     erPvDate: 'ວັນທີ', erPvAct: 'ກິດຈະກຳ', erPvAmt: 'ຈຳນວນເງິນ (LAK)', erNext: 'ຕໍ່ໄປ', erBackBtn: 'ກັບຄືນ', erClose: 'ປິດ',
     erFeeItem: 'ຄ່າທຳນຽມໃບຮັບເງິນເອເລັກໂຕຣນິກ', erScan: 'ສະແກນດ້ວຍແອັບທະນາຄານ APB ເພື່ອຊຳລະ', erQrTag: 'APB',
