@@ -25,16 +25,16 @@
 
 | | เดิม (DEC-098 → DEC-215) | ใหม่ |
 |---|---|---|
-| ใครเริ่ม | Checker กด Waive เอง | **Maker** กด **Request waive** |
+| ใครเริ่ม | Checker กด Waive เอง | **Maker** กด **Waive** (ชื่อปุ่มเดิม แต่เป็นการส่งคำขอ) |
 | อนุมัติ | ไม่มี ใบเป็น WAIVED ทันที | **Checker → Approver** ต้องผ่านทั้ง 2 คน |
 | Reject | ไม่มี | คนใดคนหนึ่ง Reject (เหตุผล *) → **กลับไปที่ Maker ทันที** (ไม่มี Cancel reject) · ใบยัง Pending Payment |
 
-- **Maker (การ์ด Penalties):** แถว Pending Payment มี **Request waive** + **Upload proof of payment** · Modal: สรุปใบ + "Full amount is waived" + เหตุผล * + เอกสารประกอบ (ไม่บังคับ) · Submit ปิดจนกว่าจะกรอกเหตุผล · ป้าย **Proposal**
+- **Maker (การ์ด Penalties):** แถว Pending Payment มี **Waive** + **Upload proof of payment** · Modal **Waive penalty แบบเดิม**: สรุปใบ + "Full amount is waived" + เหตุผล * · **ไม่มีแนบเอกสาร** (เหมือนเดิม) · Confirm ปิดจนกว่าจะกรอกเหตุผล · ป้าย **Proposal** · กด Confirm = ส่งคำขอให้ Checker (03/12 แก้ตาม feedback)
 - **ระหว่างรอ:** ป้าย **Waive requested** (รอ Checker) / **Waive checked** (รอ Approver) ไม่มีปุ่ม · ใบยังนับเป็นค่าปรับค้าง (ปุ่มแจ้งชำระทุน / ขอใบรับรองยังล็อก) · Owner เห็นแค่ Pending Payment
-- **Checker / Approver:** แท็บ **Waive requests** ใน workspace (Pending / Done) · คอลัมน์ Invoice, Enterprise, TIN, Tier, Amount, Requested by, Requested at, Status · กดแถว = modal รีวิว: สรุปใบ + เหตุผล + เอกสาร · Checker ใส่โน้ตได้ (ไม่บังคับ) · Approver เห็นกล่อง **Checker result** · Approve / Reject
-- **การ์ด Penalties ของ Checker:** ไม่มีปุ่ม Waive แล้ว · แสดงสถานะคำขอ + ปุ่ม Review (เฉพาะคำขอที่รอตัวเอง) · ของ Approver อ่านอย่างเดียว
-- **Waived:** "Approved by Checker {name} and Approver {name}" + เหตุผล
-- **ถูก Reject:** Maker เห็น "Waive rejected by {role}: {เหตุผล}" แล้วแจ้ง Owner จ่ายที่หน้างาน (Upload proof of payment flow เดิม) หรือขอใหม่ได้ (เก็บประวัติคำขอเก่า)
+- **Checker / Approver:** แท็บ **Waive requests** ใน workspace = list แบบเดียวกับ Pending reject (ช่องค้นหา + ตาราง Invoice no., Enterprise, TIN, Tier, Amount, Requested by, Submitted + pager · เฉพาะคำขอที่รอตัวเอง) · กดแถว = **Modal แบบ Penalty payment proofs**: เปิดแบบอ่านอย่างเดียว (ยอดค่าปรับที่ขอยกเว้น, กล่องเหตุผลของ Maker ใต้ยอดเงิน (ชื่อ / เวลาที่ขอ), ข้อมูลใบ, History ที่มีผลของ Checker) + ปุ่ม **Review** → Modal "Start reviewing this request?" (จอง 15 นาที · Cancel กลับไปอ่านอย่างเดียว) → ช่องเหตุผล (บังคับเมื่อ Reject) + **Approve / Reject / Close**
+- **การ์ด Penalties (ทุก role):** ในแถวแสดงแค่ป้ายสถานะ ไม่มีบรรทัดเหตุผล / ประวัติ · Checker / Approver ไม่มีปุ่มในการ์ด · **กดแถว = Modal ดูข้อมูล** (ข้อมูลใบ + เหตุผลล่าสุด + ผล) ปุ่ม Close อย่างเดียว · Maker ยังมีปุ่ม Waive / Upload proof of payment
+- **Waived:** ใน modal ดูข้อมูล Waive result แสดงคนล่าสุดที่ทำ action: "Approved by {name} (Approver)" + วันเวลา
+- **ถูก Reject:** Maker เห็น "Waive rejected by {role}: {เหตุผล}" แล้วแจ้ง Owner จ่ายที่หน้างาน (Upload proof of payment flow เดิม) หรือขอใหม่ได้ · **เก็บเหตุผลแค่อันเดียว (ครั้งล่าสุด)** ขอใหม่ = แทนที่ของเดิม
 - ค่าธรรมเนียมระบบ APB waive ไม่ได้ (DEC-073) · 1 คำขอ = 1 ใบ เต็มจำนวน (Proposal)
 - Toast: Waive request sent / Waiting for the Checker · Waive request forwarded / Waiting for the Approver · Waive request rejected / Sent back to the Maker · Penalty waived
 
@@ -42,7 +42,7 @@
 
 | สถานะ | Screen id |
 |---|---|
-| ใหม่ | `maker-detail-waive`, `maker-waive-request-modal`, `maker-detail-waive-pending`, `maker-detail-waive-rejected`, `checker-waive-queue`, `checker-waive-review`, `checker-waive-reject-modal`, `approver-waive-queue`, `approver-waive-review`, `approver-waive-reject-modal` |
+| ใหม่ | `maker-detail-waive`, `maker-waive-request-modal`, `maker-detail-waive-pending`, `maker-detail-waive-rejected`, `checker-waive-queue`, `checker-waive-review`, `checker-waive-claim`, `checker-waive-decide`, `checker-waive-reject-modal`, `approver-waive-queue`, `approver-waive-review`, `approver-waive-decide`, `approver-waive-reject-modal` |
 | แก้ | `checker-detail-waive`, `checker-task-waive` (ไม่มีปุ่ม Waive), `approver-detail-waive`, `approver-task-waive` (Waived โดย Checker + Approver) |
 | ตัดออก (ขีดฆ่า กดไม่ได้ ยังเก็บไว้) | `checker-waive-modal`, `checker-detail-waive-modal` |
 
@@ -55,6 +55,5 @@
 | 3 | Reject แล้วขอ waive ใบเดิมซ้ำได้ไหม | ได้ ไม่จำกัด | BA |
 | 4 | Owner เห็นอะไรระหว่างรอ / ตอนถูก reject | Pending Payment เท่านั้น | BA |
 | 5 | ขอ waive หลายใบในคำขอเดียว | ไม่ได้ | BA |
-| 6 | เอกสารประกอบบังคับไหม | ไม่บังคับ | BA |
-| 7 | การแจ้งเตือน (กระดิ่ง / อีเมล) | ยังไม่ทำใน mockup | BA |
-| 8 | ชื่อสถานะ Waive requested / Waive checked และ field ของ record | placeholder | BA / BE |
+| 6 | การแจ้งเตือน (กระดิ่ง / อีเมล) | ยังไม่ทำใน mockup | BA |
+| 7 | ชื่อสถานะ Waive requested / Waive checked และ field ของ record | placeholder | BA / BE |

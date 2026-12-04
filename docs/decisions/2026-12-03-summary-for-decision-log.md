@@ -22,7 +22,7 @@
 | **DEC-351** | ISIC ในการ์ดเจ้าหน้าที่ / Owner | ISIC กลับมาในคอลัมน์ Registration ต่อจาก Registered capital (**หน้าภายในเท่านั้น**, หน้าสาธารณะยังไม่มี) · หลายรายการ: ชิปรหัส + ชื่อ · แสดง 2 รายการ · 3–6 = Show N more / Show less · เกิน 6 = View all (n) เปิดหน้าต่าง Code \| Business activity, Total ชิดซ้ายล่าง, ปุ่ม Close (ไม่มี ×, ไม่มีค้นหา) | backend ส่ง ISIC เป็น array และส่ง code แยกจากชื่อ | ✅ |
 | **DEC-352** | หน้า Reports 5 ประเภท | Report type: 1 ติดตามทุนรายเดือน: ชำระสำเร็จ · 2 ติดตามทุนรายเดือน: เกินกำหนด · 3 ใบแจ้งหนี้ค่าปรับ · 4 ติดตามงานและประสิทธิภาพ (ทุก 6 เดือน) · 5 วิสาหกิจและโครงสร้างทุน · ตัวกรองแถวแรกเปลี่ยนตามประเภท (เดือนไม่เกิน 3 / Registered date + ช่วงวันที่ / Task status / Enterprise type + status) · แถวพื้นที่จำกัดตามที่รับผิดชอบ · Export ไม่ระบุชนิดไฟล์ · หัวตารางตาม column spec 03/12 | ทีมต้องการรายงานตามแบบฟอร์มของกระทรวง 5 แบบ | ✅ |
 | **DEC-353** | แผนชำระทุนจาก backend | ตัวเลือกแผนชำระมาจาก BE: Pay once 100% / Split into 2 instalments / **Custom amount (ใหม่)** · FE วาดตามรายการ เพิ่ม/ลดที่ BE ที่เดียว · กฎของ Custom ยังไม่ยืนยัน (mockup: ไม่มีขั้นต่ำ) | เผื่ออนาคตเพิ่มหรือเอาตัวเลือกออกโดยไม่ต้องแก้ FE | ✅ (กฎ Custom ⏳) |
-| **DEC-354** | ขอยกเว้นค่าปรับ | **Maker** กด Request waive (เหตุผล *, เอกสารไม่บังคับ) → **Checker** → **Approver** ต้องผ่านทั้ง 2 คนถึงเป็น WAIVED · Reject คนเดียวจบ กลับไป Maker (ไม่มี Cancel reject) · แท็บ Waive requests ใน workspace Checker / Approver · Checker ไม่มีปุ่ม Waive แล้ว | ให้มีการอนุมัติ 2 ขั้นก่อนยกเว้นค่าปรับ | ✅ |
+| **DEC-354** | ขอยกเว้นค่าปรับ | **Maker** กด Waive (ชื่อปุ่มเดิม = ส่งคำขอ, เหตุผล *, ไม่มีแนบเอกสาร) → **Checker** → **Approver** ต้องผ่านทั้ง 2 คนถึงเป็น WAIVED · Reject คนเดียวจบ กลับไป Maker (ไม่มี Cancel reject) · แท็บ Waive requests ใน workspace Checker / Approver · Checker ไม่มีปุ่ม Waive แล้ว | ให้มีการอนุมัติ 2 ขั้นก่อนยกเว้นค่าปรับ | ✅ |
 
 ---
 
@@ -55,7 +55,7 @@
 - **Label:** `ppMCount` = "Enterprise" / "ວິສາຫະກິດ"
 - **ข้อความหน้าจอ:** ไม่มี "·" และไม่มีข้อความช่วงเวลา
 - **แผนชำระ (DEC-353):** API ส่งรายการแผน `[{ code: FULL | SPLIT | CUSTOM, ... }]` FE วาดการ์ดตามรายการ
-- **Waive (DEC-354):** record คำขอ waive (requestedBy, reason, files, checker / approver decision + note, status REQUESTED / CHECKED / APPROVED / REJECTED) · ใบค่าปรับยัง PENDING จนกว่า Approver อนุมัติ
+- **Waive (DEC-354):** record คำขอ waive (requestedBy, reason, checker / approver decision + note, status REQUESTED / CHECKED / APPROVED / REJECTED) · ใบค่าปรับยัง PENDING จนกว่า Approver อนุมัติ
 - **Reports (DEC-352):** API แยกตาม report type · ตัวกรองตามตารางใน DEC-352 · validate ช่วงวันที่รายงาน 2 ฝั่ง backend ด้วย (ก่อน/หลัง 09/09/2025, ไม่เกิน 90 วัน) · จำกัดพื้นที่ตามสิทธิ์ผู้ใช้
 
 ## ❓ ยังค้าง

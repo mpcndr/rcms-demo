@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261203-1823-8d05158+pr13">
-<meta name="rcms-build-label" content="2026-12-03 18:23 · 8d05158+pr13">
+<meta name="rcms-build" content="20261204-0859-8d05158+pr18">
+<meta name="rcms-build-label" content="2026-12-04 08:59 · 8d05158+pr18">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261203-1823-8d05158+pr13","label":"2026-12-03 18:23 · 8d05158+pr13","short":"03/12 18:23 · 8d05158+pr13"};</script>
+<script>window.__RCMS_BUILD={"id":"20261204-0859-8d05158+pr18","label":"2026-12-04 08:59 · 8d05158+pr18","short":"04/12 08:59 · 8d05158+pr18"};</script>
 <script>
 (function(){
 'use strict';
@@ -7468,6 +7468,7 @@ metric = function(tone,label,val,sub,delta){
     return '<div class="ck-alert ck-info" role="status" data-dec213="over"><span class="ck-ic">' + luSvg('info') + '</span><div class="ck-body"><div class="ck-d">' + txt + '</div></div></div>';
   }
   // Case detail: the amount submitted is the focal point; capital no. + channel (+ the Owner contact the Maker entered, 09/11) below it
+  X.realRegCard = function (h) { return realRegCard(h); };   // 03/12: also used by the waive request page (shared/waive-request.js)
   function caseCard(tk, below) {
     var types = [];
     taskPays(tk).forEach(function (p) { if (types.indexOf(p.type) < 0) types.push(p.type); });
@@ -7493,15 +7494,12 @@ metric = function(tone,label,val,sub,delta){
   function trLbl(e, iv) { try { return X.tr && iv.tr ? X.tr.label(e, iv.tr) : '-'; } catch (x) { return '-'; } }
   function tierLbl(iv) { return iv.tier ? t(iv.tier === 1 ? 'rvTier1' : 'rvTier2') : L(iv.title); }
   function penCard(e, ro, gap) {   // gap: bottom margin (enterprise page)
+    ro = true;   // 03/12 DEC-354: no action on the staff card any more (no Waive, no Review); a row opens the read-only info modal (shared/waive-request.js)
     var pad = ro ? ' style="padding-right:16px"' : '';
     var rows = pens(e).map(function (iv) {
       var act = '', sub = '';
-      // 03/12 DEC-354: no Waive button (the Maker requests, Checker then Approver decide in the Waive requests tab); a row with an open request opens it
-      var W = window.__rcmsWr;
-      if (W && iv.wr && iv.status === 'PENDING' && iv.wr.st === (S.role === 'approver' ? 'CHECKED' : 'REQUESTED') && !S.ro) act = '<button class="btn ghost sm" data-wropen="' + iv.id + '">' + t('ppvReview') + '</button>';
-      if (W) sub = W.sub(iv);
-      if (!sub && iv.status === 'WAIVED' && iv.waivedBy) sub = '<div class="hint" style="margin-top:4px;white-space:normal">' + t('pwBy').replace('{who}', t(iv.waivedBy === 'approver' ? 'pwApprover' : 'pwChecker')).replace('{why}', esc(iv.waiveReason || '')) + '</div>';
-      return '<tr><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + tierLbl(iv) + '</td><td>' + esc(trLbl(e, iv)) + '</td>' +
+      // 03/12 DEC-354: no buttons and no waive / reason lines in the row; the row opens the info modal (Close only)
+      return '<tr class="pw-row" data-wrinfo="' + iv.id + '"><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + tierLbl(iv) + '</td><td>' + esc(trLbl(e, iv)) + '</td>' +
         '<td class="r num">' + fmt(iv.amt) + '</td><td class="r"' + pad + '>' + (window.__rcmsWr ? window.__rcmsWr.pill(iv) : rvInvPill(iv)) + sub + '</td>' + (ro ? '' : '<td class="r pw-act" style="padding-right:16px">' + act + '</td>') + '</tr>';
     }).join('');
     if (!rows) return '';
@@ -9829,8 +9827,8 @@ vModal = function () {
     var rows = pens(e).map(function (iv) {
       var W = window.__rcmsWr, wopen = W && iv.wr && iv.status === 'PENDING' && (iv.wr.st === 'REQUESTED' || iv.wr.st === 'CHECKED');   // 03/12 DEC-354: no buttons while a waive request is open
       var act = iv.status === 'PENDING' && !wopen ? '<span class="pw-acts">' + (W ? W.makerAct(iv) : '') + '<button class="btn ghost sm" data-pproof="' + iv.id + '">' + luSvg('upload') + t('ppBtn') + '</button></span>' : '';
-      return '<tr><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + tierLbl(iv) + '</td><td>' + esc(window.__rcmsPw.trLbl(e, iv)) + '</td>' +
-        '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + iv.due + '</td><td class="r">' + (W ? W.pill(iv) : rvInvPill(iv)) + X.ppRejHint(iv) + (W ? W.sub(iv) : '') + '</td><td class="r pw-act" style="padding-right:16px">' + act + '</td></tr>';
+      return '<tr class="pw-row" data-wrinfo="' + iv.id + '"><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + tierLbl(iv) + '</td><td>' + esc(window.__rcmsPw.trLbl(e, iv)) + '</td>' +   // 03/12: row = info modal (Close only); no waive lines
+        '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + iv.due + '</td><td class="r">' + (W ? W.pill(iv) : rvInvPill(iv)) + X.ppRejHint(iv) + '</td><td class="r pw-act" style="padding-right:16px">' + act + '</td></tr>';
     }).join('');
     if (!rows) return '';
     return penHead(' pw-card') +
@@ -10741,30 +10739,24 @@ docRow = function (f, opt) {
 })();
 /* shared/waive-request.js - 03/12 DEC-354: penalty waive = Maker request + 2-step approval (replaces DEC-098 / DEC-157 / DEC-215: the Checker no longer waives alone).
    Spec: docs/decisions/2026-12-03-DEC-353-354-pay-plans-and-waive-request.md (from the team's "waive request flow" md).
-   Flow: Maker [Request waive] on a Pending Payment penalty row (modal: invoice summary, full amount, reason *, supporting document optional)
+   Flow: Maker [Waive] (same button and modal as the old Checker Waive: invoice summary, full amount, reason *, no document) on a Pending Payment penalty row
          -> iv.wr.st 'REQUESTED' (Checker queue) -> Checker Approve -> 'CHECKED' (Approver queue) -> Approver Approve -> 'APPROVED', invoice WAIVED.
          Checker or Approver Reject (reason *) -> 'REJECTED', goes straight back to the Maker (no Cancel reject step); the invoice stays Pending Payment,
          the Maker sees "Waive rejected by {role}: {reason}" and can ask the Owner to pay (Upload proof of payment, unchanged) or request again.
    The invoice status stays 'PENDING' while a request is open (locks / penalty counts unchanged, md Q1), only the pill of the staff cards changes:
    'Waive requested' / 'Waive checked'. The Owner sees Pending Payment only (md Q3). 1 request = 1 invoice, full amount only (Proposal).
-   Record: iv.wr = { st, byName, at, reason, file, checker: { name, at, dec, note }, approver: { ... }, rejRole }; earlier rejected requests in iv.wrHist.
+   Record: iv.wr = { st, byName, at, reason, checker: { name, at, dec, note }, approver: { ... }, rejRole }; one record per invoice (a new request replaces a rejected one, only the latest reason is kept).
    Queues: tab "Waive requests" of the Checker workspace (wr.st REQUESTED) and of the Approver workspace (CHECKED), same look as Penalty proofs (fs-* table, Pending / Done chips).
-   Review modal 'wrreview' (Approve, optional note / Reject) and reject modal 'wrreject' (reason *). Seed (lazy, first staff queue render): INV-2026-1223 REQUESTED, INV-2026-1225 CHECKED.
+   Review MODAL 'wrreview' like Penalty payment proofs (read-only + Review -> 'wrclaim' -> reason field + Approve / Reject, reason required to reject). Seed (lazy, first staff queue render): INV-2026-1223 REQUESTED, INV-2026-1225 CHECKED.
    Shared through window.__rcmsWr: pill(iv), sub(iv), makerAct(iv), card(role), pending(role), seed().
    @vars: S, D, LU, ACCTS
    @patches: vModal, bind
 */
 (function () {
   'use strict';
-  var TODAY = '04/08/2026', TIME = '11:20', DOC = 'supporting-letter.pdf', DOC_SIZE = '284 KB';
+  var TODAY = '04/08/2026', TIME = '11:20';
   var TX = {
-    wrBtn: ['Request waive', 'ຂໍຍົກເວັ້ນ'],
-    wrTitle: ['Request penalty waive', 'ຂໍຍົກເວັ້ນຄ່າປັບໄໝ'],
-    wrReasonPh: ['Why should this penalty be waived?', 'ເປັນຫຍັງຈຶ່ງຄວນຍົກເວັ້ນຄ່າປັບໄໝນີ້?'],
-    wrDoc: ['Supporting document (optional)', 'ເອກະສານປະກອບ (ບໍ່ບັງຄັບ)'],
-    wrProp: ['Proposal: reason required, full amount only, supporting document optional. Awaiting confirmation.', 'ຂໍ້ສະເໜີ: ບັງຄັບເຫດຜົນ, ຍົກເວັ້ນເຕັມຈຳນວນເທົ່ານັ້ນ, ເອກະສານປະກອບບໍ່ບັງຄັບ. ລໍຖ້າການຢືນຢັນ.'],
     wrSteps: ['The request goes to the Checker, then the Approver.', 'ຄຳຂໍຈະສົ່ງໃຫ້ Checker ແລ້ວຕໍ່ດ້ວຍ Approver.'],
-    wrSubmit: ['Submit', 'ສົ່ງ'],
     wrSent: ['Waive request sent', 'ສົ່ງຄຳຂໍຍົກເວັ້ນແລ້ວ'], wrSentS: ['Waiting for the Checker', 'ລໍຖ້າ Checker'],
     wrStReq: ['Waive requested', 'ຂໍຍົກເວັ້ນແລ້ວ'], wrStChk: ['Waive checked', 'Checker ຜ່ານແລ້ວ'],
     wrStRej: ['Rejected', 'ປະຕິເສດ'], wrStApr: ['Waived', 'ຍົກເວັ້ນແລ້ວ'], wrStFwd: ['Forwarded', 'ສົ່ງຕໍ່ແລ້ວ'],
@@ -10774,7 +10766,11 @@ docRow = function (f, opt) {
     wrWhy: ['Reason: {why}', 'ເຫດຜົນ: {why}'],
     wrMenu: ['Waive requests', 'ຄຳຂໍຍົກເວັ້ນ'], wrQTitle: ['Penalty waive requests', 'ຄຳຂໍຍົກເວັ້ນຄ່າປັບໄໝ'], wrEmpty: ['No waive requests in this list', 'ບໍ່ມີຄຳຂໍຍົກເວັ້ນໃນລາຍການນີ້'],
     wrColReqBy: ['Requested by', 'ຂໍໂດຍ'], wrColReqAt: ['Requested at', 'ຂໍເມື່ອ'], wrColTin: ['TIN', 'TIN'],
-    wrRevTitle: ['Review waive request', 'ກວດຄຳຂໍຍົກເວັ້ນ'], wrReason: ['Reason from the Maker', 'ເຫດຜົນຈາກ Maker'], wrNoDoc: ['No document attached', 'ບໍ່ມີເອກະສານແນບ'],
+    wrRevTitle: ['Waive request', 'ຄຳຂໍຍົກເວັ້ນ'], wrBack: ['Waive requests', 'ຄຳຂໍຍົກເວັ້ນ'],
+    wrAmtLbl: ['Penalty to waive', 'ຄ່າປັບໄໝທີ່ຂໍຍົກເວັ້ນ'], wrTrReq: ['Waive requested', 'ຂໍຍົກເວັ້ນ'], wrResult: ['Waive result', 'ຜົນການຂໍຍົກເວັ້ນ'], wrInvTitle: ['Penalty invoice', 'ໃບແຈ້ງໜີ້ຄ່າປັບໄໝ'], wrWaivedLast: ['Approved by {n} (Approver)', 'ອະນຸມັດໂດຍ {n} (Approver)'],
+    wrCbCk: ['This waive request is waiting for verification.', 'ຄຳຂໍຍົກເວັ້ນນີ້ກຳລັງລໍຖ້າການກວດສອບ.'], wrCbAp: ['This waive request is waiting for approval.', 'ຄຳຂໍຍົກເວັ້ນນີ້ກຳລັງລໍຖ້າການອະນຸມັດ.'],
+    wrClTitle: ['Start reviewing this request?', 'ເລີ່ມກວດສອບຄຳຂໍນີ້ບໍ?'],
+    wrClMsg: ['{item} will be reserved for you for {min} minutes. Other {role}s will not see it in their lists until you decide, cancel or the time runs out.', '{item} ຈະຖືກຈອງໄວ້ໃຫ້ທ່ານ {min} ນາທີ. {role} ຄົນອື່ນຈະບໍ່ເຫັນລາຍການນີ້ ຈົນກວ່າທ່ານຈະຕັດສິນ, ຍົກເລີກ ຫຼື ໝົດເວລາ.'], wrReason: ["Maker's waive reason", 'ເຫດຜົນຂໍຍົກເວັ້ນຂອງ Maker'],
     wrCkBox: ['Checker result', 'ຜົນຂອງ Checker'], wrCkApproved: ['Approved', 'ອະນຸມັດ'],
     wrNote: ['Note (optional)', 'ໝາຍເຫດ (ບໍ່ບັງຄັບ)'], wrNotePh: ['Visible to the Approver', 'Approver ຈະເຫັນໝາຍເຫດນີ້'],
     wrRejTitle: ['Reject waive request', 'ປະຕິເສດຄຳຂໍຍົກເວັ້ນ'], wrRejLbl: ['Reason *', 'ເຫດຜົນ *'], wrRejPh: ['Tell the Maker why the request is rejected', 'ບອກ Maker ວ່າເປັນຫຍັງຈຶ່ງປະຕິເສດ'],
@@ -10798,7 +10794,7 @@ docRow = function (f, opt) {
     S.wrSeeded = true;
     var put = function (id, st, why, at) {
       var iv = invOf(id); if (!iv || iv.status !== 'PENDING' || iv.wr) return;
-      iv.wr = { st: st, byName: acctName('maker'), at: at, reason: why, file: st === 'CHECKED' ? DOC : '' };
+      iv.wr = { st: st, byName: acctName('maker'), at: at, reason: why };
       if (st === 'CHECKED') iv.wr.checker = { name: acctName('checker'), at: '04/08/2026 09:40', dec: 'APPROVE', note: 'Flood report from the district office checked' };
     };
     put('INV-2026-1223', 'REQUESTED', 'Factory closed for 3 months after the flood; owner asks for a waiver', '04/08/2026 10:05');
@@ -10826,7 +10822,7 @@ docRow = function (f, opt) {
   }
   function makerAct(iv) {   // Maker penalty row: Request waive + Upload proof of payment on a Pending Payment row without an open request
     if (iv.status !== 'PENDING' || open(iv)) return '';
-    return '<button class="btn ghost sm" data-wrreq="' + iv.id + '">' + luSvg('badgePercent') + t('wrBtn') + '</button>';
+    return '<button class="btn ghost sm" data-wrreq="' + iv.id + '">' + luSvg('badgePercent') + t('pwWaive') + '</button>';
   }
 
   /* queue card (tab of the Checker / Approver workspace) */
@@ -10844,61 +10840,94 @@ docRow = function (f, opt) {
     var isPend = function (iv) { return open(iv) && iv.wr.st === (role === 'approver' ? 'CHECKED' : 'REQUESTED'); };
     return { pend: mine.filter(isPend), done: mine.filter(function (iv) { return !isPend(iv); }) };
   }
-  function card(role) {
-    var tab = S.wrTab === 'done' ? 'done' : 'pending', r = rowsFor(role), list = tab === 'pending' ? r.pend : r.done;
-    var chip = function (k, lbl, n) { return '<button type="button" class="fs-chip' + (tab === k ? ' on' : '') + '" data-wrtab="' + k + '">' + t(lbl) + ' <span>' + n + '</span></button>'; };
-    var pg = paginate('wr' + role + tab, list, tab);
-    var body = list.length ? '<table><thead><tr><th style="padding-left:16px">' + t('ppvColInv') + '</th><th>' + t('ppvColEnt') + '</th><th>' + t('wrColTin') + '</th><th>' + t('pwTier') + '</th><th class="r">' + t('ppvColAmt') + '</th><th>' + t('wrColReqBy') + '</th><th>' + t('wrColReqAt') + '</th><th style="padding-right:16px">' + t('cStatus') + '</th></tr></thead><tbody>' +
-      pg.items.map(function (iv) {
+  function card(role) {   // 03/12 (fix): same list card as "Pending reject" (filters + table + pager, only the requests waiting for this role, oldest first, row opens the page)
+    var list = rowsFor(role).pend.slice().sort(function (a, b) { return a.wr.at < b.wr.at ? -1 : 1; });
+    var c = listCard({ key: 'wrQ' + role, title: t('wrQTitle'), empty: t('wrEmpty'), all: list,
+      fields: [['inv', t('ppvColInv')], ['ent', t('cEnt')], ['reg', t('regNo')]],
+      vals: function (iv) { var e = entOf(iv); return { inv: iv.id, ent: e ? e.name + ' ' + (e.nameEn || '') : '', reg: iv.ent }; },
+      heads: [[t('ppvColInv')], [t('cEnt')], [t('regNo')], [t('pwTier')], [t('cAmt'), 1], [t('wrColReqBy')], [t('mxSubmitted')]],
+      row: function (iv) {
         var e = entOf(iv);
-        return '<tr class="fs-row" data-wropen="' + iv.id + '"><td style="padding-left:16px" class="num">' + iv.id + '</td><td><b>' + esc(entName(e)) + '</b></td><td class="num">' + iv.ent + '</td><td>' + window.__rcmsPw.tierLbl(iv) +
-          '</td><td class="r num">' + fmt(iv.amt) + '</td><td>' + esc(iv.wr.byName) + '</td><td class="num">' + iv.wr.at + '</td><td style="padding-right:16px">' + stPill(iv) + '</td></tr>';
-      }).join('') + '</tbody></table>' + pg.bar : '<div class="empty">' + t('wrEmpty') + '</div>';
-    return '<div class="card" data-wrcard="' + role + '"><div class="h"><h3>' + t('wrQTitle') + '</h3></div><div class="c" style="padding:12px 0 0"><div class="fs-chips">' + chip('pending', 'ppvPending', r.pend.length) + chip('done', 'ppvDone', r.done.length) + '</div>' + body + '</div></div>';
+        return '<tr data-wropen="' + iv.id + '"><td style="padding-left:16px" class="num">' + iv.id + '</td><td><span class="co">' + esc(e ? e.name : '') + '</span></td><td class="num">' + iv.ent + '</td>' +
+          '<td>' + window.__rcmsPw.tierLbl(iv) + '</td><td class="r num">' + fmt(iv.amt) + '</td><td>' + esc(iv.wr.byName) + '</td><td class="num" style="padding-right:16px;white-space:nowrap">' + iv.wr.at.slice(0, 10) + '</td></tr>';
+      } });
+    return c.replace(/(<h3>[^<]*<\/h3>)<span class="cnt"[^>]*>[^<]*<\/span>/, '$1');   // no count badge next to the title (as Pending reject)
   }
   window.__rcmsWr = { pill: pill, sub: sub, makerAct: makerAct, card: card, seed: seed, pending: function (role) { return rowsFor(role).pend.length; } };
 
-  /* modals: 'wrreq' (Maker), 'wrreview' (Checker / Approver), 'wrreject' */
+  /* modals: 'wrreq' (Maker); the Checker / Approver review modal is below */
   function summary(iv, e) {
     return '<div class="pw-sum"><span class="k">' + t('pwInv') + '</span><b class="num">' + iv.id + '</b><span class="k">' + t('pwTranche') + '</span><span>' + esc(window.__rcmsPw.trLbl(e, iv)) + '</span>' +
       '<span class="k">' + t('pwTier') + '</span><span>' + window.__rcmsPw.tierLbl(iv) + '</span><span class="k">' + t('pwAmt') + '</span><b class="num">' + fmt(iv.amt) + ' LAK</b></div>';
   }
   var _vModal = vModal;
   vModal = function () {
-    var m = S.modal, iv = m && /^wr(req|review|reject)$/.test(m.type) ? invOf(m.inv) : null;
+    var m = S.modal, iv = m && m.type === 'wrreq' ? invOf(m.inv) : null;
     if (!iv) return _vModal.apply(this, arguments);
     var e = entOf(iv), w = iv.wr;
-    if (m.type === 'wrreq') {
+    if (m.type === 'wrreq') {   // 03/12 (fix): same modal as the old Checker Waive modal (no document); Confirm now sends the request to the Checker
       var ok = !!(m.reason || '').trim();
-      return '<div class="veil" id="veil"><div class="modal"><h3>' + t('wrTitle') + '<span class="pw-prop" title="' + esc(t('wrProp')) + '">' + t('pwProp') + '</span></h3>' +
-        '<div class="pw-ent">' + esc(entName(e)) + ' <span class="num">' + iv.ent + '</span></div>' + summary(iv, e) + '<div class="hint" style="margin:-4px 0 10px">' + t('pwFull') + '</div>' +
-        '<div class="field"><label>' + t('pwReason') + '</label><textarea id="wrReason" rows="3" placeholder="' + esc(t('wrReasonPh')) + '">' + esc(m.reason || '') + '</textarea></div>' +
-        '<div class="field"><label>' + t('wrDoc') + '</label>' + (m.file ? '<div class="pw-file-row">' + luSvg('upload') + '<b>' + m.file + '</b><span class="sz">' + DOC_SIZE + '</span><button class="btn ghost sm" data-wrdocrm="1">' + t('ppRemove') + '</button></div>'
-          : '<div class="drop" data-wrdoc="1"><span class="dropIcon">' + luSvg('upload') + '</span><b>' + t('dropT') + '</b></div>') + '</div>' +
-        '<div class="pw-propt">' + t('wrSteps') + ' ' + t('wrProp') + '</div>' +
-        '<div class="acts" style="margin-top:14px"><button class="btn" id="wrOk"' + (ok ? '' : ' disabled') + '>' + t('wrSubmit') + '</button><button class="btn ghost" data-close>' + t('cancel') + '</button></div></div></div>';
+      return '<div class="veil" id="veil"><div class="modal"><h3>' + t('pwTitle') + '<span class="pw-prop" title="' + esc(t('pwPropTip')) + '">' + t('pwProp') + '</span></h3>' +
+        summary(iv, e) + '<div class="hint" style="margin:-4px 0 10px">' + t('pwFull') + '</div>' +
+        '<div class="field"><label>' + t('pwReason') + '</label><textarea id="wrReason" rows="3" placeholder="' + esc(t('pwReasonPh')) + '">' + esc(m.reason || '') + '</textarea></div>' +
+        '<div class="pw-propt">' + t('pwPropTxt') + '</div><div class="hint" style="margin-top:8px">' + t('wrSteps') + '</div>' +
+        '<div class="acts" style="margin-top:14px"><button class="btn danger" id="wrOk"' + (ok ? '' : ' disabled') + '>' + t('confirm') + '</button><button class="btn ghost" data-close>' + t('cancel') + '</button></div></div></div>';
     }
-    if (m.type === 'wrreject') {
-      return '<div class="veil" id="veil"><div class="modal" style="max-width:480px"><h3>' + t('wrRejTitle') + '</h3>' + summary(iv, e) +
-        '<div class="field"><label>' + t('wrRejLbl') + '</label><textarea id="wrRejReason" rows="3" placeholder="' + esc(t('wrRejPh')) + '">' + esc(m.reason || '') + '</textarea></div>' +
-        '<div class="hint">' + t('wrRejNote') + '</div>' +
-        '<div class="acts" style="margin-top:14px"><button class="btn danger" id="wrRejOk"' + ((m.reason || '').trim() ? '' : ' disabled') + '>' + t('ppvReject') + '</button><button class="btn ghost" data-wrback="' + iv.id + '">' + t('cancel') + '</button></div></div></div>';
-    }
-    // wrreview
-    var role = S.role === 'approver' ? 'approver' : 'checker', can = !S.ro && open(iv) && w.st === (role === 'approver' ? 'CHECKED' : 'REQUESTED');
+    return _vModal.apply(this, arguments);
+  };
+
+  /* 03/12 (fix 2): review = MODAL, same play as Penalty payment proofs: row click opens 'wrreview' READ-ONLY (Review + Close) -> claim modal 'wrclaim'
+     ("Start reviewing this request?", 15 min, Cancel = back to the read-only modal) -> Start reviewing (S.wrRev = id) -> reason field + Approve / Reject / Close (reason required to reject). */
+  function mine(iv) { return !S.ro && open(iv) && iv.wr.st === (S.role === 'approver' ? 'CHECKED' : 'REQUESTED'); }
+  function trail(iv) {
+    var w = iv.wr, l = [[w.at, w.byName + ' (Maker)', t('wrTrReq')]];
+    ['checker', 'approver'].forEach(function (r) { var d = w[r]; if (d) l.push([d.at, d.name + ' (' + roleLbl(r) + ')', d.dec === 'APPROVE' ? t('ppvApprove') : t('ppvReject'), d.dec === 'REJECT' ? d.note : '']); });
+    return l.map(function (x) { return '<div class="fs-sub" style="margin-top:3px"><span class="num">' + esc(x[0]) + '</span> · ' + esc(x[1]) + ' · ' + x[2] + (x[3] ? ' · ' + esc(x[3]) : '') + '</div>'; }).join('');
+  }
+  function infoModal(iv) {   // 03/12: penalty row click (Maker / Checker / Approver cards) = read-only info, Close only; waive part = the latest request only
+    var e = entOf(iv), w = iv.wr;
     var kv = function (k, v, cls) { return '<div><span class="k">' + k + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span></div>'; };
-    var ck = w.checker && w.checker.dec === 'APPROVE' && role === 'approver' ? '<div class="wr-ckbox"><b>' + t('wrCkBox') + '</b><div>' + t('wrCkApproved') + ' ' + esc(w.checker.name) + ' <span class="num">' + w.checker.at + '</span></div>' +
-      (w.checker.note ? '<div class="fs-sub">' + esc(w.checker.note) + '</div>' : '') + '</div>' : '';
-    var rej = w.st === 'REJECTED' ? kv(t('wrStRej'), esc(roleLbl(w.rejRole) + ': ' + ((w[w.rejRole] || {}).note || ''))) : '';
-    return '<div class="veil" id="veil"><div class="modal fs-modal"><h3>' + t('wrRevTitle') + ' <span class="num">' + iv.id + '</span> ' + stPill(iv) + '</h3>' +
-      '<div class="kv">' + kv(t('ppvColEnt'), esc(entName(e)) + '<div class="fs-sub num">' + iv.ent + '</div>') + kv(t('ppvColInv'), '<span class="num">' + iv.id + '</span> ' + window.__rcmsPw.tierLbl(iv)) +
+    var res = '';
+    if (w) {
+      if (w.st === 'REQUESTED') res = t('wrReqTip');
+      else if (w.st === 'CHECKED') res = t('wrChkTip');
+      else if (w.st === 'APPROVED') res = esc(t('wrWaivedLast').replace('{n}', w.approver.name)) + ' <span class="num">' + esc(w.approver.at) + '</span>';   // 03/12: only the last person who acted (the Approver)
+      else if (w.st === 'REJECTED') res = esc(t('wrRejHint').replace('{role}', roleLbl(w.rejRole)).replace('{why}', (w[w.rejRole] || {}).note || ''));
+    }
+    return '<div class="veil" id="veil"><div class="modal fs-modal"><h3>' + t('wrInvTitle') + ' · <span class="num">' + iv.id + '</span> ' + pill(iv) + '</h3>' +
+      '<div class="kv">' + kv(t('ppvColEnt'), esc(entName(e)) + '<div class="fs-sub num">' + iv.ent + '</div>') + kv(t('pwTier'), window.__rcmsPw.tierLbl(iv)) +
       kv(t('pwTranche'), esc(window.__rcmsPw.trLbl(e, iv))) + kv(t('ppvColAmt'), fmt(iv.amt) + ' LAK', 'num') + kv(t('ppvIssued'), iv.iss || '-', 'num') + kv(t('ppvDue'), iv.due || '-', 'num') +
-      kv(t('wrColReqBy'), esc(w.byName) + ' (Maker)') + kv(t('wrColReqAt'), w.at, 'num') + kv(t('wrReason'), esc(w.reason)) +
-      kv(t('wrDoc').replace(/ \(.*\)/, ''), w.file ? '<span class="wr-doc">' + luSvg('receipt') + esc(w.file) + ' <span class="fs-sub">' + DOC_SIZE + '</span></span>' : t('wrNoDoc')) + rej + '</div>' + ck +
-      '<div class="hint" style="margin-top:10px">' + t('pwFull') + '</div>' +
-      (can && role === 'checker' ? '<div class="field" style="margin-top:12px"><label>' + t('wrNote') + '</label><textarea rows="2" id="wrNote" placeholder="' + esc(t('wrNotePh')) + '">' + esc(m.note || '') + '</textarea></div>' : '') +
-      '<div class="acts" style="margin-top:16px">' + (can ? '<button class="btn" data-wrdo="approve">' + t('ppvApprove') + '</button><button class="btn danger" data-wrdo="reject">' + t('ppvReject') + '</button>' : '') +
-      '<button class="btn ghost" data-close>' + t('ppvClose') + '</button></div></div></div>';
+      (w ? kv(t('wrReason'), esc(w.reason)) + kv(t('wrColReqBy'), esc(w.byName) + ' (Maker) <span class="num">' + esc(w.at) + '</span>') + kv(t('wrResult'), res) : '') + '</div>' +
+      '<div class="acts" style="margin-top:16px"><button class="btn ghost" data-close>' + t('ppvClose') + '</button></div></div></div>';
+  }
+  var _vModal2 = vModal;
+  vModal = function () {
+    var m = S.modal;
+    if (m && m.type === 'wrclaim') {
+      var civ = invOf(m.inv); if (!civ) return '';
+      var item = '<b><span class="num">' + esc(civ.id) + '</span> · ' + esc(entName(entOf(civ))) + '</b>';
+      return '<div class="veil" id="veil"><div class="modal" style="max-width:460px"><h3>' + t('wrClTitle') + '</h3>' +
+        '<p>' + t('wrClMsg').replace('{item}', item).replace('{min}', '<b class="num">15</b>').replace('{role}', roleLbl(S.role)) + '</p>' +
+        '<div class="acts"><button class="btn" data-wrclaimok="' + civ.id + '">' + t('ppvClOk') + '</button><button class="btn ghost" data-wrclaimno="' + civ.id + '">' + t('cancel') + '</button></div></div></div>';
+    }
+    if (m && m.type === 'wrinfo') { var fiv = invOf(m.inv); return fiv ? infoModal(fiv) : ''; }
+    if (!m || m.type !== 'wrreview') return _vModal2.apply(this, arguments);
+    var iv = invOf(m.inv); if (!iv || !iv.wr) return '';
+    var e = entOf(iv), w = iv.wr, can = mine(iv), on = can && S.wrRev === iv.id;
+    var kv = function (k, v, cls) { return '<div><span class="k">' + k + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span></div>'; };
+    var foot = on
+      ? '<button class="btn" data-wrdo="approve">' + t('ppvApprove') + '</button><button class="btn danger" data-wrdo="reject">' + t('ppvReject') + '</button><button class="btn ghost" data-close>' + t('ppvClose') + '</button>'
+      : (can ? '<button class="btn" data-wrclaim="' + iv.id + '">' + t('ppvReview') + '</button>' : '') + '<button class="btn ghost" data-close>' + t('ppvClose') + '</button>';
+    return '<div class="veil" id="veil"><div class="modal fs-modal"><h3>' + t('wrRevTitle') + ' · <span class="num">' + iv.id + '</span> ' + stPill(iv) + '</h3>' +
+      '<div class="fs-slip"><span class="fs-ico">' + luSvg('badgePercent') + '</span><div><b>' + t('wrAmtLbl') + ' <span class="num">' + fmt(iv.amt) + ' LAK</span></b><div class="fs-sub">' + t('pwFull') + '</div></div></div>' +
+      '<div class="wr-why"><div class="wr-why-h">' + t('wrReason') + '</div><div class="wr-why-t">' + esc(w.reason) + '</div>' +   // 03/12: reason right under the amount, plain style
+      '<div class="wr-why-by">' + esc(w.byName) + ' (Maker) <span class="num">' + esc(w.at) + '</span></div></div>' +
+      '<div class="kv">' + kv(t('ppvColEnt'), esc(entName(e)) + '<div class="fs-sub num">' + iv.ent + '</div>') + kv(t('ppvColInv'), '<span class="num">' + iv.id + '</span> · ' + window.__rcmsPw.tierLbl(iv)) +
+      kv(t('pwTranche'), esc(window.__rcmsPw.trLbl(e, iv))) + kv(t('ppvColAmt'), fmt(iv.amt) + ' LAK', 'num') + kv(t('ppvIssued'), iv.iss || '-', 'num') + kv(t('ppvDue'), iv.due || '-', 'num') +
+      kv(t('ppvTrail'), trail(iv)) + '</div>' +
+      (on ? '<div class="field" style="margin-top:14px"><label>' + t('ppvReasonLbl') + '</label><textarea rows="3" data-wrrsn placeholder="' + esc(t('wrRejPh')) + '">' + esc(S.wrReason || '') + '</textarea>' +
+        (S.wrErr ? '<div class="fs-err">' + t('ppvReasonErr') + '</div>' : '') + '</div>' : '') +
+      '<div class="acts" style="margin-top:16px">' + foot + '</div></div></div>';
   };
 
   var _bind = bind;
@@ -10906,46 +10935,41 @@ docRow = function (f, opt) {
     _bind.apply(this, arguments);
     var each = function (q, fn) { document.querySelectorAll(q).forEach(fn); }, $1 = function (q) { return document.querySelector(q); };
     var at = function () { return TODAY + ' ' + TIME; };
-    each('[data-wrreq]', function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.modal = { type: 'wrreq', inv: b.dataset.wrreq, reason: '', file: '' }; render(); }; });
+    each('[data-wrreq]', function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.modal = { type: 'wrreq', inv: b.dataset.wrreq, reason: '' }; render(); }; });
     each('[data-wrtab]', function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.wrTab = b.dataset.wrtab; render(); }; });
-    each('[data-wropen]', function (r) { r.onclick = function () { S.modal = { type: 'wrreview', inv: r.dataset.wropen, note: '' }; render(); }; });
+    each('[data-wropen]', function (r) { r.onclick = function (ev) { ev.stopPropagation(); S.wrRev = null; S.wrReason = ''; S.wrErr = false; S.modal = { type: 'wrreview', inv: r.dataset.wropen }; render(); }; });
+    each('[data-wrinfo]', function (r) { r.onclick = function (ev) { if (ev.target.closest && ev.target.closest('button, a')) return; S.modal = { type: 'wrinfo', inv: r.dataset.wrinfo }; render(); }; });
+    each('[data-wrclaim]', function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.modal = { type: 'wrclaim', inv: b.dataset.wrclaim }; render(); }; });
+    each('[data-wrclaimok]', function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.wrRev = b.dataset.wrclaimok; S.modal = { type: 'wrreview', inv: S.wrRev }; render(); }; });
+    each('[data-wrclaimno]', function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.modal = { type: 'wrreview', inv: b.dataset.wrclaimno }; render(); }; });   // Cancel: back to the read-only modal
+    each('[data-wrrsn]', function (ta) { ta.oninput = function () { S.wrReason = ta.value; }; });
+    each('[data-wrdo]', function (b) {
+      b.onclick = function (ev) {
+        ev.stopPropagation();
+        var piv = S.modal && invOf(S.modal.inv); if (!piv || !piv.wr || S.wrRev !== piv.id) return;
+        var role = S.role === 'approver' ? 'approver' : 'checker', done = function () { S.modal = null; S.wrRev = null; S.wrReason = ''; S.wrErr = false; };
+        if (b.dataset.wrdo === 'reject') {
+          var why = (S.wrReason || '').trim();
+          if (!why) { S.wrErr = true; render(); return; }
+          piv.wr[role] = { name: who().n, at: at(), dec: 'REJECT', note: why }; piv.wr.st = 'REJECTED'; piv.wr.rejRole = role;   // straight back to the Maker, invoice stays PENDING
+          done(); render(); toast(t('wrRejd'), t('wrRejdS'), false); return;
+        }
+        piv.wr[role] = { name: who().n, at: at(), dec: 'APPROVE', note: '' };
+        if (role === 'checker') { piv.wr.st = 'CHECKED'; done(); render(); toast(t('wrFwd'), t('wrFwdS'), true); return; }
+        piv.wr.st = 'APPROVED'; piv.status = 'WAIVED'; piv.waivedBy = 'approver'; piv.waiveReason = piv.wr.reason; piv.waivedAt = TODAY;
+        done(); render(); toast(t('wrDone'), t('wrDoneS'), true);
+      };
+    });
     var m = S.modal; if (!m) return;
     var iv = invOf(m.inv);
     if (m.type === 'wrreq') {
       var ta = $1('#wrReason'), ok = $1('#wrOk');
       if (ta) ta.oninput = function () { m.reason = ta.value; if (ok) ok.disabled = !ta.value.trim(); };
-      each('[data-wrdoc]', function (d) { d.onclick = function () { m.file = DOC; render(); }; });
-      each('[data-wrdocrm]', function (d) { d.onclick = function () { m.file = ''; render(); }; });
       if (ok) ok.onclick = function () {
         var why = (m.reason || '').trim(); if (!iv || !why) return;
-        if (iv.wr) (iv.wrHist = iv.wrHist || []).push(iv.wr);   // keep the rejected request
-        iv.wr = { st: 'REQUESTED', byName: who().n, at: at(), reason: why, file: m.file || '' };
+        // 03/12: one waive record per invoice; a new request replaces the rejected one (only the latest reason is kept)
+        iv.wr = { st: 'REQUESTED', byName: who().n, at: at(), reason: why };
         S.modal = null; toast(t('wrSent'), t('wrSentS'), true); render();
-      };
-    }
-    if (m.type === 'wrreview') {
-      var nt = $1('#wrNote'); if (nt) nt.oninput = function () { m.note = nt.value; };
-      each('[data-wrdo]', function (b) {
-        b.onclick = function (ev) {
-          ev.stopPropagation(); if (!iv || !iv.wr) return;
-          var role = S.role === 'approver' ? 'approver' : 'checker';
-          if (b.dataset.wrdo === 'reject') { S.modal = { type: 'wrreject', inv: iv.id, reason: '', note: m.note }; render(); return; }
-          iv.wr[role] = { name: who().n, at: at(), dec: 'APPROVE', note: (m.note || '').trim() };
-          if (role === 'checker') { iv.wr.st = 'CHECKED'; S.modal = null; toast(t('wrFwd'), t('wrFwdS'), true); render(); return; }
-          iv.wr.st = 'APPROVED'; iv.status = 'WAIVED'; iv.waivedBy = 'approver'; iv.waiveReason = iv.wr.reason; iv.waivedAt = TODAY;
-          S.modal = null; toast(t('wrDone'), t('wrDoneS'), true); render();
-        };
-      });
-    }
-    if (m.type === 'wrreject') {
-      var rt = $1('#wrRejReason'), rk = $1('#wrRejOk');
-      if (rt) rt.oninput = function () { m.reason = rt.value; if (rk) rk.disabled = !rt.value.trim(); };
-      each('[data-wrback]', function (b) { b.onclick = function () { S.modal = { type: 'wrreview', inv: b.dataset.wrback, note: m.note || '' }; render(); }; });
-      if (rk) rk.onclick = function () {
-        var why = (m.reason || '').trim(); if (!iv || !iv.wr || !why) return;
-        var role = S.role === 'approver' ? 'approver' : 'checker';
-        iv.wr[role] = { name: who().n, at: at(), dec: 'REJECT', note: why }; iv.wr.st = 'REJECTED'; iv.wr.rejRole = role;   // straight back to the Maker, invoice stays PENDING
-        S.modal = null; toast(t('wrRejd'), t('wrRejdS'), false); render();
       };
     }
   };
@@ -11053,14 +11077,16 @@ exportActs = function () { return ''; };
      5 Enterprise and capital structure      Enterprise type + Enterprise status (from eBRS) + Start date - End date (empty = all, default null)
    Results card: report name + Export (no file type) + the report's table (multi-level headers, column spec 03/12) with mock rows.
    No '·' in on-screen copy (DEC-346). LO texts: table headers from the team's column spec; the rest are temporary translations.
-   State: S.rq = { type, picked: ['YYYY-MM'], law, mpOpen, mpYear }.
+   04/12: month filter (reports 1, 3, 4) = month RANGE field "YYYY-MM -> YYYY-MM" (default this month to this month, up to 3 months, no future month, always has a value so no * and no Clear).
+   State: S.rq = { type, rs: 'YYYY-MM', re: 'YYYY-MM' | null, law, mpOpen, mpYear }.
    @vars: D, S, LU
    @patches: vRep, bind
 */
 (function () {
   'use strict';
   var NOW = '2026-12';   // current month of the design
-  function defaults(type) { return { type: type || '1', picked: [NOW], law: 'after', mpOpen: false, mpYear: 2026 }; }
+  function defaults(type) { return { type: type || '1', rs: NOW, re: NOW, law: 'after', mpOpen: false, mpYear: 2026 }; }
+  function idx(k) { return +k.slice(0, 4) * 12 + (+k.slice(5)) - 1; }
   function st() { return S.rq || (S.rq = defaults()); }
 
   /* ---- text ---- */
@@ -11083,7 +11109,7 @@ exportActs = function () { return ''; };
     rqArea: ['Only the areas you are responsible for', 'ສະເພາະເຂດທີ່ຮັບຜິດຊອບ'],
     rqClear: ['Clear', 'ລ້າງ'], rqSearch: ['Search', 'ຄົ້ນຫາ'], rqExport: ['Export', 'ສົ່ງອອກ'],
     rqExpToast: ['Exported as shown in the table', 'ສົ່ງອອກຕາມທີ່ສະແດງໃນຕາຕະລາງ'], rqExpSub: ['Mockup only: no file is created', 'ສະເພາະ mockup: ບໍ່ໄດ້ສ້າງໄຟລ໌ຈິງ'],
-    rqSelMonths: ['Select months', 'ເລືອກເດືອນ'], rqThisMonth: ['This month', 'ເດືອນນີ້'], rqOf3: ['{n} of 3 selected', 'ເລືອກ {n} ຈາກ 3'],
+    rqSelMonths: ['Select a month range', 'ເລືອກຊ່ວງເດືອນ'], rqEndM: ['End month', 'ເດືອນສິ້ນສຸດ'], rqUpTo3: ['Up to 3 months', 'ສູງສຸດ 3 ເດືອນ'], rqPickEnd: ['Select the end month (up to 3 months)', 'ເລືອກເດືອນສິ້ນສຸດ (ສູງສຸດ 3 ເດືອນ)'], rqThisMonth: ['This month', 'ເດືອນນີ້'], rqOf3: ['{n} of 3 selected', 'ເລືອກ {n} ຈາກ 3'],
     rqPrevY: ['Previous year', 'ປີກ່ອນ'], rqNextY: ['Next year', 'ປີຖັດໄປ'],
     // table headers (LO = the team's column spec 03/12)
     hNo: ['No.', 'ລ/ດ'], hReg: ['Registration date', 'ວັນທີຂຶ້ນທະບຽນວິສາຫະກິດ'], hInc: ['Capital increase notice date', 'ວັນທີແຈ້ງ ເພີ່ມທຶນ'],
@@ -11158,21 +11184,22 @@ exportActs = function () { return ''; };
     return '<div><label class="rq-fl" for="' + id + '">' + lbl + '</label><select id="' + id + '" class="rq-in"' + (extra || '') + '>' + opts + '</select></div>';
   }
   function opt(v, l, on) { return '<option value="' + esc(v) + '"' + (on ? ' selected' : '') + '>' + esc(l) + '</option>'; }
-  function monthField(s, lblKey) {
-    var chips = s.picked.map(function (k) { return '<span class="rq-chip">' + mlbl(k) + '<span aria-hidden="true">×</span></span>'; }).join('');
-    var panel = '';
+  function monthField(s, lblKey) {   // 04/12: month range "YYYY-MM -> YYYY-MM" (as the design canvas)
+    var panel = '', choosing = s.rs && !s.re;
     if (s.mpOpen) {
-      var full = s.picked.length >= 3;
       var cells = mon().map(function (m, i) {
-        var k = s.mpYear + '-' + String(i + 1).padStart(2, '0'), on = s.picked.indexOf(k) >= 0, off = k > NOW || (full && !on);
-        return '<button type="button" class="rq-mc' + (on ? ' on' : '') + (k === NOW ? ' now' : '') + '"' + (off ? ' disabled' : ' data-rqm="' + k + '"') + '>' + m + '</button>';
+        var k = s.mpYear + '-' + String(i + 1).padStart(2, '0');
+        var off = k > NOW || (choosing && idx(k) >= idx(s.rs) && idx(k) - idx(s.rs) > 2);
+        var edge = k === s.rs || k === s.re, inside = s.rs && s.re && idx(k) > idx(s.rs) && idx(k) < idx(s.re);
+        return '<button type="button" class="rq-mc' + (edge ? ' on' : inside ? ' in' : '') + (k === NOW ? ' now' : '') + '"' + (off ? ' disabled' : ' data-rqm="' + k + '"') + '>' + m + '</button>';
       }).join('');
       panel = '<div class="rq-mp" role="dialog" aria-label="' + esc(t('rqSelMonths')) + '"><div class="rq-mph"><button type="button" data-rqy="-1" aria-label="' + esc(t('rqPrevY')) + '">‹</button><b class="num">' + s.mpYear + '</b>' +
         '<button type="button" data-rqy="1" aria-label="' + esc(t('rqNextY')) + '">›</button></div><div class="rq-mpg">' + cells + '</div>' +
-        '<div class="rq-mpf"><button type="button" data-rqmclear="1">' + t('rqClear') + '</button><span>' + t('rqOf3').replace('{n}', s.picked.length) + '</span><button type="button" data-rqmthis="1">' + t('rqThisMonth') + '</button></div></div>';
+        '<div class="rq-mpf"><span>' + t(choosing ? 'rqPickEnd' : 'rqUpTo3') + '</span><button type="button" data-rqmthis="1">' + t('rqThisMonth') + '</button></div></div>';
     }
-    return '<div class="rq-mf"><div class="rq-fl" id="rqMonthL">' + t(lblKey) + '</div><button type="button" class="rq-mbtn' + (s.mpOpen ? ' open' : '') + '" data-rqmp="1" aria-haspopup="dialog" aria-expanded="' + !!s.mpOpen + '" aria-labelledby="rqMonthL">' +
-      chips + '<span class="rq-ic">' + IC_CAL + '</span></button>' + panel + '</div>';
+    var ARR = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>';
+    return '<div class="rq-mf"><div class="rq-fl" id="rqMonthL">' + t(lblKey) + '</div><button type="button" class="rq-mrange' + (s.mpOpen ? ' open' : '') + '" data-rqmp="1" aria-haspopup="dialog" aria-expanded="' + !!s.mpOpen + '" aria-labelledby="rqMonthL">' +
+      '<span class="num">' + esc(s.rs || '') + '</span>' + ARR + '<span class="num' + (s.re ? '' : ' ph') + '">' + (s.re ? esc(s.re) : t('rqEndM')) + '</span><span class="rq-ic">' + IC_CAL + '</span></button>' + panel + '</div>';
   }
   function rangeField(hint) {
     return '<div><div class="rq-fl" id="rqRangeL">' + t('rqRange') + '</div><button type="button" class="rq-range" aria-labelledby="rqRangeL"><span>' + t('rqStart') + '</span>' + IC_ARR + '<span>' + t('rqEnd') + '</span><span class="rq-ic">' + IC_CAL + '</span></button>' +
@@ -11215,20 +11242,23 @@ exportActs = function () { return ''; };
     function all(q) { return document.querySelectorAll(q); }
     all('[data-rqtype]').forEach(function (el) { el.onchange = function () { S.rq = defaults(el.value); render(); }; });
     all('[data-rqlaw]').forEach(function (el) { el.onchange = function () { s.law = el.value; }; });
-    all('[data-rqmp]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); s.mpOpen = !s.mpOpen; render(); }; });
+    all('[data-rqmp]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); if (s.mpOpen && !s.re) s.re = s.rs; s.mpOpen = !s.mpOpen; render(); }; });
     all('[data-rqm]').forEach(function (b) {
-      b.onclick = function (ev) { ev.stopPropagation(); var k = b.dataset.rqm, i = s.picked.indexOf(k); if (i >= 0) s.picked.splice(i, 1); else { s.picked.push(k); s.picked.sort(); } render(); };
+      b.onclick = function (ev) {   // 1st click = start month, 2nd click = end month (same or later, up to 3 months) and closes
+        ev.stopPropagation(); var k = b.dataset.rqm;
+        if (s.rs && !s.re && idx(k) >= idx(s.rs)) { s.re = k; s.mpOpen = false; } else { s.rs = k; s.re = null; }
+        render();
+      };
     });
     all('[data-rqy]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); s.mpYear = Math.min(2026, s.mpYear + (+b.dataset.rqy)); render(); }; });
-    all('[data-rqmclear]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); s.picked = []; render(); }; });
-    all('[data-rqmthis]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); s.picked = [NOW]; s.mpYear = 2026; render(); }; });
+    all('[data-rqmthis]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); s.rs = NOW; s.re = NOW; s.mpYear = 2026; s.mpOpen = false; render(); }; });
     all('[data-rqclear]').forEach(function (b) { b.onclick = function () { S.rq = defaults(s.type); render(); }; });
     all('[data-rqsearch]').forEach(function (b) { b.onclick = function () { s.mpOpen = false; render(); }; });
     all('[data-rqexport]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); toast(t('rqExpToast'), t('rqExpSub'), true); }; });
     if (!window.__rqDoc) {   // close the month panel on an outside click
       window.__rqDoc = true;
       document.addEventListener('mousedown', function (e) {
-        if (S.view === 'rep' && S.rq && S.rq.mpOpen && !(e.target.closest && e.target.closest('.rq-mf'))) { S.rq.mpOpen = false; render(); }
+        if (S.view === 'rep' && S.rq && S.rq.mpOpen && !(e.target.closest && e.target.closest('.rq-mf'))) { if (!S.rq.re) S.rq.re = S.rq.rs; S.rq.mpOpen = false; render(); }
       });
     }
   };
@@ -15978,6 +16008,14 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 .wr-ckbox b{display:block;margin-bottom:2px;color:var(--ink)}
 .wr-doc{display:inline-flex;align-items:center;gap:6px}
 .wr-doc svg{width:15px;height:15px;color:var(--muted)}
+/* 03/12: Maker's waive reason in the review modal (under the amount, plain) */
+.wr-why{margin:0 0 12px;padding:12px 14px;border-radius:8px;background:var(--soft,#F7F8FC);border:1px solid var(--line)}
+.wr-why-h{font-size:11.5px;color:var(--muted);margin-bottom:4px}
+.wr-why-t{font-size:13px;line-height:1.55;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.wr-why-by{margin-top:6px;font-size:11.5px;color:var(--muted)}
+/* 03/12: penalty rows open the info modal */
+.pw-card tr.pw-row{cursor:pointer}
+.pw-card tr.pw-row:hover td{background:var(--soft,#F7F8FC)}
 
 /* 16/11 MOIC answers (DEC-133 .. DEC-143; DEC-132 removed 17/11 by DEC-174): class prefix mx-. */
 /* DEC-143 queue ageing */
@@ -16073,6 +16111,13 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 .rq-mc:disabled{color:#C9CDDF;cursor:not-allowed;box-shadow:none}
 .rq-mpf{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px;font-size:12px;color:var(--muted)}
 .rq-mpf button{border:0;background:none;color:var(--m);cursor:pointer;font-family:inherit;font-size:12px}
+/* 04/12 month range field (reports 1, 3, 4) */
+.rq-mrange{box-sizing:border-box;width:100%;height:40px;background:var(--white);border:1px solid #DADDE8;border-radius:8px;padding:0 12px;display:flex;align-items:center;gap:10px;font-family:inherit;font-size:13px;color:var(--ink);cursor:pointer;text-align:left}
+.rq-mrange.open{border-color:var(--m-600)}
+.rq-mrange > span.num{flex:1}
+.rq-mrange > span.ph{color:#9AA0B8;font-family:inherit;letter-spacing:0}
+.rq-mrange svg{color:#9AA0B8}
+.rq-mc.in{background:var(--m-lite);color:var(--m)}
 /* date range field (static in the mockup) */
 .rq-range{box-sizing:border-box;width:100%;height:40px;background:var(--white);border:1px solid #DADDE8;border-radius:8px;padding:0 12px;display:flex;align-items:center;gap:10px;font-family:inherit;font-size:13px;color:#9AA0B8;cursor:pointer}
 .rq-range svg{color:var(--muted)}
@@ -16092,6 +16137,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 .rq-rt td.n{font-family:"IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .rq-rt td.b{font-weight:600;color:var(--ink)}
 @media(max-width:900px){.rq-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rq-mpf{gap:8px;align-items:center}.rq-mpf button{white-space:nowrap}
 
 /* Collapsible sidebar parents (nav-groups 17/11) */
 .mi .nvchev{margin-left:auto;display:inline-flex;align-items:center;opacity:.7;transition:transform .15s}
@@ -17730,11 +17776,11 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 // Screen states of "enterprise-detail" for the screen index (picker). Loaded by build.mjs inside the screens.js closure: helpers and R() come from screens/_lib.js;
 // the picker order is screens/_order.json (not the order of this file). Each R(...) call keeps its original comments.
   // 17/11 DEC-157: Waive moves to the enterprise detail page (Search Enterprises); patches/zzzzzzzzzzzzzzzz-review-1711 section C
-  R('checker-detail-waive', G.checker, 'แก้ 03/12 · Checker · หน้ารายละเอียดวิสาหกิจ ELN-2025-1016 · การ์ด Penalties ไม่มีปุ่ม Waive แล้ว: แสดงสถานะคำขอ waive (Waive requested / Waive checked) + ปุ่ม Review เปิดคำขอ (DEC-354 · เดิม DEC-157)', 'checker', 'detail', function (S) { S.sel = E1016; S.modal = null; });
+  R('checker-detail-waive', G.checker, 'แก้ 03/12 · Checker · หน้ารายละเอียดวิสาหกิจ ELN-2025-1016 · การ์ด Penalties ไม่มีปุ่ม Waive แล้ว: แสดงป้ายสถานะ (Waive requested / Waive checked) · ไม่มีปุ่ม · กดแถว = Modal ดูข้อมูล ปุ่ม Close อย่างเดียว (DEC-354 · เดิม DEC-157)', 'checker', 'detail', function (S) { S.sel = E1016; S.modal = null; });
   R('checker-detail-waive-modal', G.checker, 'ใหม่ 17/11 · Checker · Modal Waive จากหน้ารายละเอียดวิสาหกิจ (DEC-157 · ปุ่มยืนยันปิดจนกว่าจะกรอกเหตุผล)', 'checker', 'detail', function (S) {
     S.sel = E1016; S.modal = { type: 'pwaive', inv: pendOf(S, E1016)[0].id, reason: '' };
   });
-  R('approver-detail-waive', G.approver, 'แก้ 03/12 · Approver · หน้ารายละเอียดวิสาหกิจ ELN-2025-1016 · การ์ด Penalties อ่านอย่างเดียว: ใบที่ waive แล้วแสดง "Approved by Checker … and Approver …" + เหตุผล · ใบที่รอ Approver = ป้าย Waive checked (DEC-354 · เดิม DEC-215)', 'approver', 'detail', function (S) {
+  R('approver-detail-waive', G.approver, 'แก้ 03/12 · Approver · หน้ารายละเอียดวิสาหกิจ ELN-2025-1016 · การ์ด Penalties อ่านอย่างเดียว: กดแถว = Modal ดูข้อมูล (เหตุผล + "Approved by … (Approver)" คนล่าสุด) ปุ่ม Close อย่างเดียว · ในแถวไม่มีบรรทัดเหตุผลแล้ว · ใบที่รอ Approver = ป้าย Waive checked (DEC-354 · เดิม DEC-215)', 'approver', 'detail', function (S) {
     S.sel = E1016; S.modal = null;
     wrSet(S, pendOf(S, E1016)[0].id, 'APPROVED', { reason: 'Flood damage to the factory, owner request approved' });   // 03/12 DEC-354: waived after Checker + Approver
   });
@@ -17764,10 +17810,10 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 // Screen states of "reports" for the screen index (picker). Loaded by build.mjs inside the screens.js closure: helpers and R() come from screens/_lib.js;
 // the picker order is screens/_order.json (not the order of this file). Each R(...) call keeps its original comments.
   R('checker-rep', G.checker, 'แก้ 03/12 (DEC-352) · Checker · รายงาน 1 ติดตามทุนรายเดือน: ชำระสำเร็จ (หน้า Reports มี 5 ประเภท เลือกที่ Report type)', 'checker', 'rep', function (S) { S.rq = null; });
-  R('checker-rep-2', G.checker, 'ใหม่ 03/12 (DEC-352) · Checker · รายงาน 2 · ติดตามทุนรายเดือน: เกินกำหนด (Registered date ก่อน/ตั้งแต่ 09/09/2025 + Start date - End date)', 'checker', 'rep', function (S) { S.rq = { type: '2', picked: ['2026-12'], law: 'after', mpOpen: false, mpYear: 2026 }; });
-  R('checker-rep-3', G.checker, 'ใหม่ 03/12 (DEC-352) · Checker · รายงาน 3 · ใบแจ้งหนี้ค่าปรับ (Registration date เลือกเดือน)', 'checker', 'rep', function (S) { S.rq = { type: '3', picked: ['2026-12'], law: 'after', mpOpen: false, mpYear: 2026 }; });
-  R('checker-rep-4', G.checker, 'ใหม่ 03/12 (DEC-352) · Checker · รายงาน 4 · ติดตามงานและประสิทธิภาพ (Submit date + Task status)', 'checker', 'rep', function (S) { S.rq = { type: '4', picked: ['2026-12'], law: 'after', mpOpen: false, mpYear: 2026 }; });
-  R('checker-rep-5', G.checker, 'ใหม่ 03/12 (DEC-352) · Checker · รายงาน 5 · วิสาหกิจและโครงสร้างทุน (Enterprise type, Enterprise status, Start date - End date ว่าง = ทั้งหมด)', 'checker', 'rep', function (S) { S.rq = { type: '5', picked: ['2026-12'], law: 'after', mpOpen: false, mpYear: 2026 }; });
+  R('checker-rep-2', G.checker, 'ใหม่ 03/12 (DEC-352) · Checker · รายงาน 2 · ติดตามทุนรายเดือน: เกินกำหนด (Registered date ก่อน/ตั้งแต่ 09/09/2025 + Start date - End date)', 'checker', 'rep', function (S) { S.rq = { type: '2', rs: '2026-12', re: '2026-12', law: 'after', mpOpen: false, mpYear: 2026 }; });
+  R('checker-rep-3', G.checker, 'ใหม่ 03/12 (DEC-352) · Checker · รายงาน 3 · ใบแจ้งหนี้ค่าปรับ (Registration date เลือกเดือน)', 'checker', 'rep', function (S) { S.rq = { type: '3', rs: '2026-12', re: '2026-12', law: 'after', mpOpen: false, mpYear: 2026 }; });
+  R('checker-rep-4', G.checker, 'ใหม่ 03/12 (DEC-352) · Checker · รายงาน 4 · ติดตามงานและประสิทธิภาพ (Submit date + Task status)', 'checker', 'rep', function (S) { S.rq = { type: '4', rs: '2026-12', re: '2026-12', law: 'after', mpOpen: false, mpYear: 2026 }; });
+  R('checker-rep-5', G.checker, 'ใหม่ 03/12 (DEC-352) · Checker · รายงาน 5 · วิสาหกิจและโครงสร้างทุน (Enterprise type, Enterprise status, Start date - End date ว่าง = ทั้งหมด)', 'checker', 'rep', function (S) { S.rq = { type: '5', rs: '2026-12', re: '2026-12', law: 'after', mpOpen: false, mpYear: 2026 }; });
 
   R('admin-rep', G.admin, 'Admin · รายงาน', 'admin', 'rep');
 
@@ -17837,7 +17883,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 /* ---- screens/checker-task-review.states.js ---- */
 // Screen states of "checker-task-review" for the screen index (picker). Loaded by build.mjs inside the screens.js closure: helpers and R() come from screens/_lib.js;
 // the picker order is screens/_order.json (not the order of this file). Each R(...) call keeps its original comments.
-  R('checker-task-waive', G.checker, 'แก้ 03/12 · Checker · หน้าตรวจคำขอของวิสาหกิจที่มีค่าปรับค้าง (ELN-2025-1016) · การ์ด Penalties ไม่มีปุ่ม Waive แล้ว (Maker เป็นคนขอ, DEC-354) · แสดงสถานะคำขอ waive · ค่าธรรมเนียมระบบ APB waive ไม่ได้ (DEC-073)', 'checker', 'task', function (S) {
+  R('checker-task-waive', G.checker, 'แก้ 03/12 · Checker · หน้าตรวจคำขอของวิสาหกิจที่มีค่าปรับค้าง (ELN-2025-1016) · การ์ด Penalties ไม่มีปุ่มแล้ว (Maker เป็นคนขอ, DEC-354) · แสดงป้ายสถานะ · กดแถว = Modal ดูข้อมูล · ค่าธรรมเนียมระบบ APB waive ไม่ได้ (DEC-073)', 'checker', 'task', function (S) {
     penTask(S, E1016, 'checker'); S.modal = null; S.view = 'task';
   });
   R('checker-waive-modal', G.checker, 'ใหม่ 16/11 · Checker · Modal Waive ค่าปรับ (สรุปใบแจ้งหนี้ + ช่องเหตุผล · ปุ่มยืนยันปิดจนกว่าจะกรอก) (DEC-098)' + WV, 'checker', 'task', function (S) {
@@ -17965,7 +18011,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 /* ---- screens/approver-task-review.states.js ---- */
 // Screen states of "approver-task-review" for the screen index (picker). Loaded by build.mjs inside the screens.js closure: helpers and R() come from screens/_lib.js;
 // the picker order is screens/_order.json (not the order of this file). Each R(...) call keeps its original comments.
-  R('approver-task-waive', G.approver, 'แก้ 03/12 · Approver · หน้าอนุมัติ · การ์ด Penalties อ่านอย่างเดียว: ใบที่ waive แล้วแสดง "Approved by Checker … and Approver …" + เหตุผล (DEC-354 · เดิม DEC-215 Checker waive เอง)' + WV, 'approver', 'task', function (S) {
+  R('approver-task-waive', G.approver, 'แก้ 03/12 · Approver · หน้าอนุมัติ · การ์ด Penalties อ่านอย่างเดียว: กดแถว = Modal ดูข้อมูล (เหตุผล + "Approved by … (Approver)" คนล่าสุด) ปุ่ม Close อย่างเดียว · ในแถวไม่มีบรรทัดเหตุผลแล้ว (DEC-354 · เดิม DEC-215 Checker waive เอง)' + WV, 'approver', 'task', function (S) {
     penTask(S, E1016, 'approve'); S.modal = null; S.view = 'task';
     wrSet(S, pendOf(S, E1016)[0].id, 'APPROVED', { reason: 'Flood damage to the factory, owner request approved' });   // 03/12 DEC-354: waived after Checker + Approver
   });
@@ -18132,7 +18178,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
   function wrSet(S, id, st, o) {   // a waive request record on penalty invoice id (status stays PENDING unless APPROVED)
     var iv = S.invs.filter(function (x) { return x.id === id; })[0];
     o = o || {};
-    iv.wr = { st: st, byName: 'ນ. ຄຳລາ', at: '04/08/2026 10:05', reason: o.reason || 'Factory closed for 3 months after the flood; owner asks for a waiver', file: o.file || '' };
+    iv.wr = { st: st, byName: 'ນ. ຄຳລາ', at: '04/08/2026 10:05', reason: o.reason || 'Factory closed for 3 months after the flood; owner asks for a waiver' };
     if (st !== 'REQUESTED') iv.wr.checker = { name: 'ນ. ສີວິໄລ', at: '04/08/2026 10:40', dec: st === 'REJECTED' && o.by !== 'approver' ? 'REJECT' : 'APPROVE', note: o.ckNote || '' };
     if (st === 'APPROVED' || (st === 'REJECTED' && o.by === 'approver')) iv.wr.approver = { name: 'ຫົວໜ້າພະແນກ', at: '04/08/2026 14:10', dec: st === 'APPROVED' ? 'APPROVE' : 'REJECT', note: o.apNote || '' };
     if (st === 'REJECTED') iv.wr.rejRole = o.by || 'checker';
@@ -18142,43 +18188,52 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
   }
 
   /* Maker */
-  R('maker-detail-waive', G.maker, 'ใหม่ 03/12 · Maker · รายละเอียดวิสาหกิจ ELN-2025-1016 · การ์ด Penalties: แถว Pending Payment มีปุ่ม Request waive + Upload proof of payment' + WR_NEW, 'maker', 'detail', function (S) { S.sel = E1016; S.wrSeeded = true; });
-  R('maker-waive-request-modal', G.maker, 'ใหม่ 03/12 · Maker · Modal Request waive (สรุปใบ + "Full amount is waived" + เหตุผล * + แนบเอกสารไม่บังคับ · Submit ปิดจนกว่าจะกรอกเหตุผล · ป้าย Proposal)' + WR_NEW, 'maker', 'detail', function (S) {
-    S.sel = E1016; S.wrSeeded = true; S.modal = { type: 'wrreq', inv: 'INV-2026-1223', reason: '', file: '' };
+  R('maker-detail-waive', G.maker, 'ใหม่ 03/12 · Maker · รายละเอียดวิสาหกิจ ELN-2025-1016 · การ์ด Penalties: แถว Pending Payment มีปุ่ม Waive (ชื่อเดิม, กดแล้วเป็นการส่งคำขอ) + Upload proof of payment' + WR_NEW, 'maker', 'detail', function (S) { S.sel = E1016; S.wrSeeded = true; });
+  R('maker-waive-request-modal', G.maker, 'ใหม่ 03/12 · Maker · Modal Waive penalty แบบเดิม (สรุปใบ + "Full amount is waived" + เหตุผล * · ไม่มีแนบเอกสาร · Confirm ปิดจนกว่าจะกรอกเหตุผล · ป้าย Proposal) · Confirm = ส่งคำขอให้ Checker' + WR_NEW, 'maker', 'detail', function (S) {
+    S.sel = E1016; S.wrSeeded = true; S.modal = { type: 'wrreq', inv: 'INV-2026-1223', reason: '' };
   });
   R('maker-detail-waive-pending', G.maker, 'ใหม่ 03/12 · Maker · ใบที่ขอ waive แล้ว = ป้าย Waive requested (รอ Checker) / Waive checked (รอ Approver) ไม่มีปุ่ม' + WR_NEW, 'maker', 'detail', function (S) {
     S.sel = E1016; wrSet(S, 'INV-2026-1223', 'REQUESTED'); wrSet(S, 'INV-2026-1225', 'CHECKED', { reason: 'Late payment caused by the bank system outage in June' });
   });
-  R('maker-detail-waive-rejected', G.maker, 'ใหม่ 03/12 · Maker · คำขอถูก Reject = ใบกลับเป็น Pending Payment + "Waive rejected by Checker: เหตุผล" + ปุ่ม Request waive / Upload proof of payment กลับมา (แจ้ง Owner ให้จ่ายที่หน้างาน)' + WR_NEW, 'maker', 'detail', function (S) {
+  R('maker-detail-waive-rejected', G.maker, 'ใหม่ 03/12 · Maker · คำขอถูก Reject = ใบกลับเป็น Pending Payment + ปุ่ม Waive / Upload proof of payment กลับมา · กดแถว = Modal ดูข้อมูล (เหตุผลล่าสุด + ผล "Waive rejected by Checker: …") ปุ่ม Close อย่างเดียว (แจ้ง Owner ให้จ่ายที่หน้างาน)' + WR_NEW, 'maker', 'detail', function (S) {
     S.sel = E1016; wrSet(S, 'INV-2026-1223', 'REJECTED', { ckNote: 'No supporting document for the flood. Please collect the payment from the owner.' });
   });
   /* Checker */
   R('checker-waive-queue', G.checker, 'ใหม่ 03/12 · Checker · workspace แท็บ Waive requests (Pending / Done) · คอลัมน์ Invoice, Enterprise, TIN, Tier, Amount, Requested by, Requested at' + WR_NEW, 'checker', 'dash', function (S) { S.dashTab = 'waivereq'; });
-  R('checker-waive-review', G.checker, 'ใหม่ 03/12 · Checker · Modal รีวิวคำขอ waive: สรุปใบ + เหตุผลของ Maker + ไฟล์ + โน้ต (ไม่บังคับ) · Approve (ส่งต่อ Approver) / Reject' + WR_NEW, 'checker', 'dash', function (S) {
-    S.dashTab = 'waivereq'; window.__rcmsWr.seed(); S.modal = { type: 'wrreview', inv: 'INV-2026-1223', note: '' };
+  R('checker-waive-review', G.checker, 'ใหม่ 03/12 · Checker · กดแถว = Modal คำขอ waive แบบอ่านอย่างเดียว (เหมือน Penalty payment proofs): ยอดค่าปรับ + ข้อมูลใบ + เหตุผลของ Maker + History · ปุ่ม Review / Close' + WR_NEW, 'checker', 'dash', function (S) {
+    S.dashTab = 'waivereq'; window.__rcmsWr.seed(); S.wrRev = null; S.modal = { type: 'wrreview', inv: 'INV-2026-1223' };
   });
-  R('checker-waive-reject-modal', G.checker, 'ใหม่ 03/12 · Checker · Modal Reject คำขอ waive (เหตุผล * · กลับไปที่ Maker ทันที ไม่มี Cancel reject)' + WR_NEW, 'checker', 'dash', function (S) {
-    S.dashTab = 'waivereq'; window.__rcmsWr.seed(); S.modal = { type: 'wrreject', inv: 'INV-2026-1223', reason: 'No supporting document for the flood. Please collect the payment from the owner.' };
+  R('checker-waive-claim', G.checker, 'ใหม่ 03/12 · Checker · กด Review = Modal "Start reviewing this request?" (จอง 15 นาที Checker คนอื่นไม่เห็น · Cancel กลับไป modal อ่านอย่างเดียว)' + WR_NEW, 'checker', 'dash', function (S) {
+    S.dashTab = 'waivereq'; window.__rcmsWr.seed(); S.wrRev = null; S.modal = { type: 'wrclaim', inv: 'INV-2026-1223' };
+  });
+  R('checker-waive-decide', G.checker, 'ใหม่ 03/12 · Checker · หลัง Start reviewing = ช่องเหตุผล (บังคับเมื่อ Reject) + Approve (ส่งต่อ Approver) / Reject / Close' + WR_NEW, 'checker', 'dash', function (S) {
+    S.dashTab = 'waivereq'; window.__rcmsWr.seed(); S.wrRev = 'INV-2026-1223'; S.modal = { type: 'wrreview', inv: 'INV-2026-1223' };
+  });
+  R('checker-waive-reject-modal', G.checker, 'ใหม่ 03/12 · Checker · กด Reject โดยไม่ใส่เหตุผล = "Enter the reason before rejecting" (Reject แล้วกลับไปที่ Maker ทันที ไม่มี Cancel reject)' + WR_NEW, 'checker', 'dash', function (S) {
+    S.dashTab = 'waivereq'; window.__rcmsWr.seed(); S.wrRev = 'INV-2026-1223'; S.wrErr = true; S.modal = { type: 'wrreview', inv: 'INV-2026-1223' };
   });
   /* Approver */
   R('approver-waive-queue', G.approver, 'ใหม่ 03/12 · Approver · workspace แท็บ Waive requests (เฉพาะใบที่ Checker ผ่านแล้ว)' + WR_NEW, 'approver', 'dash', function (S) { S.dashTab = 'waivereq'; });
-  R('approver-waive-review', G.approver, 'ใหม่ 03/12 · Approver · Modal รีวิวคำขอ waive + กล่องผลของ Checker (ชื่อ / วันที่ / โน้ต) · Approve = ใบเป็น WAIVED / Reject' + WR_NEW, 'approver', 'dash', function (S) {
-    S.dashTab = 'waivereq'; window.__rcmsWr.seed(); S.modal = { type: 'wrreview', inv: 'INV-2026-1225', note: '' };
+  R('approver-waive-review', G.approver, 'ใหม่ 03/12 · Approver · Modal คำขอ waive แบบอ่านอย่างเดียว (History มีผลของ Checker) · ปุ่ม Review / Close (เหมือน Penalty payment proofs)' + WR_NEW, 'approver', 'dash', function (S) {
+    S.dashTab = 'waivereq'; window.__rcmsWr.seed(); S.wrRev = null; S.modal = { type: 'wrreview', inv: 'INV-2026-1225' };
   });
-  R('approver-waive-reject-modal', G.approver, 'ใหม่ 03/12 · Approver · Modal Reject คำขอ waive (เหตุผล * · กลับไปที่ Maker ทันที)' + WR_NEW, 'approver', 'dash', function (S) {
-    S.dashTab = 'waivereq'; window.__rcmsWr.seed(); S.modal = { type: 'wrreject', inv: 'INV-2026-1225', reason: '' };
+  R('approver-waive-decide', G.approver, 'ใหม่ 03/12 · Approver · หลัง Review → Start reviewing = ช่องเหตุผล + Approve (ใบเป็น WAIVED) / Reject / Close' + WR_NEW, 'approver', 'dash', function (S) {
+    S.dashTab = 'waivereq'; window.__rcmsWr.seed(); S.wrRev = 'INV-2026-1225'; S.modal = { type: 'wrreview', inv: 'INV-2026-1225' };
+  });
+  R('approver-waive-reject-modal', G.approver, 'ใหม่ 03/12 · Approver · กด Reject โดยไม่ใส่เหตุผล = ข้อความเตือน (Reject แล้วกลับไปที่ Maker ทันที)' + WR_NEW, 'approver', 'dash', function (S) {
+    S.dashTab = 'waivereq'; window.__rcmsWr.seed(); S.wrRev = 'INV-2026-1225'; S.wrErr = true; S.modal = { type: 'wrreview', inv: 'INV-2026-1225' };
   });
   /* 03/12 DEC-353: payment plans from the backend list (Pay once 100% / Split into 2 instalments / Custom amount) */
   R('maker-declare-plans', G.maker, 'ใหม่ 03/12 · Maker · แจ้งชำระทุน · ตัวเลือกแผนชำระ 3 แบบจาก backend: Pay once 100% / Split into 2 instalments / Custom amount (DEC-353)', 'maker', 'declare', function (S) { declare(S, E1010); });
   R('maker-declare-custom', G.maker, 'ใหม่ 03/12 · Maker · แจ้งชำระทุน · เลือก Custom amount (กฎจาก backend ยังไม่ยืนยัน: mockup ไม่มีขั้นต่ำ ไม่เกินยอดคงเหลือ) (DEC-353)', 'maker', 'declare', function (S) { declare(S, E1010, 'custom'); });
 
   /* picker marks: fresh = flow of today, retired = struck through + disabled (kept for reference, not part of the flow any more) */
-  var WR_FRESH = ['maker-detail-waive', 'maker-waive-request-modal', 'maker-detail-waive-pending', 'maker-detail-waive-rejected', 'checker-waive-queue', 'checker-waive-review', 'checker-waive-reject-modal',
-    'approver-waive-queue', 'approver-waive-review', 'approver-waive-reject-modal', 'maker-declare-plans', 'maker-declare-custom', 'checker-detail-waive', 'checker-task-waive', 'approver-detail-waive', 'approver-task-waive'];
+  var WR_FRESH = ['maker-detail-waive', 'maker-waive-request-modal', 'maker-detail-waive-pending', 'maker-detail-waive-rejected', 'checker-waive-queue', 'checker-waive-review', 'checker-waive-claim', 'checker-waive-decide', 'checker-waive-reject-modal',
+    'approver-waive-queue', 'approver-waive-review', 'approver-waive-decide', 'approver-waive-reject-modal', 'maker-declare-plans', 'maker-declare-custom', 'checker-detail-waive', 'checker-task-waive', 'approver-detail-waive', 'approver-task-waive'];
   var WR_RETIRED = { 'checker-waive-modal': 'ตัดออก 03/12: Checker ไม่ waive เองแล้ว (DEC-354 แทน DEC-098)', 'checker-detail-waive-modal': 'ตัดออก 03/12: Checker ไม่ waive เองแล้ว (DEC-354 แทน DEC-157)' };
   SCREENS.forEach(function (s) { if (WR_FRESH.indexOf(s.id) >= 0) s.fresh = '03/12'; if (WR_RETIRED[s.id]) s.retired = WR_RETIRED[s.id]; });
 
-  var SCREEN_ORDER = ["public-home","public-home-short","public-results","public-results-tin-empty","public-detail","public-stats","public-stats-reg","public-stats-reg-yearly","login-cred","login-cred-error","login-otp","signup-1","signup-1-passport","signup-1-error","signup-2","signup-3-owner","signup-3-owner-uploaded","signup-3-other","signup-done","modal-forgot-id","modal-forgot-otp","modal-forgot-new","modal-forgot-new-error","modal-verify-empty","modal-verify-match","modal-verify-notfound","owner-list","owner-regfee-locked","owner-regfee-check-notfound","owner-mycap-pending","owner-mycap-nocap","owner-mycap","owner-mycap-waiting","owner-declare-pending","owner-mycap-returned","owner-mycap-rejected","owner-declare-resubmit","owner-mycap-overdue-nopay","owner-mycap-overdue-t1","owner-mycap-overdue","owner-mycap-overdue-paid","owner-mycap-overdue-120","owner-mycap-penalty-blocked","owner-cert-request","owner-cert-disabled","owner-cert-qr","owner-cert-modal","owner-cert-history","owner-ereceipt-button","owner-ereceipt-request","owner-ereceipt-qr","owner-ereceipt-sent","checker-pen-proofs","checker-pen-proof-review","checker-pen-proof-claim","checker-pen-proof-decide","owner-pen-proof-rejected","owner-ereceipt-doc","tr3-owner-mycap","tr3-owner-declare","tr3-owner-declare-t2","tr3-maker-declare","tr-declare-remaining","tr-declare-single","doc-cash-domestic","doc-cash-foreign","doc-vehicle","doc-building","doc-land","doc-labour","doc-petition-missing","doc-limit-reached","tr4-owner-declare-3paid","tr3-owner-declare-drafts","tr3-owner-declare-draft-t3","tr3-owner-declare-switch-dirty","tr3-owner-declare-switch-silent","tr3-owner-notif","tr3-owner-invoices","owner-invoices-system-fees","tr2-owner-mycap","tr2-owner-invoices","maker-detail-waive","maker-waive-request-modal","maker-detail-waive-pending","maker-detail-waive-rejected","checker-waive-queue","checker-waive-review","checker-waive-reject-modal","approver-waive-queue","approver-waive-review","approver-waive-reject-modal","checker-task-waive","checker-waive-modal","checker-detail-waive","checker-detail-waive-modal","approver-detail-waive","approver-task-waive","maker-pen-proof","maker-pen-proof-modal","maker-pen-proof-pending","owner-pen-proof-pending","owner-pen-actions","owner-pen-proof-modal","owner-mycap-suspended","owner-mycap-completed","owner-mycap-completed-2inst","owner-tx","owner-tx-returned","owner-mycap-resubmitted","owner-mycap-resubmitted-log","owner-mycap-appraisal","owner-mycap-appraisal-done","owner-mycap-appraisal-log","checker-dash-after-appraisal","checker-task-appraised","owner-view-over-appraisal","owner-view-under-appraisal","owner-view-payment-groups","owner-tx-history","checker-task-over-appraisal","checker-task-history","approver-task-over-appraisal","valfirm-dash","valfirm-dash-empty","valfirm-job-return","modal-valfirm-return","valfirm-list-returned","valfirm-job-returned","owner-mycap-asset-returned","owner-tx-asset-returned","owner-mycap-multi-submitted","owner-tx-multi-items","valfirm-list-multi","valfirm-list-multi-mekong","valfirm-job-multi-mekong","owner-mycap-multi-asset-returned","checker-task-multi-appraised","checker-task-moic-asset","valfirm-list-moic-mixed","checker-task-below-min","checker-task-onetime-partial","checker-task-inst1-below-30","inc-s1-pending","inc-s2-appraisal","inc-s2-checker","inc-s2-checker-task","inc-s2-approver-task","inc-s2-after-approve","inc-s4-partial","inc-s3-completed","inc-s3-declare","inc-s1-declare","inc-s4-declare","owner-declare-asset-returned","owner-declare-asset-returned-add","owner-mycap-valuer-return","owner-declare-save-draft","owner-declare-type-cashonly","owner-declare-over-type","owner-declare-cash-under-min","owner-declare-cash-partial","owner-declare-field-errors","owner-declare-asset-other","owner-declare-fee-pay","owner-declare-fee-qr","owner-declare-fee-paid","owner-declare-final-mismatch","owner-mycap-drafts","modal-draft-delete","owner-declare-draft-continue","owner-draft-view","modal-draft-inprogress","owner-declare","owner-declare-overdue-first","owner-declare-first","owner-declare-split-below","owner-declare-amt-adjusted","owner-declare-inst2-35","owner-declare-blocks","owner-declare-docs","owner-declare-labour-remark","owner-declare-over","modal-declare-once-split","owner-mobile","owner-mobile-overdue","modal-receipt-paid","modal-receipt-refunded","newuser-empty","modal-forgot-first","modal-forgot-first-error","maker-dash-ret","maker-claim-modal","owner-mycap-maker-draft-hidden","maker-draft-view","maker-usermenu","maker-bell","maker-ent","maker-ent-overdue","maker-ent-adv","maker-detail-partial","maker-detail-pending","maker-detail-1003","maker-detail-overdue","maker-detail-overdue-nopay","maker-detail-overdue-t1","maker-detail-overdue-paid","maker-detail-overdue-120","tr3-maker-detail","tr2-maker-detail","maker-detail-suspended","maker-detail-liquidation","maker-detail-completed","maker-detail-returned","maker-detail-rejected","maker-declare-resubmit","maker-tx","maker-tx-returned","maker-declare-full","maker-declare-plans","maker-declare-custom","maker-declare-partial","maker-declare-blocks","maker-declare-contact-ebrs","maker-declare-contact-empty","maker-declare-contact-error","maker-declare-fee-pay","maker-declare-summary-pending","maker-declare-first-30","modal-chgpay","checker-dash-queue","checker-task-readonly","checker-task-claim-modal","checker-dash-atap","checker-ent","checker-tx-returned","checker-task","modal-backreason","modal-backreason-error","checker-forward-modal","checker-forward-comment-history","modal-reject","modal-reject-error","checker-fin-fee","checker-fin-pen","tr-checker-fin-pen","checker-fin-rec","modal-receipt-staff","checker-rep","checker-rep-2","checker-rep-3","checker-rep-4","checker-rep-5","approver-dash-queue","approver-claim-modal","approver-task-view-only","approver-queue-bundled","approver-bundle-review","approver-bundle-return","approver-bundle-approve","checker-passed-waiting-tranche","approver-dash-signed","approver-task","modal-reject-approver","modal-approve","modal-done","approver-cert-original","approver-cert-copy","valfirm-list","valfirm-claim-modal","valfirm-job-view","valfirm-job-doing","valfirm-job-seed-returned","valfirm-job-doing-files","valfirm-job-wait","valfirm-job-outapprove","valfirm-job-accepted","mx-tin-ent-maker","mx-ap-task-full","mx-ap-done-signed","mx-ap-cert-signed-viewer","mx-ck-reject-modal","mx-ap-pending-reject","mx-ap-cancel-reject-modal","ck-task-after-cancel-reject","mx-ap-queue-pending","mx-owner-reject-pending","mx-ap-queue-no-rej","mx-ck-atap-pending","mx-maker-detail-notes","mx-ck-queue-age","mx-ap-queue-age","mx-viewer-task-stepper","mx-viewer-task-stepper-appraisal","mx-viewer-task-stepper-pending","ap-ent-tranches","ap-sign-preview","ap-sign-otp-modal","ap-approve-completes-modal","ap-task-approve-partial","ck-ent-tranches","mx-owner-cert-signed","mx-viewer-dash","mx-viewer-reports","mx-viewer-queue","mx-viewer-maker","mx-viewer-valqueue","mx-viewer-valjob","mx-viewer-checker","mx-viewer-approver","mx-viewer-task","mx-viewer-task-pending","mx-viewer-ent","mx-viewer-detail","external-portal","external-portal-detail","sdash-checker-district","sdash-approver-district","sdash-province","sdash-central","sdash-central-expanded","sdash-admin","sdash-admin-apilog","admin-dash","admin-ent","admin-rep","admin-set-param","admin-param-item-modal","admin-set-enttype","admin-enttype-doc-modal","admin-apilog","modal-clearcache","modal-keys","modal-help"];
+  var SCREEN_ORDER = ["public-home","public-home-short","public-results","public-results-tin-empty","public-detail","public-stats","public-stats-reg","public-stats-reg-yearly","login-cred","login-cred-error","login-otp","signup-1","signup-1-passport","signup-1-error","signup-2","signup-3-owner","signup-3-owner-uploaded","signup-3-other","signup-done","modal-forgot-id","modal-forgot-otp","modal-forgot-new","modal-forgot-new-error","modal-verify-empty","modal-verify-match","modal-verify-notfound","owner-list","owner-regfee-locked","owner-regfee-check-notfound","owner-mycap-pending","owner-mycap-nocap","owner-mycap","owner-mycap-waiting","owner-declare-pending","owner-mycap-returned","owner-mycap-rejected","owner-declare-resubmit","owner-mycap-overdue-nopay","owner-mycap-overdue-t1","owner-mycap-overdue","owner-mycap-overdue-paid","owner-mycap-overdue-120","owner-mycap-penalty-blocked","owner-cert-request","owner-cert-disabled","owner-cert-qr","owner-cert-modal","owner-cert-history","owner-ereceipt-button","owner-ereceipt-request","owner-ereceipt-qr","owner-ereceipt-sent","checker-pen-proofs","checker-pen-proof-review","checker-pen-proof-claim","checker-pen-proof-decide","owner-pen-proof-rejected","owner-ereceipt-doc","tr3-owner-mycap","tr3-owner-declare","tr3-owner-declare-t2","tr3-maker-declare","tr-declare-remaining","tr-declare-single","doc-cash-domestic","doc-cash-foreign","doc-vehicle","doc-building","doc-land","doc-labour","doc-petition-missing","doc-limit-reached","tr4-owner-declare-3paid","tr3-owner-declare-drafts","tr3-owner-declare-draft-t3","tr3-owner-declare-switch-dirty","tr3-owner-declare-switch-silent","tr3-owner-notif","tr3-owner-invoices","owner-invoices-system-fees","tr2-owner-mycap","tr2-owner-invoices","maker-detail-waive","maker-waive-request-modal","maker-detail-waive-pending","maker-detail-waive-rejected","checker-waive-queue","checker-waive-review","checker-waive-claim","checker-waive-decide","checker-waive-reject-modal","approver-waive-queue","approver-waive-review","approver-waive-decide","approver-waive-reject-modal","checker-task-waive","checker-waive-modal","checker-detail-waive","checker-detail-waive-modal","approver-detail-waive","approver-task-waive","maker-pen-proof","maker-pen-proof-modal","maker-pen-proof-pending","owner-pen-proof-pending","owner-pen-actions","owner-pen-proof-modal","owner-mycap-suspended","owner-mycap-completed","owner-mycap-completed-2inst","owner-tx","owner-tx-returned","owner-mycap-resubmitted","owner-mycap-resubmitted-log","owner-mycap-appraisal","owner-mycap-appraisal-done","owner-mycap-appraisal-log","checker-dash-after-appraisal","checker-task-appraised","owner-view-over-appraisal","owner-view-under-appraisal","owner-view-payment-groups","owner-tx-history","checker-task-over-appraisal","checker-task-history","approver-task-over-appraisal","valfirm-dash","valfirm-dash-empty","valfirm-job-return","modal-valfirm-return","valfirm-list-returned","valfirm-job-returned","owner-mycap-asset-returned","owner-tx-asset-returned","owner-mycap-multi-submitted","owner-tx-multi-items","valfirm-list-multi","valfirm-list-multi-mekong","valfirm-job-multi-mekong","owner-mycap-multi-asset-returned","checker-task-multi-appraised","checker-task-moic-asset","valfirm-list-moic-mixed","checker-task-below-min","checker-task-onetime-partial","checker-task-inst1-below-30","inc-s1-pending","inc-s2-appraisal","inc-s2-checker","inc-s2-checker-task","inc-s2-approver-task","inc-s2-after-approve","inc-s4-partial","inc-s3-completed","inc-s3-declare","inc-s1-declare","inc-s4-declare","owner-declare-asset-returned","owner-declare-asset-returned-add","owner-mycap-valuer-return","owner-declare-save-draft","owner-declare-type-cashonly","owner-declare-over-type","owner-declare-cash-under-min","owner-declare-cash-partial","owner-declare-field-errors","owner-declare-asset-other","owner-declare-fee-pay","owner-declare-fee-qr","owner-declare-fee-paid","owner-declare-final-mismatch","owner-mycap-drafts","modal-draft-delete","owner-declare-draft-continue","owner-draft-view","modal-draft-inprogress","owner-declare","owner-declare-overdue-first","owner-declare-first","owner-declare-split-below","owner-declare-amt-adjusted","owner-declare-inst2-35","owner-declare-blocks","owner-declare-docs","owner-declare-labour-remark","owner-declare-over","modal-declare-once-split","owner-mobile","owner-mobile-overdue","modal-receipt-paid","modal-receipt-refunded","newuser-empty","modal-forgot-first","modal-forgot-first-error","maker-dash-ret","maker-claim-modal","owner-mycap-maker-draft-hidden","maker-draft-view","maker-usermenu","maker-bell","maker-ent","maker-ent-overdue","maker-ent-adv","maker-detail-partial","maker-detail-pending","maker-detail-1003","maker-detail-overdue","maker-detail-overdue-nopay","maker-detail-overdue-t1","maker-detail-overdue-paid","maker-detail-overdue-120","tr3-maker-detail","tr2-maker-detail","maker-detail-suspended","maker-detail-liquidation","maker-detail-completed","maker-detail-returned","maker-detail-rejected","maker-declare-resubmit","maker-tx","maker-tx-returned","maker-declare-full","maker-declare-plans","maker-declare-custom","maker-declare-partial","maker-declare-blocks","maker-declare-contact-ebrs","maker-declare-contact-empty","maker-declare-contact-error","maker-declare-fee-pay","maker-declare-summary-pending","maker-declare-first-30","modal-chgpay","checker-dash-queue","checker-task-readonly","checker-task-claim-modal","checker-dash-atap","checker-ent","checker-tx-returned","checker-task","modal-backreason","modal-backreason-error","checker-forward-modal","checker-forward-comment-history","modal-reject","modal-reject-error","checker-fin-fee","checker-fin-pen","tr-checker-fin-pen","checker-fin-rec","modal-receipt-staff","checker-rep","checker-rep-2","checker-rep-3","checker-rep-4","checker-rep-5","approver-dash-queue","approver-claim-modal","approver-task-view-only","approver-queue-bundled","approver-bundle-review","approver-bundle-return","approver-bundle-approve","checker-passed-waiting-tranche","approver-dash-signed","approver-task","modal-reject-approver","modal-approve","modal-done","approver-cert-original","approver-cert-copy","valfirm-list","valfirm-claim-modal","valfirm-job-view","valfirm-job-doing","valfirm-job-seed-returned","valfirm-job-doing-files","valfirm-job-wait","valfirm-job-outapprove","valfirm-job-accepted","mx-tin-ent-maker","mx-ap-task-full","mx-ap-done-signed","mx-ap-cert-signed-viewer","mx-ck-reject-modal","mx-ap-pending-reject","mx-ap-cancel-reject-modal","ck-task-after-cancel-reject","mx-ap-queue-pending","mx-owner-reject-pending","mx-ap-queue-no-rej","mx-ck-atap-pending","mx-maker-detail-notes","mx-ck-queue-age","mx-ap-queue-age","mx-viewer-task-stepper","mx-viewer-task-stepper-appraisal","mx-viewer-task-stepper-pending","ap-ent-tranches","ap-sign-preview","ap-sign-otp-modal","ap-approve-completes-modal","ap-task-approve-partial","ck-ent-tranches","mx-owner-cert-signed","mx-viewer-dash","mx-viewer-reports","mx-viewer-queue","mx-viewer-maker","mx-viewer-valqueue","mx-viewer-valjob","mx-viewer-checker","mx-viewer-approver","mx-viewer-task","mx-viewer-task-pending","mx-viewer-ent","mx-viewer-detail","external-portal","external-portal-detail","sdash-checker-district","sdash-approver-district","sdash-province","sdash-central","sdash-central-expanded","sdash-admin","sdash-admin-apilog","admin-dash","admin-ent","admin-rep","admin-set-param","admin-param-item-modal","admin-set-enttype","admin-enttype-doc-modal","admin-apilog","modal-clearcache","modal-keys","modal-help"];
 /* Screen index, part 3 of 3: picker (overlay UI) for rcms-role-screens.html. Classic script; relies on window.__rcms (injected by build.mjs).
    NOT a standalone file: build.mjs composes ONE closure from screens/_lib.js (helpers, G, R) + every screens/<slug>.states.js
    (build-order.json "states") + this file, and defines SCREEN_ORDER (from screens/_order.json) just before it.
@@ -18380,10 +18435,10 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
   // The owner capital-status groups (window.__rcmsRv.caseGroups) are inserted after the 2nd group at runtime.
   // 03/12: a chip may carry a 3rd item: 'new' = flow of today (green badge), 'old' = no longer part of the flow (struck through, disabled; the screen is kept). A group with a 4th item 'new' is highlighted.
   window.RCMS_CASES = [
-    ['flow ใหม่ 03/12 · ขอยกเว้นค่าปรับ Maker → Checker → Approver (DEC-354)', 'badgePercent', [['maker-detail-waive', 'Maker · การ์ดค่าปรับ + ปุ่ม Request waive', 'new'], ['maker-waive-request-modal', 'Maker · Modal Request waive', 'new'],
-      ['maker-detail-waive-pending', 'Maker · รอ Checker / รอ Approver', 'new'], ['checker-waive-queue', 'Checker · แท็บ Waive requests', 'new'], ['checker-waive-review', 'Checker · รีวิว Approve / Reject', 'new'],
-      ['checker-waive-reject-modal', 'Checker · Reject + เหตุผล', 'new'], ['approver-waive-queue', 'Approver · แท็บ Waive requests', 'new'], ['approver-waive-review', 'Approver · รีวิว + ผลของ Checker', 'new'],
-      ['approver-waive-reject-modal', 'Approver · Reject + เหตุผล', 'new'], ['maker-detail-waive-rejected', 'Maker · ถูก Reject → แจ้ง Owner จ่าย', 'new'], ['approver-detail-waive', 'ใบที่ Waived แล้ว (Checker + Approver)', 'new'],
+    ['flow ใหม่ 03/12 · ขอยกเว้นค่าปรับ Maker → Checker → Approver (DEC-354)', 'badgePercent', [['maker-detail-waive', 'Maker · การ์ดค่าปรับ + ปุ่ม Waive (ส่งคำขอ)', 'new'], ['maker-waive-request-modal', 'Maker · Modal Waive penalty', 'new'],
+      ['maker-detail-waive-pending', 'Maker · รอ Checker / รอ Approver', 'new'], ['checker-waive-queue', 'Checker · แท็บ Waive requests', 'new'], ['checker-waive-review', 'Checker · Modal คำขอ + ปุ่ม Review', 'new'], ['checker-waive-decide', 'Checker · Start reviewing → Approve / Reject', 'new'],
+      ['checker-waive-reject-modal', 'Checker · Reject ต้องใส่เหตุผล', 'new'], ['approver-waive-queue', 'Approver · แท็บ Waive requests', 'new'], ['approver-waive-review', 'Approver · Modal คำขอ + ปุ่ม Review', 'new'], ['approver-waive-decide', 'Approver · Start reviewing → Approve / Reject', 'new'],
+      ['approver-waive-reject-modal', 'Approver · Reject ต้องใส่เหตุผล', 'new'], ['maker-detail-waive-rejected', 'Maker · ถูก Reject → แจ้ง Owner จ่าย', 'new'], ['approver-detail-waive', 'ใบที่ Waived แล้ว (Checker + Approver)', 'new'],
       ['checker-detail-waive-modal', 'Checker กด Waive เอง (เดิม DEC-157)', 'old'], ['checker-waive-modal', 'Modal Waive ในหน้าตรวจคำขอ (เดิม DEC-098)', 'old']], 'new'],
     ['flow ใหม่ 03/12 · แผนชำระทุน 3 แบบจาก backend (DEC-353)', 'wallet', [['maker-declare-plans', 'Pay once 100% / Split / Custom amount', 'new'], ['maker-declare-custom', 'เลือก Custom amount', 'new']], 'new'],
     ['เข้าระบบ / สมัคร', 'user', [['login-cred', 'Login'], ['signup-1', 'สมัคร · ขั้น 1'], ['signup-3-owner', 'สมัคร · ขั้น 3 Owner'], ['d2-signup-3-multi', 'สมัคร · หลายบริษัท'], ['d2-signup-done-multi', 'สมัคร · เสร็จสิ้นหลายบริษัท']]],
