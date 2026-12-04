@@ -230,7 +230,10 @@ Owner เห็นแค่ Pending Payment / Waived (ไม่เห็นป�
 ### 2.4.3 การ์ด History ของคำขอ (DEC-364)
 
 - อยู่ท้ายหน้าคำขอ (หน้าดูคำขอ และหน้าตรวจ / อนุมัติ) · หัวการ์ด "History" · เปิดตลอด
-- ตาราง Date (dd/mm/yyyy hh:mm) · Activity · Status (ป้ายของ action เช่น Owner submit, Checker return, Appraisal result) · By · Note
+- ตาราง Date (dd/mm/yyyy hh:mm) · **Activity = `activity.nameEn / nameLo`** ของ log + บรรทัดรายการ · **Status = `status.nameEn / nameLo`** ของ log (ป้าย) · By = `by.nameEn / nameLo` · Note = `note` (null = "-")
+  - ค่าที่เห็นใน log จริง (04/12): `FULL_PAYMENT` Full Capital Payment Submitted / ຍື່ນຊຳລະທຶນທັງໝົດ 100% · `RESUBMIT_WORKFLOW_CAPITAL` Resubmitted after revision / ຍື່ນຄືນໃໝ່ຫຼັງແກ້ໄຂ · `CHECKER_RETURN` Returned for revision by Checker / ສົ່ງກັບໃຫ້ແກ້ໄຂໂດຍ Checker · `CHECKER_APPROVE` Approved by the Checker / ກວດສອບໂດຍ Checker · status `SUBMITTED` Submitted / ຍື່ນແລ້ວ, `RETURNED` Returned / ສົ່ງກັບແກ້ໄຂ, `VERIFIED` Verified / ກວດສອບແລ້ວ
+  - ยังไม่เห็นใน log (mockup ใช้ข้อความของตัวเองไปก่อน): ยื่นแบบแบ่งจ่าย / Custom, Assign appraisal company, Appraisal result, Checker reject, Approver approve / return / reject
+  - FE ไม่ต้อง map ข้อความเอง ใช้ name จาก log ตรงๆ · สีป้าย Status ตาม `status.code`
 - **Activity แสดงแค่ขั้นตอนของ action** (ข้อความมาตรฐานต่อ action เช่น "Request sent back for correction") + บรรทัดรายการที่เปลี่ยน · **เหตุผล / คอมเมนต์ทั้งหมดอยู่ในช่อง Note** (เช่น เหตุผลที่ return / reject) ไม่มีคำนำหน้าซ้ำกับ Activity · **ทุก role เห็นช่อง Note รวมถึง Owner** · ไม่มี action ไหนมีเหตุผล = "-"
 - ไม่มีปุ่มพับ ไม่มีการกดแถว
 - **Activity = คำอธิบาย (ตัวหนา) + รายการที่เปลี่ยน 1 บรรทัดต่อ 1 รายการทุน** (คำนวณจาก snapshot ก่อน / หลังของ action นั้น ไม่ hard-code):

@@ -24,7 +24,9 @@
     raDCkReturn: 'Request sent back for correction', raDReject: 'Request rejected',
     raNoDiff: 'No item changes in this action', raReqStatus: 'Request status',
     raFAmt: 'Amount', raFAppr: 'Appraised value', raFApproved: 'Approved amount', raFStatus: 'Status',
-    raBAdded: 'Added', raBRemoved: 'Removed', raBChanged: 'Changed', raBSubmitted: 'Submitted', raAddW: 'Add', raRmW: 'Remove', raSystem: 'System'
+    raBAdded: 'Added', raBRemoved: 'Removed', raBChanged: 'Changed', raBSubmitted: 'Submitted', raAddW: 'Add', raRmW: 'Remove', raSystem: 'System',
+    raLA_FULL_PAYMENT: 'Full Capital Payment Submitted', raLA_RESUBMIT_WORKFLOW_CAPITAL: 'Resubmitted after revision', raLA_CHECKER_RETURN: 'Returned for revision by Checker', raLA_CHECKER_APPROVE: 'Approved by the Checker',
+    raLS_SUBMITTED: 'Submitted', raLS_RETURNED: 'Returned', raLS_VERIFIED: 'Verified'
   });
   Object.assign(D.lo, {
     raTitle: 'ປະຫວັດ', raEntries: 'ລາຍການ', raEntry: 'ລາຍການ', raEmpty: 'ຍັງບໍ່ມີປະຫວັດ',
@@ -37,7 +39,9 @@
     raDCkReturn: 'ສົ່ງຄຳຂໍກັບໃຫ້ແກ້ໄຂ', raDReject: 'ປະຕິເສດຄຳຂໍ',
     raNoDiff: 'ບໍ່ມີການປ່ຽນແປງລາຍການໃນການດຳເນີນການນີ້', raReqStatus: 'ສະຖານະຄຳຂໍ',
     raFAmt: 'ຈຳນວນເງິນ', raFAppr: 'ມູນຄ່າປະເມີນ', raFApproved: 'ຈຳນວນທີ່ອະນຸມັດ', raFStatus: 'ສະຖານະ',
-    raBAdded: 'ເພີ່ມ', raBRemoved: 'ລຶບ', raBChanged: 'ປ່ຽນແປງ', raBSubmitted: 'ຍື່ນແລ້ວ', raAddW: 'ເພີ່ມ', raRmW: 'ລຶບ', raSystem: 'ລະບົບ'
+    raBAdded: 'ເພີ່ມ', raBRemoved: 'ລຶບ', raBChanged: 'ປ່ຽນແປງ', raBSubmitted: 'ຍື່ນແລ້ວ', raAddW: 'ເພີ່ມ', raRmW: 'ລຶບ', raSystem: 'ລະບົບ',
+    raLA_FULL_PAYMENT: 'ຍື່ນຊຳລະທຶນທັງໝົດ 100%', raLA_RESUBMIT_WORKFLOW_CAPITAL: 'ຍື່ນຄືນໃໝ່ຫຼັງແກ້ໄຂ', raLA_CHECKER_RETURN: 'ສົ່ງກັບໃຫ້ແກ້ໄຂໂດຍ Checker', raLA_CHECKER_APPROVE: 'ກວດສອບໂດຍ Checker',
+    raLS_SUBMITTED: 'ຍື່ນແລ້ວ', raLS_RETURNED: 'ສົ່ງກັບແກ້ໄຂ', raLS_VERIFIED: 'ກວດສອບແລ້ວ'
   });
 
   var GROUPS = ['cash', 'asset', 'labour', 'other'];
@@ -45,6 +49,13 @@
   var ACT = { submitOwner: 'raSubmitOwner', submitMaker: 'raSubmitMaker', resubOwner: 'raResubOwner', resubMaker: 'raResubMaker', assign: 'raAssign', apprRes: 'raApprRes',
     ckApprove: 'raCkApprove', ckReturn: 'raCkReturn', ckReject: 'raCkReject', apApprove: 'raApApprove', apReturn: 'raApReturn', apReject: 'raApReject' };
   var ACT_PILL = { submitOwner: 'p-pend', submitMaker: 'p-pend', resubOwner: 'p-pend', resubMaker: 'p-pend', assign: 'p-appr', apprRes: 'p-appr', ckApprove: 'p-rev', ckReturn: 'p-warn', ckReject: 'p-bad', apApprove: 'p-ok', apReturn: 'p-warn', apReject: 'p-bad' };
+  // 04/12: Activity = activity.name and Status = status.name of the backend log (sample log 04/12). Codes not seen in a real log yet keep the mockup's own wording.
+  var LOG = { submitOwner: ['FULL_PAYMENT', 'SUBMITTED'], submitMaker: ['FULL_PAYMENT', 'SUBMITTED'], resubOwner: ['RESUBMIT_WORKFLOW_CAPITAL', 'SUBMITTED'], resubMaker: ['RESUBMIT_WORKFLOW_CAPITAL', 'SUBMITTED'],
+    ckReturn: ['CHECKER_RETURN', 'RETURNED'], ckApprove: ['CHECKER_APPROVE', 'VERIFIED'] };
+  var LS_PILL = { SUBMITTED: 'p-pend', RETURNED: 'p-warn', VERIFIED: 'p-appr' };
+  function logAct(en) { var l = /^submit/.test(en.act) && !en.full ? null : LOG[en.act];   // FULL_PAYMENT only for Pay once 100%; split / custom submit codes not seen in a log yet
+    return l ? t('raLA_' + l[0]) : (typeof en.desc === 'string' ? en.desc : L(en.desc)) || t(ACT[en.act]); }
+  function logSt(en) { var l = /^submit/.test(en.act) && !en.full ? ['', 'SUBMITTED'] : LOG[en.act]; return l ? [t('raLS_' + l[1]), LS_PILL[l[1]]] : [statusLbl(en.nw && en.nw.status), ACT_PILL[en.act]]; }   // not seen yet: the request status after the action
   function keyOf(it) { return it.type === 'asset' && it.cat === 'other' ? 'other' : it.type; }
   function grpLbl(g) { return g === 'other' ? t('otherType') : ptLabel(g); }
   function statusLbl(c) { return c ? t('rvLbl' + c) : '-'; }
@@ -214,11 +225,12 @@
     return out.length ? '<div class="ra-cls">' + out.join('') + '</div>' : '';
   }
   X.histCard = function (e, req) {   // 04/12: always open, no collapse and no row expand; same table as the History tab of Capital & History (Date | Activity | Status | By | Note + pager)
-    var list = X.auditOf(e, req).slice().reverse(), ref = req.ref || '-';
+    var list = X.auditOf(e, req).slice().reverse(), ref = req.ref || '-', full = /ONETIME/.test(req.pt || req.ptype || '');
+    list.forEach(function (en) { en.full = full; });
     var pg = paginate('rqhist', list, ref);
     var rows = list.length ? pg.items.map(function (en) {
-      return '<tr><td style="padding-left:16px" class="num">' + esc(en.at || '') + '</td><td><div class="ra-desc">' + esc((typeof en.desc === 'string' ? en.desc : L(en.desc)) || '') + '</div>' + changeLines(en) + '</td>' +
-        '<td style="white-space:nowrap"><span class="pill ' + ACT_PILL[en.act] + '">' + t(ACT[en.act]) + '</span></td><td style="white-space:nowrap">' + esc(en.by || '') + '</td>' +
+      return '<tr><td style="padding-left:16px" class="num">' + esc(en.at || '') + '</td><td><div class="ra-desc">' + esc(logAct(en)) + '</div>' + changeLines(en) + '</td>' +
+        '<td style="white-space:nowrap"><span class="pill ' + logSt(en)[1] + '">' + esc(logSt(en)[0]) + '</span></td><td style="white-space:nowrap">' + esc(en.by || '') + '</td>' +
         '<td style="padding-right:16px">' + (en.note ? esc(en.note) : '-')   /* 04/12: Note = the reason / comment of the action, seen by everyone incl. the Owner */ + '</td></tr>';
     }).join('') : '<tr><td colspan="5" style="padding:24px;text-align:center;color:var(--muted)">' + t('raEmpty') + '</td></tr>';
     return '<div class="card" data-rqhist="' + esc(ref) + '"><div class="h"><h3>' + t('raTitle') + '</h3></div><div class="c" style="padding:0">' +

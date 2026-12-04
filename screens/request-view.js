@@ -209,7 +209,7 @@
       (row.st === 'returned' || row.st === 'rejected' ? realBanner(e, row, row.st === 'returned' && !!q.cur) : '') + entBrief(e) + caseCard +
       (ov > 0 ? '<div class="rv-info">' + luSvg('info') + '<span>' + rvFill(t('cfOverInfo'), { n: '<b class="num">' + fmt(ov) + '</b>' }) + '</span></div>' : '') +   // DEC-028
       (o213 ? box213(o213) : '') + pc + reqHolding(e, pays, tx.idx) +
-      X.histCard(e, { ref: q.ref, pays: pays, by: q.by, at: q.date, counter: q.counter, st: q.st, tk: tk, h: h }) + '</div>';   // DEC-299: per-request History (collapsed)
+      X.histCard(e, { ref: q.ref, pays: pays, by: q.by, at: q.date, counter: q.counter, st: q.st, pt: q.pt, tk: tk, h: h }) + '</div>';   // DEC-299: per-request History (collapsed)
     return shell(t('rvReqView') + ' ' + (q.ref ? esc(q.ref) : '<span class="num">' + q.date + '</span>'), [e.name, tx.back || 'detail'], inner);
   };
 })();
