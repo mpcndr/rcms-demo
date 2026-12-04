@@ -20,7 +20,7 @@
 
 | **DEC-363** | Valuation firm ของ Asset เป็น dropdown | ในรายการทุนประเภท Asset ช่อง **Valuation firm** เป็น **dropdown** (MOIC (Checker) / In-network / Out-of-network) แทน radio 3 ตัว · เลือก In-network = ช่อง Valuation firm name เป็น dropdown บริษัทในเครือข่าย · Out-of-network = ช่องพิมพ์ชื่อ · MOIC = ข้อความ hint เดิม | ตัวเลือกในฟอร์มหน้าตาเดียวกันทั้งหมด และประหยัดที่ | DEC-089 (radio) |
 | **DEC-364** | History ของคำขอไม่พับ | การ์ด **History** ในหน้าคำขอ (Owner / Maker / Checker / Approver / viewer) **เปิดตลอด ไม่มี dropdown พับ และไม่มีการขยายแถว** · ใช้ตารางแบบเดียวกับแท็บ History ของ Capital & History: **Date \| Activity \| Status \| By \| Note** + pager · ใหม่สุดอยู่บน · Activity = ขั้นตอนของ action อย่างเดียว เหตุผล / คอมเมนต์อยู่ใน Note และทุก role เห็น Note (รวม Owner) | ให้ประวัติของคำขอหน้าตาเหมือนประวัติของวิสาหกิจ | DEC-299 (การ์ดพับได้ + กดแถวดูรายการที่เปลี่ยน) |
-| **DEC-365** | Modal ใบรับรองทุน (Capital certificate) หน้าตาเดียวกับ modal ใบรับเงินอิเล็กทรอนิกส์ | หัวข้อ + บรรทัดใต้หัว "Download is available for 15 minutes after payment." · แถว label / value: Enterprise, Fully paid capital (LAK), Coverage (The certificate covers only capital fully paid so far) · ปุ่ม Close / Preview / Download (เดิมไม่มี Close) |
+| **DEC-365** | Modal ใบรับรองทุน (Capital certificate) หน้าตาเดียวกับ modal ใบรับเงินอิเล็กทรอนิกส์ | หัวข้อ + บรรทัดใต้หัว "Download is available for 15 minutes after payment." · แถว label / value: Enterprise, Fully paid capital (LAK), Coverage (The certificate covers only capital fully paid so far) · ปุ่ม Close / Download (เดิมไม่มี Close · ตัดปุ่ม Preview ออก) |
 
 **ยืนยันซ้ำวันนี้ (ไม่ใช่ decision ใหม่):** การ์ด Penalties ของ Checker / Approver **ไม่มีคอลัมน์ Action และไม่มีปุ่ม** (DEC-357)
 
@@ -247,11 +247,13 @@ Owner เห็นแค่ Pending Payment / Waived (ไม่เห็นป�
   - **Appraisal / System (assign):** แสดงแค่สถานะของรายการ ไม่มีคำว่า Status เช่น `Land #1: Pending Appraisal → Appraised Completed`
   - action ที่ไม่มีรายการเปลี่ยน (เช่น Return) = คำอธิบายอย่างเดียว
   - บรรทัดรายการ: ตัวเล็กกว่าคำอธิบาย (12px) · ตัวเลข mono
+  - **รายการยาว:** ถ้ามีมากกว่า 4 บรรทัด แสดง 3 บรรทัดแรก + ปุ่ม "Show more ({จำนวนที่ซ่อน})" / "Show less" (LO: ເບິ່ງເພີ່ມເຕີມ / ຫຍໍ້ລົງ) กดสลับได้ทีละแถว · 4 บรรทัดหรือน้อยกว่าแสดงทั้งหมด (ไม่ซ่อนแค่ 1 บรรทัด)
+  - **Mobile (≤ 640px):** ไม่ใช้ตาราง แต่ละแถวเป็นบล็อก: วันที่ (ซ้าย) + ป้าย Status (ขวา) · Activity + บรรทัดรายการ + Show more · "By: …" · "Note: …" ไม่มี scroll แนวนอน
 
 ### 2.4.4 Modal Capital certificate (DEC-365)
 - Layout เดียวกับ modal E-receipt: title, ข้อความใต้ title, ตาราง label / value มีเส้นคั่น, ปุ่มชิดขวา
 - แถว: Enterprise (ชื่อวิสาหกิจ) · Fully paid capital `{จำนวน} LAK` · Coverage (ข้อความอธิบายขอบเขต)
-- ปุ่ม (ซ้ายไปขวา): Close · Preview · Download (primary) · Close ปิด modal ไม่เปลี่ยนอะไร
+- ปุ่ม (ซ้ายไปขวา): Close · Download (primary) · **ไม่มีปุ่ม Preview** · Close ปิด modal ไม่เปลี่ยนอะไร
 - mockup: `owner-cert-modal`
 
 ### 2.5 หน้าสถิติ และหน้ารายละเอียดสาธารณะ (DEC-344 – 350)

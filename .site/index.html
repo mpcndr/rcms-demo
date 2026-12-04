@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261204-1437-8d05158+pr25">
-<meta name="rcms-build-label" content="2026-12-04 14:37 · 8d05158+pr25">
+<meta name="rcms-build" content="20261204-1440-8d05158+pr25">
+<meta name="rcms-build-label" content="2026-12-04 14:40 · 8d05158+pr25">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261204-1437-8d05158+pr25","label":"2026-12-04 14:37 · 8d05158+pr25","short":"04/12 14:37 · 8d05158+pr25"};</script>
+<script>window.__RCMS_BUILD={"id":"20261204-1440-8d05158+pr25","label":"2026-12-04 14:40 · 8d05158+pr25","short":"04/12 14:40 · 8d05158+pr25"};</script>
 <script>
 (function(){
 'use strict';
@@ -7848,7 +7848,7 @@ vModal = function () {
     raDCkReturn: 'Request sent back for correction', raDReject: 'Request rejected',
     raNoDiff: 'No item changes in this action', raReqStatus: 'Request status',
     raFAmt: 'Amount', raFAppr: 'Appraised value', raFApproved: 'Approved amount', raFStatus: 'Status',
-    raBAdded: 'Added', raBRemoved: 'Removed', raBChanged: 'Changed', raBSubmitted: 'Submitted', raAddW: 'Add', raRmW: 'Remove', raSystem: 'System',
+    raBAdded: 'Added', raBRemoved: 'Removed', raBChanged: 'Changed', raBSubmitted: 'Submitted', raAddW: 'Add', raRmW: 'Remove', raSystem: 'System', raMore: 'Show more ({n})', raLess: 'Show less',
     raLA_FULL_PAYMENT: 'Full Capital Payment Submitted', raLA_RESUBMIT_WORKFLOW_CAPITAL: 'Resubmitted after revision', raLA_CHECKER_RETURN: 'Returned for revision by Checker', raLA_CHECKER_APPROVE: 'Approved by the Checker',
     raLS_SUBMITTED: 'Submitted', raLS_RETURNED: 'Returned', raLS_VERIFIED: 'Verified'
   });
@@ -7863,7 +7863,7 @@ vModal = function () {
     raDCkReturn: 'ສົ່ງຄຳຂໍກັບໃຫ້ແກ້ໄຂ', raDReject: 'ປະຕິເສດຄຳຂໍ',
     raNoDiff: 'ບໍ່ມີການປ່ຽນແປງລາຍການໃນການດຳເນີນການນີ້', raReqStatus: 'ສະຖານະຄຳຂໍ',
     raFAmt: 'ຈຳນວນເງິນ', raFAppr: 'ມູນຄ່າປະເມີນ', raFApproved: 'ຈຳນວນທີ່ອະນຸມັດ', raFStatus: 'ສະຖານະ',
-    raBAdded: 'ເພີ່ມ', raBRemoved: 'ລຶບ', raBChanged: 'ປ່ຽນແປງ', raBSubmitted: 'ຍື່ນແລ້ວ', raAddW: 'ເພີ່ມ', raRmW: 'ລຶບ', raSystem: 'ລະບົບ',
+    raBAdded: 'ເພີ່ມ', raBRemoved: 'ລຶບ', raBChanged: 'ປ່ຽນແປງ', raBSubmitted: 'ຍື່ນແລ້ວ', raAddW: 'ເພີ່ມ', raRmW: 'ລຶບ', raSystem: 'ລະບົບ', raMore: 'ເບິ່ງເພີ່ມເຕີມ ({n})', raLess: 'ຫຍໍ້ລົງ',
     raLA_FULL_PAYMENT: 'ຍື່ນຊຳລະທຶນທັງໝົດ 100%', raLA_RESUBMIT_WORKFLOW_CAPITAL: 'ຍື່ນຄືນໃໝ່ຫຼັງແກ້ໄຂ', raLA_CHECKER_RETURN: 'ສົ່ງກັບໃຫ້ແກ້ໄຂໂດຍ Checker', raLA_CHECKER_APPROVE: 'ກວດສອບໂດຍ Checker',
     raLS_SUBMITTED: 'ຍື່ນແລ້ວ', raLS_RETURNED: 'ສົ່ງກັບແກ້ໄຂ', raLS_VERIFIED: 'ກວດສອບແລ້ວ'
   });
@@ -8046,16 +8046,20 @@ vModal = function () {
       });
     });
     if (owner && d.status) out.unshift('<div class="ra-cl">' + t('raReqStatus') + ': ' + (d.status.old ? esc(statusLbl(d.status.old)) : '-') + ' &rarr; ' + esc(statusLbl(d.status.nw)) + '</div>');   // 04/12: edit and resubmit = Request status Returned -> Pending Review (other edits than Amount are not detailed)
-    return out.length ? '<div class="ra-cls">' + out.join('') + '</div>' : '';
+    if (!out.length) return '';
+    var MAX = 3, k = en.at + '|' + en.act, open = S.rqHistMore && S.rqHistMore[k];   // 04/12: long change lists fold after 3 lines (Show more / Show less)
+    if (out.length <= MAX + 1) return '<div class="ra-cls">' + out.join('') + '</div>';
+    return '<div class="ra-cls">' + (open ? out : out.slice(0, MAX)).join('') +
+      '<button type="button" class="ra-more" data-ramore="' + esc(k) + '">' + (open ? t('raLess') : t('raMore').replace('{n}', out.length - MAX)) + '</button></div>';
   }
   X.histCard = function (e, req) {   // 04/12: always open, no collapse and no row expand; same table as the History tab of Capital & History (Date | Activity | Status | By | Note + pager)
     var list = X.auditOf(e, req).slice().reverse(), ref = req.ref || '-', full = /ONETIME/.test(req.pt || req.ptype || '');
     list.forEach(function (en) { en.full = full; });
     var pg = paginate('rqhist', list, ref);
     var rows = list.length ? pg.items.map(function (en) {
-      return '<tr><td style="padding-left:16px" class="num">' + esc(en.at || '') + '</td><td><div class="ra-desc">' + esc(logAct(en)) + '</div>' + changeLines(en) + '</td>' +
-        '<td style="white-space:nowrap"><span class="pill ' + logSt(en)[1] + '">' + esc(logSt(en)[0]) + '</span></td><td style="white-space:nowrap">' + esc(en.by || '') + '</td>' +
-        '<td style="padding-right:16px">' + (en.note ? esc(en.note) : '-')   /* 04/12: Note = the reason / comment of the action, seen by everyone incl. the Owner */ + '</td></tr>';
+      return '<tr><td style="padding-left:16px" class="num ra-at">' + esc(en.at || '') + '</td><td class="ra-act"><div class="ra-desc">' + esc(logAct(en)) + '</div>' + changeLines(en) + '</td>' +
+        '<td class="ra-st" style="white-space:nowrap"><span class="pill ' + logSt(en)[1] + '">' + esc(logSt(en)[0]) + '</span></td><td class="ra-by" data-l="' + esc(t('hlBy')) + '" style="white-space:nowrap">' + esc(en.by || '') + '</td>' +
+        '<td class="ra-note" data-l="' + esc(t('hlNote')) + '" style="padding-right:16px">' + (en.note ? esc(en.note) : '-')   /* 04/12: Note = the reason / comment of the action, seen by everyone incl. the Owner */ + '</td></tr>';
     }).join('') : '<tr><td colspan="5" style="padding:24px;text-align:center;color:var(--muted)">' + t('raEmpty') + '</td></tr>';
     return '<div class="card" data-rqhist="' + esc(ref) + '"><div class="h"><h3>' + t('raTitle') + '</h3></div><div class="c" style="padding:0">' +
       '<table class="rv-logtbl ra-tbl"><thead><tr><th style="padding-left:16px;width:150px">' + t('cDate') + '</th><th style="width:38%">' + t('cAct') + '</th><th>' + t('cStatus') + '</th><th>' + t('hlBy') + '</th><th style="padding-right:16px;width:28%">' + t('hlNote') + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
@@ -8066,6 +8070,9 @@ vModal = function () {
   var _bindRa = bind;
   bind = function () {
     _bindRa();
+    document.querySelectorAll('[data-ramore]').forEach(function (b) {
+      b.onclick = function () { var k = b.getAttribute('data-ramore'); S.rqHistMore = S.rqHistMore || {}; S.rqHistMore[k] = !S.rqHistMore[k]; render(); };
+    });
     document.querySelectorAll('[data-rqh]').forEach(function (b) {
       b.onclick = function () { var k = b.getAttribute('data-rqh'); S.rqHistOpen = S.rqHistOpen || {}; S.rqHistOpen[k] = !S.rqHistOpen[k]; render(); };
     });
@@ -10173,14 +10180,13 @@ vModal = function () {
   vModal = function () {
     if (S.modal && S.modal.type === 'certmodal') {   // DEC-290: certificate modal (Preview opens a watermarked tab, Download saves the mock PDF)
       var cm = certEnt(S.modal.ent), cmi = certInfo(cm);
-      // 04/12: same layout as the e-receipt modal (title, note, label / value rows, buttons with Close)
+      // 04/12: same layout as the e-receipt modal (title, note, label / value rows, buttons with Close; no Preview)
       return '<div class="veil" id="veil"><div class="modal"><h3>' + t('ocModalTitle') + '</h3><p>' + t('ocModalNote') + '</p>' +
         '<div class="kv">' +
         '<div><span class="k">' + t('cEnt') + '</span><span class="v">' + esc(cm ? cm.name : S.modal.ent) + '</span></div>' +
         '<div><span class="k">' + t('ocCum') + '</span><span class="v num">' + fmt(cmi ? cmi.cum : 0) + ' LAK</span></div>' +
         '<div><span class="k">' + t('ocScope') + '</span><span class="v">' + t('ocCovers') + '</span></div></div>' +
         '<div class="acts" style="margin-top:16px"><button class="btn" data-certdl="1">' + luSvg('download') + t('ocDownload') + '</button>' +   // .acts is row-reverse: first = right
-        '<button class="btn ghost" data-certprev="1">' + luSvg('eye') + t('ocPreview') + '</button>' +
         '<button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';
     }
     if (S.modal && S.modal.type === 'certqr') {   // DEC-280 / DEC-290: certificate fee by QR straight to APB (same look as the submission-fee modal 'sbfqr' in shared/declare-form.js, which is tied to S.form); click on the QR = paid
@@ -16029,6 +16035,23 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 .ra-cl{font-size:12px;line-height:1.5;color:var(--ink2,#3B4260)}
 .ra-tag{color:var(--muted,#6B7290)}
 
+/* 04/12: Show more / Show less under a long change list */
+.ra-more{display:block;align-self:flex-start;margin:4px 0 0;text-align:left;width:auto;padding:2px 0;min-height:24px;border:0;background:none;color:var(--m);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.ra-more:hover{text-decoration:underline}
+/* 04/12 mobile: each History row becomes a stacked block (date + status on top, activity, then By / Note with labels) */
+@media (max-width:640px){
+  .ra-tbl thead{display:none}
+  .ra-tbl,.ra-tbl tbody,.ra-tbl tr{display:block;width:100%}
+  .ra-tbl tr{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:12px 16px;border-bottom:1px solid var(--line,#E6E8F0)}
+  .ra-tbl td{display:block;padding:0!important;border:0!important;background:none!important;white-space:normal!important}
+  .ra-tbl td.ra-at{grid-column:1;font-size:12px;color:var(--muted)}
+  .ra-tbl td.ra-st{grid-column:2;grid-row:1;justify-self:end}
+  .ra-tbl td.ra-act,.ra-tbl td.ra-by,.ra-tbl td.ra-note{grid-column:1 / -1}
+  .ra-tbl td.ra-by::before,.ra-tbl td.ra-note::before{content:attr(data-l) ": ";color:var(--muted);font-size:12px}
+  .ra-tbl td.ra-by,.ra-tbl td.ra-note{font-size:12.5px}
+  .ra-tbl td[colspan]{grid-column:1 / -1}
+}
+
 /* 16/11 penalty waive (DEC-098) + walk-in proof of payment (DEC-099) */
 .pill.p-proof{background:#EEF3FB;color:#2F5597}
 .pw-card .pw-act{white-space:nowrap}
@@ -18499,8 +18522,8 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
   // The owner capital-status groups (window.__rcmsRv.caseGroups) are inserted after the 2nd group at runtime.
   // 03/12: a chip may carry a 3rd item: 'new' = flow of today (green badge), 'old' = no longer part of the flow (struck through, disabled; the screen is kept). A group with a 4th item 'new' is highlighted.
   window.RCMS_CASES = [
-    ['flow ใหม่ 04/12: History ของคำขอ + Valuation firm + Login (DEC-362 – 364)', 'history', [['owner-tx-history', 'History: แก้ไข / Add / Remove + Checker / ประเมิน (TIN 0020251010)', 'new'], ['owner-tx-multi-items', 'History: คำขอ 5 รายการ (TIN 0020251010)', 'new'],
-      ['owner-tx', 'History: Approver approve บรรทัดเดียวทั้งคำขอ', 'new'], ['owner-declare-docs', 'Valuation firm เป็น dropdown', 'new'], ['login-cred', 'Login ตัด Verify + ตัวเลขสถิติ', 'new'], ['owner-cert-modal', 'Modal Capital certificate แบบใบรับเงิน + ปุ่ม Close', 'new']], 'new'],
+    ['flow ใหม่ 04/12: History ของคำขอ + Valuation firm + Login (DEC-362 – 364)', 'history', [['owner-tx-history', 'History: แก้ไข / Add / Remove + Checker / ประเมิน (TIN 0020251010)', 'new'], ['owner-tx-multi-items', 'History: คำขอ 5 รายการ + Show more (TIN 0020251010)', 'new'],
+      ['owner-tx', 'History: Approver approve บรรทัดเดียวทั้งคำขอ', 'new'], ['owner-declare-docs', 'Valuation firm เป็น dropdown', 'new'], ['login-cred', 'Login ตัด Verify + ตัวเลขสถิติ', 'new'], ['owner-cert-modal', 'Modal Capital certificate แบบใบรับเงิน (Close / Download)', 'new']], 'new'],
     ['flow ใหม่ 04/12: Report / ISIC / Waive result (DEC-358 – 361)', 'fileText', [['mx-viewer-reports', 'Report: ช่วงเดือนสูงสุด 3 เดือน + Province (i)', 'new'], ['maker-detail-pending', 'ISIC บรรทัดเดียว + View all', 'new'],
       ['maker-detail-waive-rejected', 'Waive result: ถูก Reject + เหตุผลบรรทัดล่าง', 'new'], ['approver-detail-waive', 'Waive result: Approved by คนล่าสุด', 'new']], 'new'],
     ['flow ใหม่ 03/12 · ขอยกเว้นค่าปรับ Maker → Checker → Approver (DEC-354)', 'badgePercent', [['maker-detail-waive', 'Maker · การ์ดค่าปรับ + ปุ่ม Waive (ส่งคำขอ)', 'new'], ['maker-waive-request-modal', 'Maker · Modal Waive penalty', 'new'],

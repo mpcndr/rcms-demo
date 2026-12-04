@@ -36,14 +36,13 @@
   vModal = function () {
     if (S.modal && S.modal.type === 'certmodal') {   // DEC-290: certificate modal (Preview opens a watermarked tab, Download saves the mock PDF)
       var cm = certEnt(S.modal.ent), cmi = certInfo(cm);
-      // 04/12: same layout as the e-receipt modal (title, note, label / value rows, buttons with Close)
+      // 04/12: same layout as the e-receipt modal (title, note, label / value rows, buttons with Close; no Preview)
       return '<div class="veil" id="veil"><div class="modal"><h3>' + t('ocModalTitle') + '</h3><p>' + t('ocModalNote') + '</p>' +
         '<div class="kv">' +
         '<div><span class="k">' + t('cEnt') + '</span><span class="v">' + esc(cm ? cm.name : S.modal.ent) + '</span></div>' +
         '<div><span class="k">' + t('ocCum') + '</span><span class="v num">' + fmt(cmi ? cmi.cum : 0) + ' LAK</span></div>' +
         '<div><span class="k">' + t('ocScope') + '</span><span class="v">' + t('ocCovers') + '</span></div></div>' +
         '<div class="acts" style="margin-top:16px"><button class="btn" data-certdl="1">' + luSvg('download') + t('ocDownload') + '</button>' +   // .acts is row-reverse: first = right
-        '<button class="btn ghost" data-certprev="1">' + luSvg('eye') + t('ocPreview') + '</button>' +
         '<button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';
     }
     if (S.modal && S.modal.type === 'certqr') {   // DEC-280 / DEC-290: certificate fee by QR straight to APB (same look as the submission-fee modal 'sbfqr' in shared/declare-form.js, which is tied to S.form); click on the QR = paid

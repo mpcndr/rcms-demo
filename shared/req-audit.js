@@ -24,7 +24,7 @@
     raDCkReturn: 'Request sent back for correction', raDReject: 'Request rejected',
     raNoDiff: 'No item changes in this action', raReqStatus: 'Request status',
     raFAmt: 'Amount', raFAppr: 'Appraised value', raFApproved: 'Approved amount', raFStatus: 'Status',
-    raBAdded: 'Added', raBRemoved: 'Removed', raBChanged: 'Changed', raBSubmitted: 'Submitted', raAddW: 'Add', raRmW: 'Remove', raSystem: 'System',
+    raBAdded: 'Added', raBRemoved: 'Removed', raBChanged: 'Changed', raBSubmitted: 'Submitted', raAddW: 'Add', raRmW: 'Remove', raSystem: 'System', raMore: 'Show more ({n})', raLess: 'Show less',
     raLA_FULL_PAYMENT: 'Full Capital Payment Submitted', raLA_RESUBMIT_WORKFLOW_CAPITAL: 'Resubmitted after revision', raLA_CHECKER_RETURN: 'Returned for revision by Checker', raLA_CHECKER_APPROVE: 'Approved by the Checker',
     raLS_SUBMITTED: 'Submitted', raLS_RETURNED: 'Returned', raLS_VERIFIED: 'Verified'
   });
@@ -39,7 +39,7 @@
     raDCkReturn: 'ສົ່ງຄຳຂໍກັບໃຫ້ແກ້ໄຂ', raDReject: 'ປະຕິເສດຄຳຂໍ',
     raNoDiff: 'ບໍ່ມີການປ່ຽນແປງລາຍການໃນການດຳເນີນການນີ້', raReqStatus: 'ສະຖານະຄຳຂໍ',
     raFAmt: 'ຈຳນວນເງິນ', raFAppr: 'ມູນຄ່າປະເມີນ', raFApproved: 'ຈຳນວນທີ່ອະນຸມັດ', raFStatus: 'ສະຖານະ',
-    raBAdded: 'ເພີ່ມ', raBRemoved: 'ລຶບ', raBChanged: 'ປ່ຽນແປງ', raBSubmitted: 'ຍື່ນແລ້ວ', raAddW: 'ເພີ່ມ', raRmW: 'ລຶບ', raSystem: 'ລະບົບ',
+    raBAdded: 'ເພີ່ມ', raBRemoved: 'ລຶບ', raBChanged: 'ປ່ຽນແປງ', raBSubmitted: 'ຍື່ນແລ້ວ', raAddW: 'ເພີ່ມ', raRmW: 'ລຶບ', raSystem: 'ລະບົບ', raMore: 'ເບິ່ງເພີ່ມເຕີມ ({n})', raLess: 'ຫຍໍ້ລົງ',
     raLA_FULL_PAYMENT: 'ຍື່ນຊຳລະທຶນທັງໝົດ 100%', raLA_RESUBMIT_WORKFLOW_CAPITAL: 'ຍື່ນຄືນໃໝ່ຫຼັງແກ້ໄຂ', raLA_CHECKER_RETURN: 'ສົ່ງກັບໃຫ້ແກ້ໄຂໂດຍ Checker', raLA_CHECKER_APPROVE: 'ກວດສອບໂດຍ Checker',
     raLS_SUBMITTED: 'ຍື່ນແລ້ວ', raLS_RETURNED: 'ສົ່ງກັບແກ້ໄຂ', raLS_VERIFIED: 'ກວດສອບແລ້ວ'
   });
@@ -222,16 +222,20 @@
       });
     });
     if (owner && d.status) out.unshift('<div class="ra-cl">' + t('raReqStatus') + ': ' + (d.status.old ? esc(statusLbl(d.status.old)) : '-') + ' &rarr; ' + esc(statusLbl(d.status.nw)) + '</div>');   // 04/12: edit and resubmit = Request status Returned -> Pending Review (other edits than Amount are not detailed)
-    return out.length ? '<div class="ra-cls">' + out.join('') + '</div>' : '';
+    if (!out.length) return '';
+    var MAX = 3, k = en.at + '|' + en.act, open = S.rqHistMore && S.rqHistMore[k];   // 04/12: long change lists fold after 3 lines (Show more / Show less)
+    if (out.length <= MAX + 1) return '<div class="ra-cls">' + out.join('') + '</div>';
+    return '<div class="ra-cls">' + (open ? out : out.slice(0, MAX)).join('') +
+      '<button type="button" class="ra-more" data-ramore="' + esc(k) + '">' + (open ? t('raLess') : t('raMore').replace('{n}', out.length - MAX)) + '</button></div>';
   }
   X.histCard = function (e, req) {   // 04/12: always open, no collapse and no row expand; same table as the History tab of Capital & History (Date | Activity | Status | By | Note + pager)
     var list = X.auditOf(e, req).slice().reverse(), ref = req.ref || '-', full = /ONETIME/.test(req.pt || req.ptype || '');
     list.forEach(function (en) { en.full = full; });
     var pg = paginate('rqhist', list, ref);
     var rows = list.length ? pg.items.map(function (en) {
-      return '<tr><td style="padding-left:16px" class="num">' + esc(en.at || '') + '</td><td><div class="ra-desc">' + esc(logAct(en)) + '</div>' + changeLines(en) + '</td>' +
-        '<td style="white-space:nowrap"><span class="pill ' + logSt(en)[1] + '">' + esc(logSt(en)[0]) + '</span></td><td style="white-space:nowrap">' + esc(en.by || '') + '</td>' +
-        '<td style="padding-right:16px">' + (en.note ? esc(en.note) : '-')   /* 04/12: Note = the reason / comment of the action, seen by everyone incl. the Owner */ + '</td></tr>';
+      return '<tr><td style="padding-left:16px" class="num ra-at">' + esc(en.at || '') + '</td><td class="ra-act"><div class="ra-desc">' + esc(logAct(en)) + '</div>' + changeLines(en) + '</td>' +
+        '<td class="ra-st" style="white-space:nowrap"><span class="pill ' + logSt(en)[1] + '">' + esc(logSt(en)[0]) + '</span></td><td class="ra-by" data-l="' + esc(t('hlBy')) + '" style="white-space:nowrap">' + esc(en.by || '') + '</td>' +
+        '<td class="ra-note" data-l="' + esc(t('hlNote')) + '" style="padding-right:16px">' + (en.note ? esc(en.note) : '-')   /* 04/12: Note = the reason / comment of the action, seen by everyone incl. the Owner */ + '</td></tr>';
     }).join('') : '<tr><td colspan="5" style="padding:24px;text-align:center;color:var(--muted)">' + t('raEmpty') + '</td></tr>';
     return '<div class="card" data-rqhist="' + esc(ref) + '"><div class="h"><h3>' + t('raTitle') + '</h3></div><div class="c" style="padding:0">' +
       '<table class="rv-logtbl ra-tbl"><thead><tr><th style="padding-left:16px;width:150px">' + t('cDate') + '</th><th style="width:38%">' + t('cAct') + '</th><th>' + t('cStatus') + '</th><th>' + t('hlBy') + '</th><th style="padding-right:16px;width:28%">' + t('hlNote') + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
@@ -242,6 +246,9 @@
   var _bindRa = bind;
   bind = function () {
     _bindRa();
+    document.querySelectorAll('[data-ramore]').forEach(function (b) {
+      b.onclick = function () { var k = b.getAttribute('data-ramore'); S.rqHistMore = S.rqHistMore || {}; S.rqHistMore[k] = !S.rqHistMore[k]; render(); };
+    });
     document.querySelectorAll('[data-rqh]').forEach(function (b) {
       b.onclick = function () { var k = b.getAttribute('data-rqh'); S.rqHistOpen = S.rqHistOpen || {}; S.rqHistOpen[k] = !S.rqHistOpen[k]; render(); };
     });
