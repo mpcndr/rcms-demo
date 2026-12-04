@@ -9,14 +9,16 @@
      5 Enterprise and capital structure      Enterprise type + Enterprise status (from eBRS) + Start date - End date (empty = all, default null)
    Results card: report name + Export (no file type) + the report's table (multi-level headers, column spec 03/12) with mock rows.
    No '·' in on-screen copy (DEC-346). LO texts: table headers from the team's column spec; the rest are temporary translations.
-   State: S.rq = { type, picked: ['YYYY-MM'], law, mpOpen, mpYear }.
+   04/12: month filter (reports 1, 3, 4) = month RANGE field "YYYY-MM -> YYYY-MM" (default this month to this month, up to 3 months, no future month, always has a value so no * and no Clear).
+   State: S.rq = { type, rs: 'YYYY-MM', re: 'YYYY-MM' | null, law, mpOpen, mpYear }.
    @vars: D, S, LU
    @patches: vRep, bind
 */
 (function () {
   'use strict';
   var NOW = '2026-12';   // current month of the design
-  function defaults(type) { return { type: type || '1', picked: [NOW], law: 'after', mpOpen: false, mpYear: 2026 }; }
+  function defaults(type) { return { type: type || '1', rs: NOW, re: NOW, law: 'after', mpOpen: false, mpYear: 2026 }; }
+  function idx(k) { return +k.slice(0, 4) * 12 + (+k.slice(5)) - 1; }
   function st() { return S.rq || (S.rq = defaults()); }
 
   /* ---- text ---- */
@@ -39,7 +41,7 @@
     rqArea: ['Only the areas you are responsible for', 'ສະເພາະເຂດທີ່ຮັບຜິດຊອບ'],
     rqClear: ['Clear', 'ລ້າງ'], rqSearch: ['Search', 'ຄົ້ນຫາ'], rqExport: ['Export', 'ສົ່ງອອກ'],
     rqExpToast: ['Exported as shown in the table', 'ສົ່ງອອກຕາມທີ່ສະແດງໃນຕາຕະລາງ'], rqExpSub: ['Mockup only: no file is created', 'ສະເພາະ mockup: ບໍ່ໄດ້ສ້າງໄຟລ໌ຈິງ'],
-    rqSelMonths: ['Select months', 'ເລືອກເດືອນ'], rqThisMonth: ['This month', 'ເດືອນນີ້'], rqOf3: ['{n} of 3 selected', 'ເລືອກ {n} ຈາກ 3'],
+    rqSelMonths: ['Select a month range', 'ເລືອກຊ່ວງເດືອນ'], rqEndM: ['End month', 'ເດືອນສິ້ນສຸດ'], rqUpTo3: ['Up to 3 months', 'ສູງສຸດ 3 ເດືອນ'], rqPickEnd: ['Select the end month (up to 3 months)', 'ເລືອກເດືອນສິ້ນສຸດ (ສູງສຸດ 3 ເດືອນ)'], rqThisMonth: ['This month', 'ເດືອນນີ້'], rqOf3: ['{n} of 3 selected', 'ເລືອກ {n} ຈາກ 3'],
     rqPrevY: ['Previous year', 'ປີກ່ອນ'], rqNextY: ['Next year', 'ປີຖັດໄປ'],
     // table headers (LO = the team's column spec 03/12)
     hNo: ['No.', 'ລ/ດ'], hReg: ['Registration date', 'ວັນທີຂຶ້ນທະບຽນວິສາຫະກິດ'], hInc: ['Capital increase notice date', 'ວັນທີແຈ້ງ ເພີ່ມທຶນ'],
@@ -114,21 +116,22 @@
     return '<div><label class="rq-fl" for="' + id + '">' + lbl + '</label><select id="' + id + '" class="rq-in"' + (extra || '') + '>' + opts + '</select></div>';
   }
   function opt(v, l, on) { return '<option value="' + esc(v) + '"' + (on ? ' selected' : '') + '>' + esc(l) + '</option>'; }
-  function monthField(s, lblKey) {
-    var chips = s.picked.map(function (k) { return '<span class="rq-chip">' + mlbl(k) + '<span aria-hidden="true">×</span></span>'; }).join('');
-    var panel = '';
+  function monthField(s, lblKey) {   // 04/12: month range "YYYY-MM -> YYYY-MM" (as the design canvas)
+    var panel = '', choosing = s.rs && !s.re;
     if (s.mpOpen) {
-      var full = s.picked.length >= 3;
       var cells = mon().map(function (m, i) {
-        var k = s.mpYear + '-' + String(i + 1).padStart(2, '0'), on = s.picked.indexOf(k) >= 0, off = k > NOW || (full && !on);
-        return '<button type="button" class="rq-mc' + (on ? ' on' : '') + (k === NOW ? ' now' : '') + '"' + (off ? ' disabled' : ' data-rqm="' + k + '"') + '>' + m + '</button>';
+        var k = s.mpYear + '-' + String(i + 1).padStart(2, '0');
+        var off = k > NOW || (choosing && idx(k) >= idx(s.rs) && idx(k) - idx(s.rs) > 2);
+        var edge = k === s.rs || k === s.re, inside = s.rs && s.re && idx(k) > idx(s.rs) && idx(k) < idx(s.re);
+        return '<button type="button" class="rq-mc' + (edge ? ' on' : inside ? ' in' : '') + (k === NOW ? ' now' : '') + '"' + (off ? ' disabled' : ' data-rqm="' + k + '"') + '>' + m + '</button>';
       }).join('');
       panel = '<div class="rq-mp" role="dialog" aria-label="' + esc(t('rqSelMonths')) + '"><div class="rq-mph"><button type="button" data-rqy="-1" aria-label="' + esc(t('rqPrevY')) + '">‹</button><b class="num">' + s.mpYear + '</b>' +
         '<button type="button" data-rqy="1" aria-label="' + esc(t('rqNextY')) + '">›</button></div><div class="rq-mpg">' + cells + '</div>' +
-        '<div class="rq-mpf"><button type="button" data-rqmclear="1">' + t('rqClear') + '</button><span>' + t('rqOf3').replace('{n}', s.picked.length) + '</span><button type="button" data-rqmthis="1">' + t('rqThisMonth') + '</button></div></div>';
+        '<div class="rq-mpf"><span>' + t(choosing ? 'rqPickEnd' : 'rqUpTo3') + '</span><button type="button" data-rqmthis="1">' + t('rqThisMonth') + '</button></div></div>';
     }
-    return '<div class="rq-mf"><div class="rq-fl" id="rqMonthL">' + t(lblKey) + '</div><button type="button" class="rq-mbtn' + (s.mpOpen ? ' open' : '') + '" data-rqmp="1" aria-haspopup="dialog" aria-expanded="' + !!s.mpOpen + '" aria-labelledby="rqMonthL">' +
-      chips + '<span class="rq-ic">' + IC_CAL + '</span></button>' + panel + '</div>';
+    var ARR = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>';
+    return '<div class="rq-mf"><div class="rq-fl" id="rqMonthL">' + t(lblKey) + '</div><button type="button" class="rq-mrange' + (s.mpOpen ? ' open' : '') + '" data-rqmp="1" aria-haspopup="dialog" aria-expanded="' + !!s.mpOpen + '" aria-labelledby="rqMonthL">' +
+      '<span class="num">' + esc(s.rs || '') + '</span>' + ARR + '<span class="num' + (s.re ? '' : ' ph') + '">' + (s.re ? esc(s.re) : t('rqEndM')) + '</span><span class="rq-ic">' + IC_CAL + '</span></button>' + panel + '</div>';
   }
   function rangeField(hint) {
     return '<div><div class="rq-fl" id="rqRangeL">' + t('rqRange') + '</div><button type="button" class="rq-range" aria-labelledby="rqRangeL"><span>' + t('rqStart') + '</span>' + IC_ARR + '<span>' + t('rqEnd') + '</span><span class="rq-ic">' + IC_CAL + '</span></button>' +
@@ -171,20 +174,23 @@
     function all(q) { return document.querySelectorAll(q); }
     all('[data-rqtype]').forEach(function (el) { el.onchange = function () { S.rq = defaults(el.value); render(); }; });
     all('[data-rqlaw]').forEach(function (el) { el.onchange = function () { s.law = el.value; }; });
-    all('[data-rqmp]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); s.mpOpen = !s.mpOpen; render(); }; });
+    all('[data-rqmp]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); if (s.mpOpen && !s.re) s.re = s.rs; s.mpOpen = !s.mpOpen; render(); }; });
     all('[data-rqm]').forEach(function (b) {
-      b.onclick = function (ev) { ev.stopPropagation(); var k = b.dataset.rqm, i = s.picked.indexOf(k); if (i >= 0) s.picked.splice(i, 1); else { s.picked.push(k); s.picked.sort(); } render(); };
+      b.onclick = function (ev) {   // 1st click = start month, 2nd click = end month (same or later, up to 3 months) and closes
+        ev.stopPropagation(); var k = b.dataset.rqm;
+        if (s.rs && !s.re && idx(k) >= idx(s.rs)) { s.re = k; s.mpOpen = false; } else { s.rs = k; s.re = null; }
+        render();
+      };
     });
     all('[data-rqy]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); s.mpYear = Math.min(2026, s.mpYear + (+b.dataset.rqy)); render(); }; });
-    all('[data-rqmclear]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); s.picked = []; render(); }; });
-    all('[data-rqmthis]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); s.picked = [NOW]; s.mpYear = 2026; render(); }; });
+    all('[data-rqmthis]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); s.rs = NOW; s.re = NOW; s.mpYear = 2026; s.mpOpen = false; render(); }; });
     all('[data-rqclear]').forEach(function (b) { b.onclick = function () { S.rq = defaults(s.type); render(); }; });
     all('[data-rqsearch]').forEach(function (b) { b.onclick = function () { s.mpOpen = false; render(); }; });
     all('[data-rqexport]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); toast(t('rqExpToast'), t('rqExpSub'), true); }; });
     if (!window.__rqDoc) {   // close the month panel on an outside click
       window.__rqDoc = true;
       document.addEventListener('mousedown', function (e) {
-        if (S.view === 'rep' && S.rq && S.rq.mpOpen && !(e.target.closest && e.target.closest('.rq-mf'))) { S.rq.mpOpen = false; render(); }
+        if (S.view === 'rep' && S.rq && S.rq.mpOpen && !(e.target.closest && e.target.closest('.rq-mf'))) { if (!S.rq.re) S.rq.re = S.rq.rs; S.rq.mpOpen = false; render(); }
       });
     }
   };
