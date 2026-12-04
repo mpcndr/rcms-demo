@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261204-1108-8d05158+pr24">
-<meta name="rcms-build-label" content="2026-12-04 11:08 · 8d05158+pr24">
+<meta name="rcms-build" content="20261204-1132-8d05158+pr25">
+<meta name="rcms-build-label" content="2026-12-04 11:32 · 8d05158+pr25">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261204-1108-8d05158+pr24","label":"2026-12-04 11:08 · 8d05158+pr24","short":"04/12 11:08 · 8d05158+pr24"};</script>
+<script>window.__RCMS_BUILD={"id":"20261204-1132-8d05158+pr25","label":"2026-12-04 11:32 · 8d05158+pr25","short":"04/12 11:32 · 8d05158+pr25"};</script>
 <script>
 (function(){
 'use strict';
@@ -6824,10 +6824,9 @@ metric = function(tone,label,val,sub,delta){
       var ft = X.firmType(p), inNet = ft === 'in', moic = ft === 'moic';   // 11/11 DEC-089: MOIC (Checker) | In-network | Out-network; DEC-092: a firm-returned asset may switch to MOIC
       body = '<div class="g4">' + (p.cat === 'other' ? '' : sel('cat', t('assetCategory'), ['land', 'building', 'car', 'machine'].map(function (k) { return [k, t(k + 'Type')]; }), p.cat)) +   // DEC-300: Other is its own group (no category select there, and none offers Other)
 
-        '<div class="field"><label>' + t('firmNet') + '</label><div class="radrow">' +
-        '<label><input type="radio" name="firm' + i + '" data-pfirm="' + i + '|moic"' + (moic ? ' checked' : '') + '>' + t('moicOpt') + '</label>' +
-        '<label><input type="radio" name="firm' + i + '" data-pfirm="' + i + '|in"' + (inNet ? ' checked' : '') + '>' + t('inNet') + '</label>' +
-        '<label><input type="radio" name="firm' + i + '" data-pfirm="' + i + '|out"' + (ft === 'out' ? ' checked' : '') + '>' + t('outNetShort') + '</label></div></div>' +
+        // 04/12: valuation firm type is a dropdown (was 3 radios): MOIC (Checker) | In-network | Out-of-network
+        '<div class="field"><label for="pf-' + i + '-firmType">' + t('firmNet') + '</label><select id="pf-' + i + '-firmType" data-pfirmsel="' + i + '">' +
+        [['moic', t('moicOpt')], ['in', t('inNet')], ['out', t('outNetShort')]].map(function (o) { return '<option value="' + o[0] + '"' + (ft === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>' +
         (moic ? '<div class="field rv-moic-hint"><span class="hint">' + t('moicHint') + '</span></div>' : inNet ? sel('firmName', t('firmNameLbl'), MASTER.valfirms.filter(function (vf) { return vf.net === 'in'; }).map(function (vf) { return [vf.nm, vf.nm]; }), p.firmName)
           : inp('firmName', t('firmNameLbl'), p.firmName, { ph: t('firmNamePh') })) +
         ASSET_FIELDS[p.cat].map(function (af) { return inp('vals.' + af[0], L(af[1]), (p.vals || {})[af[0]], { num: af[2] === 'number' }); }).join('') + '</div>' +
@@ -7177,6 +7176,12 @@ metric = function(tone,label,val,sub,delta){
   var _bind = bind;
   bind = function () {
     _bind.apply(this, arguments);
+    document.querySelectorAll('[data-pfirmsel]').forEach(function (el) {   // 04/12: same effect as the old [data-pfirm] radios
+      el.onchange = function () {
+        var p = S.form && S.form.pays[Number(el.dataset.pfirmsel)]; if (!p) return;
+        p.firmType = el.value; p.firmName = el.value === 'in' ? MASTER.valfirms.filter(function (vf) { return vf.net === 'in'; })[0].nm : ''; p.touched = true; render();
+      };
+    });
     var f = S.form, all = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
     // 09/11 money inputs (cash amount, labour value, asset value): thousands separators while typing; the previous oninput still stores the text and re-renders
     all('[data-pf]').forEach(function (el) {
@@ -8003,22 +8008,17 @@ vModal = function () {
     });
     return h || '<div class="ra-none">' + t('raNoDiff') + '</div>';
   }
-  X.histCard = function (e, req) {
-    var list = X.auditOf(e, req), ref = req.ref || '-', open = !!(S.rqHistOpen && S.rqHistOpen[ref]), n = list.length, owner = S.role === 'owner';
-    var head = '<button type="button" class="ra-head" data-rqh="' + esc(ref) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' + luSvg('history') + '<b>' + t('raTitle') + '</b>' +
-      '<span class="ra-n">' + n + ' ' + t(n === 1 ? 'raEntry' : 'raEntries') + '</span><span class="ra-chev' + (open ? ' on' : '') + '">' + luSvg('chevronDown') + '</span></button>';
-    var body = '';
-    if (open) {
-      var rows = list.map(function (en, i) { return { en: en, i: i }; }).reverse().map(function (o) {
-        var en = o.en, k = ref + '|' + o.i, ex = !!(S.rqHistRow && S.rqHistRow[k]);
-        return '<tr class="ra-row' + (ex ? ' on' : '') + '" data-rqhr="' + esc(k) + '"><td class="ra-act"><span class="ra-chev' + (ex ? ' on' : '') + '">' + luSvg('chevronDown') + '</span><span class="pill ' + ACT_PILL[en.act] + '">' + t(ACT[en.act]) + '</span></td>' +
-          '<td>' + esc(L(en.desc) || '') + (!owner && en.note ? '<div class="ra-note"><i>' + t('ckFwCmtLbl') + ':</i> ' + esc(en.note) + '</div>' : '') + '</td><td>' + esc(en.by || '') + '</td><td class="num">' + esc(en.at || '') + '</td></tr>' +
-          (ex ? '<tr class="ra-diff"><td colspan="4">' + diffHtml(en) + '</td></tr>' : '');
-      }).join('');
-      body = '<div class="ra-body">' + (n ? '<table class="rv-logtbl ra-tbl"><thead><tr><th>' + t('raCAct') + '</th><th>' + t('raCDesc') + '</th><th>' + t('raCBy') + '</th><th>' + t('raCAt') + '</th></tr></thead><tbody>' + rows + '</tbody></table>'
-        : '<div class="ra-none">' + t('raEmpty') + '</div>') + '</div>';
-    }
-    return '<div class="card ra-card" data-rqhist="' + esc(ref) + '">' + head + body + '</div>';
+  X.histCard = function (e, req) {   // 04/12: always open, no collapse and no row expand; same table as the History tab of Capital & History (Date | Activity | Status | By | Note + pager)
+    var list = X.auditOf(e, req).slice().reverse(), ref = req.ref || '-', owner = S.role === 'owner';
+    var pg = paginate('rqhist', list, ref);
+    var rows = list.length ? pg.items.map(function (en) {
+      return '<tr><td style="padding-left:16px" class="num">' + esc(en.at || '') + '</td><td>' + esc((typeof en.desc === 'string' ? en.desc : L(en.desc)) || '') + '</td>' +
+        '<td style="white-space:nowrap"><span class="pill ' + ACT_PILL[en.act] + '">' + t(ACT[en.act]) + '</span></td><td>' + esc(en.by || '') + '</td>' +
+        '<td style="padding-right:16px">' + (!owner && en.note ? esc(en.note) : '-') + '</td></tr>';
+    }).join('') : '<tr><td colspan="5" style="padding:24px;text-align:center;color:var(--muted)">' + t('raEmpty') + '</td></tr>';
+    return '<div class="card" data-rqhist="' + esc(ref) + '"><div class="h"><h3>' + t('raTitle') + '</h3></div><div class="c" style="padding:0">' +
+      '<table class="rv-logtbl"><thead><tr><th style="padding-left:16px">' + t('cDate') + '</th><th>' + t('cAct') + '</th><th>' + t('cStatus') + '</th><th>' + t('hlBy') + '</th><th style="padding-right:16px">' + t('hlNote') + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      (list.length ? pg.bar : '') + '</div></div>';
   };
 
   /* ---------- clicks ---------- */

@@ -18,6 +18,9 @@
 
 | **DEC-362** | หน้า Login ไม่มีลิงก์ตรวจสถานะและตัวเลขสรุป | แผงซ้ายของหน้า Login เหลือโลโก้ ชื่อระบบ และข้อความ MOIC / APB · ตัดลิงก์ **"◎ Verify enterprise status"** และตัวเลข 3 ช่อง (**Registered enterprises**, **Trillion LAK registered capital**, **Business processes**) | หน้า Login ใช้สำหรับเข้าสู่ระบบเท่านั้น · การตรวจสถานะวิสาหกิจทำที่หน้าสาธารณะอยู่แล้ว | – |
 
+| **DEC-363** | Valuation firm ของ Asset เป็น dropdown | ในรายการทุนประเภท Asset ช่อง **Valuation firm** เป็น **dropdown** (MOIC (Checker) / In-network / Out-of-network) แทน radio 3 ตัว · เลือก In-network = ช่อง Valuation firm name เป็น dropdown บริษัทในเครือข่าย · Out-of-network = ช่องพิมพ์ชื่อ · MOIC = ข้อความ hint เดิม | ตัวเลือกในฟอร์มหน้าตาเดียวกันทั้งหมด และประหยัดที่ | DEC-089 (radio) |
+| **DEC-364** | History ของคำขอไม่พับ | การ์ด **History** ในหน้าคำขอ (Owner / Maker / Checker / Approver / viewer) **เปิดตลอด ไม่มี dropdown พับ และไม่มีการขยายแถว** · ใช้ตารางแบบเดียวกับแท็บ History ของ Capital & History: **Date \| Activity \| Status \| By \| Note** + pager · ใหม่สุดอยู่บน · Note แสดงเฉพาะเจ้าหน้าที่ (Owner เห็น "-") | ให้ประวัติของคำขอหน้าตาเหมือนประวัติของวิสาหกิจ | DEC-299 (การ์ดพับได้ + กดแถวดูรายการที่เปลี่ยน) |
+
 **ยืนยันซ้ำวันนี้ (ไม่ใช่ decision ใหม่):** การ์ด Penalties ของ Checker / Approver **ไม่มีคอลัมน์ Action และไม่มีปุ่ม** (DEC-357)
 
 ---
@@ -216,6 +219,19 @@ Owner เห็นแค่ Pending Payment / Waived (ไม่เห็นป�
 ### 2.4.1 หน้า Login (DEC-362)
 
 - แผงซ้าย: โลโก้ · ชื่อระบบ 2 ภาษา + ป้าย RCMS · ข้อความ "Capital Contribution Module (Phase 1) - a joint effort of MOIC and the Agricultural Promotion Bank (APB)" · **ไม่มี** ลิงก์ Verify enterprise status และ**ไม่มี**แถบตัวเลข 3 ช่อง · แผงขวา (ฟอร์ม login) ไม่เปลี่ยน
+
+### 2.4.2 Valuation firm ของ Asset (DEC-363)
+
+| No | Field | Object Type | M/O | Description |
+|----|-------|:-----------:|:---:|-------------|
+| 1 | Valuation firm | Dropdown | M | ตัวเลือก MOIC (Checker) · In-network · Out-of-network · เปลี่ยนค่า = ล้างชื่อบริษัท (In-network เลือกบริษัทแรกให้) |
+| 2 | Valuation firm name | Dropdown / Text Input | M (ยกเว้น MOIC) | In-network = dropdown บริษัทในเครือข่าย · Out-of-network = ช่องพิมพ์ · MOIC = ไม่มีช่องนี้ แสดง hint "MOIC Checker reviews the declared value — no appraisal document needed." |
+
+### 2.4.3 การ์ด History ของคำขอ (DEC-364)
+
+- อยู่ท้ายหน้าคำขอ (หน้าดูคำขอ และหน้าตรวจ / อนุมัติ) · หัวการ์ด "History" · เปิดตลอด
+- ตาราง Date (dd/mm/yyyy hh:mm) · Activity (คำอธิบาย) · Status (ป้ายของ action เช่น Owner submit, Checker return, Appraisal result) · By · Note (internal note เฉพาะเจ้าหน้าที่, Owner = "-") · ใหม่สุดอยู่บน · pager แบบเดียวกับตารางอื่น
+- ไม่มีปุ่มพับ ไม่มีการกดแถวเพื่อดูรายการที่เปลี่ยน (before / after)
 
 ### 2.5 หน้าสถิติ และหน้ารายละเอียดสาธารณะ (DEC-344 – 350)
 

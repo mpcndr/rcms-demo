@@ -184,22 +184,17 @@
     });
     return h || '<div class="ra-none">' + t('raNoDiff') + '</div>';
   }
-  X.histCard = function (e, req) {
-    var list = X.auditOf(e, req), ref = req.ref || '-', open = !!(S.rqHistOpen && S.rqHistOpen[ref]), n = list.length, owner = S.role === 'owner';
-    var head = '<button type="button" class="ra-head" data-rqh="' + esc(ref) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' + luSvg('history') + '<b>' + t('raTitle') + '</b>' +
-      '<span class="ra-n">' + n + ' ' + t(n === 1 ? 'raEntry' : 'raEntries') + '</span><span class="ra-chev' + (open ? ' on' : '') + '">' + luSvg('chevronDown') + '</span></button>';
-    var body = '';
-    if (open) {
-      var rows = list.map(function (en, i) { return { en: en, i: i }; }).reverse().map(function (o) {
-        var en = o.en, k = ref + '|' + o.i, ex = !!(S.rqHistRow && S.rqHistRow[k]);
-        return '<tr class="ra-row' + (ex ? ' on' : '') + '" data-rqhr="' + esc(k) + '"><td class="ra-act"><span class="ra-chev' + (ex ? ' on' : '') + '">' + luSvg('chevronDown') + '</span><span class="pill ' + ACT_PILL[en.act] + '">' + t(ACT[en.act]) + '</span></td>' +
-          '<td>' + esc(L(en.desc) || '') + (!owner && en.note ? '<div class="ra-note"><i>' + t('ckFwCmtLbl') + ':</i> ' + esc(en.note) + '</div>' : '') + '</td><td>' + esc(en.by || '') + '</td><td class="num">' + esc(en.at || '') + '</td></tr>' +
-          (ex ? '<tr class="ra-diff"><td colspan="4">' + diffHtml(en) + '</td></tr>' : '');
-      }).join('');
-      body = '<div class="ra-body">' + (n ? '<table class="rv-logtbl ra-tbl"><thead><tr><th>' + t('raCAct') + '</th><th>' + t('raCDesc') + '</th><th>' + t('raCBy') + '</th><th>' + t('raCAt') + '</th></tr></thead><tbody>' + rows + '</tbody></table>'
-        : '<div class="ra-none">' + t('raEmpty') + '</div>') + '</div>';
-    }
-    return '<div class="card ra-card" data-rqhist="' + esc(ref) + '">' + head + body + '</div>';
+  X.histCard = function (e, req) {   // 04/12: always open, no collapse and no row expand; same table as the History tab of Capital & History (Date | Activity | Status | By | Note + pager)
+    var list = X.auditOf(e, req).slice().reverse(), ref = req.ref || '-', owner = S.role === 'owner';
+    var pg = paginate('rqhist', list, ref);
+    var rows = list.length ? pg.items.map(function (en) {
+      return '<tr><td style="padding-left:16px" class="num">' + esc(en.at || '') + '</td><td>' + esc((typeof en.desc === 'string' ? en.desc : L(en.desc)) || '') + '</td>' +
+        '<td style="white-space:nowrap"><span class="pill ' + ACT_PILL[en.act] + '">' + t(ACT[en.act]) + '</span></td><td>' + esc(en.by || '') + '</td>' +
+        '<td style="padding-right:16px">' + (!owner && en.note ? esc(en.note) : '-') + '</td></tr>';
+    }).join('') : '<tr><td colspan="5" style="padding:24px;text-align:center;color:var(--muted)">' + t('raEmpty') + '</td></tr>';
+    return '<div class="card" data-rqhist="' + esc(ref) + '"><div class="h"><h3>' + t('raTitle') + '</h3></div><div class="c" style="padding:0">' +
+      '<table class="rv-logtbl"><thead><tr><th style="padding-left:16px">' + t('cDate') + '</th><th>' + t('cAct') + '</th><th>' + t('cStatus') + '</th><th>' + t('hlBy') + '</th><th style="padding-right:16px">' + t('hlNote') + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      (list.length ? pg.bar : '') + '</div></div>';
   };
 
   /* ---------- clicks ---------- */

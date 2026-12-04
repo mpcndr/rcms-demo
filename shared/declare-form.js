@@ -528,10 +528,9 @@
       var ft = X.firmType(p), inNet = ft === 'in', moic = ft === 'moic';   // 11/11 DEC-089: MOIC (Checker) | In-network | Out-network; DEC-092: a firm-returned asset may switch to MOIC
       body = '<div class="g4">' + (p.cat === 'other' ? '' : sel('cat', t('assetCategory'), ['land', 'building', 'car', 'machine'].map(function (k) { return [k, t(k + 'Type')]; }), p.cat)) +   // DEC-300: Other is its own group (no category select there, and none offers Other)
 
-        '<div class="field"><label>' + t('firmNet') + '</label><div class="radrow">' +
-        '<label><input type="radio" name="firm' + i + '" data-pfirm="' + i + '|moic"' + (moic ? ' checked' : '') + '>' + t('moicOpt') + '</label>' +
-        '<label><input type="radio" name="firm' + i + '" data-pfirm="' + i + '|in"' + (inNet ? ' checked' : '') + '>' + t('inNet') + '</label>' +
-        '<label><input type="radio" name="firm' + i + '" data-pfirm="' + i + '|out"' + (ft === 'out' ? ' checked' : '') + '>' + t('outNetShort') + '</label></div></div>' +
+        // 04/12: valuation firm type is a dropdown (was 3 radios): MOIC (Checker) | In-network | Out-of-network
+        '<div class="field"><label for="pf-' + i + '-firmType">' + t('firmNet') + '</label><select id="pf-' + i + '-firmType" data-pfirmsel="' + i + '">' +
+        [['moic', t('moicOpt')], ['in', t('inNet')], ['out', t('outNetShort')]].map(function (o) { return '<option value="' + o[0] + '"' + (ft === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>' +
         (moic ? '<div class="field rv-moic-hint"><span class="hint">' + t('moicHint') + '</span></div>' : inNet ? sel('firmName', t('firmNameLbl'), MASTER.valfirms.filter(function (vf) { return vf.net === 'in'; }).map(function (vf) { return [vf.nm, vf.nm]; }), p.firmName)
           : inp('firmName', t('firmNameLbl'), p.firmName, { ph: t('firmNamePh') })) +
         ASSET_FIELDS[p.cat].map(function (af) { return inp('vals.' + af[0], L(af[1]), (p.vals || {})[af[0]], { num: af[2] === 'number' }); }).join('') + '</div>' +
@@ -881,6 +880,12 @@
   var _bind = bind;
   bind = function () {
     _bind.apply(this, arguments);
+    document.querySelectorAll('[data-pfirmsel]').forEach(function (el) {   // 04/12: same effect as the old [data-pfirm] radios
+      el.onchange = function () {
+        var p = S.form && S.form.pays[Number(el.dataset.pfirmsel)]; if (!p) return;
+        p.firmType = el.value; p.firmName = el.value === 'in' ? MASTER.valfirms.filter(function (vf) { return vf.net === 'in'; })[0].nm : ''; p.touched = true; render();
+      };
+    });
     var f = S.form, all = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
     // 09/11 money inputs (cash amount, labour value, asset value): thousands separators while typing; the previous oninput still stores the text and re-renders
     all('[data-pf]').forEach(function (el) {
