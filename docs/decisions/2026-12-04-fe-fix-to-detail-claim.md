@@ -38,7 +38,7 @@
 |---|---|---|
 | หน้ารายการ | แท็บ Drafts / Returned for correction / Pending result / Due-Overdue · แถวมีปุ่ม **Fix** | **ตารางเดียว "Submitted requests"** (ไม่มีแท็บ, ไม่รวม draft) คอลัมน์ Enterprise, TIN, Status, Reason, Submitted by, Date · ตัวกรอง Enterprise / TIN / Status · **ไม่มี Action / Fix** |
 | คลิกแถว | เปิดหน้าวิสาหกิจ | เปิด **หน้า View คำขอ** แบบดูอย่างเดียว |
-| claim bar | ไม่มี | ถ้าแก้ได้: "This request was returned. Edit it to resubmit." หรือ "An asset was returned by the valuation firm. Edit it to resubmit." + ปุ่ม **Edit** · ถ้าแก้ไม่ได้ = ไม่มีแถบ |
+| ปุ่ม Edit | ไม่มี | ~~claim bar~~ (08/12 DEC-370: ไม่มี claim bar แล้ว) · ถ้าแก้ได้: ปุ่ม **Edit** ที่หัวการ์ด Case detail (เหมือน Owner) · ถ้าแก้ไม่ได้ = ไม่มีปุ่ม |
 | modal | ไม่มี | **Start editing this request?** · "{item} will be reserved for you for 15 minutes. Other Makers will not see it in their lists until you submit, cancel or the time runs out." · ปุ่ม Start editing / Cancel |
 | หลัง Start | - | คำขอถูกตีกลับ = ฟอร์มแก้ทั้งคำขอ · asset ถูกบริษัทประเมินตีกลับ = ฟอร์มแก้เฉพาะ asset ที่ถูกตีกลับ |
 | Draft | อยู่ในแท็บ Drafts | ย้ายไปหน้าวิสาหกิจ → Capital & History → แท็บ Capital (แถว Draft) → หน้า Draft view (Edit draft / Delete draft) · ไม่มี claim |
@@ -146,7 +146,7 @@ Screen: `mx-viewer-maker`, `mx-viewer-checker`, `mx-viewer-approver`, `mx-viewer
 | คำขอถูกตีกลับ | **Fix** + View returned item (เลื่อนไปที่แถวในแท็บ Capital) | **View returned item** อย่างเดียว → **เปิดหน้า Payment request ของคำขอนั้นทันที** (ไม่เลื่อนไปที่แถวแล้ว) · ลิงก์ย้อนกลับ = หน้าวิสาหกิจ |
 | Asset ถูกบริษัทประเมินตีกลับ | **Fix** | **View returned item** → เปิดหน้า Payment request ของคำขอนั้นตรงๆ |
 
-หน้า Payment request (เปิดจาก Maker workspace หรือจากหน้าวิสาหกิจ ได้หน้าเดียวกัน หน้าตาเดียวกัน): claim bar "This request was returned. Edit it to resubmit." + **Edit** → modal "Start editing this request?" → จอง → ฟอร์มแก้
+หน้า Payment request (เปิดจาก Maker workspace หรือจากหน้าวิสาหกิจ ได้หน้าเดียวกัน หน้าตาเดียวกัน): ปุ่ม **Edit** ที่หัวการ์ด Case detail (08/12 DEC-370, เดิมอยู่ใน claim bar) → modal "Start editing this request?" → จอง → ฟอร์มแก้
 
 **FE:** ไม่ต้องแยกการแสดงผลตามเมนูที่เข้ามา หน้าวิสาหกิจและหน้า Payment request แสดงแบบเดียวทุกทาง · ปุ่ม Edit โชว์ตามข้อมูลของคำขอ (แก้ได้ + ไม่มีคนอื่นจอง) ไม่ใช่ตาม path
 **BE:** ปฏิเสธการแก้ / ส่งคำขอจากคนที่ไม่ได้จองอยู่ (กันอีกชั้นถ้า FE หลุด)
