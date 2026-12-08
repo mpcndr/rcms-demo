@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261208-1415-8d05158+pr27">
-<meta name="rcms-build-label" content="2026-12-08 14:15 · 8d05158+pr27">
+<meta name="rcms-build" content="20261208-1416-8d05158+pr27">
+<meta name="rcms-build-label" content="2026-12-08 14:16 · 8d05158+pr27">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261208-1415-8d05158+pr27","label":"2026-12-08 14:15 · 8d05158+pr27","short":"02/12 17:20 · 8d05158+"};</script>
+<script>window.__RCMS_BUILD={"id":"20261208-1416-8d05158+pr27","label":"2026-12-08 14:16 · 8d05158+pr27","short":"02/12 17:20 · 8d05158+"};</script>
 <script>
 (function(){
 'use strict';
@@ -10119,11 +10119,11 @@ vModal = function () {
     var tk = row.ref ? taskOf(row.ref) : null;
     var retAsset = side && tk && tk.stage === 'appraisal' && (tk.pays || []).some(function (p) { return p.ret; });   // 09/11: an asset returned by its valuation firm (partial edit)
     var mk = S.role === 'maker' && !S.ro;   // 01/12 DEC-335: the Maker opens every View page from the workspace table (S.tx.ro) and still gets a text "Edit" when the request can be fixed (returned, or an asset returned by its firm); click = claim modal (screens/maker-dashboard.js)
-    var ic = mk ? '' : luSvg('squarePen');
-    var cls = mk ? 'btn' : 'btn sm', sty = mk ? '' : ' style="margin-left:auto"';   // 01/12: the Maker's Edit sits in the claim bar (first element of the page); the Owner keeps it in the card header
+    var ic = luSvg('squarePen');
+    var cls = 'btn sm', sty = ' style="margin-left:auto"';   // 08/12 DEC-370: no claim bar for the Maker any more; Edit sits in the Case detail card header like the Owner's (click still opens the claim modal)
     var btns = tx.ro && !mk ? '' : (retAsset && !S.ro ? '<button class="' + cls + '"' + sty + ' data-cfpedit="' + e.id + '|' + esc(tk.ref) + '">' + ic + t('edit') + '</button>' : '') +
       (side && row.st === 'returned' && e.rvRet && (!mk || row.idx === X.curRetIdx(e)) ? '<button class="' + cls + '"' + sty + ' data-rvedit="' + e.id + '">' + ic + t('edit') + '</button>' : '');   // R3 + O4.1: any returned row while a returned submission is stored; 25/11 Black: S.tx.ro (Owner view-only opens) = no Edit; Maker (DEC-335) only on the current returned request
-    var caseCard = '<div class="card"><div class="h" style="display:flex;align-items:center;gap:12px"><h3>' + t('reqDetail') + '</h3>' + (mk ? '' : btns) + '</div><div class="c"><div class="rv-case-box">' +
+    var caseCard = '<div class="card"><div class="h" style="display:flex;align-items:center;gap:12px"><h3>' + t('reqDetail') + '</h3>' + btns + '</div><div class="c"><div class="rv-case-box">' +
       '<div class="rv-case-hero"><div class="rv-case-lbl">' + t('amtNow') + '</div>' +
       '<div class="rv-case-amt"><span class="num">' + fmt(q.amt) + '</span><span class="rv-case-cur"> LAK</span></div>' + chips(pays) + '</div>' +   // 09/11: no channel chip
       '<div class="rv-case-info">' +
@@ -10134,7 +10134,7 @@ vModal = function () {
       info(t('cBy'), esc(q.by)) + '</div></div></div></div>';
     var ov = tk && (tk.pays || []).some(function (p) { return p.appraised != null; }) ? overOf(tk) : 0, o213 = side ? overInfo(tk) : null;
     var pc = payCard(pays);   // 08/11: no totals bar on this page
-    var inner = (mk && btns ? X.claimBar(retAsset ? 'cbMkAsset' : 'cbMkRet', btns) : '') + X.reqStepper(e, row) + '<div class="vstack">' +
+    var inner = X.reqStepper(e, row) + '<div class="vstack">' +
       (retAsset ? '<div class="rv-banner warn" data-rvstate="assetret"><span class="ni">' + luSvg('triangleAlert') + '</span><div class="nt"><b class="rv-bh1">' + t('cfAssetRetBanner') + '</b></div></div>' : '') +
       (row.st === 'returned' || row.st === 'rejected' ? realBanner(e, row, row.st === 'returned' && !!q.cur) : '') + entBrief(e) + caseCard +
       (ov > 0 ? '<div class="rv-info">' + luSvg('info') + '<span>' + rvFill(t('cfOverInfo'), { n: '<b class="num">' + fmt(ov) + '</b>' }) + '</span></div>' : '') +   // DEC-028
