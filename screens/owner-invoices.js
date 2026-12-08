@@ -21,12 +21,14 @@
   Object.assign(D.en, {
     ppWalkin: 'Walk-in: if the owner does not upload the proof themselves, upload it here.',
     bizPayQR: 'Go to My Invoices', chQR: 'Bank transfer',
-    nqGoInv: 'Go to My Invoices'
+    nqGoInv: 'Go to My Invoices',
+    payRcpt: 'Payment receipt'   // 08/12 DEC-369: title of the View receipt modal (was "E-Receipts", which is the name of the paid capital-payment document)
   });
   Object.assign(D.lo, {
     ppWalkin: 'ລູກຄ້າມາເຄົາເຕີ: ຖ້າເຈົ້າຂອງບໍ່ອັບໂຫຼດຫຼັກຖານເອງ ໃຫ້ອັບໂຫຼດທີ່ນີ້.',
     bizPayQR: 'ໄປທີ່ My Invoices', chQR: 'ໂອນຜ່ານທະນາຄານ',
-    nqGoInv: 'ໄປທີ່ My Invoices'
+    nqGoInv: 'ໄປທີ່ My Invoices',
+    payRcpt: 'ໃບຮັບເງິນການຊຳລະ'
   });
 
   var X = window.__rcmsRv = window.__rcmsRv || {};
@@ -52,6 +54,9 @@
         '<button type="button" class="rf-qr" data-certsim="1" aria-label="' + esc(t('erScan')) + '">' + qr + '<span class="rf-qrtag">' + t('erQrTag') + '</span></button>' +
         '<div class="rf-scan">' + t('erScan') + '</div><div class="rf-wait">' + t('erWait') + '</div><div class="rf-demo">' + t('erDemo') + '</div>' +
         '<div class="acts" style="margin-top:16px;justify-content:center"><button class="btn ghost" data-close>' + t('sbfBack') + '</button></div></div></div>';
+    }
+    if (S.modal && S.modal.type === 'receipt') {   // 08/12 DEC-369: the View receipt modal is the receipt of a paid invoice, not the e-Receipt document -> title "Payment receipt"
+      return String(_vModalInv.apply(this, arguments)).replace('<h3>' + t('recTab') + '</h3>', '<h3>' + t('payRcpt') + '</h3>');
     }
     return _vModalInv.apply(this, arguments);
   };

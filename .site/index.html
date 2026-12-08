@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261208-1014-8d05158+pr26">
-<meta name="rcms-build-label" content="2026-12-08 10:14 · 8d05158+pr26">
+<meta name="rcms-build" content="20261208-1403-8d05158+pr27">
+<meta name="rcms-build-label" content="2026-12-08 14:03 · 8d05158+pr27">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261208-1014-8d05158+pr26","label":"2026-12-08 10:14 · 8d05158+pr26","short":"02/12 17:20 · 8d05158+"};</script>
+<script>window.__RCMS_BUILD={"id":"20261208-1403-8d05158+pr27","label":"2026-12-08 14:03 · 8d05158+pr27","short":"02/12 17:20 · 8d05158+"};</script>
 <script>
 (function(){
 'use strict';
@@ -9694,7 +9694,7 @@ vModal = function () {
         // 19/11 DEC-211: no pay-by-QR. PENDING (fee or penalty) -> Upload proof of payment only (same flow as the Maker) · PAID -> View receipt · WAIVED / PROOF_SENT -> none
         var btn = function (cls, attr, icon, label) { return '<button class="btn sm pw-btn' + cls + '" ' + attr + '="' + iv.id + '">' + luSvg(icon) + label + '</button>'; };
         var act = iv.status === 'PENDING' ? btn('', 'data-pproof', 'upload', t('ppBtn'))   // DEC-327 (01/12): each penalty invoice is paid on its own (own Upload proof button), not bundled with the submission fee
-          : iv.status === 'PAID' ? (iv.kind === 'certfee' ? btn(' ghost', 'data-crtrcpt', 'receipt', t('erBtn')) : btn(' ghost', 'data-viewrec', 'receipt', t('viewReceipt'))) : '';   // DEC-329: certificate-fee row -> its own receipt
+          : iv.status === 'PAID' ? (iv.kind === 'certfee' ? btn(' ghost', 'data-crtrcpt', 'receipt', t('viewReceipt')) : btn(' ghost', 'data-viewrec', 'receipt', t('viewReceipt'))) : '';   // DEC-329: certificate-fee row -> its own receipt (08/12 DEC-369: label View receipt like the other paid rows, not e-Receipt)
         return '<tr' + (iv.kind === 'penalty' ? ' data-rvpen="' + (iv.status === 'PENDING' ? 'u' : 'p') + '"' : '') + '><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + X.invTypePill(iv) + '</td><td>' + L(iv.title) + sub + '</td>' +
           '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + iv.due + '</td><td class="r">' + rvInvPill(iv) + X.ppRejHint(iv) + '</td><td class="r" style="padding-right:16px"><div class="pw-acts">' + act + '</div></td></tr>';
       }).join('');
@@ -10169,12 +10169,14 @@ vModal = function () {
   Object.assign(D.en, {
     ppWalkin: 'Walk-in: if the owner does not upload the proof themselves, upload it here.',
     bizPayQR: 'Go to My Invoices', chQR: 'Bank transfer',
-    nqGoInv: 'Go to My Invoices'
+    nqGoInv: 'Go to My Invoices',
+    payRcpt: 'Payment receipt'   // 08/12 DEC-369: title of the View receipt modal (was "E-Receipts", which is the name of the paid capital-payment document)
   });
   Object.assign(D.lo, {
     ppWalkin: 'ລູກຄ້າມາເຄົາເຕີ: ຖ້າເຈົ້າຂອງບໍ່ອັບໂຫຼດຫຼັກຖານເອງ ໃຫ້ອັບໂຫຼດທີ່ນີ້.',
     bizPayQR: 'ໄປທີ່ My Invoices', chQR: 'ໂອນຜ່ານທະນາຄານ',
-    nqGoInv: 'ໄປທີ່ My Invoices'
+    nqGoInv: 'ໄປທີ່ My Invoices',
+    payRcpt: 'ໃບຮັບເງິນການຊຳລະ'
   });
 
   var X = window.__rcmsRv = window.__rcmsRv || {};
@@ -10200,6 +10202,9 @@ vModal = function () {
         '<button type="button" class="rf-qr" data-certsim="1" aria-label="' + esc(t('erScan')) + '">' + qr + '<span class="rf-qrtag">' + t('erQrTag') + '</span></button>' +
         '<div class="rf-scan">' + t('erScan') + '</div><div class="rf-wait">' + t('erWait') + '</div><div class="rf-demo">' + t('erDemo') + '</div>' +
         '<div class="acts" style="margin-top:16px;justify-content:center"><button class="btn ghost" data-close>' + t('sbfBack') + '</button></div></div></div>';
+    }
+    if (S.modal && S.modal.type === 'receipt') {   // 08/12 DEC-369: the View receipt modal is the receipt of a paid invoice, not the e-Receipt document -> title "Payment receipt"
+      return String(_vModalInv.apply(this, arguments)).replace('<h3>' + t('recTab') + '</h3>', '<h3>' + t('payRcpt') + '</h3>');
     }
     return _vModalInv.apply(this, arguments);
   };

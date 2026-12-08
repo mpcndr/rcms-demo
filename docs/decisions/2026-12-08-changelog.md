@@ -4,5 +4,6 @@
 |---|---|---|---|---|
 | 08/12 | Login: ลิงก์ Home เป็นปุ่ม primary มีไอคอนบ้าน สูงเท่าปุ่มสลับภาษา | DEC-367 | `login-cred` | `screens/signup.js` |
 | 08/12 | หน้าวิสาหกิจ: แบนเนอร์ถูกตีกลับไม่มี Fix ทุก role · ทุก role เห็น View returned item บนแบนเนอร์คำขอถูกตีกลับ (เปิดหน้า Payment request) · แบนเนอร์ asset ถูกบริษัทประเมินตีกลับยังเป็นของ Maker อย่างเดียว | DEC-368 | `checker-detail-returned`, `approver-detail-returned`, `mx-viewer-detail-returned` | `shared/capital-common.js`, `screens/enterprise-detail.states.js`, `screens/_order.json` |
+| 08/12 | ใบเสร็จ: หัว modal View receipt = Payment receipt (เดิม E-Receipts) · แถว Certificate ที่จ่ายแล้วใช้ปุ่ม View receipt (เดิม e-Receipt) | DEC-369 | `owner-invoices-system-fees`, `owner-cert-history` | `screens/owner-invoices.js`, `screens/owner-capital-detail.js` |
 
-Requirement หน้าบ้าน / หลังบ้าน: `2026-12-08-DEC-367-368-requirements.md`
+Requirement หน้าบ้าน / หลังบ้าน: `2026-12-08-DEC-367-368-requirements.md` (มี DEC-369 ด้วย)
