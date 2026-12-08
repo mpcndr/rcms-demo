@@ -8,7 +8,7 @@
 |---|---|---|
 | DEC-367 | หน้า Login: ปุ่ม Home | ลิงก์ "← Home" เปลี่ยนเป็นปุ่ม primary มีไอคอนบ้าน สูงเท่าปุ่มสลับภาษา (28px ใน EN และสูงตามแถวในภาษาลาว) มุมโค้ง 8px เท่ากัน กดแล้วไปหน้าแรกสาธารณะเหมือนเดิม |
 | DEC-368 | แบนเนอร์คำขอถูกตีกลับบนหน้าวิสาหกิจ | ไม่มีปุ่ม Fix ที่ role ไหนเลย · ทุก role เห็นปุ่ม View returned item บนแบนเนอร์คำขอถูกตีกลับ (แบนเนอร์ asset ถูกบริษัทประเมินตีกลับยังเป็นของ Maker อย่างเดียว) · กดแล้วเปิดหน้า Payment request ของคำขอนั้น (ไม่เลื่อนหน้า) · แก้ได้ที่หน้า Payment request ผ่านการจอง 15 นาทีเท่านั้น |
-| DEC-369 | ชื่อใบเสร็จในตาราง Invoices | คำว่า **e-Receipt** ใช้เฉพาะเอกสารยืนยันการชำระทุน (DEC-204, ค่าบริการ 100,000 LAK) · ใบเสร็จของการจ่ายใบแจ้งหนี้เรียกว่า **Payment receipt** · หัว modal ของ View receipt เปลี่ยนจาก "E-Receipts" เป็น "Payment receipt" · แถว Certificate ที่จ่ายแล้วใช้ปุ่ม **View receipt** เหมือนแถวอื่น (เดิม "e-Receipt") |
+| DEC-369 | ชื่อใบเสร็จในตาราง Invoices | คำว่า **e-Receipt** ใช้เฉพาะเอกสารยืนยันการชำระทุน (DEC-204, ค่าบริการ 100,000 LAK) · ใบเสร็จของการจ่ายใบแจ้งหนี้เรียกว่า **Payment receipt** · หัว modal ของ View receipt เปลี่ยนจาก "E-Receipts" เป็น "Payment receipt" · แถว Certificate ที่จ่ายแล้วใช้ปุ่ม **View receipt** และเปิด modal เดียวกับแถวอื่น (เดิมปุ่ม "e-Receipt" เปิดแท็บใหม่) |
 
 ทำไมเลือก "เปิดหน้า Payment request" แทน "เลื่อนลงไปที่แถว":
 - แถวในแท็บ Capital ไม่มีข้อมูลที่ต้องใช้ (เหตุผลตีกลับระดับรายการ ไฟล์แนบ) ผู้ใช้ต้องกดแถวต่ออีกที เลื่อนลงไปก็ยังต้องกดอีก 1 ครั้งเสมอ
@@ -37,7 +37,7 @@ Screen: `maker-detail-returned`, `checker-detail-returned`, `approver-detail-ret
 
 ### DEC-369 ชื่อใบเสร็จ (My Invoices ของ Owner และตาราง Invoices บนหน้าวิสาหกิจ)
 1. หัว modal ที่เปิดจากปุ่ม View receipt: **Payment receipt** / **ໃບຮັບເງິນການຊຳລະ** (เดิม E-Receipts) เนื้อหาใน modal เหมือนเดิม
-2. แถวประเภท Certificate ที่สถานะ Paid: ปุ่ม **View receipt** (เดิม e-Receipt) กดแล้วเปิดใบเสร็จค่าธรรมเนียมใบรับรองเหมือนเดิม
+2. แถวประเภท Certificate ที่สถานะ Paid: ปุ่ม **View receipt** (เดิม e-Receipt) กดแล้วเปิด **modal Payment receipt แบบเดียวกับแถวอื่น** (เดิมเปิดแท็บใหม่) และมีแถว Certificate no. เพิ่มก่อน Amount
 3. คำว่า e-Receipt เหลือใช้ที่: ปุ่ม e-Receipt ในแท็บ Capital & History (แถว Completed), modal ขอ e-Receipt, ประเภท e-Receipt ในตาราง Invoices (ใบแจ้งหนี้ค่าบริการ 100,000 LAK), ตัวเอกสาร e-Receipt
 4. ไม่เปลี่ยน: ชื่อแท็บ "E-Receipts" ในหน้าการเงินของเจ้าหน้าที่ (ยังไม่ได้ตัดสินใจ)
 

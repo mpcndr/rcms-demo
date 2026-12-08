@@ -56,7 +56,13 @@
         '<div class="acts" style="margin-top:16px;justify-content:center"><button class="btn ghost" data-close>' + t('sbfBack') + '</button></div></div></div>';
     }
     if (S.modal && S.modal.type === 'receipt') {   // 08/12 DEC-369: the View receipt modal is the receipt of a paid invoice, not the e-Receipt document -> title "Payment receipt"
-      return String(_vModalInv.apply(this, arguments)).replace('<h3>' + t('recTab') + '</h3>', '<h3>' + t('payRcpt') + '</h3>');
+      var rh = String(_vModalInv.apply(this, arguments)).replace('<h3>' + t('recTab') + '</h3>', '<h3>' + t('payRcpt') + '</h3>');
+      var ri = S.invs.filter(function (x) { return x.id === S.modal.inv; })[0];
+      if (ri && ri.kind === 'certfee' && ri.certNo) {   // DEC-329: the certificate-fee receipt also names the certificate
+        var amtRow = '<div><span class="k">' + t('cAmt') + '</span>';
+        rh = rh.replace(amtRow, '<div><span class="k">' + t('ciNo') + '</span><span class="v num">' + esc(ri.certNo) + '</span></div>' + amtRow);
+      }
+      return rh;
     }
     return _vModalInv.apply(this, arguments);
   };
