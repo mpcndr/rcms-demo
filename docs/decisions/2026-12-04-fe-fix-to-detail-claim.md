@@ -153,6 +153,16 @@ Screen: `mx-viewer-maker`, `mx-viewer-checker`, `mx-viewer-approver`, `mx-viewer
 
 Screen: `maker-detail-returned` → View returned item → `maker-tx-returned`
 
+### 4.1 อัปเดต 08/12 (DEC-368): ทุก role เห็นปุ่ม View returned item
+
+- เดิมปุ่มขึ้นเฉพาะ Owner / Maker และแบนเนอร์ asset ถูกตีกลับขึ้นเฉพาะ Maker
+- ตอนนี้ทุก role ที่เปิดหน้าวิสาหกิจ (Owner, Maker, Checker, Approver, Super Admin) เห็นแบนเนอร์และปุ่ม **View returned item** เหมือนกัน ไม่มี Fix ที่ role ไหนเลย
+- กดแล้ว **เปิดหน้า Payment request** ของคำขอนั้น (ไม่เลื่อนหน้าลงไปที่แถว)
+- ปุ่ม Edit บนหน้า Payment request ขึ้นตามสิทธิ์เดิม (Owner / Maker ผู้ยื่น) ส่วน Checker / Approver / Super Admin ดูได้อย่างเดียว
+- หัวแบนเนอร์ asset ถูกตีกลับ: Owner / Maker = "An asset was returned by the valuation firm - edit the returned asset and resubmit" ส่วน role อื่น = "An asset was returned by the valuation firm" (ไม่มีคำสั่งให้แก้)
+
+Screen: `checker-detail-returned`, `approver-detail-returned`, `mx-viewer-detail-returned`, `checker-detail-asset-returned`
+
 ## 5. ⚠️ ข้อสังเกตอื่นใน mockup
 
 | # | เรื่อง | รายละเอียด |
