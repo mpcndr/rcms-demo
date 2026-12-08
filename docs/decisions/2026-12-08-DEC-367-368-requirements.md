@@ -7,7 +7,7 @@
 | DEC | เรื่อง | สรุป |
 |---|---|---|
 | DEC-367 | หน้า Login: ปุ่ม Home | ลิงก์ "← Home" เปลี่ยนเป็นปุ่ม primary มีไอคอนบ้าน สูงเท่าปุ่มสลับภาษา (28px ใน EN และสูงตามแถวในภาษาลาว) มุมโค้ง 8px เท่ากัน กดแล้วไปหน้าแรกสาธารณะเหมือนเดิม |
-| DEC-368 | แบนเนอร์คำขอถูกตีกลับบนหน้าวิสาหกิจ | ไม่มีปุ่ม Fix ที่ role ไหนเลย · ทุก role เห็นปุ่ม View returned item · กดแล้วเปิดหน้า Payment request ของคำขอนั้น (ไม่เลื่อนหน้า) · แก้ได้ที่หน้า Payment request ผ่านการจอง 15 นาทีเท่านั้น |
+| DEC-368 | แบนเนอร์คำขอถูกตีกลับบนหน้าวิสาหกิจ | ไม่มีปุ่ม Fix ที่ role ไหนเลย · ทุก role เห็นปุ่ม View returned item บนแบนเนอร์คำขอถูกตีกลับ (แบนเนอร์ asset ถูกบริษัทประเมินตีกลับยังเป็นของ Maker อย่างเดียว) · กดแล้วเปิดหน้า Payment request ของคำขอนั้น (ไม่เลื่อนหน้า) · แก้ได้ที่หน้า Payment request ผ่านการจอง 15 นาทีเท่านั้น |
 
 ทำไมเลือก "เปิดหน้า Payment request" แทน "เลื่อนลงไปที่แถว":
 - แถวในแท็บ Capital ไม่มีข้อมูลที่ต้องใช้ (เหตุผลตีกลับระดับรายการ ไฟล์แนบ) ผู้ใช้ต้องกดแถวต่ออีกที เลื่อนลงไปก็ยังต้องกดอีก 1 ครั้งเสมอ
@@ -28,11 +28,11 @@ Screen: `login-cred`
 1. ลบปุ่ม Fix ออกจากแบนเนอร์ทุกแบบ ทุก role
 2. แสดงปุ่ม **View returned item** ให้ทุก role ที่เห็นแบนเนอร์ (Owner, Maker, Checker, Approver, Super Admin)
 3. กดปุ่มแล้วเปิดหน้า Payment request ของคำขอที่ถูกตีกลับ (ลิงก์ย้อนกลับ = หน้าวิสาหกิจ)
-4. แบนเนอร์ asset ถูกบริษัทประเมินตีกลับ: แสดงให้ทุก role (เดิม Maker อย่างเดียว) หัวแบนเนอร์ Owner / Maker มีคำว่า "edit ... and resubmit" ส่วน role อื่นตัดออก
+4. แบนเนอร์ asset ถูกบริษัทประเมินตีกลับ: **ไม่เปลี่ยน** ยังแสดงเฉพาะ Maker (ไม่มี Fix, มี View returned item) · role อื่นเห็นการตีกลับที่ตัว asset ในหน้า Payment request
 5. หน้า Payment request: ปุ่ม Edit ขึ้นตามสิทธิ์ของคำขอ ไม่ใช่ตามทางที่เข้ามา Checker / Approver / Super Admin ไม่มีปุ่ม Edit
 6. Internal note ยังแสดงเฉพาะเจ้าหน้าที่ (Owner ไม่เห็น) เหมือนเดิม
 
-Screen: `maker-detail-returned`, `checker-detail-returned`, `approver-detail-returned`, `mx-viewer-detail-returned`, `checker-detail-asset-returned`
+Screen: `maker-detail-returned`, `checker-detail-returned`, `approver-detail-returned`, `mx-viewer-detail-returned`
 
 ## BE (หลังบ้าน)
 
@@ -41,6 +41,5 @@ Screen: `maker-detail-returned`, `checker-detail-returned`, `approver-detail-ret
 
 ### DEC-368
 1. API ข้อมูลหน้าวิสาหกิจต้องส่งข้อมูลคำขอที่ถูกตีกลับล่าสุดให้ทุก role ที่ดูหน้านี้ได้: เลขคำขอ (ref) / id ที่ใช้เปิดหน้า Payment request, ผู้ตีกลับ, วันที่, เหตุผล (external), internal note (ส่งเฉพาะเจ้าหน้าที่)
-2. กรณี asset ถูกบริษัทประเมินตีกลับ: ส่งเหตุผล ชื่อบริษัทประเมิน วันที่ และเลขคำขอให้ทุก role เช่นกัน
-3. API หน้า Payment request ต้องเปิดอ่านได้สำหรับ Checker / Approver / Super Admin (read-only) และไม่ส่งสิทธิ์แก้ให้ role เหล่านี้
-4. ปฏิเสธการแก้ / ส่งคำขอจากคนที่ไม่ได้จองอยู่ (เหมือน 04/12)
+2. API หน้า Payment request ต้องเปิดอ่านได้สำหรับ Checker / Approver / Super Admin (read-only) และไม่ส่งสิทธิ์แก้ให้ role เหล่านี้
+3. ปฏิเสธการแก้ / ส่งคำขอจากคนที่ไม่ได้จองอยู่ (เหมือน 04/12)

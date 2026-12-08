@@ -27,12 +27,6 @@
   R('checker-detail-returned', G.checker, 'ใหม่ 08/12 · Checker · หน้าวิสาหกิจที่มีคำขอถูกตีกลับ · แบนเนอร์ไม่มี Fix · ปุ่ม View returned item เปิดหน้า Payment request (ทุก role)', 'checker', 'detail', function (S) { S.sel = E1006; });
   R('approver-detail-returned', G.approver, 'ใหม่ 08/12 · Approver · หน้าวิสาหกิจที่มีคำขอถูกตีกลับ · ปุ่ม View returned item เปิดหน้า Payment request', 'approver', 'detail', function (S) { S.sel = E1006; });
   R('mx-viewer-detail-returned', G.viewer, 'ใหม่ 08/12 · Super Admin · หน้าวิสาหกิจที่มีคำขอถูกตีกลับ (อ่านอย่างเดียว) · ปุ่ม View returned item เปิดหน้า Payment request', 'approver', 'detail', function (S) { S.ro = true; S.sel = E1006; });
-  R('checker-detail-asset-returned', G.checker, 'ใหม่ 08/12 · Checker · หน้าวิสาหกิจที่บริษัทประเมินตีกลับทรัพย์สิน · แบนเนอร์ไม่มี Fix · ปุ่ม View returned item เปิดหน้า Payment request', 'checker', 'detail', function (S, api) {
-    valJobScreen(S, api); api.render();
-    S.cfValRetTxt = 'ไม่พบเอกสารสิทธิ์ที่ตรงกับทรัพย์สินที่แจ้ง กรุณาแนบสำเนาโฉนดที่ชัดเจนแล้วส่งใหม่'; S.modal = { type: 'cfValRet', ji: S.valI, err: '' }; api.render();
-    var b = document.querySelector('[data-cfvalretok]'); if (b && b.onclick) b.onclick();
-    S.role = 'checker'; S.view = 'detail'; S.sel = E1010; S.modal = null;
-  });
   R('maker-detail-rejected', G.maker, 'ใหม่ 06/11 · Maker · รายละเอียดวิสาหกิจ · คำขอถูกปฏิเสธ (แบนเนอร์ + Internal note · ปุ่มแจ้งชำระใหม่เปิด)', 'maker', 'detail', function (S) { S.sel = 'ELN-2025-1014'; });
   R('mx-maker-detail-notes', G.maker, 'ใหม่ 16/11 · Maker · หน้าวิสาหกิจที่ถูกปฏิเสธ · แบนเนอร์ชั้นเจ้าหน้าที่แสดง External + Internal note พร้อมป้าย (Owner เห็นเฉพาะ External) (DEC-139)', 'maker', 'detail', function (S) {
     S.sel = E1004; var e = ent(S, E1004);

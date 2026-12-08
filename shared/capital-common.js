@@ -496,10 +496,10 @@
   }
   function rvStatusBanner(e) {
     var r = e.rvRet, j = e.rvRej;
-    // 08/12: no Fix on any role's banner; every role that opens the enterprise page gets "View returned item", which opens the Payment request page (Edit there, with the claim, for Owner / Maker)
-    var fr = !r && !j ? rvFirmRet(e) : null;   // 23/11 DEC-252: asset returned by the valuation firm -> banner with the firm's reason (08/12: all roles, was Maker only)
+    // 08/12: no Fix on any role's banner; every role that opens the enterprise page gets "View returned item" on the returned-request banner, which opens the Payment request page (Edit there, with the claim, for Owner / Maker)
+    var fr = !r && !j && S.role === 'maker' ? rvFirmRet(e) : null;   // 23/11 DEC-252: asset returned by the valuation firm -> banner with the firm's reason (Maker only; other roles see it on the asset item of the request)
     if (fr) {
-      return '<div class="rv-banner warn" data-rvstate="assetret"><span class="ni">' + luSvg('triangleAlert') + '</span><div class="nt"><b class="rv-bh1">' + t(S.role === 'owner' || S.role === 'maker' ? 'cfAssetRetBanner' : 'cfAssetRetBannerStaff') + '</b>' +   // 08/12: staff roles get the headline without "edit and resubmit"
+      return '<div class="rv-banner warn" data-rvstate="assetret"><span class="ni">' + luSvg('triangleAlert') + '</span><div class="nt"><b class="rv-bh1">' + t('cfAssetRetBanner') + '</b>' +
         '<div class="rv-bsub"><b>' + t('rvReason') + '</b>' + esc(L(fr.pay.ret.reason) || '') + '</div><div class="rv-bmeta">' + esc(fr.pay.ret.by || '') + ' · <span class="num">' + esc(fr.pay.ret.at || '') + '</span></div></div>' +
         '<div class="acts"><button class="btn ghost" data-rvgoasset="' + e.id + '|' + esc(fr.tk.ref) + '">' + t('rvViewRet') + '</button></div></div>';   // 04/12: no Fix on the enterprise page (it skipped the claim); View returned item -> the View page, Edit there (claim bar)
     }
