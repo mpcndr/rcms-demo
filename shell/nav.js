@@ -10,6 +10,7 @@
    23/11 DEC-283: Checker, Approver and Admin menus are flat: Dashboard ('sdash', screens/summary-dashboard.js), Search (24/11 Black: Dashboard first), the role workspace ('dash' = in-page tabs, no sidebar sub-menus), Reports
      (Admin: Dashboard, Search, Settings, API log, Reports). One badge on the workspace item = the sum of the tab counts; no Penalty proofs menu (it is a workspace tab, S.dashTab 'penproofs'); the Pending signature sub-menu
      and its shell() special case are gone (DEC-254). roleHome: Checker / Approver / Admin land on 'sdash'.
+     08/12 DEC-371: the Maker gets the same Dashboard first in its menu and lands on it (Dashboard, Search, Maker workspace, Reports).
    01/12 DEC-322 multi-role accounts (like rcms-web): for a multi-role account (S.acctId, shell/accounts.js) menus() returns ONE merged menu (Dashboard, Search, one workspace row per held role,
      Settings + API log if Admin, Reports); each row carries its acting role as it[5] and renders data-navrole; the bind wrap sets S.role from that before the row's own click handler runs
      (onclick wrap: no later wrap in shared/ or screens/ re-assigns onclick on [data-nav] / [data-subtab]). Single-role menus are unchanged. Header (frame): role line = all roles of the account;
@@ -48,7 +49,7 @@
       var out = [];
       if (has('admin') && (has('checker') || has('approver'))) {   // 02/12 DEC-342 (rev. Tim): one Dashboard parent, two dashboards under it; child = [key, label, acting role]
         out.push(['grp:dash', I('chartPie'), 'nvDash', undefined, undefined, undefined, [['sdash', 'nvDashCap', pick(['approver', 'checker'])], ['sdash', 'nvDashSys', 'admin']]]);
-      } else if (has('checker') || has('approver') || has('admin')) out.push(row(sdash, pick(['approver', 'checker', 'admin'])));
+      } else out.push(row(sdash, pick(['approver', 'checker', 'admin', 'maker'])));   // 08/12 DEC-371: a Maker-only account has the Dashboard too
       out.push(row(ent, pick(['maker', 'checker', 'approver', 'admin'])));
       if (has('maker')) out.push(row(['dash', I('layoutDashboard'), 'nvMaker'], 'maker'));
       if (has('checker')) out.push(row(['dash', I('layoutDashboard'), 'nvChecker'], 'checker'));
@@ -62,8 +63,8 @@
     }
     if (S.role === 'owner' || S.role === 'newuser') return [['dash', I('wallet'), 'myCap']];
     if (S.role === 'maker') {
-      return [ent, ['dash', I('layoutDashboard'), 'nvMaker'],   // 23/11 DEC-251: no sub-menus (Returned / Drafts are in-page tabs); 23/11 DEC-252: no count badge
-        rep];   // 23/11 DEC-252: Maker has no Valuation Queue any more (was DEC-154); Search, Maker workspace, Reports
+      return [sdash, ent, ['dash', I('layoutDashboard'), 'nvMaker'],   // 23/11 DEC-251: no sub-menus (Returned / Drafts are in-page tabs); 23/11 DEC-252: no count badge
+        rep];   // 23/11 DEC-252: Maker has no Valuation Queue any more (was DEC-154); 08/12 DEC-371: Dashboard (same summary dashboard as Checker / Approver), Search, Maker workspace, Reports
     }
     if (S.role === 'valfirm') return [['valdash', I('chartPie'), 'nvDash'], ['valfirm', I('clipboardList'), 'valPortal']];   // 01/12: the Appraiser has a Dashboard (was: real-sync S6, no Appraiser Dashboard)
     if (S.role === 'external') return [['portal', I('globe'), 'portal']];
@@ -86,8 +87,8 @@
 
   roleHome = function (role) {   // 01/12: the firm lands on its Dashboard (real-sync S6: it was the job list)
     return role === 'valfirm' ? 'valdash' : role === 'external' ? 'portal'
-      : (role === 'checker' || role === 'approver' || role === 'admin') ? 'sdash'   // 23/11 DEC-283 / DEC-284
-      : (role === 'owner' || role === 'newuser') ? 'dash' : 'ent';   // 23/11 DEC-251: the Maker lands on Search Enterprises ('ent')
+      : (role === 'checker' || role === 'approver' || role === 'admin' || role === 'maker') ? 'sdash'   // 23/11 DEC-283 / DEC-284; 08/12 DEC-371: the Maker lands on the Dashboard too
+      : (role === 'owner' || role === 'newuser') ? 'dash' : 'ent';   // 23/11 DEC-251: the Maker landed on Search Enterprises ('ent') until 08/12 DEC-371
   };
 
   /* user-menu tick: the two firms share role 'valfirm' (S.acct marks Mekong), the viewer is approver + S.ro (DEC-141) */

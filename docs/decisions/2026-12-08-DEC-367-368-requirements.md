@@ -1,4 +1,4 @@
-# DEC-367 – 370 และ requirement หน้าบ้าน / หลังบ้าน (08/12/2026)
+# DEC-367 – 371 และ requirement หน้าบ้าน / หลังบ้าน (08/12/2026)
 
 ยึด mockup + DEC ล่าสุด · Screen id เปิดใน mockup ได้ด้วย `#<id>@en`
 
@@ -10,6 +10,7 @@
 | DEC-368 | แบนเนอร์คำขอถูกตีกลับบนหน้าวิสาหกิจ | ไม่มีปุ่ม Fix ที่ role ไหนเลย · ทุก role เห็นปุ่ม View returned item บนแบนเนอร์คำขอถูกตีกลับ (แบนเนอร์ asset ถูกบริษัทประเมินตีกลับยังเป็นของ Maker อย่างเดียว) · กดแล้วเปิดหน้า Payment request ของคำขอนั้น (ไม่เลื่อนหน้า) · แก้ได้ที่หน้า Payment request ผ่านการจอง 15 นาทีเท่านั้น |
 | DEC-369 | ชื่อใบเสร็จในตาราง Invoices | คำว่า **e-Receipt** ใช้เฉพาะเอกสารยืนยันการชำระทุน (DEC-204, ค่าบริการ 100,000 LAK) · ใบเสร็จของการจ่ายใบแจ้งหนี้เรียกว่า **Payment receipt** · หัว modal ของ View receipt เปลี่ยนจาก "E-Receipts" เป็น "Payment receipt" · แถว Certificate ที่จ่ายแล้วใช้ปุ่ม **View receipt** และเปิด modal เดียวกับแถวอื่น (เดิมปุ่ม "e-Receipt" เปิดแท็บใหม่) |
 | DEC-370 | ปุ่ม Edit ของ Maker บนหน้า Payment request | ไม่มี claim bar ด้านบนแล้ว · ปุ่ม **Edit** (มีไอคอนดินสอ) อยู่มุมขวาของการ์ด **Case detail** เหมือน Owner · กดแล้วยังขึ้น modal "Start editing this request?" และจอง 15 นาทีเหมือนเดิม |
+| DEC-371 | Dashboard ของ Maker | Maker มีเมนู **Dashboard** เป็นเมนูแรก (Dashboard, Search Enterprises, Maker workspace, Reports) ใช้หน้า Summary dashboard เดียวกับ Checker / Approver ระดับเมืองของตัวเอง · หลัง login Maker เข้าหน้า Dashboard ก่อน (เดิม Search Enterprises) |
 
 ทำไมเลือก "เปิดหน้า Payment request" แทน "เลื่อนลงไปที่แถว":
 - แถวในแท็บ Capital ไม่มีข้อมูลที่ต้องใช้ (เหตุผลตีกลับระดับรายการ ไฟล์แนบ) ผู้ใช้ต้องกดแถวต่ออีกที เลื่อนลงไปก็ยังต้องกดอีก 1 ครั้งเสมอ
@@ -53,6 +54,15 @@ Screen: `owner-invoices-system-fees`, `owner-cert-history`
 
 Screen: `maker-tx-returned`, `maker-claim-modal`
 
+### DEC-371 Dashboard ของ Maker
+1. เมนูของ Maker: **Dashboard** (ไอคอนกราฟวงกลม) → Search Enterprises → Maker workspace → Reports
+2. ใช้หน้า Summary dashboard ตัวเดียวกับ Checker / Approver (2 panel: สถานะการชำระทุนของบริษัท, สถานะรายการประกอบทุน) ดูอย่างเดียว ไม่มีปุ่มทำงาน
+3. ข้อมูลตามพื้นที่ของผู้ใช้ (Maker ระดับเมือง = เมืองของตัวเอง) ไม่มีตัวเลือกพื้นที่บนหน้า เหมือน Checker / Approver
+4. หลัง login หน้าแรกของ Maker = Dashboard (เดิม Search Enterprises)
+5. บัญชีหลาย role ที่มี Maker อย่างเดียว ก็มีเมนู Dashboard ด้วย
+
+Screen: `sdash-maker-district`
+
 ## BE (หลังบ้าน)
 
 ### DEC-367
@@ -68,3 +78,6 @@ Screen: `maker-tx-returned`, `maker-claim-modal`
 
 ### DEC-370
 - ไม่มีงานหลังบ้าน (การจองยังเรียก claim API ตอนกด Start editing เหมือนเดิม)
+
+### DEC-371
+- API ข้อมูล Summary dashboard ต้องเปิดให้ role Maker เรียกได้ และกรองตามพื้นที่ (เมือง) ของผู้ใช้แบบเดียวกับ Checker / Approver
