@@ -2,8 +2,9 @@
    vLogin: ONE wrap of the upstream base (23/11 stage B5; wraps from zzzzz-docs-2026-11-10 = step 3 drop boxes, regfee-lock = DEC-205 done-page note). The base is kept:
    it is ~100 lines of upstream login / OTP / sign-up markup and only two spots change. variants/multi-company.js wraps it once more (extra enterprise blocks).
    The sign-up document list (SU_DOC, X.suDocs) stays in shared/declare-form.js: moving it here changed the multi-enterprise sign-up step 3 (23/11 trial).
+   08/12: the Home link is a primary button with the home icon, the same height as the language switch (stretched to its row, 28px or more in Lao) and the same corner radius.
    01/12: the Login page gets a "Home" link (left of the language switch) and a clickable logo that go back to the public landing page (view 'public'); the click is bound in screens/public-portal.js (data-pphome).
-   @vars: S, D
+   @vars: S, D, LU
    @patches: suFileErr, suDocsFor, vLogin, bind
 */
 // ==== from patches/zzzzz-docs-2026-11-10.js (part) + regfee-lock (sign-up done note) ====
@@ -92,13 +93,14 @@
 
 // ==== 01/12: Login page -> back to the public landing page ====
 (function () {
+  if (!LU.home) LU.home = '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>';   // 08/12: Lucide "house" for the Login Home button
   Object.assign(D.en, { ppHome: 'Home' });
   Object.assign(D.lo, { ppHome: 'ໜ້າຫຼັກ' });
   var _vLogin2 = vLogin;
   vLogin = function () {
     var h = _vLogin2.apply(this, arguments);
     return h.replace(/<div class="lang" style="width:max-content;margin:0 0 28px auto">([\s\S]*?)<\/div>/, function (m, inner) {
-      return '<div style="display:flex;align-items:center;justify-content:space-between;margin:0 0 28px"><span class="lnk" style="font-size:12px" data-pphome="1">\u2190 ' + t('ppHome') + '</span><div class="lang" style="width:max-content">' + inner + '</div></div>';
+      return '<div style="display:flex;align-items:center;justify-content:space-between;margin:0 0 28px"><button type="button" class="btn sm" data-pphome="1" style="align-self:stretch;min-height:28px;height:auto;padding:0 11px;border-radius:8px;font-size:11.5px;display:inline-flex;align-items:center;gap:5px">' + luSvg('home').replace('<svg', '<svg aria-hidden="true"') + t('ppHome') + '</button><div class="lang" style="width:max-content">' + inner + '</div></div>';
     }).replace('id="loginLogo"', 'id="loginLogo" data-pphome="1" style="cursor:pointer"')
       // 04/12: login left panel without the "Verify enterprise status" link and the 3 figures (Registered enterprises / Trillion LAK / Business processes)
       .replace(/<div><span class="vlink" data-verify="1">[\s\S]*?<\/span><\/div>/, '')
