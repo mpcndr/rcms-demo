@@ -495,18 +495,19 @@
       (S.role !== 'owner' && r.internal ? '<div class="rv-bmut">' + t('rvIntNote') + esc(r.internal) + '</div>' : '');
   }
   function rvStatusBanner(e) {
-    var r = e.rvRet, j = e.rvRej, canAct = S.role === 'owner' || S.role === 'maker';
-    var fr = !r && !j && S.role === 'maker' ? rvFirmRet(e) : null;   // 23/11 DEC-252: asset returned by the valuation firm -> banner with the firm's reason + Fix (partial edit of that asset)
+    var r = e.rvRet, j = e.rvRej;
+    // 08/12: no Fix on any role's banner; every role that opens the enterprise page gets "View returned item" on the returned-request banner, which opens the Payment request page (Edit there, with the claim, for Owner / Maker)
+    var fr = !r && !j && S.role === 'maker' ? rvFirmRet(e) : null;   // 23/11 DEC-252: asset returned by the valuation firm -> banner with the firm's reason (Maker only; other roles see it on the asset item of the request)
     if (fr) {
       return '<div class="rv-banner warn" data-rvstate="assetret"><span class="ni">' + luSvg('triangleAlert') + '</span><div class="nt"><b class="rv-bh1">' + t('cfAssetRetBanner') + '</b>' +
         '<div class="rv-bsub"><b>' + t('rvReason') + '</b>' + esc(L(fr.pay.ret.reason) || '') + '</div><div class="rv-bmeta">' + esc(fr.pay.ret.by || '') + ' · <span class="num">' + esc(fr.pay.ret.at || '') + '</span></div></div>' +
-        '<div class="acts"><button class="btn" data-cfpedit="' + e.id + '|' + esc(fr.tk.ref) + '">' + luSvg('squarePen') + t('mkFix') + '</button></div></div>';
+        '<div class="acts"><button class="btn ghost" data-rvgoasset="' + e.id + '|' + esc(fr.tk.ref) + '">' + t('rvViewRet') + '</button></div></div>';   // 04/12: no Fix on the enterprise page (it skipped the claim); View returned item -> the View page, Edit there (claim bar)
     }
     if (r) {
       return '<div class="rv-banner warn" data-rvstate="returned"><span class="ni">' + luSvg('triangleAlert') + '</span><div class="nt"><b class="rv-bh1">' +
         t('rvRetHead').replace('{ref}', '<span class="num">' + esc(r.ref) + '</span>').replace('{stage}', rvStageName(r) + (S.role !== 'owner' && r.by ? ' - ' + esc(r.by) : '')).replace('{date}', '<span class="num">' + esc(r.at) + '</span>') +
         '</b>' + rvReasonLines(r) + '</div>' +
-        (canAct && rvCurRetIdx(e) >= 0 ? '<div class="acts">' + (S.role === 'maker' ? '<button class="btn" data-rvfix="' + e.id + '">' + luSvg('squarePen') + t('mkFix') + '</button>' : '') + '<button class="btn ghost" data-rvgoret="' + e.id + '">' + t('rvViewRet') + '</button></div>' : '') + '</div>';
+        (rvCurRetIdx(e) >= 0 ? '<div class="acts">' + /* 04/12: no Fix here (it opened the edit form without the claim); 08/12: View returned item for every role */ '<button class="btn ghost" data-rvgoret="' + e.id + '">' + t('rvViewRet') + '</button></div>' : '') + '</div>';
     }
     if (j) {
       return '<div class="rv-banner" data-rvstate="rejected"><span class="ni">' + luSvg('triangleAlert') + '</span><div class="nt"><b class="rv-bh1">' +
@@ -973,25 +974,16 @@
     all('[data-histtab]').forEach(function (b) {
       b.onclick = function (ev) { ev.stopPropagation(); S.histTab = b.dataset.histtab; render(); };
     });
-    all('[data-rvgoret]').forEach(function (b) {   // banner button: stay on the page, scroll to the returned row of the history table (click the row to open the View page)
+    all('[data-rvgoasset]').forEach(function (b) {   // 04/12: asset returned by the valuation firm -> the View page of that request (Edit there, with the claim)
       b.onclick = function (ev) {
         ev.stopPropagation();
-        var e = rvEntOf(b.dataset.rvgoret); if (!e) return;
-        var curIdx = rvCurRetIdx(e), needRender = false;
-        if (S.histTab === 'log') { S.histTab = 'pay'; needRender = true; }
-        if (curIdx >= 0) {   // put the history pagination on the page that holds the returned row
-          var sorted = rvSortBy(rvPayRows(e), function (r) { return [parseD(r.h.d), r.idx]; });
-          var at = -1; sorted.forEach(function (r, i) { if (r.idx === curIdx) at = i; });
-          var pg = S.pg.hist || (S.pg.hist = { p: 1, n: 10, sig: e.id });
-          var page = at >= 0 ? Math.floor(at / pg.n) + 1 : pg.p;
-          if (pg.p !== page) { pg.p = page; needRender = true; }
-        }
-        if (needRender) render();
-        var row = document.querySelector('tr[data-rvretrow]'), card = document.getElementById('rv-hist');
-        var target = row || card; if (!target) return;
-        if (target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        if (row) { row.classList.remove('rv-flashhi'); void row.offsetWidth; row.classList.add('rv-flashhi'); setTimeout(function () { row.classList.remove('rv-flashhi'); }, 5200); }
+        var p = String(b.dataset.rvgoasset).split('|'), e = rvEntOf(p[0]); if (!e) return;
+        var row = rvPayRows(e).filter(function (r) { var q = window.__rcmsRv.reqOf ? window.__rcmsRv.reqOf(e, r) : null; return (q && q.ref) === p[1] || r.ref === p[1]; })[0];
+        if (row) { S.sel = e.id; S.tx = { ent: e.id, idx: row.idx, back: S.view }; go('tx'); }
       };
+    });
+    all('[data-rvgoret]').forEach(function (b) {   // 04/12: View returned item opens the View page of the returned request directly (was: scroll to its row in Capital & History)
+      b.onclick = function (ev) { ev.stopPropagation(); var e = rvEntOf(b.dataset.rvgoret); if (e) rvOpenRetView(e); };
     });
     all('[data-rvfix]').forEach(function (b) {   // 23/11 DEC-251: Maker banner "Fix" -> the edit form of the returned request (Cancel there returns to its View page)
       b.onclick = function (ev) { ev.stopPropagation(); var e = rvEntOf(b.dataset.rvfix), i = e ? rvCurRetIdx(e) : -1; if (i >= 0) rvOpenResub(e.id, { ent: e.id, idx: i, back: S.view }); };

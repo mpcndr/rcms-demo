@@ -23,6 +23,10 @@
   R('maker-detail-liquidation', G.maker, 'ใหม่ 06/11 · Maker · รายละเอียด · สถานะจดทะเบียน (eBRS) = Under liquidation (ไม่เกี่ยวกับสถานะทุน) (pill แดง + หมายเหตุ mock) (A20)', 'maker', 'detail', function (S) { S.sel = E1007; ent(S, E1007).regSt = 'UNDER-LIQUIDATION'; });
   R('maker-detail-completed', G.maker, 'Maker · รายละเอียดวิสาหกิจ · COMPLETED (ครบแล้ว)', 'maker', 'detail', function (S) { S.sel = E1005; });
   R('maker-detail-returned', G.maker, 'ใหม่ 06/11 · Maker · รายละเอียดวิสาหกิจ · ถูกตีกลับ (แบนเนอร์ + Internal note + ปุ่ม "View returned item" เลื่อนไปแถวในประวัติ · ไม่มีปุ่มแก้ไขที่การ์ด · คลิกแถว → หน้าแก้ไข)', 'maker', 'detail', function (S) { S.sel = E1006; });
+  // 08/12: the returned banner has no Fix for any role; every role sees "View returned item" (opens the Payment request page)
+  R('checker-detail-returned', G.checker, 'ใหม่ 08/12 · Checker · หน้าวิสาหกิจที่มีคำขอถูกตีกลับ · แบนเนอร์ไม่มี Fix · ปุ่ม View returned item เปิดหน้า Payment request (ทุก role)', 'checker', 'detail', function (S) { S.sel = E1006; });
+  R('approver-detail-returned', G.approver, 'ใหม่ 08/12 · Approver · หน้าวิสาหกิจที่มีคำขอถูกตีกลับ · ปุ่ม View returned item เปิดหน้า Payment request', 'approver', 'detail', function (S) { S.sel = E1006; });
+  R('mx-viewer-detail-returned', G.viewer, 'ใหม่ 08/12 · Super Admin · หน้าวิสาหกิจที่มีคำขอถูกตีกลับ (อ่านอย่างเดียว) · ปุ่ม View returned item เปิดหน้า Payment request', 'approver', 'detail', function (S) { S.ro = true; S.sel = E1006; });
   R('maker-detail-rejected', G.maker, 'ใหม่ 06/11 · Maker · รายละเอียดวิสาหกิจ · คำขอถูกปฏิเสธ (แบนเนอร์ + Internal note · ปุ่มแจ้งชำระใหม่เปิด)', 'maker', 'detail', function (S) { S.sel = 'ELN-2025-1014'; });
   R('mx-maker-detail-notes', G.maker, 'ใหม่ 16/11 · Maker · หน้าวิสาหกิจที่ถูกปฏิเสธ · แบนเนอร์ชั้นเจ้าหน้าที่แสดง External + Internal note พร้อมป้าย (Owner เห็นเฉพาะ External) (DEC-139)', 'maker', 'detail', function (S) {
     S.sel = E1004; var e = ent(S, E1004);
