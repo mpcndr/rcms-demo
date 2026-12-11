@@ -33,6 +33,34 @@
     return out.sort(function (a, b) { return (parseDMY(a.at) - parseDMY(b.at)) || (a.e.id < b.e.id ? -1 : 1); });
   }
   X.awaitingList = awaitingList;   // kept for the sign flow helpers; no Pending signature list any more (DEC-254, 23/11 DEC-283)
+  /* =================== 11/12 DEC-372: Approved tab =================== */
+  Object.assign(D.en, { apApprovedTab: 'Approved', apApprovedTitle: 'Approved', apApprovedEmpty: 'You have not approved any request yet', apApprovedOn: 'Approved on' });
+  Object.assign(D.lo, { apApprovedTab: 'ອະນຸມັດແລ້ວ', apApprovedTitle: 'ອະນຸມັດແລ້ວ', apApprovedEmpty: 'ທ່ານຍັງບໍ່ໄດ້ອະນຸມັດຄຳຂໍໃດ', apApprovedOn: 'ວັນທີອະນຸມັດ' });
+  // one row per request whose approval (= signature, DEC-254) was made by the signed-in Approver; newest approval first
+  function approvedList() {
+    var me = who().n, kit = X.seedKit || {}, out = [];
+    S.ents.forEach(function (e) {
+      (X.payRows ? X.payRows(e) : []).forEach(function (r) {
+        if (r.st !== 'complete') return;
+        // the approval event follows its request row in e.hist (seed rows are complete from the start, so it is not always in r.ev): last signed event before the next request row
+        var sg = null, signed = function (h) { return kit.isSigned ? kit.isSigned(h) : /Approved/.test((h.a || {}).en || ''); };
+        for (var i = r.idx + 1; i < e.hist.length; i++) { var h = e.hist[i]; if (!h) continue; if (kit.isCapHist && kit.isCapHist(h)) break; if (h.ref && r.ref && h.ref !== r.ref) continue; if (signed(h)) sg = h; }
+        (r.ev || []).forEach(function (h) { if (signed(h)) sg = h; });
+        if (!sg || (!S.ro && sg.u !== me)) return;
+        var q = X.reqOf ? X.reqOf(e, r) : {};
+        out.push({ e: e, r: r, ref: q.ref || r.ref || '', mode: r.h.m || '', amt: Number(r.h.v) || q.amt || 0, at: sg.d || '' });
+      });
+    });
+    return out.sort(function (a, b) { return parseDMY(b.at) - parseDMY(a.at); });
+  }
+  var _bindAd = bind;
+  bind = function () {
+    _bindAd.apply(this, arguments);
+    document.querySelectorAll('tr[data-apdone]').forEach(function (r) {   // row -> the Payment request page (read-only for the Approver)
+      r.onclick = function () { var p = r.getAttribute('data-apdone').split('|'); S.sel = p[0]; S.tx = { ent: p[0], idx: +p[1], back: S.view }; go('tx'); };
+    });
+  };
+
   /* =================== the dashboard =================== */
   function page(open) {
     var me = who().n, myQ = [];
@@ -61,6 +89,18 @@
           return '<tr data-open="' + r.e.id + '"><td style="padding-left:16px"><span class="co">' + r.e.name + '</span></td><td class="num">' + r.e.id + '</td>' +
             '<td class="num">' + r.h.d + '</td><td class="r num" style="padding-right:16px">' + (r.h.v ? fmt(r.h.v) : '-') + '</td></tr>';
         } });
+    } else if (S.dashTab === 'approved') {   // 11/12 DEC-372: requests this Approver approved and signed (Approve = Sign, DEC-254); the Super Admin's read-only copy lists every Approver's
+      card = listCard({ key: 'apApproved', title: t('apApprovedTitle'), empty: t('apApprovedEmpty'), all: approvedList(),
+        fields: [['ref', t('cCapNo')], ['ent', t('cEnt')], ['reg', t('regNo')], ['mode', t('cCapType'), [['cash', t('modeCash')], ['asset', t('modeAsset')], ['labour', t('modeLabour')]], '', modeMatch(function (o) { return o.mode; })]],   // same filters as Pending approval
+        vals: function (o) { return { ref: o.ref, ent: o.e.name + ' ' + (o.e.nameEn || ''), reg: o.e.id, mode: o.mode }; },
+        heads: [[t('cCapNo')], [t('cEnt')], [t('regNo')], [t('cCapType')], [t('cAmt'), 1], [t('apApprovedOn')]],
+        row: function (o) {
+          return '<tr data-apdone="' + esc(o.e.id) + '|' + o.r.idx + '"><td style="padding-left:16px" class="num">' + (o.ref ? esc(o.ref) : '-') + '</td>' +
+            '<td><span class="co">' + o.e.name + '</span></td><td class="num">' + o.e.id + '</td>' +
+            '<td>' + (o.mode ? modeLbl(o.mode) : '-') + '</td><td class="r num">' + (o.amt ? fmt(o.amt) : '-') + '</td>' +
+            '<td class="num" style="padding-right:16px">' + esc(o.at) + '</td></tr>';
+        } });
+      card = card.replace(/(<h3>[^<]*<\/h3>)<span class="cnt"[^>]*>[^<]*<\/span>/, '$1');   // no count badge next to the title (the pager shows the total)
     } else if (S.dashTab === 'waivereq') {   // 03/12 DEC-354 (shared/waive-request.js)
       card = window.__rcmsWr.card('approver');
     } else {   // Pending approval (and 'rejq'); 09/11 plain card; 17/11 DEC-159: no "Verified by" filter / column
@@ -81,8 +121,8 @@
       card = card.replace(/(<h3>[^<]*<\/h3>)<span class="cnt"[^>]*>[^<]*<\/span>/, '$1');   // 25/11: no count badge next to the title (the pager shows the total)
     }
     var ac = X.apCounts();
-    var tabBar = '<div class="ftabs">' + [['queue', t('ckMAtAp'), ac.q], ['rejq', t('mxMenuRejQ'), ac.rej], ['waivereq', t('wrMenu'), window.__rcmsWr.pending('approver')]].map(function (tb) {   // same pill tab strip as the Maker workspace
-      return '<div class="ft' + (S.dashTab === tb[0] ? ' on' : '') + '" data-subtab="dash:' + tb[0] + '">' + tb[1] + ' <b class="num">' + tb[2] + '</b></div>';
+    var tabBar = '<div class="ftabs">' + [['queue', t('ckMAtAp'), ac.q], ['rejq', t('mxMenuRejQ'), ac.rej], ['waivereq', t('wrMenu'), window.__rcmsWr.pending('approver')], ['approved', t('apApprovedTab'), null]].map(function (tb) {   // same pill tab strip as the Maker workspace; 11/12 DEC-372: + Approved (done work, no count)
+      return '<div class="ft' + (S.dashTab === tb[0] ? ' on' : '') + '" data-subtab="dash:' + tb[0] + '">' + tb[1] + (tb[2] === null ? '' : ' <b class="num">' + tb[2] + '</b>') + '</div>';
     }).join('') + '</div>';
     return shell(t('apTitle'), '', '<div class="toolbar">' + tabBar + '</div>' + card, '', greet);
   }
@@ -147,7 +187,7 @@
 
   vApproverDash = function () {
     var held = X.apbHold();   // DEC-227 (screens/approver-bundle.js)
-    if (['queue', 'rejq', 'waivereq'].indexOf(S.dashTab) < 0) S.dashTab = 'queue';   // 03/12 DEC-354: + Waive requests tab   // 23/11 DEC-283: two tabs (no Overview, no Pending signature, no Penalty proofs: DEC-336), default Pending approval
+    if (['queue', 'rejq', 'waivereq', 'approved'].indexOf(S.dashTab) < 0) S.dashTab = 'queue';   // 11/12 DEC-372: + Approved   // 03/12 DEC-354: + Waive requests tab   // 23/11 DEC-283: two tabs (no Overview, no Pending signature, no Penalty proofs: DEC-336), default Pending approval
     try { return page(held.open); }
     finally { held.restore(); }
   };

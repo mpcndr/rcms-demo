@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261208-1714-8d05158+pr28">
-<meta name="rcms-build-label" content="2026-12-08 17:14 · 8d05158+pr28">
+<meta name="rcms-build" content="20261211-1113-8d05158+pr29">
+<meta name="rcms-build-label" content="2026-12-11 11:13 · 8d05158+pr29">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261208-1714-8d05158+pr28","label":"2026-12-08 17:14 · 8d05158+pr28","short":"02/12 17:20 · 8d05158+"};</script>
+<script>window.__RCMS_BUILD={"id":"20261211-1113-8d05158+pr29","label":"2026-12-11 11:13 · 8d05158+pr29","short":"02/12 17:20 · 8d05158+"};</script>
 <script>
 (function(){
 'use strict';
@@ -11898,6 +11898,34 @@ Object.assign(D.lo, { ckClTitle: 'ເລີ່ມກວດສອບຄຳຂໍ�
     return out.sort(function (a, b) { return (parseDMY(a.at) - parseDMY(b.at)) || (a.e.id < b.e.id ? -1 : 1); });
   }
   X.awaitingList = awaitingList;   // kept for the sign flow helpers; no Pending signature list any more (DEC-254, 23/11 DEC-283)
+  /* =================== 11/12 DEC-372: Approved tab =================== */
+  Object.assign(D.en, { apApprovedTab: 'Approved', apApprovedTitle: 'Approved', apApprovedEmpty: 'You have not approved any request yet', apApprovedOn: 'Approved on' });
+  Object.assign(D.lo, { apApprovedTab: 'ອະນຸມັດແລ້ວ', apApprovedTitle: 'ອະນຸມັດແລ້ວ', apApprovedEmpty: 'ທ່ານຍັງບໍ່ໄດ້ອະນຸມັດຄຳຂໍໃດ', apApprovedOn: 'ວັນທີອະນຸມັດ' });
+  // one row per request whose approval (= signature, DEC-254) was made by the signed-in Approver; newest approval first
+  function approvedList() {
+    var me = who().n, kit = X.seedKit || {}, out = [];
+    S.ents.forEach(function (e) {
+      (X.payRows ? X.payRows(e) : []).forEach(function (r) {
+        if (r.st !== 'complete') return;
+        // the approval event follows its request row in e.hist (seed rows are complete from the start, so it is not always in r.ev): last signed event before the next request row
+        var sg = null, signed = function (h) { return kit.isSigned ? kit.isSigned(h) : /Approved/.test((h.a || {}).en || ''); };
+        for (var i = r.idx + 1; i < e.hist.length; i++) { var h = e.hist[i]; if (!h) continue; if (kit.isCapHist && kit.isCapHist(h)) break; if (h.ref && r.ref && h.ref !== r.ref) continue; if (signed(h)) sg = h; }
+        (r.ev || []).forEach(function (h) { if (signed(h)) sg = h; });
+        if (!sg || (!S.ro && sg.u !== me)) return;
+        var q = X.reqOf ? X.reqOf(e, r) : {};
+        out.push({ e: e, r: r, ref: q.ref || r.ref || '', mode: r.h.m || '', amt: Number(r.h.v) || q.amt || 0, at: sg.d || '' });
+      });
+    });
+    return out.sort(function (a, b) { return parseDMY(b.at) - parseDMY(a.at); });
+  }
+  var _bindAd = bind;
+  bind = function () {
+    _bindAd.apply(this, arguments);
+    document.querySelectorAll('tr[data-apdone]').forEach(function (r) {   // row -> the Payment request page (read-only for the Approver)
+      r.onclick = function () { var p = r.getAttribute('data-apdone').split('|'); S.sel = p[0]; S.tx = { ent: p[0], idx: +p[1], back: S.view }; go('tx'); };
+    });
+  };
+
   /* =================== the dashboard =================== */
   function page(open) {
     var me = who().n, myQ = [];
@@ -11926,6 +11954,18 @@ Object.assign(D.lo, { ckClTitle: 'ເລີ່ມກວດສອບຄຳຂໍ�
           return '<tr data-open="' + r.e.id + '"><td style="padding-left:16px"><span class="co">' + r.e.name + '</span></td><td class="num">' + r.e.id + '</td>' +
             '<td class="num">' + r.h.d + '</td><td class="r num" style="padding-right:16px">' + (r.h.v ? fmt(r.h.v) : '-') + '</td></tr>';
         } });
+    } else if (S.dashTab === 'approved') {   // 11/12 DEC-372: requests this Approver approved and signed (Approve = Sign, DEC-254); the Super Admin's read-only copy lists every Approver's
+      card = listCard({ key: 'apApproved', title: t('apApprovedTitle'), empty: t('apApprovedEmpty'), all: approvedList(),
+        fields: [['ref', t('cCapNo')], ['ent', t('cEnt')], ['reg', t('regNo')], ['mode', t('cCapType'), [['cash', t('modeCash')], ['asset', t('modeAsset')], ['labour', t('modeLabour')]], '', modeMatch(function (o) { return o.mode; })]],   // same filters as Pending approval
+        vals: function (o) { return { ref: o.ref, ent: o.e.name + ' ' + (o.e.nameEn || ''), reg: o.e.id, mode: o.mode }; },
+        heads: [[t('cCapNo')], [t('cEnt')], [t('regNo')], [t('cCapType')], [t('cAmt'), 1], [t('apApprovedOn')]],
+        row: function (o) {
+          return '<tr data-apdone="' + esc(o.e.id) + '|' + o.r.idx + '"><td style="padding-left:16px" class="num">' + (o.ref ? esc(o.ref) : '-') + '</td>' +
+            '<td><span class="co">' + o.e.name + '</span></td><td class="num">' + o.e.id + '</td>' +
+            '<td>' + (o.mode ? modeLbl(o.mode) : '-') + '</td><td class="r num">' + (o.amt ? fmt(o.amt) : '-') + '</td>' +
+            '<td class="num" style="padding-right:16px">' + esc(o.at) + '</td></tr>';
+        } });
+      card = card.replace(/(<h3>[^<]*<\/h3>)<span class="cnt"[^>]*>[^<]*<\/span>/, '$1');   // no count badge next to the title (the pager shows the total)
     } else if (S.dashTab === 'waivereq') {   // 03/12 DEC-354 (shared/waive-request.js)
       card = window.__rcmsWr.card('approver');
     } else {   // Pending approval (and 'rejq'); 09/11 plain card; 17/11 DEC-159: no "Verified by" filter / column
@@ -11946,8 +11986,8 @@ Object.assign(D.lo, { ckClTitle: 'ເລີ່ມກວດສອບຄຳຂໍ�
       card = card.replace(/(<h3>[^<]*<\/h3>)<span class="cnt"[^>]*>[^<]*<\/span>/, '$1');   // 25/11: no count badge next to the title (the pager shows the total)
     }
     var ac = X.apCounts();
-    var tabBar = '<div class="ftabs">' + [['queue', t('ckMAtAp'), ac.q], ['rejq', t('mxMenuRejQ'), ac.rej], ['waivereq', t('wrMenu'), window.__rcmsWr.pending('approver')]].map(function (tb) {   // same pill tab strip as the Maker workspace
-      return '<div class="ft' + (S.dashTab === tb[0] ? ' on' : '') + '" data-subtab="dash:' + tb[0] + '">' + tb[1] + ' <b class="num">' + tb[2] + '</b></div>';
+    var tabBar = '<div class="ftabs">' + [['queue', t('ckMAtAp'), ac.q], ['rejq', t('mxMenuRejQ'), ac.rej], ['waivereq', t('wrMenu'), window.__rcmsWr.pending('approver')], ['approved', t('apApprovedTab'), null]].map(function (tb) {   // same pill tab strip as the Maker workspace; 11/12 DEC-372: + Approved (done work, no count)
+      return '<div class="ft' + (S.dashTab === tb[0] ? ' on' : '') + '" data-subtab="dash:' + tb[0] + '">' + tb[1] + (tb[2] === null ? '' : ' <b class="num">' + tb[2] + '</b>') + '</div>';
     }).join('') + '</div>';
     return shell(t('apTitle'), '', '<div class="toolbar">' + tabBar + '</div>' + card, '', greet);
   }
@@ -12012,7 +12052,7 @@ Object.assign(D.lo, { ckClTitle: 'ເລີ່ມກວດສອບຄຳຂໍ�
 
   vApproverDash = function () {
     var held = X.apbHold();   // DEC-227 (screens/approver-bundle.js)
-    if (['queue', 'rejq', 'waivereq'].indexOf(S.dashTab) < 0) S.dashTab = 'queue';   // 03/12 DEC-354: + Waive requests tab   // 23/11 DEC-283: two tabs (no Overview, no Pending signature, no Penalty proofs: DEC-336), default Pending approval
+    if (['queue', 'rejq', 'waivereq', 'approved'].indexOf(S.dashTab) < 0) S.dashTab = 'queue';   // 11/12 DEC-372: + Approved   // 03/12 DEC-354: + Waive requests tab   // 23/11 DEC-283: two tabs (no Overview, no Pending signature, no Penalty proofs: DEC-336), default Pending approval
     try { return page(held.open); }
     finally { held.restore(); }
   };
@@ -12371,10 +12411,9 @@ Object.assign(D.lo, { ckClTitle: 'ເລີ່ມກວດສອບຄຳຂໍ�
     var col = e && e.collateral ? e.collateral.filter(function (c) { return L(c.label) === L(j.asset); })[0] : null;
     var sl = function (rows) { return '<dl class="sl">' + rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>'; };
     var num = function (v) { return '<span class="num">' + v + '</span>'; };
-    var head = sumCard({ title: t('reqDetail'), badge: rvValPill(lbl), metrics:   // 01/12: frame = upstream sumCard, status pill = rvValPill (core/helpers.js); the 3 text tiles keep their own markup (14px text value, no .num span)
+    var head = sumCard({ title: t('reqDetail'), badge: rvValPill(lbl), metrics:   // 01/12: frame = upstream sumCard, status pill = rvValPill (core/helpers.js); the 2 text tiles keep their own markup (11/12 DEC-373: no Network type tile, every job is in-network) (14px text value, no .num span)
       '<div class="sm"><div class="k">' + t('cEnt') + '</div><div class="v" style="font-size:14px">' + (e ? e.name : j.ent) + '</div><div class="s num">' + j.ent + '</div></div>' +
       '<div class="sm"><div class="k">' + t('valAsset') + '</div><div class="v" style="font-size:14px">' + L(j.asset) + '</div>' + (j.part ? '<div class="s num">' + valPartLbl(j) + '</div>' : '') + '</div>' +
-      '<div class="sm"><div class="k">' + t('valFirmType') + '</div><div class="v" style="font-size:14px">' + (j.net === 'in' ? t('inNet') : t('outNet').split(' (')[0]) + '</div></div>' +
       metric('', t('valDeclared') + ' (LAK)', fmt(j.amt)) });
     // declared documents: heading "Valuation document" + the files the Owner uploaded for this asset (no matching collateral: from the job's own category, mock)
     var docs = function (c) { return '<h4>' + t('valDocHead') + '</h4>' + X.thumbGroups(X.valDeclDocs(e, c)); };
@@ -12462,6 +12501,7 @@ Object.assign(D.lo, { ckClTitle: 'ເລີ່ມກວດສອບຄຳຂໍ�
 /* screens/maker-valuation-queue.js - code of screen maker-valuation-queue (the Maker's valuation queue + the valuation-job modal it opens).
    Screen states: screens/maker-valuation-queue.states.js. 23/11 stage B6: vValQueue is ONE definition (replaces the upstream base and the 17/11 wrap);
    the 'valjob' modal is rendered here with the file open / download links in the markup (was upstream output post-processed by rvFileLinks in screens/documents-viewers.js).
+   11/12 DEC-373: no Network type filter / column / modal row (only in-network firms get valuation jobs; an out-of-network asset goes straight to the Checker).
    @vars: VAL_LBL
    @patches: vValQueue, vModal, bind
 */
@@ -12484,15 +12524,13 @@ Object.assign(D.lo, { ckClTitle: 'ເລີ່ມກວດສອບຄຳຂໍ�
     var firms = []; S.valjobs.forEach(function (j) { if (firms.indexOf(j.firm) < 0) firms.push(j.firm); });
     var card = listCard({ key: 'valQueue', title: t('valTitle'), empty: t('noMatch'), all: S.valjobs.map(function (j, i) { return [j, i]; }),
       fields: [['ref', t('cRef')], ['ent', t('cEnt')], ['reg', t('regNo')], ['firm', t('valFirm'), firms.sort().map(function (f) { return [f, f]; })],
-        ['net', t('valFirmType'), [['in', t('inNet')], ['out', t('outNet').split(' (')[0]]]],
         ['st', t('cStatus'), Object.keys(VAL_LBL).map(function (k) { return [k, t(VAL_LBL[k][0])]; })]],
       vals: function (p) { var j = p[0], e = entOf(j);
-        return { ref: j.id, ent: (e ? e.name + ' ' + (e.nameEn || '') + ' ' : '') + L(j.asset), reg: j.ent, firm: j.firm, net: j.net, st: j.status }; },
-      heads: [[t('cRef')], [t('cEnt')], [t('regNo')], [t('valFirm')], [t('valFirmType')], [t('valDeclared') + ' (LAK)', 1], [t('cStatus'), 1]],
+        return { ref: j.id, ent: (e ? e.name + ' ' + (e.nameEn || '') + ' ' : '') + L(j.asset), reg: j.ent, firm: j.firm, st: j.status }; },
+      heads: [[t('cRef')], [t('cEnt')], [t('regNo')], [t('valFirm')], [t('valDeclared') + ' (LAK)', 1], [t('cStatus'), 1]],
       row: function (p) { var j = p[0], ent = entOf(j), lbl = VAL_LBL[j.status];
         return '<tr data-valjob="' + p[1] + '"><td style="padding-left:16px" class="num">' + j.id + '</td>' +
           '<td>' + (ent ? ent.name : j.ent) + '</td><td class="num">' + j.ent + '</td><td>' + j.firm + '</td>' +
-          '<td>' + (j.net === 'in' ? '<span class="pill p-ok">' + t('inNet') + '</span>' : '<span class="pill p-warn">' + t('outNet').split(' (')[0] + '</span>') + '</td>' +
           '<td class="r num">' + fmt(j.amt) + '</td><td class="r" style="padding-right:16px">' + rvValPill(lbl) + '</td></tr>'; },
       foot: '<div class="audit" style="margin:14px 16px 16px">' + t('valRule') + '</div>' });
     return shell(t('valTitle'), '', kpis + card);
@@ -12516,7 +12554,6 @@ Object.assign(D.lo, { ckClTitle: 'ເລີ່ມກວດສອບຄຳຂໍ�
       '<h3>' + j.id + '</h3><p>' + (jEnt ? jEnt.name : j.ent) + ' · ' + L(j.asset) + '</p>' +
       '<div class="kv">' +
       '<div><span class="k">' + t('valFirm') + '</span><span class="v">' + j.firm + '</span></div>' +
-      '<div><span class="k">' + t('valFirmType') + '</span><span class="v">' + (j.net === 'in' ? t('inNet') : t('outNet').split(' (')[0]) + '</span></div>' +
       '<div><span class="k">' + t('valDeclared') + '</span><span class="v num">' + fmt(j.amt) + ' LAK</span></div>' +
       '<div><span class="k">' + t('cStatus') + '</span><span class="v">' + rvValPill(jLbl) + '</span></div></div>' +
       (j.files && j.files.length ? '<div style="margin-top:12px">' + j.files.map(fileRow).join('') + '</div>' : '') +
@@ -18076,7 +18113,8 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 // the picker order is screens/_order.json (not the order of this file). Each R(...) call keeps its original comments.
   /* ---------- Approver ---------- */
   R('approver-dash-queue', G.approver, 'Approver · Dashboard · คิวรออนุมัติ (แก้ 17/11 · ไม่มี Verified by · DEC-159)', 'approver', 'dash', function (S) { S.dashTab = 'queue'; });
-  R('approver-dash-signed', G.approver, 'Approver · Dashboard · ลงนามล่าสุด', 'approver', 'dash', function (S) { S.dashTab = 'signed'; });
+  R('approver-dash-approved', G.approver, 'ใหม่ 11/12 · Approver · แท็บ Approved: คำขอที่ตัวเองอนุมัติและลงนามแล้ว (DEC-372) · ใหม่สุดอยู่บน · คลิกแถวเปิดหน้า Payment request', 'approver', 'dash', function (S) { S.dashTab = 'approved'; });
+  R('approver-dash-signed', G.approver, 'เก่า · Approver · Dashboard · ลงนามล่าสุด (เมนูถูกตัดตั้งแต่ 19/11 · แทนด้วยแท็บ Approved DEC-372)', 'approver', 'dash', function (S) { S.dashTab = 'signed'; });
   R('modal-done', G.approver, 'Modal อนุมัติสำเร็จ', 'approver', 'dash', function (S, api) {
     var e = ent(S, E1003); S.sel = e.id; S.dashTab = 'queue';
     S.modal = { type: 'done', name: e.name, status: (api.t('kCompleted').split(' - ')[1] || api.t('kCompleted')) };
@@ -18330,7 +18368,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
   var WR_RETIRED = { 'checker-waive-modal': 'ตัดออก 03/12: Checker ไม่ waive เองแล้ว (DEC-354 แทน DEC-098)', 'checker-detail-waive-modal': 'ตัดออก 03/12: Checker ไม่ waive เองแล้ว (DEC-354 แทน DEC-157)' };
   SCREENS.forEach(function (s) { if (WR_FRESH.indexOf(s.id) >= 0) s.fresh = '03/12'; if (WR_RETIRED[s.id]) s.retired = WR_RETIRED[s.id]; });
 
-  var SCREEN_ORDER = ["public-home","public-home-short","public-results","public-results-tin-empty","public-detail","public-stats","public-stats-reg","public-stats-reg-yearly","login-cred","login-cred-error","login-otp","signup-1","signup-1-passport","signup-1-error","signup-2","signup-3-owner","signup-3-owner-uploaded","signup-3-other","signup-done","modal-forgot-id","modal-forgot-otp","modal-forgot-new","modal-forgot-new-error","modal-verify-empty","modal-verify-match","modal-verify-notfound","owner-list","owner-regfee-locked","owner-regfee-check-notfound","owner-mycap-pending","owner-mycap-nocap","owner-mycap","owner-mycap-waiting","owner-declare-pending","owner-mycap-returned","owner-mycap-rejected","owner-declare-resubmit","owner-mycap-overdue-nopay","owner-mycap-overdue-t1","owner-mycap-overdue","owner-mycap-overdue-paid","owner-mycap-overdue-120","owner-mycap-penalty-blocked","owner-cert-request","owner-cert-disabled","owner-cert-qr","owner-cert-modal","owner-cert-history","owner-ereceipt-button","owner-ereceipt-request","owner-ereceipt-qr","owner-ereceipt-sent","checker-pen-proofs","checker-pen-proof-review","checker-pen-proof-claim","checker-pen-proof-decide","owner-pen-proof-rejected","owner-ereceipt-doc","tr3-owner-mycap","tr3-owner-declare","tr3-owner-declare-t2","tr3-maker-declare","tr-declare-remaining","tr-declare-single","doc-cash-domestic","doc-cash-foreign","doc-vehicle","doc-building","doc-land","doc-labour","doc-petition-missing","doc-limit-reached","tr4-owner-declare-3paid","tr3-owner-declare-drafts","tr3-owner-declare-draft-t3","tr3-owner-declare-switch-dirty","tr3-owner-declare-switch-silent","tr3-owner-notif","tr3-owner-invoices","owner-invoices-system-fees","tr2-owner-mycap","tr2-owner-invoices","maker-detail-waive","maker-waive-request-modal","maker-detail-waive-pending","maker-detail-waive-rejected","checker-waive-queue","checker-waive-review","checker-waive-claim","checker-waive-decide","checker-waive-reject-modal","approver-waive-queue","approver-waive-review","approver-waive-decide","approver-waive-reject-modal","checker-task-waive","checker-waive-modal","checker-detail-waive","checker-detail-waive-modal","approver-detail-waive","approver-task-waive","maker-pen-proof","maker-pen-proof-modal","maker-pen-proof-pending","owner-pen-proof-pending","owner-pen-actions","owner-pen-proof-modal","owner-mycap-suspended","owner-mycap-completed","owner-mycap-completed-2inst","owner-tx","owner-tx-returned","owner-mycap-resubmitted","owner-mycap-resubmitted-log","owner-mycap-appraisal","owner-mycap-appraisal-done","owner-mycap-appraisal-log","checker-dash-after-appraisal","checker-task-appraised","owner-view-over-appraisal","owner-view-under-appraisal","owner-view-payment-groups","owner-tx-history","checker-task-over-appraisal","checker-task-history","approver-task-over-appraisal","valfirm-dash","valfirm-dash-empty","valfirm-job-return","modal-valfirm-return","valfirm-list-returned","valfirm-job-returned","owner-mycap-asset-returned","owner-tx-asset-returned","owner-mycap-multi-submitted","owner-tx-multi-items","valfirm-list-multi","valfirm-list-multi-mekong","valfirm-job-multi-mekong","owner-mycap-multi-asset-returned","checker-task-multi-appraised","checker-task-moic-asset","valfirm-list-moic-mixed","checker-task-below-min","checker-task-onetime-partial","checker-task-inst1-below-30","inc-s1-pending","inc-s2-appraisal","inc-s2-checker","inc-s2-checker-task","inc-s2-approver-task","inc-s2-after-approve","inc-s4-partial","inc-s3-completed","inc-s3-declare","inc-s1-declare","inc-s4-declare","owner-declare-asset-returned","owner-declare-asset-returned-add","owner-mycap-valuer-return","owner-declare-save-draft","owner-declare-type-cashonly","owner-declare-over-type","owner-declare-cash-under-min","owner-declare-cash-partial","owner-declare-field-errors","owner-declare-asset-other","owner-declare-fee-pay","owner-declare-fee-qr","owner-declare-fee-paid","owner-declare-final-mismatch","owner-mycap-drafts","modal-draft-delete","owner-declare-draft-continue","owner-draft-view","modal-draft-inprogress","owner-declare","owner-declare-overdue-first","owner-declare-first","owner-declare-split-below","owner-declare-amt-adjusted","owner-declare-inst2-35","owner-declare-blocks","owner-declare-docs","owner-declare-labour-remark","owner-declare-over","modal-declare-once-split","owner-mobile","owner-mobile-overdue","modal-receipt-paid","modal-receipt-refunded","newuser-empty","modal-forgot-first","modal-forgot-first-error","maker-dash-ret","maker-claim-modal","owner-mycap-maker-draft-hidden","maker-draft-view","maker-usermenu","maker-bell","maker-ent","maker-ent-overdue","maker-ent-adv","maker-detail-partial","maker-detail-pending","maker-detail-1003","maker-detail-overdue","maker-detail-overdue-nopay","maker-detail-overdue-t1","maker-detail-overdue-paid","maker-detail-overdue-120","tr3-maker-detail","tr2-maker-detail","maker-detail-suspended","maker-detail-liquidation","maker-detail-completed","maker-detail-returned","checker-detail-returned","approver-detail-returned","mx-viewer-detail-returned","maker-detail-rejected","maker-declare-resubmit","maker-tx","maker-tx-returned","maker-declare-full","maker-declare-plans","maker-declare-custom","maker-declare-partial","maker-declare-blocks","maker-declare-contact-ebrs","maker-declare-contact-empty","maker-declare-contact-error","maker-declare-fee-pay","maker-declare-summary-pending","maker-declare-first-30","modal-chgpay","checker-dash-queue","checker-task-readonly","checker-task-claim-modal","checker-dash-atap","checker-ent","checker-tx-returned","checker-task","modal-backreason","modal-backreason-error","checker-forward-modal","checker-forward-comment-history","modal-reject","modal-reject-error","checker-fin-fee","checker-fin-pen","tr-checker-fin-pen","checker-fin-rec","modal-receipt-staff","checker-rep","checker-rep-2","checker-rep-3","checker-rep-4","checker-rep-5","approver-dash-queue","approver-claim-modal","approver-task-view-only","approver-queue-bundled","approver-bundle-review","approver-bundle-return","approver-bundle-approve","checker-passed-waiting-tranche","approver-dash-signed","approver-task","modal-reject-approver","modal-approve","modal-done","approver-cert-original","approver-cert-copy","valfirm-list","valfirm-claim-modal","valfirm-job-view","valfirm-job-doing","valfirm-job-seed-returned","valfirm-job-doing-files","valfirm-job-wait","valfirm-job-outapprove","valfirm-job-accepted","mx-tin-ent-maker","mx-ap-task-full","mx-ap-done-signed","mx-ap-cert-signed-viewer","mx-ck-reject-modal","mx-ap-pending-reject","mx-ap-cancel-reject-modal","ck-task-after-cancel-reject","mx-ap-queue-pending","mx-owner-reject-pending","mx-ap-queue-no-rej","mx-ck-atap-pending","mx-maker-detail-notes","mx-ck-queue-age","mx-ap-queue-age","mx-viewer-task-stepper","mx-viewer-task-stepper-appraisal","mx-viewer-task-stepper-pending","ap-ent-tranches","ap-sign-preview","ap-sign-otp-modal","ap-approve-completes-modal","ap-task-approve-partial","ck-ent-tranches","mx-owner-cert-signed","mx-viewer-dash","mx-viewer-reports","mx-viewer-queue","mx-viewer-maker","mx-viewer-valqueue","mx-viewer-valjob","mx-viewer-checker","mx-viewer-approver","mx-viewer-task","mx-viewer-task-pending","mx-viewer-ent","mx-viewer-detail","external-portal","external-portal-detail","sdash-checker-district","sdash-maker-district","sdash-approver-district","sdash-province","sdash-central","sdash-central-expanded","sdash-admin","sdash-admin-apilog","admin-dash","admin-ent","admin-rep","admin-set-param","admin-param-item-modal","admin-set-enttype","admin-enttype-doc-modal","admin-apilog","modal-clearcache","modal-keys","modal-help"];
+  var SCREEN_ORDER = ["public-home","public-home-short","public-results","public-results-tin-empty","public-detail","public-stats","public-stats-reg","public-stats-reg-yearly","login-cred","login-cred-error","login-otp","signup-1","signup-1-passport","signup-1-error","signup-2","signup-3-owner","signup-3-owner-uploaded","signup-3-other","signup-done","modal-forgot-id","modal-forgot-otp","modal-forgot-new","modal-forgot-new-error","modal-verify-empty","modal-verify-match","modal-verify-notfound","owner-list","owner-regfee-locked","owner-regfee-check-notfound","owner-mycap-pending","owner-mycap-nocap","owner-mycap","owner-mycap-waiting","owner-declare-pending","owner-mycap-returned","owner-mycap-rejected","owner-declare-resubmit","owner-mycap-overdue-nopay","owner-mycap-overdue-t1","owner-mycap-overdue","owner-mycap-overdue-paid","owner-mycap-overdue-120","owner-mycap-penalty-blocked","owner-cert-request","owner-cert-disabled","owner-cert-qr","owner-cert-modal","owner-cert-history","owner-ereceipt-button","owner-ereceipt-request","owner-ereceipt-qr","owner-ereceipt-sent","checker-pen-proofs","checker-pen-proof-review","checker-pen-proof-claim","checker-pen-proof-decide","owner-pen-proof-rejected","owner-ereceipt-doc","tr3-owner-mycap","tr3-owner-declare","tr3-owner-declare-t2","tr3-maker-declare","tr-declare-remaining","tr-declare-single","doc-cash-domestic","doc-cash-foreign","doc-vehicle","doc-building","doc-land","doc-labour","doc-petition-missing","doc-limit-reached","tr4-owner-declare-3paid","tr3-owner-declare-drafts","tr3-owner-declare-draft-t3","tr3-owner-declare-switch-dirty","tr3-owner-declare-switch-silent","tr3-owner-notif","tr3-owner-invoices","owner-invoices-system-fees","tr2-owner-mycap","tr2-owner-invoices","maker-detail-waive","maker-waive-request-modal","maker-detail-waive-pending","maker-detail-waive-rejected","checker-waive-queue","checker-waive-review","checker-waive-claim","checker-waive-decide","checker-waive-reject-modal","approver-waive-queue","approver-waive-review","approver-waive-decide","approver-waive-reject-modal","checker-task-waive","checker-waive-modal","checker-detail-waive","checker-detail-waive-modal","approver-detail-waive","approver-task-waive","maker-pen-proof","maker-pen-proof-modal","maker-pen-proof-pending","owner-pen-proof-pending","owner-pen-actions","owner-pen-proof-modal","owner-mycap-suspended","owner-mycap-completed","owner-mycap-completed-2inst","owner-tx","owner-tx-returned","owner-mycap-resubmitted","owner-mycap-resubmitted-log","owner-mycap-appraisal","owner-mycap-appraisal-done","owner-mycap-appraisal-log","checker-dash-after-appraisal","checker-task-appraised","owner-view-over-appraisal","owner-view-under-appraisal","owner-view-payment-groups","owner-tx-history","checker-task-over-appraisal","checker-task-history","approver-task-over-appraisal","valfirm-dash","valfirm-dash-empty","valfirm-job-return","modal-valfirm-return","valfirm-list-returned","valfirm-job-returned","owner-mycap-asset-returned","owner-tx-asset-returned","owner-mycap-multi-submitted","owner-tx-multi-items","valfirm-list-multi","valfirm-list-multi-mekong","valfirm-job-multi-mekong","owner-mycap-multi-asset-returned","checker-task-multi-appraised","checker-task-moic-asset","valfirm-list-moic-mixed","checker-task-below-min","checker-task-onetime-partial","checker-task-inst1-below-30","inc-s1-pending","inc-s2-appraisal","inc-s2-checker","inc-s2-checker-task","inc-s2-approver-task","inc-s2-after-approve","inc-s4-partial","inc-s3-completed","inc-s3-declare","inc-s1-declare","inc-s4-declare","owner-declare-asset-returned","owner-declare-asset-returned-add","owner-mycap-valuer-return","owner-declare-save-draft","owner-declare-type-cashonly","owner-declare-over-type","owner-declare-cash-under-min","owner-declare-cash-partial","owner-declare-field-errors","owner-declare-asset-other","owner-declare-fee-pay","owner-declare-fee-qr","owner-declare-fee-paid","owner-declare-final-mismatch","owner-mycap-drafts","modal-draft-delete","owner-declare-draft-continue","owner-draft-view","modal-draft-inprogress","owner-declare","owner-declare-overdue-first","owner-declare-first","owner-declare-split-below","owner-declare-amt-adjusted","owner-declare-inst2-35","owner-declare-blocks","owner-declare-docs","owner-declare-labour-remark","owner-declare-over","modal-declare-once-split","owner-mobile","owner-mobile-overdue","modal-receipt-paid","modal-receipt-refunded","newuser-empty","modal-forgot-first","modal-forgot-first-error","maker-dash-ret","maker-claim-modal","owner-mycap-maker-draft-hidden","maker-draft-view","maker-usermenu","maker-bell","maker-ent","maker-ent-overdue","maker-ent-adv","maker-detail-partial","maker-detail-pending","maker-detail-1003","maker-detail-overdue","maker-detail-overdue-nopay","maker-detail-overdue-t1","maker-detail-overdue-paid","maker-detail-overdue-120","tr3-maker-detail","tr2-maker-detail","maker-detail-suspended","maker-detail-liquidation","maker-detail-completed","maker-detail-returned","checker-detail-returned","approver-detail-returned","mx-viewer-detail-returned","maker-detail-rejected","maker-declare-resubmit","maker-tx","maker-tx-returned","maker-declare-full","maker-declare-plans","maker-declare-custom","maker-declare-partial","maker-declare-blocks","maker-declare-contact-ebrs","maker-declare-contact-empty","maker-declare-contact-error","maker-declare-fee-pay","maker-declare-summary-pending","maker-declare-first-30","modal-chgpay","checker-dash-queue","checker-task-readonly","checker-task-claim-modal","checker-dash-atap","checker-ent","checker-tx-returned","checker-task","modal-backreason","modal-backreason-error","checker-forward-modal","checker-forward-comment-history","modal-reject","modal-reject-error","checker-fin-fee","checker-fin-pen","tr-checker-fin-pen","checker-fin-rec","modal-receipt-staff","checker-rep","checker-rep-2","checker-rep-3","checker-rep-4","checker-rep-5","approver-dash-queue","approver-claim-modal","approver-task-view-only","approver-queue-bundled","approver-bundle-review","approver-bundle-return","approver-bundle-approve","checker-passed-waiting-tranche","approver-dash-approved","approver-dash-signed","approver-task","modal-reject-approver","modal-approve","modal-done","approver-cert-original","approver-cert-copy","valfirm-list","valfirm-claim-modal","valfirm-job-view","valfirm-job-doing","valfirm-job-seed-returned","valfirm-job-doing-files","valfirm-job-wait","valfirm-job-outapprove","valfirm-job-accepted","mx-tin-ent-maker","mx-ap-task-full","mx-ap-done-signed","mx-ap-cert-signed-viewer","mx-ck-reject-modal","mx-ap-pending-reject","mx-ap-cancel-reject-modal","ck-task-after-cancel-reject","mx-ap-queue-pending","mx-owner-reject-pending","mx-ap-queue-no-rej","mx-ck-atap-pending","mx-maker-detail-notes","mx-ck-queue-age","mx-ap-queue-age","mx-viewer-task-stepper","mx-viewer-task-stepper-appraisal","mx-viewer-task-stepper-pending","ap-ent-tranches","ap-sign-preview","ap-sign-otp-modal","ap-approve-completes-modal","ap-task-approve-partial","ck-ent-tranches","mx-owner-cert-signed","mx-viewer-dash","mx-viewer-reports","mx-viewer-queue","mx-viewer-maker","mx-viewer-valqueue","mx-viewer-valjob","mx-viewer-checker","mx-viewer-approver","mx-viewer-task","mx-viewer-task-pending","mx-viewer-ent","mx-viewer-detail","external-portal","external-portal-detail","sdash-checker-district","sdash-maker-district","sdash-approver-district","sdash-province","sdash-central","sdash-central-expanded","sdash-admin","sdash-admin-apilog","admin-dash","admin-ent","admin-rep","admin-set-param","admin-param-item-modal","admin-set-enttype","admin-enttype-doc-modal","admin-apilog","modal-clearcache","modal-keys","modal-help"];
 /* Screen index, part 3 of 3: picker (overlay UI) for rcms-role-screens.html. Classic script; relies on window.__rcms (injected by build.mjs).
    NOT a standalone file: build.mjs composes ONE closure from screens/_lib.js (helpers, G, R) + every screens/<slug>.states.js
    (build-order.json "states") + this file, and defines SCREEN_ORDER (from screens/_order.json) just before it.

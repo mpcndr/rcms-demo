@@ -75,10 +75,9 @@
     var col = e && e.collateral ? e.collateral.filter(function (c) { return L(c.label) === L(j.asset); })[0] : null;
     var sl = function (rows) { return '<dl class="sl">' + rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>'; };
     var num = function (v) { return '<span class="num">' + v + '</span>'; };
-    var head = sumCard({ title: t('reqDetail'), badge: rvValPill(lbl), metrics:   // 01/12: frame = upstream sumCard, status pill = rvValPill (core/helpers.js); the 3 text tiles keep their own markup (14px text value, no .num span)
+    var head = sumCard({ title: t('reqDetail'), badge: rvValPill(lbl), metrics:   // 01/12: frame = upstream sumCard, status pill = rvValPill (core/helpers.js); the 2 text tiles keep their own markup (11/12 DEC-373: no Network type tile, every job is in-network) (14px text value, no .num span)
       '<div class="sm"><div class="k">' + t('cEnt') + '</div><div class="v" style="font-size:14px">' + (e ? e.name : j.ent) + '</div><div class="s num">' + j.ent + '</div></div>' +
       '<div class="sm"><div class="k">' + t('valAsset') + '</div><div class="v" style="font-size:14px">' + L(j.asset) + '</div>' + (j.part ? '<div class="s num">' + valPartLbl(j) + '</div>' : '') + '</div>' +
-      '<div class="sm"><div class="k">' + t('valFirmType') + '</div><div class="v" style="font-size:14px">' + (j.net === 'in' ? t('inNet') : t('outNet').split(' (')[0]) + '</div></div>' +
       metric('', t('valDeclared') + ' (LAK)', fmt(j.amt)) });
     // declared documents: heading "Valuation document" + the files the Owner uploaded for this asset (no matching collateral: from the job's own category, mock)
     var docs = function (c) { return '<h4>' + t('valDocHead') + '</h4>' + X.thumbGroups(X.valDeclDocs(e, c)); };
