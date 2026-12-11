@@ -1,6 +1,7 @@
 /* screens/maker-valuation-queue.js - code of screen maker-valuation-queue (the Maker's valuation queue + the valuation-job modal it opens).
    Screen states: screens/maker-valuation-queue.states.js. 23/11 stage B6: vValQueue is ONE definition (replaces the upstream base and the 17/11 wrap);
    the 'valjob' modal is rendered here with the file open / download links in the markup (was upstream output post-processed by rvFileLinks in screens/documents-viewers.js).
+   11/12 DEC-373: no Network type filter / column (only in-network firms get valuation jobs; an out-of-network asset goes straight to the Checker).
    @vars: VAL_LBL
    @patches: vValQueue, vModal, bind
 */
@@ -23,15 +24,13 @@
     var firms = []; S.valjobs.forEach(function (j) { if (firms.indexOf(j.firm) < 0) firms.push(j.firm); });
     var card = listCard({ key: 'valQueue', title: t('valTitle'), empty: t('noMatch'), all: S.valjobs.map(function (j, i) { return [j, i]; }),
       fields: [['ref', t('cRef')], ['ent', t('cEnt')], ['reg', t('regNo')], ['firm', t('valFirm'), firms.sort().map(function (f) { return [f, f]; })],
-        ['net', t('valFirmType'), [['in', t('inNet')], ['out', t('outNet').split(' (')[0]]]],
         ['st', t('cStatus'), Object.keys(VAL_LBL).map(function (k) { return [k, t(VAL_LBL[k][0])]; })]],
       vals: function (p) { var j = p[0], e = entOf(j);
-        return { ref: j.id, ent: (e ? e.name + ' ' + (e.nameEn || '') + ' ' : '') + L(j.asset), reg: j.ent, firm: j.firm, net: j.net, st: j.status }; },
-      heads: [[t('cRef')], [t('cEnt')], [t('regNo')], [t('valFirm')], [t('valFirmType')], [t('valDeclared') + ' (LAK)', 1], [t('cStatus'), 1]],
+        return { ref: j.id, ent: (e ? e.name + ' ' + (e.nameEn || '') + ' ' : '') + L(j.asset), reg: j.ent, firm: j.firm, st: j.status }; },
+      heads: [[t('cRef')], [t('cEnt')], [t('regNo')], [t('valFirm')], [t('valDeclared') + ' (LAK)', 1], [t('cStatus'), 1]],
       row: function (p) { var j = p[0], ent = entOf(j), lbl = VAL_LBL[j.status];
         return '<tr data-valjob="' + p[1] + '"><td style="padding-left:16px" class="num">' + j.id + '</td>' +
           '<td>' + (ent ? ent.name : j.ent) + '</td><td class="num">' + j.ent + '</td><td>' + j.firm + '</td>' +
-          '<td>' + (j.net === 'in' ? '<span class="pill p-ok">' + t('inNet') + '</span>' : '<span class="pill p-warn">' + t('outNet').split(' (')[0] + '</span>') + '</td>' +
           '<td class="r num">' + fmt(j.amt) + '</td><td class="r" style="padding-right:16px">' + rvValPill(lbl) + '</td></tr>'; },
       foot: '<div class="audit" style="margin:14px 16px 16px">' + t('valRule') + '</div>' });
     return shell(t('valTitle'), '', kpis + card);

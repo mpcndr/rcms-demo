@@ -2,7 +2,8 @@
 // the picker order is screens/_order.json (not the order of this file). Each R(...) call keeps its original comments.
   /* ---------- Approver ---------- */
   R('approver-dash-queue', G.approver, 'Approver · Dashboard · คิวรออนุมัติ (แก้ 17/11 · ไม่มี Verified by · DEC-159)', 'approver', 'dash', function (S) { S.dashTab = 'queue'; });
-  R('approver-dash-signed', G.approver, 'Approver · Dashboard · ลงนามล่าสุด', 'approver', 'dash', function (S) { S.dashTab = 'signed'; });
+  R('approver-dash-approved', G.approver, 'ใหม่ 11/12 · Approver · แท็บ Approved: คำขอที่ตัวเองอนุมัติและลงนามแล้ว (DEC-372) · ใหม่สุดอยู่บน · คลิกแถวเปิดหน้า Payment request', 'approver', 'dash', function (S) { S.dashTab = 'approved'; });
+  R('approver-dash-signed', G.approver, 'เก่า · Approver · Dashboard · ลงนามล่าสุด (เมนูถูกตัดตั้งแต่ 19/11 · แทนด้วยแท็บ Approved DEC-372)', 'approver', 'dash', function (S) { S.dashTab = 'signed'; });
   R('modal-done', G.approver, 'Modal อนุมัติสำเร็จ', 'approver', 'dash', function (S, api) {
     var e = ent(S, E1003); S.sel = e.id; S.dashTab = 'queue';
     S.modal = { type: 'done', name: e.name, status: (api.t('kCompleted').split(' - ')[1] || api.t('kCompleted')) };

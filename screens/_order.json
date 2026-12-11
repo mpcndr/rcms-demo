@@ -266,6 +266,7 @@
 "approver-bundle-return",
 "approver-bundle-approve",
 "checker-passed-waiting-tranche",
+"approver-dash-approved",
 "approver-dash-signed",
 "approver-task",
 "modal-reject-approver",
