@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261211-1055-8d05158+pr29">
-<meta name="rcms-build-label" content="2026-12-11 10:55 · 8d05158+pr29">
+<meta name="rcms-build" content="20261211-1113-8d05158+pr29">
+<meta name="rcms-build-label" content="2026-12-11 11:13 · 8d05158+pr29">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261211-1055-8d05158+pr29","label":"2026-12-11 10:55 · 8d05158+pr29","short":"02/12 17:20 · 8d05158+"};</script>
+<script>window.__RCMS_BUILD={"id":"20261211-1113-8d05158+pr29","label":"2026-12-11 11:13 · 8d05158+pr29","short":"02/12 17:20 · 8d05158+"};</script>
 <script>
 (function(){
 'use strict';
@@ -11899,8 +11899,8 @@ Object.assign(D.lo, { ckClTitle: 'ເລີ່ມກວດສອບຄຳຂໍ�
   }
   X.awaitingList = awaitingList;   // kept for the sign flow helpers; no Pending signature list any more (DEC-254, 23/11 DEC-283)
   /* =================== 11/12 DEC-372: Approved tab =================== */
-  Object.assign(D.en, { apApprovedTab: 'Approved', apApprovedTitle: 'Approved requests', apApprovedEmpty: 'You have not approved any request yet', apApprovedOn: 'Approved on' });
-  Object.assign(D.lo, { apApprovedTab: 'ອະນຸມັດແລ້ວ', apApprovedTitle: 'ຄຳຂໍທີ່ອະນຸມັດແລ້ວ', apApprovedEmpty: 'ທ່ານຍັງບໍ່ໄດ້ອະນຸມັດຄຳຂໍໃດ', apApprovedOn: 'ວັນທີອະນຸມັດ' });
+  Object.assign(D.en, { apApprovedTab: 'Approved', apApprovedTitle: 'Approved', apApprovedEmpty: 'You have not approved any request yet', apApprovedOn: 'Approved on' });
+  Object.assign(D.lo, { apApprovedTab: 'ອະນຸມັດແລ້ວ', apApprovedTitle: 'ອະນຸມັດແລ້ວ', apApprovedEmpty: 'ທ່ານຍັງບໍ່ໄດ້ອະນຸມັດຄຳຂໍໃດ', apApprovedOn: 'ວັນທີອະນຸມັດ' });
   // one row per request whose approval (= signature, DEC-254) was made by the signed-in Approver; newest approval first
   function approvedList() {
     var me = who().n, kit = X.seedKit || {}, out = [];
@@ -11956,8 +11956,8 @@ Object.assign(D.lo, { ckClTitle: 'ເລີ່ມກວດສອບຄຳຂໍ�
         } });
     } else if (S.dashTab === 'approved') {   // 11/12 DEC-372: requests this Approver approved and signed (Approve = Sign, DEC-254); the Super Admin's read-only copy lists every Approver's
       card = listCard({ key: 'apApproved', title: t('apApprovedTitle'), empty: t('apApprovedEmpty'), all: approvedList(),
-        fields: [['ref', t('cCapNo')], ['ent', t('cEnt')], ['reg', t('regNo')]],
-        vals: function (o) { return { ref: o.ref, ent: o.e.name + ' ' + (o.e.nameEn || ''), reg: o.e.id }; },
+        fields: [['ref', t('cCapNo')], ['ent', t('cEnt')], ['reg', t('regNo')], ['mode', t('cCapType'), [['cash', t('modeCash')], ['asset', t('modeAsset')], ['labour', t('modeLabour')]], '', modeMatch(function (o) { return o.mode; })]],   // same filters as Pending approval
+        vals: function (o) { return { ref: o.ref, ent: o.e.name + ' ' + (o.e.nameEn || ''), reg: o.e.id, mode: o.mode }; },
         heads: [[t('cCapNo')], [t('cEnt')], [t('regNo')], [t('cCapType')], [t('cAmt'), 1], [t('apApprovedOn')]],
         row: function (o) {
           return '<tr data-apdone="' + esc(o.e.id) + '|' + o.r.idx + '"><td style="padding-left:16px" class="num">' + (o.ref ? esc(o.ref) : '-') + '</td>' +
@@ -12411,10 +12411,9 @@ Object.assign(D.lo, { ckClTitle: 'ເລີ່ມກວດສອບຄຳຂໍ�
     var col = e && e.collateral ? e.collateral.filter(function (c) { return L(c.label) === L(j.asset); })[0] : null;
     var sl = function (rows) { return '<dl class="sl">' + rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + r[1] + '</dd></div>'; }).join('') + '</dl>'; };
     var num = function (v) { return '<span class="num">' + v + '</span>'; };
-    var head = sumCard({ title: t('reqDetail'), badge: rvValPill(lbl), metrics:   // 01/12: frame = upstream sumCard, status pill = rvValPill (core/helpers.js); the 3 text tiles keep their own markup (14px text value, no .num span)
+    var head = sumCard({ title: t('reqDetail'), badge: rvValPill(lbl), metrics:   // 01/12: frame = upstream sumCard, status pill = rvValPill (core/helpers.js); the 2 text tiles keep their own markup (11/12 DEC-373: no Network type tile, every job is in-network) (14px text value, no .num span)
       '<div class="sm"><div class="k">' + t('cEnt') + '</div><div class="v" style="font-size:14px">' + (e ? e.name : j.ent) + '</div><div class="s num">' + j.ent + '</div></div>' +
       '<div class="sm"><div class="k">' + t('valAsset') + '</div><div class="v" style="font-size:14px">' + L(j.asset) + '</div>' + (j.part ? '<div class="s num">' + valPartLbl(j) + '</div>' : '') + '</div>' +
-      '<div class="sm"><div class="k">' + t('valFirmType') + '</div><div class="v" style="font-size:14px">' + (j.net === 'in' ? t('inNet') : t('outNet').split(' (')[0]) + '</div></div>' +
       metric('', t('valDeclared') + ' (LAK)', fmt(j.amt)) });
     // declared documents: heading "Valuation document" + the files the Owner uploaded for this asset (no matching collateral: from the job's own category, mock)
     var docs = function (c) { return '<h4>' + t('valDocHead') + '</h4>' + X.thumbGroups(X.valDeclDocs(e, c)); };
@@ -12502,7 +12501,7 @@ Object.assign(D.lo, { ckClTitle: 'ເລີ່ມກວດສອບຄຳຂໍ�
 /* screens/maker-valuation-queue.js - code of screen maker-valuation-queue (the Maker's valuation queue + the valuation-job modal it opens).
    Screen states: screens/maker-valuation-queue.states.js. 23/11 stage B6: vValQueue is ONE definition (replaces the upstream base and the 17/11 wrap);
    the 'valjob' modal is rendered here with the file open / download links in the markup (was upstream output post-processed by rvFileLinks in screens/documents-viewers.js).
-   11/12 DEC-373: no Network type filter / column (only in-network firms get valuation jobs; an out-of-network asset goes straight to the Checker).
+   11/12 DEC-373: no Network type filter / column / modal row (only in-network firms get valuation jobs; an out-of-network asset goes straight to the Checker).
    @vars: VAL_LBL
    @patches: vValQueue, vModal, bind
 */
@@ -12555,7 +12554,6 @@ Object.assign(D.lo, { ckClTitle: 'ເລີ່ມກວດສອບຄຳຂໍ�
       '<h3>' + j.id + '</h3><p>' + (jEnt ? jEnt.name : j.ent) + ' · ' + L(j.asset) + '</p>' +
       '<div class="kv">' +
       '<div><span class="k">' + t('valFirm') + '</span><span class="v">' + j.firm + '</span></div>' +
-      '<div><span class="k">' + t('valFirmType') + '</span><span class="v">' + (j.net === 'in' ? t('inNet') : t('outNet').split(' (')[0]) + '</span></div>' +
       '<div><span class="k">' + t('valDeclared') + '</span><span class="v num">' + fmt(j.amt) + ' LAK</span></div>' +
       '<div><span class="k">' + t('cStatus') + '</span><span class="v">' + rvValPill(jLbl) + '</span></div></div>' +
       (j.files && j.files.length ? '<div style="margin-top:12px">' + j.files.map(fileRow).join('') + '</div>' : '') +

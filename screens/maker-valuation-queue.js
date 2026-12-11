@@ -1,7 +1,7 @@
 /* screens/maker-valuation-queue.js - code of screen maker-valuation-queue (the Maker's valuation queue + the valuation-job modal it opens).
    Screen states: screens/maker-valuation-queue.states.js. 23/11 stage B6: vValQueue is ONE definition (replaces the upstream base and the 17/11 wrap);
    the 'valjob' modal is rendered here with the file open / download links in the markup (was upstream output post-processed by rvFileLinks in screens/documents-viewers.js).
-   11/12 DEC-373: no Network type filter / column (only in-network firms get valuation jobs; an out-of-network asset goes straight to the Checker).
+   11/12 DEC-373: no Network type filter / column / modal row (only in-network firms get valuation jobs; an out-of-network asset goes straight to the Checker).
    @vars: VAL_LBL
    @patches: vValQueue, vModal, bind
 */
@@ -54,7 +54,6 @@
       '<h3>' + j.id + '</h3><p>' + (jEnt ? jEnt.name : j.ent) + ' · ' + L(j.asset) + '</p>' +
       '<div class="kv">' +
       '<div><span class="k">' + t('valFirm') + '</span><span class="v">' + j.firm + '</span></div>' +
-      '<div><span class="k">' + t('valFirmType') + '</span><span class="v">' + (j.net === 'in' ? t('inNet') : t('outNet').split(' (')[0]) + '</span></div>' +
       '<div><span class="k">' + t('valDeclared') + '</span><span class="v num">' + fmt(j.amt) + ' LAK</span></div>' +
       '<div><span class="k">' + t('cStatus') + '</span><span class="v">' + rvValPill(jLbl) + '</span></div></div>' +
       (j.files && j.files.length ? '<div style="margin-top:12px">' + j.files.map(fileRow).join('') + '</div>' : '') +

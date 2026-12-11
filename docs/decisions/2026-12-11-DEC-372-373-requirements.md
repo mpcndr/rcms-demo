@@ -7,15 +7,15 @@
 | DEC | เรื่อง | สรุป |
 |---|---|---|
 | DEC-372 | Approval Workspace: แท็บ **Approved** | เพิ่มแท็บที่ 4 ต่อจาก Pending approval / Pending reject / Waive requests · แสดง**เฉพาะคำขอที่ Approver คนนี้อนุมัติและลงนามแล้ว** (Approve = Sign, DEC-254) · ใหม่สุดอยู่บน · คลิกแถวเปิดหน้า Payment request (ดูอย่างเดียว) · แทนเมนู Recently signed (E-Sign) ที่ถูกตัดไปตั้งแต่ 19/11 |
-| DEC-373 | Valuation Job: ตัด **Network type** | ตัดตัวกรองและคอลัมน์ Network type ออกจากตารางงานประเมิน · เหตุผล: งานที่เข้ามาในคิวประเมินมีเฉพาะบริษัทประเมิน **In-network** เท่านั้น ทรัพย์สินที่ใช้บริษัท Out-of-network ไปที่ Checker ตรวจเลย ไม่ผ่านบริษัทประเมิน |
+| DEC-373 | งานประเมิน: ตัด **Network type** ทุกจุด | ตัดตัวกรอง คอลัมน์ และช่องข้อมูล Network type ออกจากทุกหน้าของงานประเมิน (ตาราง Valuation Job, modal รายละเอียดงาน, หน้างานของบริษัทประเมิน) · เหตุผล: งานที่เข้ามาในคิวประเมินมีเฉพาะบริษัทประเมิน **In-network** เท่านั้น ทรัพย์สินที่ใช้บริษัท Out-of-network ไปที่ Checker ตรวจเลย ไม่ผ่านบริษัทประเมิน |
 
 ## FE (หน้าบ้าน)
 
 ### DEC-372 แท็บ Approved (Approver)
 1. Approval Workspace มี 4 แท็บ: Pending approval · Pending reject · Waive requests · **Approved** (EN) / **ອະນຸມັດແລ້ວ** (LO)
 2. แท็บ Approved **ไม่มีตัวเลขนับ** (เป็นงานที่ทำเสร็จแล้ว ไม่ใช่งานรอ)
-3. การ์ด: หัว **Approved requests** / **ຄຳຂໍທີ່ອະນຸມັດແລ້ວ** · ไม่มีตัวเลขต่อท้ายหัวการ์ด (pager แสดงจำนวน)
-4. ตัวกรอง: Capital no. · Enterprise · TIN
+3. การ์ด: หัว **Approved** / **ອະນຸມັດແລ້ວ** · ไม่มีตัวเลขต่อท้ายหัวการ์ด (pager แสดงจำนวน)
+4. ตัวกรอง: **เหมือน Pending approval** · Capital no. · Enterprise · TIN · Capital type (All / Cash / Assets / Labour)
 5. คอลัมน์: Capital no. | Enterprise | TIN | Capital type | Amount | **Approved on** (ວັນທີອະນຸມັດ)
 6. 1 แถว = 1 คำขอ · เรียงวันที่อนุมัติใหม่สุดอยู่บน
 7. แสดงเฉพาะคำขอที่ผู้ใช้คนนี้เป็นคนอนุมัติ (+ ลงนาม) · คำขอที่ Approver คนอื่นอนุมัติไม่แสดง
@@ -25,12 +25,14 @@
 
 Screen: `approver-dash-approved`, `mx-viewer-approver` → แท็บ Approved
 
-### DEC-373 Valuation Job (Super Admin)
-1. ตัดตัวกรอง **Network type** ออก
-2. ตัดคอลัมน์ **Network type** ออก · คอลัมน์ที่เหลือ: Reference | Enterprise | TIN | Valuation firm | Est. value (LAK) | Status
-3. ยังไม่ได้แตะ (รอยืนยัน): การ์ดสรุปด้านบนที่มีช่อง "Approve the firm first" + โน้ต Out-of-network · ช่อง Network type ใน modal รายละเอียดงาน และในหน้างานของบริษัทประเมิน
+### DEC-373 งานประเมิน: ไม่มี Network type
+1. ตาราง Valuation Job (Super Admin): ตัดตัวกรองและคอลัมน์ **Network type** · คอลัมน์ที่เหลือ: Reference | Enterprise | TIN | Valuation firm | Est. value (LAK) | Status
+2. Modal รายละเอียดงานประเมิน (คลิกแถวในตาราง Valuation Job): ตัดแถว Network type
+3. หน้างานของบริษัทประเมิน (Valuation firm › My Valuation Jobs › เปิดงาน): ตัดช่อง Network type ในการ์ดสรุป · เหลือ Enterprise · Asset · Est. value
+4. **ไม่เกี่ยว:** ฟอร์มแจ้งชำระของ Owner / Maker ยังเลือก MOIC (Checker) / In-network / Out-of-network ได้เหมือนเดิม (เป็นตัวกำหนดว่าทรัพย์สินไปบริษัทประเมินหรือไป Checker)
+5. ยังไม่ได้แตะ (รอยืนยัน): การ์ดสรุปด้านบนของ Valuation Job ที่มีช่อง "Approve the firm first" + โน้ต Out-of-network
 
-Screen: `mx-viewer-valqueue`
+Screen: `mx-viewer-valqueue`, `valfirm-job-view`, `valfirm-job-doing-files`
 
 ## BE (หลังบ้าน)
 

@@ -34,8 +34,8 @@
   }
   X.awaitingList = awaitingList;   // kept for the sign flow helpers; no Pending signature list any more (DEC-254, 23/11 DEC-283)
   /* =================== 11/12 DEC-372: Approved tab =================== */
-  Object.assign(D.en, { apApprovedTab: 'Approved', apApprovedTitle: 'Approved requests', apApprovedEmpty: 'You have not approved any request yet', apApprovedOn: 'Approved on' });
-  Object.assign(D.lo, { apApprovedTab: 'ອະນຸມັດແລ້ວ', apApprovedTitle: 'ຄຳຂໍທີ່ອະນຸມັດແລ້ວ', apApprovedEmpty: 'ທ່ານຍັງບໍ່ໄດ້ອະນຸມັດຄຳຂໍໃດ', apApprovedOn: 'ວັນທີອະນຸມັດ' });
+  Object.assign(D.en, { apApprovedTab: 'Approved', apApprovedTitle: 'Approved', apApprovedEmpty: 'You have not approved any request yet', apApprovedOn: 'Approved on' });
+  Object.assign(D.lo, { apApprovedTab: 'ອະນຸມັດແລ້ວ', apApprovedTitle: 'ອະນຸມັດແລ້ວ', apApprovedEmpty: 'ທ່ານຍັງບໍ່ໄດ້ອະນຸມັດຄຳຂໍໃດ', apApprovedOn: 'ວັນທີອະນຸມັດ' });
   // one row per request whose approval (= signature, DEC-254) was made by the signed-in Approver; newest approval first
   function approvedList() {
     var me = who().n, kit = X.seedKit || {}, out = [];
@@ -91,8 +91,8 @@
         } });
     } else if (S.dashTab === 'approved') {   // 11/12 DEC-372: requests this Approver approved and signed (Approve = Sign, DEC-254); the Super Admin's read-only copy lists every Approver's
       card = listCard({ key: 'apApproved', title: t('apApprovedTitle'), empty: t('apApprovedEmpty'), all: approvedList(),
-        fields: [['ref', t('cCapNo')], ['ent', t('cEnt')], ['reg', t('regNo')]],
-        vals: function (o) { return { ref: o.ref, ent: o.e.name + ' ' + (o.e.nameEn || ''), reg: o.e.id }; },
+        fields: [['ref', t('cCapNo')], ['ent', t('cEnt')], ['reg', t('regNo')], ['mode', t('cCapType'), [['cash', t('modeCash')], ['asset', t('modeAsset')], ['labour', t('modeLabour')]], '', modeMatch(function (o) { return o.mode; })]],   // same filters as Pending approval
+        vals: function (o) { return { ref: o.ref, ent: o.e.name + ' ' + (o.e.nameEn || ''), reg: o.e.id, mode: o.mode }; },
         heads: [[t('cCapNo')], [t('cEnt')], [t('regNo')], [t('cCapType')], [t('cAmt'), 1], [t('apApprovedOn')]],
         row: function (o) {
           return '<tr data-apdone="' + esc(o.e.id) + '|' + o.r.idx + '"><td style="padding-left:16px" class="num">' + (o.ref ? esc(o.ref) : '-') + '</td>' +
