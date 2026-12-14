@@ -6,6 +6,7 @@
    Highlight: click a legend row or a donut slice to dim the others (DOM only, no drill-down). Menus route to view 'sdash' (shell/nav.js, other file).
    Screen states: screens/summary-dashboard.states.js.
    01/12: window.__rcmsRv.sdPie / sdChip / sdPanel / sdSub / sdItems / sdWirePies / sdCountry are exposed for the public landing page (screens/public-portal.js); the page itself renders as before.
+   14/12 DEC-374: Login Log and External API Log filter on Search / Clear (dates default to the last month, required, up to 31 days).
    @vars: S, D
    @patches: bind
 */
@@ -64,6 +65,9 @@
     sdRoleAdmin: ['System administrator', 'ຜູ້ດູແລລະບົບ'], sdRoleSuper: ['Senior executive', 'ຜູ້ບໍລິຫານລະດັບສູງ'],
     sdLoginLog: ['Login Log', 'Login Log'], sdLoginSub: ['Latest sign-in records', 'ບັນທຶກການເຂົ້າສູ່ລະບົບຫຼ້າສຸດ'],
     sdSearchUser: ['Search user...', 'ຄົ້ນຫາຜູ້ໃຊ້...'], sdAllActions: ['All actions', 'ທຸກ Action'], sdTo: ['to', 'ຫາ'],
+    sdSearchBtn: ['Search', 'ຄົ້ນຫາ'], sdClear: ['Clear', 'ລ້າງ'], sdFrom: ['Start date', 'ວັນທີເລີ່ມ'], sdToLbl: ['End date', 'ວັນທີສິ້ນສຸດ'],   // 14/12 DEC-374
+    sdErrBoth: ['Select a start date and an end date', 'ເລືອກວັນທີເລີ່ມ ແລະ ວັນທີສິ້ນສຸດ'], sdErrFrom: ['Select a start date', 'ເລືອກວັນທີເລີ່ມ'], sdErrTo: ['Select an end date', 'ເລືອກວັນທີສິ້ນສຸດ'],
+    sdErrOrder: ['The end date must be on or after the start date', 'ວັນທີສິ້ນສຸດຕ້ອງບໍ່ກ່ອນວັນທີເລີ່ມ'], sdErrRange: ['Select a range of up to 31 days', 'ເລືອກຊ່ວງບໍ່ເກີນ 31 ມື້'],
     sdColTime: ['Time', 'ເວລາ'], sdColUser: ['User', 'ຜູ້ໃຊ້'], sdColRole: ['Role', 'Role'], sdColAction: ['Action', 'Action'],
     sdNoRows: ['No records match the search', 'ບໍ່ພົບລາຍການທີ່ກົງກັບການຄົ້ນຫາ'],
     sdApiTitle: ['External API Log', 'External API Log'], sdApiSub: ['Latest external API calls (eBRS / Gateway / MinIO)', 'ບັນທຶກການເອີ້ນ API ພາຍນອກຫຼ້າສຸດ (eBRS / Gateway / MinIO)'],
@@ -209,7 +213,43 @@
   }
 
   // ---- Admin view ----
-  function A() { return S.sdA = S.sdA || { tab: 'users', lq: '', la: 'all', lf: '', lt: '', lp: 1, ls: 10, aq: '', as: 'all', af: '', at: '', ap: 1, asz: 10 }; }
+  // 14/12 DEC-374: Login Log / External API Log filter with Search / Clear (no live filtering). Draft fields (lq, la, lf, lt / aq, as, af, at) are what the inputs show;
+  // the table uses the last searched set (lApp / aApp). Dates default to the last month (LOG_TODAY - 1 month + 1 day .. LOG_TODAY), both required, range <= 31 days.
+  var LOG_TODAY = '2026-11-18';   // mockup log data ends 18/11/2026 (the rest of the mockup runs on 04/08/2026), so "today" for the logs is the newest log day
+  var MAX_DAYS = 31;
+  function isoAdd(iso, days) { var d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10); }
+  function monthBack(iso) { var d = new Date(iso + 'T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() - 1); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); }
+  function dayDiff(a, b) { return Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 864e5); }
+  function defRange() { return { f: monthBack(LOG_TODAY), t: LOG_TODAY }; }
+  function A() {   // a state may seed only some keys (e.g. { tab: 'api' }); the rest take the defaults
+    var a = S.sdA = S.sdA || {};
+    if (!a.lApp) {
+      var r = defRange(), d = { tab: 'users', lq: '', la: 'all', lf: r.f, lt: r.t, lp: 1, ls: 10, aq: '', as: 'all', af: r.f, at: r.t, ap: 1, asz: 10, lErr: '', aErr: '' };
+      Object.keys(d).forEach(function (k) { if (a[k] === undefined) a[k] = d[k]; });
+      a.lApp = { q: a.lq, a: a.la, f: a.lf, t: a.lt }; a.aApp = { q: a.aq, s: a.as, f: a.af, t: a.at };
+    }
+    return a;
+  }
+  // returns '' or the i18n key of the message shown under the date fields
+  function dateErr(f, to) {
+    if (!f && !to) return 'sdErrBoth';
+    if (!f) return 'sdErrFrom';
+    if (!to) return 'sdErrTo';
+    if (to < f) return 'sdErrOrder';
+    if (dayDiff(f, to) + 1 > MAX_DAYS) return 'sdErrRange';
+    return '';
+  }
+  // date inputs: min / max keep the picker inside today and 31 days of the other field
+  function dateInputs(kind, f, to) {
+    var fMin = to ? isoAdd(to, -(MAX_DAYS - 1)) : '', fMax = to || LOG_TODAY, tMin = f || '', tMax = f ? (isoAdd(f, MAX_DAYS - 1) < LOG_TODAY ? isoAdd(f, MAX_DAYS - 1) : LOG_TODAY) : LOG_TODAY;
+    var id = kind === 'l' ? ['sdLf', 'sdLt'] : ['sdAf', 'sdAt'];
+    return '<input type="date" class="sd-in" id="' + id[0] + '" value="' + f + '"' + (fMin ? ' min="' + fMin + '"' : '') + ' max="' + fMax + '" aria-label="' + t('sdFrom') + '">' +
+      '<span class="sd-sep">' + t('sdTo') + '</span><input type="date" class="sd-in" id="' + id[1] + '" value="' + to + '"' + (tMin ? ' min="' + tMin + '"' : '') + ' max="' + tMax + '" aria-label="' + t('sdToLbl') + '">';
+  }
+  function ctlBtns(kind) {
+    return '<span class="sd-btns"><button type="button" class="btn ghost sm sd-fbtn" data-sdclear="' + kind + '">' + t('sdClear') + '</button>' +
+      '<button type="button" class="btn sm sd-fbtn" data-sdsearch="' + kind + '">' + t('sdSearchBtn') + '</button></span>';
+  }
   function badge(txt, col, bg) { return '<span class="sd-st" style="color:' + col + ';background:' + bg + '"><i style="background:' + col + '"></i>' + txt + '</span>'; }
   function footer(total, page, size, kind) {
     var pages = Math.max(1, Math.ceil(total / size)), s = total ? (page - 1) * size + 1 : 0, e = Math.min(page * size, total);
@@ -219,7 +259,7 @@
       '<button class="sd-arw" data-sdpg="' + kind + ':' + (page + 1) + '"' + (page >= pages ? ' disabled' : '') + '>›</button></div></div>';
   }
   function loginRes() {
-    var a = A(), q = a.lq.trim().toLowerCase();
+    var a = A(), ap = a.lApp, q = ap.q.trim().toLowerCase();
     var rows = LOGIN_LOG.filter(function (r) { var d = r[0].slice(0, 10);
       return (!q || r[1].toLowerCase().indexOf(q) >= 0) && (a.la === 'all' || r[3] === a.la) && (!a.lf || d >= a.lf) && (!a.lt || d <= a.lt); })
       .sort(function (x, y) { return x[0] < y[0] ? 1 : -1; });
@@ -233,9 +273,9 @@
   }
   function bucket(s) { return s < 300 ? '2xx' : s < 500 ? '4xx' : (s === 502 || s === 503 || s === 504) ? 'down' : '500'; }
   function apiRes() {
-    var a = A(), q = a.aq.trim().toLowerCase();
+    var a = A(), ap = a.aApp, q = ap.q.trim().toLowerCase();
     var rows = API_LOG.filter(function (r) { var d = r[0].slice(0, 10);
-      return (!q || r[3].toLowerCase().indexOf(q) >= 0 || r[1].toLowerCase().indexOf(q) >= 0) && (a.as === 'all' || bucket(r[4]) === a.as) && (!a.af || d >= a.af) && (!a.at || d <= a.at); })
+      return (!q || r[3].toLowerCase().indexOf(q) >= 0 || r[1].toLowerCase().indexOf(q) >= 0) && (ap.s === 'all' || bucket(r[4]) === ap.s) && (!ap.f || d >= ap.f) && (!ap.t || d <= ap.t); })
       .sort(function (x, y) { return x[0] < y[0] ? 1 : -1; });
     var pages = Math.max(1, Math.ceil(rows.length / a.asz)); a.ap = Math.min(a.ap, pages);
     var BC = { '2xx': ['#137A41', '#E4F2EA'], '4xx': ['#B4610A', '#FDF0DE'], 'down': ['#D86AA6', '#FBEAF1'], '500': ['#C8202E', '#FDE9EA'] };
@@ -256,14 +296,14 @@
     var roles = panel(t('sdRoleTitle'), t('sdRoleSub'), pie(ROLES.map(function (r) { return { l: r[0], n: r[1], c: r[2], d: t(r[3]) }; }), t('sdUnitPpl'), t('sdCtrUsers')));
     var lsel = '<select class="sd-in" id="sdLa"><option value="all">' + t('sdAllActions') + '</option><option value="login"' + (a.la === 'login' ? ' selected' : '') + '>Login</option><option value="logout"' + (a.la === 'logout' ? ' selected' : '') + '>Logout</option></select>';
     var login = '<div class="sd-panel sd-card"><div class="sd-dh"><span class="sd-ph">' + t('sdLoginLog') + '</span><span class="sd-badge" id="sdLn">' + lr.n + '</span></div><div class="sd-ps">' + t('sdLoginSub') + '</div>' +
-      '<div class="sd-ctl"><input class="sd-in sd-grow" id="sdLq" placeholder="' + t('sdSearchUser') + '" value="' + esc(a.lq) + '">' + lsel + '<input type="date" class="sd-in" id="sdLf" value="' + a.lf + '"><span class="sd-sep">' + t('sdTo') +
-      '</span><input type="date" class="sd-in" id="sdLt" value="' + a.lt + '"></div><div id="sdLres">' + lr.html + '</div></div>';
+      '<div class="sd-ctl"><input class="sd-in sd-grow" id="sdLq" placeholder="' + t('sdSearchUser') + '" value="' + esc(a.lq) + '">' + lsel + dateInputs('l', a.lf, a.lt) + ctlBtns('l') + '</div>' +
+      (a.lErr ? '<div class="sd-ferr" role="alert">' + t(a.lErr) + '</div>' : '') + '<div id="sdLres">' + lr.html + '</div></div>';
     var ssel = '<select class="sd-in" id="sdAs">' + [['all', t('sdAllStatus')], ['2xx', t('sdApi2')], ['4xx', t('sdApi4')], ['500', t('sdApi5')], ['down', t('sdApiD')]].map(function (o) {
       return '<option value="' + o[0] + '"' + (a.as === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>';
     var api = '<div class="sd-panel sd-card"><div class="sd-dh"><span class="sd-ph">' + t('sdApiTitle') + '</span><span class="sd-badge" id="sdAn">' + ar.n + '</span></div><div class="sd-ps">' + t('sdApiSub') + '</div>' +
       '<div class="sd-strip s4">' + API_SUM.map(function (s) { return chip(t(s[0]), s[1], '%', { dot: s[2], col: s[2] }); }).join('') + '</div>' +
-      '<div class="sd-ctl"><input class="sd-in sd-grow" id="sdAq" placeholder="' + t('sdApiSearch') + '" value="' + esc(a.aq) + '">' + ssel + '<input type="date" class="sd-in" id="sdAf" value="' + a.af + '"><span class="sd-sep">' + t('sdTo') +
-      '</span><input type="date" class="sd-in" id="sdAt" value="' + a.at + '"></div><div id="sdAres">' + ar.html + '</div></div>';
+      '<div class="sd-ctl"><input class="sd-in sd-grow" id="sdAq" placeholder="' + t('sdApiSearch') + '" value="' + esc(a.aq) + '">' + ssel + dateInputs('a', a.af, a.at) + ctlBtns('a') + '</div>' +
+      (a.aErr ? '<div class="sd-ferr" role="alert">' + t(a.aErr) + '</div>' : '') + '<div id="sdAres">' + ar.html + '</div></div>';
     return '<div class="sd-stack">' + head + tabs + (a.tab === 'users' ? roles + login : api) + '</div><div class="sd-mock">' + t('sdMock') + '</div>';
   }
 
@@ -313,12 +353,30 @@
       document.querySelectorAll('[data-sdsize]').forEach(function (el) { el.onchange = function () {
         var a = A(); if (el.dataset.sdsize === 'l') { a.ls = +el.value; a.lp = 1; } else { a.asz = +el.value; a.ap = 1; } refresh(el.dataset.sdsize); }; });
     }
-    function field(id, key, kind, ev) {
+    // 14/12 DEC-374: inputs only change the draft; Search (or Enter in the text box) applies it, Clear resets to the defaults. Clearing a date (x) leaves it empty.
+    function field(id, key, ev, rerender) {
       var el = document.getElementById(id); if (!el) return;
-      el[ev] = function () { var a = A(); a[key] = el.value; if (kind === 'l') a.lp = 1; else a.ap = 1; refresh(kind); };
+      el[ev] = function () { A()[key] = el.value; if (rerender) render(); };   // date change re-renders so the other picker's min / max follow
     }
-    field('sdLq', 'lq', 'l', 'oninput'); field('sdLa', 'la', 'l', 'onchange'); field('sdLf', 'lf', 'l', 'onchange'); field('sdLt', 'lt', 'l', 'onchange');
-    field('sdAq', 'aq', 'a', 'oninput'); field('sdAs', 'as', 'a', 'onchange'); field('sdAf', 'af', 'a', 'onchange'); field('sdAt', 'at', 'a', 'onchange');
+    function search(kind) {
+      var a = A(), L = kind === 'l', f = L ? a.lf : a.af, to = L ? a.lt : a.at, err = dateErr(f, to);
+      if (L) a.lErr = err; else a.aErr = err;
+      if (!err) {
+        if (L) { a.lApp = { q: a.lq, a: a.la, f: f, t: to }; a.lp = 1; } else { a.aApp = { q: a.aq, s: a.as, f: f, t: to }; a.ap = 1; }
+      }
+      render();
+    }
+    function clear(kind) {
+      var a = A(), r = defRange();
+      if (kind === 'l') { a.lq = ''; a.la = 'all'; a.lf = r.f; a.lt = r.t; a.lErr = ''; a.lp = 1; a.lApp = { q: '', a: 'all', f: r.f, t: r.t }; }
+      else { a.aq = ''; a.as = 'all'; a.af = r.f; a.at = r.t; a.aErr = ''; a.ap = 1; a.aApp = { q: '', s: 'all', f: r.f, t: r.t }; }
+      render();
+    }
+    field('sdLq', 'lq', 'oninput'); field('sdLa', 'la', 'onchange'); field('sdLf', 'lf', 'onchange', 1); field('sdLt', 'lt', 'onchange', 1);
+    field('sdAq', 'aq', 'oninput'); field('sdAs', 'as', 'onchange'); field('sdAf', 'af', 'onchange', 1); field('sdAt', 'at', 'onchange', 1);
+    ['sdLq', 'sdAq'].forEach(function (id) { var el = document.getElementById(id); if (el) el.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); search(id === 'sdLq' ? 'l' : 'a'); } }; });
+    document.querySelectorAll('[data-sdsearch]').forEach(function (b) { b.onclick = function () { search(b.dataset.sdsearch); }; });
+    document.querySelectorAll('[data-sdclear]').forEach(function (b) { b.onclick = function () { clear(b.dataset.sdclear); }; });
     wirePaging();
   };
 })();
