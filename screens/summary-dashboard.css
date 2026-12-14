@@ -77,7 +77,12 @@
 .sd-pgb{width:28px;height:28px;border-radius:999px;background:var(--m);color:#fff;font-weight:700;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center}
 .sd-mock{text-align:center;font-size:11.5px;color:var(--muted);margin-top:16px}
 
-/* 14/12 DEC-374: Search / Clear on the log filters + date error line */
+/* 14/12 DEC-374: Search / Clear on the log filters; date errors inline under their own field */
+.sd-q{flex:0 1 300px;min-width:180px}
 .sd-btns{display:flex;gap:8px;margin-left:auto}
-.sd-fbtn{height:36px}
-.sd-ferr{color:var(--red,#C8202E);font-size:12.5px;margin-top:8px}
+.sd-fbtn{height:38px;display:inline-flex;align-items:center;gap:6px;padding:0 16px;font-size:13px}
+.sd-fbtn svg{width:15px;height:15px}
+.sd-df{position:relative;display:inline-flex}
+.sd-df .sd-ferr{position:absolute;left:2px;top:100%;margin-top:4px;white-space:nowrap;color:var(--red,#C8202E);font-size:11.5px}
+.sd-in.sd-bad{border-color:var(--red,#C8202E)}
+.sd-ctl.sd-haserr{margin-bottom:20px;row-gap:28px}

@@ -6,7 +6,8 @@
    Highlight: click a legend row or a donut slice to dim the others (DOM only, no drill-down). Menus route to view 'sdash' (shell/nav.js, other file).
    Screen states: screens/summary-dashboard.states.js.
    01/12: window.__rcmsRv.sdPie / sdChip / sdPanel / sdSub / sdItems / sdWirePies / sdCountry are exposed for the public landing page (screens/public-portal.js); the page itself renders as before.
-   14/12 DEC-374: Login Log and External API Log filter on Search / Clear (dates default to the last month, required, up to 31 days).
+   14/12 DEC-374: Login Log and External API Log filter on Search / Clear; date errors show under each date field. External API Log: dates default to the last month,
+   required, up to 31 days. Login Log: dates start empty and are optional (a range needs both ends, up to 31 days).
    @vars: S, D
    @patches: bind
 */
@@ -66,7 +67,7 @@
     sdLoginLog: ['Login Log', 'Login Log'], sdLoginSub: ['Latest sign-in records', 'ບັນທຶກການເຂົ້າສູ່ລະບົບຫຼ້າສຸດ'],
     sdSearchUser: ['Search user...', 'ຄົ້ນຫາຜູ້ໃຊ້...'], sdAllActions: ['All actions', 'ທຸກ Action'], sdTo: ['to', 'ຫາ'],
     sdSearchBtn: ['Search', 'ຄົ້ນຫາ'], sdClear: ['Clear', 'ລ້າງ'], sdFrom: ['Start date', 'ວັນທີເລີ່ມ'], sdToLbl: ['End date', 'ວັນທີສິ້ນສຸດ'],   // 14/12 DEC-374
-    sdErrBoth: ['Select a start date and an end date', 'ເລືອກວັນທີເລີ່ມ ແລະ ວັນທີສິ້ນສຸດ'], sdErrFrom: ['Select a start date', 'ເລືອກວັນທີເລີ່ມ'], sdErrTo: ['Select an end date', 'ເລືອກວັນທີສິ້ນສຸດ'],
+    sdErrFrom: ['Select a start date', 'ເລືອກວັນທີເລີ່ມ'], sdErrTo: ['Select an end date', 'ເລືອກວັນທີສິ້ນສຸດ'],
     sdErrOrder: ['The end date must be on or after the start date', 'ວັນທີສິ້ນສຸດຕ້ອງບໍ່ກ່ອນວັນທີເລີ່ມ'], sdErrRange: ['Select a range of up to 31 days', 'ເລືອກຊ່ວງບໍ່ເກີນ 31 ມື້'],
     sdColTime: ['Time', 'ເວລາ'], sdColUser: ['User', 'ຜູ້ໃຊ້'], sdColRole: ['Role', 'Role'], sdColAction: ['Action', 'Action'],
     sdNoRows: ['No records match the search', 'ບໍ່ພົບລາຍການທີ່ກົງກັບການຄົ້ນຫາ'],
@@ -220,35 +221,38 @@
   function isoAdd(iso, days) { var d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10); }
   function monthBack(iso) { var d = new Date(iso + 'T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() - 1); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); }
   function dayDiff(a, b) { return Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 864e5); }
-  function defRange() { return { f: monthBack(LOG_TODAY), t: LOG_TODAY }; }
+  function defRange(kind) { return kind === 'l' ? { f: '', t: '' } : { f: monthBack(LOG_TODAY), t: LOG_TODAY }; }   // 14/12: Login Log opens with empty dates (dates optional)
   function A() {   // a state may seed only some keys (e.g. { tab: 'api' }); the rest take the defaults
     var a = S.sdA = S.sdA || {};
     if (!a.lApp) {
-      var r = defRange(), d = { tab: 'users', lq: '', la: 'all', lf: r.f, lt: r.t, lp: 1, ls: 10, aq: '', as: 'all', af: r.f, at: r.t, ap: 1, asz: 10, lErr: '', aErr: '' };
+      var rl = defRange('l'), r = defRange('a'), d = { tab: 'users', lq: '', la: 'all', lf: rl.f, lt: rl.t, lp: 1, ls: 10, aq: '', as: 'all', af: r.f, at: r.t, ap: 1, asz: 10, lErr: null, aErr: null };
       Object.keys(d).forEach(function (k) { if (a[k] === undefined) a[k] = d[k]; });
       a.lApp = { q: a.lq, a: a.la, f: a.lf, t: a.lt }; a.aApp = { q: a.aq, s: a.as, f: a.af, t: a.at };
     }
     return a;
   }
-  // returns '' or the i18n key of the message shown under the date fields
-  function dateErr(f, to) {
-    if (!f && !to) return 'sdErrBoth';
-    if (!f) return 'sdErrFrom';
-    if (!to) return 'sdErrTo';
-    if (to < f) return 'sdErrOrder';
-    if (dayDiff(f, to) + 1 > MAX_DAYS) return 'sdErrRange';
-    return '';
+  // returns null or { f: i18n key under Start date, t: i18n key under End date } (inline per field)
+  // External API Log: both dates required. Login Log: dates optional, but a range needs both ends.
+  function dateErr(kind, f, to) {
+    if (!f && !to) return kind === 'l' ? null : { f: 'sdErrFrom', t: 'sdErrTo' };
+    if (!f) return { f: 'sdErrFrom' };
+    if (!to) return { t: 'sdErrTo' };
+    if (to < f) return { t: 'sdErrOrder' };
+    if (dayDiff(f, to) + 1 > MAX_DAYS) return { t: 'sdErrRange' };
+    return null;
   }
+  function errLine(key) { return key ? '<div class="sd-ferr" role="alert">' + t(key) + '</div>' : ''; }
   // date inputs: min / max keep the picker inside today and 31 days of the other field
-  function dateInputs(kind, f, to) {
+  function dateInputs(kind, f, to, err) {
+    err = err || {};
     var fMin = to ? isoAdd(to, -(MAX_DAYS - 1)) : '', fMax = to || LOG_TODAY, tMin = f || '', tMax = f ? (isoAdd(f, MAX_DAYS - 1) < LOG_TODAY ? isoAdd(f, MAX_DAYS - 1) : LOG_TODAY) : LOG_TODAY;
     var id = kind === 'l' ? ['sdLf', 'sdLt'] : ['sdAf', 'sdAt'];
-    return '<input type="date" class="sd-in" id="' + id[0] + '" value="' + f + '"' + (fMin ? ' min="' + fMin + '"' : '') + ' max="' + fMax + '" aria-label="' + t('sdFrom') + '">' +
-      '<span class="sd-sep">' + t('sdTo') + '</span><input type="date" class="sd-in" id="' + id[1] + '" value="' + to + '"' + (tMin ? ' min="' + tMin + '"' : '') + ' max="' + tMax + '" aria-label="' + t('sdToLbl') + '">';
+    return '<span class="sd-df"><input type="date" class="sd-in' + (err.f ? ' sd-bad' : '') + '" id="' + id[0] + '" value="' + f + '"' + (fMin ? ' min="' + fMin + '"' : '') + ' max="' + fMax + '" aria-label="' + t('sdFrom') + '">' + errLine(err.f) + '</span>' +
+      '<span class="sd-sep">' + t('sdTo') + '</span><span class="sd-df"><input type="date" class="sd-in' + (err.t ? ' sd-bad' : '') + '" id="' + id[1] + '" value="' + to + '"' + (tMin ? ' min="' + tMin + '"' : '') + ' max="' + tMax + '" aria-label="' + t('sdToLbl') + '">' + errLine(err.t) + '</span>';
   }
   function ctlBtns(kind) {
-    return '<span class="sd-btns"><button type="button" class="btn ghost sm sd-fbtn" data-sdclear="' + kind + '">' + t('sdClear') + '</button>' +
-      '<button type="button" class="btn sm sd-fbtn" data-sdsearch="' + kind + '">' + t('sdSearchBtn') + '</button></span>';
+    return '<span class="sd-btns"><button type="button" class="btn sm sd-fbtn" data-sdsearch="' + kind + '">' + luSvg('search') + t('sdSearchBtn') + '</button>' +
+      '<button type="button" class="btn ghost sm sd-fbtn" data-sdclear="' + kind + '">' + luSvg('brushCleaning') + t('sdClear') + '</button></span>';
   }
   function badge(txt, col, bg) { return '<span class="sd-st" style="color:' + col + ';background:' + bg + '"><i style="background:' + col + '"></i>' + txt + '</span>'; }
   function footer(total, page, size, kind) {
@@ -296,14 +300,12 @@
     var roles = panel(t('sdRoleTitle'), t('sdRoleSub'), pie(ROLES.map(function (r) { return { l: r[0], n: r[1], c: r[2], d: t(r[3]) }; }), t('sdUnitPpl'), t('sdCtrUsers')));
     var lsel = '<select class="sd-in" id="sdLa"><option value="all">' + t('sdAllActions') + '</option><option value="login"' + (a.la === 'login' ? ' selected' : '') + '>Login</option><option value="logout"' + (a.la === 'logout' ? ' selected' : '') + '>Logout</option></select>';
     var login = '<div class="sd-panel sd-card"><div class="sd-dh"><span class="sd-ph">' + t('sdLoginLog') + '</span><span class="sd-badge" id="sdLn">' + lr.n + '</span></div><div class="sd-ps">' + t('sdLoginSub') + '</div>' +
-      '<div class="sd-ctl"><input class="sd-in sd-grow" id="sdLq" placeholder="' + t('sdSearchUser') + '" value="' + esc(a.lq) + '">' + lsel + dateInputs('l', a.lf, a.lt) + ctlBtns('l') + '</div>' +
-      (a.lErr ? '<div class="sd-ferr" role="alert">' + t(a.lErr) + '</div>' : '') + '<div id="sdLres">' + lr.html + '</div></div>';
+      '<div class="sd-ctl' + (a.lErr ? ' sd-haserr' : '') + '"><input class="sd-in sd-q" id="sdLq" placeholder="' + t('sdSearchUser') + '" value="' + esc(a.lq) + '">' + lsel + dateInputs('l', a.lf, a.lt, a.lErr) + ctlBtns('l') + '</div><div id="sdLres">' + lr.html + '</div></div>';
     var ssel = '<select class="sd-in" id="sdAs">' + [['all', t('sdAllStatus')], ['2xx', t('sdApi2')], ['4xx', t('sdApi4')], ['500', t('sdApi5')], ['down', t('sdApiD')]].map(function (o) {
       return '<option value="' + o[0] + '"' + (a.as === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>';
     var api = '<div class="sd-panel sd-card"><div class="sd-dh"><span class="sd-ph">' + t('sdApiTitle') + '</span><span class="sd-badge" id="sdAn">' + ar.n + '</span></div><div class="sd-ps">' + t('sdApiSub') + '</div>' +
       '<div class="sd-strip s4">' + API_SUM.map(function (s) { return chip(t(s[0]), s[1], '%', { dot: s[2], col: s[2] }); }).join('') + '</div>' +
-      '<div class="sd-ctl"><input class="sd-in sd-grow" id="sdAq" placeholder="' + t('sdApiSearch') + '" value="' + esc(a.aq) + '">' + ssel + dateInputs('a', a.af, a.at) + ctlBtns('a') + '</div>' +
-      (a.aErr ? '<div class="sd-ferr" role="alert">' + t(a.aErr) + '</div>' : '') + '<div id="sdAres">' + ar.html + '</div></div>';
+      '<div class="sd-ctl' + (a.aErr ? ' sd-haserr' : '') + '"><input class="sd-in sd-q" id="sdAq" placeholder="' + t('sdApiSearch') + '" value="' + esc(a.aq) + '">' + ssel + dateInputs('a', a.af, a.at, a.aErr) + ctlBtns('a') + '</div><div id="sdAres">' + ar.html + '</div></div>';
     return '<div class="sd-stack">' + head + tabs + (a.tab === 'users' ? roles + login : api) + '</div><div class="sd-mock">' + t('sdMock') + '</div>';
   }
 
@@ -359,7 +361,7 @@
       el[ev] = function () { A()[key] = el.value; if (rerender) render(); };   // date change re-renders so the other picker's min / max follow
     }
     function search(kind) {
-      var a = A(), L = kind === 'l', f = L ? a.lf : a.af, to = L ? a.lt : a.at, err = dateErr(f, to);
+      var a = A(), L = kind === 'l', f = L ? a.lf : a.af, to = L ? a.lt : a.at, err = dateErr(kind, f, to);
       if (L) a.lErr = err; else a.aErr = err;
       if (!err) {
         if (L) { a.lApp = { q: a.lq, a: a.la, f: f, t: to }; a.lp = 1; } else { a.aApp = { q: a.aq, s: a.as, f: f, t: to }; a.ap = 1; }
@@ -367,9 +369,9 @@
       render();
     }
     function clear(kind) {
-      var a = A(), r = defRange();
-      if (kind === 'l') { a.lq = ''; a.la = 'all'; a.lf = r.f; a.lt = r.t; a.lErr = ''; a.lp = 1; a.lApp = { q: '', a: 'all', f: r.f, t: r.t }; }
-      else { a.aq = ''; a.as = 'all'; a.af = r.f; a.at = r.t; a.aErr = ''; a.ap = 1; a.aApp = { q: '', s: 'all', f: r.f, t: r.t }; }
+      var a = A(), r = defRange(kind);
+      if (kind === 'l') { a.lq = ''; a.la = 'all'; a.lf = r.f; a.lt = r.t; a.lErr = null; a.lp = 1; a.lApp = { q: '', a: 'all', f: r.f, t: r.t }; }
+      else { a.aq = ''; a.as = 'all'; a.af = r.f; a.at = r.t; a.aErr = null; a.ap = 1; a.aApp = { q: '', s: 'all', f: r.f, t: r.t }; }
       render();
     }
     field('sdLq', 'lq', 'oninput'); field('sdLa', 'la', 'onchange'); field('sdLf', 'lf', 'onchange', 1); field('sdLt', 'lt', 'onchange', 1);
