@@ -1,4 +1,4 @@
-# DEC-375 และ requirement หน้าบ้าน / หลังบ้าน (15/12/2026)
+# DEC-375 – DEC-376 และ requirement หน้าบ้าน / หลังบ้าน (15/12/2026)
 
 ยึด mockup + DEC ล่าสุด · Screen id เปิดใน mockup ได้ด้วย `#<id>@en`
 
@@ -7,6 +7,7 @@
 | DEC | เรื่อง | สรุป |
 |---|---|---|
 | DEC-375 | หน้า **API Log** (เมนู Admin) ปรับตามหน้าจอจริง | เพิ่มการ์ดตัวกรอง Search / Type / Status / Start date / End date + ปุ่ม Search / Clear · ตารางเพิ่มคอลัมน์ Trace ID, Endpoint · คอลัมน์ Time แสดงวันที่ + เวลา · กฎตัวกรองเหมือน DEC-374 (กรองเมื่อกด Search, error ใต้ช่องที่ผิด, ≤ 31 วัน) แต่วันที่ค่าเริ่มต้น = **วันนี้ ถึง วันนี้** ตามหน้าจอจริง |
+| DEC-376 | การแจ้งเตือนออกใบแจ้งหนี้ค่าปรับ **ไม่มี "pay by {วันที่}"** | ใบแจ้งหนี้ค่าปรับไม่กำหนดวันครบกำหนดชำระ (BRD 5.8) · ข้อความแจ้งเตือนเหลือ `{วิสาหกิจ} · {งวด} · {จำนวน} LAK` |
 
 ไม่เกี่ยวกับการ์ด External API Log ใน Admin Dashboard (DEC-374 ยังใช้ค่าเริ่มต้น 1 เดือนล่าสุด)
 
@@ -46,12 +47,21 @@ Screen: `admin-apilog` (เมนู API Log)
 - ไม่มีข้อมูลตามตัวกรอง: `No API calls match the filter` / `ບໍ່ມີລາຍການທີ່ກົງກັບຕົວກອງ`
 - 1 request อาจมี 2 แถวที่ trace ID เดียวกัน (Internal ของเรา + External ปลายทาง)
 
+### DEC-376 · การแจ้งเตือนออกใบแจ้งหนี้ค่าปรับ (กระดิ่ง / อีเมล)
+
+- หัว: `📧 Email · 08:00 · Penalty tier {1|2} issued — Tranche {n} — {INV-…}` (เดิม)
+- บรรทัดล่าง: `{ชื่อวิสาหกิจ} · Tranche {n} · {ชื่องวด} · {จำนวน} LAK` · **ตัด** ` · pay by {วันที่}` ออก
+  - LO: `… · {จำนวน} ກີບ` · ตัด ` · ກຳນົດຊຳລະ {วันที่}` ออก
+- เหตุผล: BRD 5.8 "ใบแจ้งหนี้ค่าปรับไม่กำหนดวันครบกำหนดชำระ"
+- Screen: `tr3-owner-notif` (กระดิ่ง → View all notifications)
+
 ## BE (หลังบ้าน)
 
 1. API list ของ API Log รับ: `keyword` (endpoint / trace ID แบบบางส่วน), `type` (INTERNAL / EXTERNAL / ว่าง = ทั้งหมด), `status`, `dateFrom`, `dateTo` (`yyyy-MM-dd`, บังคับ, ≤ 31 วัน, dateTo รวมทั้งวัน), `page`, `limit`
 2. Response แต่ละแถว: `createdAt` (วันที่ + เวลา), `traceId`, `endpoint`, `destination`, `type`, `activity`, `status`, `duration`
 3. เรียงตาม `createdAt` ใหม่สุดก่อน
 4. ช่องค้นหา: ขั้นต่ำ 3 ตัวอักษรเดิม ตัดได้ไหม **[UNCLEAR]** (ข้อเดียวกับ DEC-374)
+5. DEC-376: template อีเมล / ข้อความแจ้งเตือนออกใบแจ้งหนี้ค่าปรับ ไม่ส่งวันครบกำหนดชำระ (ไม่มี field due ของใบค่าปรับในข้อความ)
 
 ## ❓ คำถามเปิด
 
@@ -59,6 +69,7 @@ Screen: `admin-apilog` (เมนู API Log)
 |---|---|---|:-:|
 | 1 | Status มีค่าอะไรบ้าง (mockup ใช้ Success / Failed) | BE | ⏳ |
 | 2 | ค่าเริ่มต้นวันที่ของหน้านี้ = วันนี้ (ตามหน้าจอจริง) ต่างจากการ์ดใน Dashboard (1 เดือน) ตั้งใจให้ต่างกันไหม | BA | ⏳ |
+| 4 | modal ใบค่าปรับยังมีแถว **Due** (Penalty proof review, Waive request review / Penalty invoice) ขัดกับ BRD 5.8 เหมือนกัน ตัดออกด้วยไหม | BA | ⏳ |
 | 3 | ข้อความใต้ตาราง "This page exists only so administrators can confirm..." ยังมีในหน้าจอจริงไหม (รูปที่ได้ตัดไม่ถึง mockup คงไว้) | BA | ⏳ |
 
 ## ⚠️ ข้อสังเกตใน mockup
