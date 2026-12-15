@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261215-1712-8d05158+pr31">
-<meta name="rcms-build-label" content="2026-12-15 17:12 · 8d05158+pr31">
+<meta name="rcms-build" content="20261215-1751-8d05158+pr31">
+<meta name="rcms-build-label" content="2026-12-15 17:51 · 8d05158+pr31">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261215-1712-8d05158+pr31","label":"2026-12-15 17:12 · 8d05158+pr31","short":"02/12 17:20 · 8d05158+"};</script>
+<script>window.__RCMS_BUILD={"id":"20261215-1751-8d05158+pr31","label":"2026-12-15 17:51 · 8d05158+pr31","short":"02/12 17:20 · 8d05158+"};</script>
 <script>
 (function(){
 'use strict';
@@ -6205,7 +6205,7 @@ metric = function(tone,label,val,sub,delta){
       penInvs(e).forEach(function (iv) {   // one e-mail each time a penalty invoice is issued
         var r = rowOf(e, iv.tr), sh = r.shortLbl;
         gen.push({ t: B('📧 ອີເມວ · 08:00 · ອອກໃບແຈ້ງໜີ້ຄ່າປັບຊ່ວງ ' + iv.tier + ' — ' + sh.lo + ' — ' + iv.id, '📧 Email · 08:00 · Penalty tier ' + iv.tier + ' issued — ' + sh.en + ' — ' + iv.id),
-          s: B(nm + L(r.lbl) + ' · ' + fmt(iv.amt) + ' ກີບ · ກຳນົດຊຳລະ ' + iv.due, nm + L(r.lbl) + ' · ' + fmt(iv.amt) + ' LAK · pay by ' + iv.due),
+          s: B(nm + L(r.lbl) + ' · ' + fmt(iv.amt) + ' ກີບ', nm + L(r.lbl) + ' · ' + fmt(iv.amt) + ' LAK'),   // 15/12 DEC-376: a penalty invoice has no due date (BRD 5.8), so no "pay by"
           x: dm(iv.iss || iv.due) + ' · 08:00', c: iv.status === 'PENDING' ? 'var(--bad)' : 'var(--line)' });
       });
     });

@@ -148,7 +148,7 @@
       penInvs(e).forEach(function (iv) {   // one e-mail each time a penalty invoice is issued
         var r = rowOf(e, iv.tr), sh = r.shortLbl;
         gen.push({ t: B('📧 ອີເມວ · 08:00 · ອອກໃບແຈ້ງໜີ້ຄ່າປັບຊ່ວງ ' + iv.tier + ' — ' + sh.lo + ' — ' + iv.id, '📧 Email · 08:00 · Penalty tier ' + iv.tier + ' issued — ' + sh.en + ' — ' + iv.id),
-          s: B(nm + L(r.lbl) + ' · ' + fmt(iv.amt) + ' ກີບ · ກຳນົດຊຳລະ ' + iv.due, nm + L(r.lbl) + ' · ' + fmt(iv.amt) + ' LAK · pay by ' + iv.due),
+          s: B(nm + L(r.lbl) + ' · ' + fmt(iv.amt) + ' ກີບ', nm + L(r.lbl) + ' · ' + fmt(iv.amt) + ' LAK'),   // 15/12 DEC-376: a penalty invoice has no due date (BRD 5.8), so no "pay by"
           x: dm(iv.iss || iv.due) + ' · 08:00', c: iv.status === 'PENDING' ? 'var(--bad)' : 'var(--line)' });
       });
     });
