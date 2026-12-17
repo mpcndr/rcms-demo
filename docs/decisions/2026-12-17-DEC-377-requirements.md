@@ -33,7 +33,7 @@
 | 6 | Back | Button (ghost) | – | ปิด modal ไม่บันทึก |
 
 - การ์ด **My Invoices** เปลี่ยนชื่อเป็น **My Invoices & Receipts** (LO: ໃບແຈ້ງໜີ້ ແລະ ໃບຮັບເງິນຂອງຂ້ອຍ) (17/12)
-- **My Invoices แสดงแถวค่าธรรมเนียมใบยืนยันเฉพาะเมื่อ Checker อนุมัติแล้ว (Paid + View receipt)** · ระหว่างรอ / ถูกปฏิเสธ ไม่มีแถวใน My Invoices (17/12)
+- **My Invoices แสดงแถวค่าธรรมเนียมใบยืนยันเฉพาะเมื่อ Checker อนุมัติแล้ว (Paid + View receipt)** · คอลัมน์ Deadline ของแถวนี้ = `-` · ระหว่างรอ / ถูกปฏิเสธ ไม่มีแถวใน My Invoices (17/12)
 - ถูกปฏิเสธ: อัปโหลดใหม่จากปุ่ม Request certificate (ใช้ใบแจ้งหนี้เดิม)
 
 #### Modal รอ Checker อนุมัติ
@@ -58,12 +58,15 @@
 | Tranche | ส่วนทุนล่าสุดที่ชำระครบ (ที่ใบยืนยันครอบคลุม) เช่น `Tranche 1 - Registered capital` |
 | Amount (LAK) | `100,000 LAK` |
 | Issued | วันที่ออกใบแจ้งหนี้ (วันที่อัปโหลดสลิป) |
-| Due | Issued + 30 วัน |
+| Due | `-` (ค่าธรรมเนียมใบยืนยันไม่มีกำหนดชำระ, 17/12) |
 | Uploaded by | ผู้อัปโหลด (user id) |
 | Uploaded at | วันเวลาที่อัปโหลด |
 | Uploader note | Note ของ Owner หรือ `-` |
 | (Rejected) Reject reason | เหตุผลที่ปฏิเสธ |
-| History | บรรทัดละ action: `{dd/mm/yyyy hh:mm} · {user} · Uploaded slip / Approved / Rejected` |
+| (Approved) Approved by / Approved at | Checker ที่อนุมัติ / วันเวลา |
+| (Rejected) Rejected by / Rejected at | Checker ที่ปฏิเสธ / วันเวลา |
+
+ไม่มีแถว History แล้ว (17/12) · Pending ไม่มีแถว Approved / Rejected
   - Pending: ช่อง `Reason (required to reject)` + **Approve** · **Reject** (danger) · **Close**
   - Reject ไม่มีเหตุผล → `Enter the reason before rejecting` ไม่ส่ง
   - Approve → ใบแจ้งหนี้ PAID + ใบเสร็จ + เลขใบยืนยัน + แถว History (Certificate requested) · toast `Slip approved - the Owner can download the certificate`
@@ -75,7 +78,7 @@
 |---|---|---|
 | Checker | กด Reject ไม่ใส่เหตุผล = `Enter the reason before rejecting` ไม่ส่ง | `checker-cert-slip-reject-err` |
 | Checker | ใส่เหตุผลแล้วกด Reject → toast `Slip rejected - the Owner can upload again` · รายการย้ายไปแท็บ Done | `checker-cert-slip-reject-reason` |
-| Checker | แท็บ Done: ป้าย Rejected + แถว **Reject reason** (ต่อจาก Uploader note) · History บรรทัด `Rejected` · ไม่มีปุ่มตัดสิน | `checker-cert-slip-rejected` |
+| Checker | แท็บ Done: ป้าย Rejected + แถว **Reject reason**, **Rejected by**, **Rejected at** · ไม่มีปุ่มตัดสิน | `checker-cert-slip-rejected` |
 | Owner | My Invoices: **ไม่มีแถว**ค่าธรรมเนียม (ขึ้นเมื่ออนุมัติแล้วเท่านั้น) | – |
 | Owner | กด Request certificate = modal อัปโหลดสลิป มี**แบนเนอร์แดงแบบเดียวกับคำขอที่ถูกปฏิเสธ**: `Payment slip {INV} was rejected on {วันเวลา}` · `Reason: {เหตุผล}` · `Upload a new slip to request the certificate again.` · ส่งใหม่ใช้ใบแจ้งหนี้เดิม → modal รอ Checker | `owner-cert-rejected` |
 
@@ -87,7 +90,7 @@ Screen: `owner-cert-upload`, `owner-cert-upload-file`, `owner-cert-waiting`, `ow
 1. API ขอใบยืนยัน: รับสลิป (ไฟล์) + note → สร้างใบแจ้งหนี้ค่าธรรมเนียมใบยืนยัน (หรือใช้ใบเดิมที่ถูกปฏิเสธ) สถานะ PROOF_SENT + record สลิป `{ status: PENDING, file, note, uploadedAt, uploadedBy }`
 2. API สถานะคำขอล่าสุดของวิสาหกิจ: none / PENDING / APPROVED (ยังไม่ดาวน์โหลด) / REJECTED + reason
 3. API ดาวน์โหลดใบยืนยัน: อนุญาตเมื่อคำขอ APPROVED และยังไม่ดาวน์โหลด · ดาวน์โหลดแล้วปิดคำขอ (1 คำขอ = 1 ไฟล์) · **ไม่มีเงื่อนไข 15 นาที**
-4. Checker: list สลิป (Pending / Done) field: enterprise (ชื่อ, เลขทะเบียน), invoiceNo, amount, uploadedAt, status + pagination · detail: tranche, issuedDate, dueDate, uploadedBy, uploadedAt, note, history [{ at, user, action, reason }] · approve (→ ใบแจ้งหนี้ PAID, ออกใบเสร็จ, เลขใบยืนยัน, history) · reject (reason บังคับ → ใบแจ้งหนี้กลับเป็นค้างชำระ)
+4. Checker: list สลิป (Pending / Done) field: enterprise (ชื่อ, เลขทะเบียน), invoiceNo, amount, uploadedAt, status + pagination · detail: tranche, issuedDate, uploadedBy, uploadedAt, note, decidedBy, decidedAt, rejectReason (ไม่มี dueDate) · approve (→ ใบแจ้งหนี้ PAID, ออกใบเสร็จ, เลขใบยืนยัน, history) · reject (reason บังคับ → ใบแจ้งหนี้กลับเป็นค้างชำระ)
 5. ยกเลิก flow QR ค่าธรรมเนียมใบยืนยันผ่าน APB
 
 ## ❓ คำถามเปิด
