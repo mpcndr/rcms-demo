@@ -32,6 +32,7 @@
 | 5 | Request certificate | Button (primary) | – | ไม่มีสลิป → ข้อความแดงใต้ช่อง `Upload the payment slip` / `ກະລຸນາອັບໂຫຼດສະລິບການຊຳລະ` · มีสลิป → ส่ง + toast `Payment slip sent` / `Waiting for the Checker to approve` แล้ว**เปลี่ยนเป็น modal รอ Checker อนุมัติทันที** (17/12) |
 | 6 | Back | Button (ghost) | – | ปิด modal ไม่บันทึก |
 
+- การ์ด **My Invoices** เปลี่ยนชื่อเป็น **My Invoices & Receipts** (LO: ໃບແຈ້ງໜີ້ ແລະ ໃບຮັບເງິນຂອງຂ້ອຍ) (17/12)
 - **My Invoices แสดงแถวค่าธรรมเนียมใบยืนยันเฉพาะเมื่อ Checker อนุมัติแล้ว (Paid + View receipt)** · ระหว่างรอ / ถูกปฏิเสธ ไม่มีแถวใน My Invoices (17/12)
 - ถูกปฏิเสธ: อัปโหลดใหม่จากปุ่ม Request certificate (ใช้ใบแจ้งหนี้เดิม)
 

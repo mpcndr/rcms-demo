@@ -19,6 +19,9 @@
     var m = iv.kind === 'penalty' ? ['invTyPen', 'p-bad'] : iv.kind === 'certfee' ? ['invTyCert', 'p-rev'] : /^INV-ERC-/.test(iv.id) ? ['invTyErc', 'p-pend'] : ['invTySvc', 'p-idle'];
     return '<span class="pill ' + m[1] + '">' + t(m[0]) + '</span>';
   };
+  /* 17/12 DEC-377: the card is "My Invoices & Receipts" (it also lists the approved certificate-fee receipts; pending / rejected slips are not listed) */
+  Object.assign(D.en, { myInvoices: 'My Invoices & Receipts' });
+  Object.assign(D.lo, { myInvoices: 'ໃບແຈ້ງໜີ້ ແລະ ໃບຮັບເງິນຂອງຂ້ອຍ' });
   Object.assign(D.en, { invTyHead: 'Type', invTyPen: 'Penalty', invTyCert: 'Certificate', invTyErc: 'e-Receipt', invTySvc: 'Service fee' });
   Object.assign(D.lo, { invTyHead: 'ປະເພດ', invTyPen: 'ຄ່າປັບ', invTyCert: 'ໃບຢັ້ງຢືນ', invTyErc: 'ໃບຮັບເງິນເອເລັກໂຕຣນິກ', invTySvc: 'ຄ່າທຳນຽມ' });
   Object.assign(D.en, {
