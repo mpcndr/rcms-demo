@@ -29,7 +29,7 @@
 | 2 | เหตุผลที่ถูกปฏิเสธ | Inline text (แดง) | – | เฉพาะเมื่อสลิปก่อนหน้าถูกปฏิเสธ: `The previous slip was rejected: {reason}` |
 | 3 | สลิป | File upload (drop zone) | M | "Click to choose a file, or drag it here" · แนบแล้วแสดงชื่อไฟล์ + ขนาด + ✕ |
 | 4 | Note | Textarea | O | label / placeholder **Note** (ໝາຍເຫດ) |
-| 5 | Request certificate | Button (primary) | – | ไม่มีสลิป → ข้อความแดงใต้ช่อง `Upload the payment slip` / `ກະລຸນາອັບໂຫຼດສະລິບການຊຳລະ` · มีสลิป → ส่ง, ปิด modal, toast `Payment slip sent` / `Waiting for the Checker to approve` |
+| 5 | Request certificate | Button (primary) | – | ไม่มีสลิป → ข้อความแดงใต้ช่อง `Upload the payment slip` / `ກະລຸນາອັບໂຫຼດສະລິບການຊຳລະ` · มีสลิป → ส่ง + toast `Payment slip sent` / `Waiting for the Checker to approve` แล้ว**เปลี่ยนเป็น modal รอ Checker อนุมัติทันที** (17/12) |
 | 6 | Back | Button (ghost) | – | ปิด modal ไม่บันทึก |
 
 - ส่งแล้ว: My Invoices มีแถวค่าธรรมเนียมใบยืนยัน (Type = Certificate) สถานะ **Proof sent · pending check**
@@ -69,7 +69,16 @@
   - Reject → toast `Slip rejected - the Owner can upload again`
 - Super Admin (Checker workspace ดูอย่างเดียว): เห็นแท็บ ไม่มีปุ่ม Approve / Reject
 
-Screen: `owner-cert-upload`, `owner-cert-upload-file`, `owner-cert-waiting`, `owner-cert-modal`, `owner-cert-rejected`, `checker-cert-slips`, `checker-cert-slip-review`, `checker-cert-slips-done` · ตัดออก: `owner-cert-qr`
+### กรณี Checker ปฏิเสธ (Reject)
+| ฝั่ง | เห็นอะไร | Screen |
+|---|---|---|
+| Checker | กด Reject ไม่ใส่เหตุผล = `Enter the reason before rejecting` ไม่ส่ง | `checker-cert-slip-reject-err` |
+| Checker | ใส่เหตุผลแล้วกด Reject → toast `Slip rejected - the Owner can upload again` · รายการย้ายไปแท็บ Done | `checker-cert-slip-reject-reason` |
+| Checker | แท็บ Done: ป้าย Rejected + แถว Reason + History `Rejected · {เหตุผล}` · ไม่มีปุ่มตัดสิน | `checker-cert-slip-rejected` |
+| Owner | My Invoices: แถวค่าธรรมเนียมเป็น Pending Payment + `The previous slip was rejected: {เหตุผล}` · ไม่มีปุ่มในแถว | `owner-cert-rejected-inv` |
+| Owner | กด Request certificate = modal อัปโหลดสลิปพร้อมเหตุผลสีแดง · ส่งใหม่ใช้ใบแจ้งหนี้เดิม → modal รอ Checker | `owner-cert-rejected` |
+
+Screen: `owner-cert-upload`, `owner-cert-upload-file`, `owner-cert-waiting`, `owner-cert-modal`, `owner-cert-rejected`, `owner-cert-rejected-inv`, `checker-cert-slips`, `checker-cert-slip-review`, `checker-cert-slips-done`, `checker-cert-slip-reject-err`, `checker-cert-slip-reject-reason`, `checker-cert-slip-rejected` · ตัดออก: `owner-cert-qr`
 
 ## BE (หลังบ้าน)
 1. API ขอใบยืนยัน: รับสลิป (ไฟล์) + note → สร้างใบแจ้งหนี้ค่าธรรมเนียมใบยืนยัน (หรือใช้ใบเดิมที่ถูกปฏิเสธ) สถานะ PROOF_SENT + record สลิป `{ status: PENDING, file, note, uploadedAt, uploadedBy }`
@@ -83,6 +92,6 @@ Screen: `owner-cert-upload`, `owner-cert-upload-file`, `owner-cert-waiting`, `ow
 |---|---|---|:-:|
 | 1 | modal อัปโหลดสลิปควรแสดงยอดค่าธรรมเนียม (100,000 LAK) / เลขใบแจ้งหนี้ให้ Owner เห็นก่อนโอนไหม (รูปที่ได้ไม่มี mockup จึงไม่ใส่) | BA / Design | ⏳ |
 | 2 | Checker ต้องกด Review จอง 15 นาทีก่อน Approve / Reject เหมือน Penalty proofs ไหม (mockup ไม่มีขั้นจอง) | BA | ⏳ |
-| 3 | Checker Reject สลิปได้ไหม (mockup มี Reject + เหตุผล เหมือน Penalty proofs) | BA | ⏳ |
+| 3 | Checker Reject สลิปได้ไหม | ผู้ใช้ 17/12 | ✅ ได้ (มีเคสใน mockup) |
 | 4 | Maker (walk-in) ขอใบยืนยันแทน Owner ได้ไหม | BA | ⏳ |
 | 5 | Note บังคับไหม (mockup ไม่บังคับ) | BA | ⏳ |

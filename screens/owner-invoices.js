@@ -103,7 +103,7 @@
         if (!S.modal.file) { S.modal.err = true; render(); return; }
         var e = certEnt(S.modal.ent); if (!e) return;
         X.csSubmit(e, S.modal.file, S.modal.note);
-        S.modal = null; render(); toast(t('ocUpDone'), t('ocUpDoneSub'), true);
+        S.modal = { type: 'certwait', ent: e.id }; render(); toast(t('ocUpDone'), t('ocUpDoneSub'), true);   // 17/12: straight to the waiting modal
       };
     });
     function keepNote() { var n = document.getElementById('certUpNote'); if (n && S.modal) S.modal.note = n.value; }

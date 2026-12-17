@@ -63,22 +63,24 @@
   };
   X.csDownloaded = function (e) { var iv = X.csReqOf(e); if (iv) iv.cs.dl = true; e.certReq = null; };   // one request = one download
 
-  /* lazy seed (first Checker render of a session): ELN-2025-1016 pending, ELN-2025-1011 approved earlier */
+  /* lazy seed (first Checker render of a session): ELN-2025-1016 pending, ELN-2025-1011 approved earlier, ELN-2025-1001 rejected (17/12) */
   function seed() {
     if (S.csSeeded) return;
     S.csSeeded = true;
     var put = function (eid, st, file, note, at, id, up, ck) {
       var e = entOf(eid); if (!e || S.invs.some(function (x) { return x.id === id; })) return;
-      var trail = [{ act: 'up', at: at, name: up }].concat(st === 'APPROVED' ? [{ act: 'approve', at: at.slice(0, 10) + ' 16:30', name: ck }] : []);
+      var why = st === 'REJECTED' ? 'The slip amount does not match the certificate fee (100,000 LAK).' : '';
+      var trail = [{ act: 'up', at: at, name: up }].concat(st === 'APPROVED' ? [{ act: 'approve', at: at.slice(0, 10) + ' 16:30', name: ck }] : st === 'REJECTED' ? [{ act: 'reject', at: at.slice(0, 10) + ' 15:20', name: ck, reason: why }] : []);
       var iv = { id: id, ent: eid, kind: 'certfee', title: { en: 'Capital certificate fee', lo: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນທຶນ' }, amt: X.CERT_FEE, tr: lastFullTr(e),
-        status: st === 'APPROVED' ? 'PAID' : 'PROOF_SENT', proofAt: at.slice(0, 10), cs: { st: st, by: 'owner', name: up, file: file, note: note, at: at, reason: '', dl: st === 'APPROVED', trail: trail } };
+        status: st === 'APPROVED' ? 'PAID' : st === 'REJECTED' ? 'PENDING' : 'PROOF_SENT', proofAt: at.slice(0, 10), cs: { st: st, by: 'owner', name: up, file: file, note: note, at: at, reason: why, dl: st === 'APPROVED', trail: trail } };
       feeDates(iv, at.slice(0, 10));
       if (st === 'APPROVED') { iv.paidAt = at.slice(0, 10); iv.receipt = 'RCP-' + id.slice(4); iv.channel = 'transfer'; iv.certNo = certNo(e); }
-      else e.certReq = id;
+      else e.certReq = id;   // pending or rejected: the open request of that enterprise
       S.invs.push(iv);
     };
     put('ELN-2025-1016', 'PENDING', 'certificate-fee-slip.pdf', 'Transferred from BCEL One', '04/08/2026 09:40', 'INV-CRT-2026-0101', '990000000016');
     put('ELN-2025-1011', 'APPROVED', 'slip-apb.jpg', '', '02/08/2026 14:12', 'INV-CRT-2026-0100', '990000000011', 'FE0000004');
+    put('ELN-2025-1001', 'REJECTED', 'slip-bcel.png', 'Paid at the BCEL counter', '03/08/2026 10:05', 'INV-CRT-2026-0099', '990000001001', 'FE0000004');
   }
   function rows() { seed(); return S.invs.filter(function (iv) { return iv.kind === 'certfee' && iv.cs; }); }
   function isPending(iv) { return iv.cs.st === 'PENDING'; }
