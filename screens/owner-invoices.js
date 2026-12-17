@@ -51,7 +51,7 @@
         '<div><span class="k">' + t('cEnt') + '</span><span class="v">' + esc(cm ? (lang === 'lo' ? cm.name : cm.nameEn || cm.name) : S.modal.ent) + '</span></div>' +   // 17/12: name in the page language (as the upload modal)
         '<div><span class="k">' + t('ocTrCov') + '</span><span class="v">' + coveredTr(cm) + '</span></div>' +
         '<div><span class="k">' + t('ocCum') + '</span><span class="v num">' + fmt(cmi ? cmi.cum : 0) + ' LAK</span></div>' +
-        '<div><span class="k">' + t('ocScope') + '</span><span class="v">' + t('ocCovers') + '</span></div></div>' +
+        '</div>' +   // 17/12: no Coverage row (Covered tranches says it)
         '<div class="acts" style="margin-top:16px"><button class="btn" data-certdl="1">' + luSvg('download') + t('ocDownload') + '</button>' +   // .acts is row-reverse: first = right
         '<button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';
     }
@@ -64,7 +64,7 @@
         '<h3>' + t('ocModalTitle') + '</h3><p>' + t('ocUpLead') + '</p>' +
         (rej ? X.csRejBox(rq) : '') +   // 17/12: the team's red banner (head, Reason, next step)
         '<div class="kv">' + row(t('cEnt'), esc(ue ? (lang === 'lo' ? ue.name : ue.nameEn || ue.name) : S.modal.ent)) + row(t('ocTrCov'), coveredTr(ue)) + row(t('ocCum'), fmt(uci ? uci.cum : 0) + ' LAK', 'num') +   // 17/12: plain rows (no grey box), amounts in mono
-        row(t('ocScope'), t('ocCovers')) + row(t('ocFeeLbl'), fmt(X.CERT_FEE) + ' LAK', 'num') + '</div>' +
+        row(t('ocFeeLbl'), fmt(X.CERT_FEE) + ' LAK', 'num') + '</div>' +
         '<div class="field" style="margin-top:16px"><label>' + t('ocUpSub') + '</label>' +
         '<div class="drop" data-certupdrop="1" role="button" tabindex="0"><span class="dropIcon">' + luSvg('upload') + '</span><b>' + t('suDropT') + '</b></div>' +
         (f ? '<div class="cs-file"><span>' + esc(f) + ' · 284 KB</span><button type="button" class="cs-frm" data-certuprm="1" aria-label="' + esc(t('cancel')) + '">' + luSvg('x') + '</button></div>' : '') +
