@@ -46,6 +46,19 @@
 - หัว Capital certificate · แถว Enterprise · Fully paid capital · Coverage ("The certificate covers only capital fully paid so far") · **ไม่มีข้อความ 15 นาที**
 - ปุ่ม Close · **Download** → ดาวน์โหลดไฟล์, toast `Certificate downloaded`, **ปิด modal** และจบคำขอนี้ (กดครั้งต่อไป = อัปโหลดสลิปใหม่)
 
+### กรณีเพิ่มทุน (17/12)
+- ทุนแรก completed + ทุนที่ 2 (เพิ่มทุน) ยังไม่ครบ: หัว Capital Details มี **Declare capital payment online** (แจ้งชำระทุนที่ 2) และ **Request certificate** · ขอได้ = ใบเดิมที่ครอบคลุมเฉพาะทุนที่ชำระครบ (Fully paid capital = ทุนแรก)
+- ทุนที่ 2 completed (อนุมัติ + ลงนามแล้ว): ไม่มีปุ่ม Declare · Request certificate = ใบที่ 2 ครอบคลุมทั้ง 2 ทุน (Fully paid capital = ทุนรวม)
+- ทุนที่ 2 ที่แจ้งแล้วแต่ยังไม่อนุมัติ / ลงนาม ยังไม่นับใน Fully paid capital
+- ทุนเกินกำหนด / ค่าปรับค้าง: ปุ่ม Declare และ Request certificate ใช้ไม่ได้ทั้งคู่ (DEC-290)
+
+| เคส | Screen |
+|---|---|
+| ทุนแรกครบ ทุนที่ 2 ยังไม่ชำระ (2 ปุ่ม) | `owner-cert-incr-t1` |
+| ขอใบยืนยันระหว่างนั้น (Fully paid 180,000,000) | `owner-cert-incr-t1-upload`, `owner-cert-incr-t1-modal` |
+| ทุนที่ 2 ครบแล้ว (ปุ่ม Request certificate อย่างเดียว) | `owner-cert-incr-t2-done` |
+| ขอใบที่ 2 (Fully paid 480,000,000) | `owner-cert-incr-t2-upload`, `owner-cert-incr-t2-modal` |
+
 ### Checker · Verification Workspace › แท็บ Certificate fee slips
 - แท็บต่อจาก **Penalty proofs**: To verify · Penalty proofs · **Certificate fee slips** · Waive requests · Forwarded - pending approval · ตัวเลข = รายการ Pending · นับรวมใน badge เมนู workspace
 - การ์ด **Certificate fee slips** (LO: ສະລິບຄ່າທຳນຽມໃບຢັ້ງຢືນ) · ชิป **Pending | Done** · pager 10 แถว (เหมือน Penalty proofs)
@@ -103,3 +116,5 @@ Screen: `owner-cert-upload`, `owner-cert-upload-file`, `owner-cert-waiting`, `ow
 | 3 | Checker Reject สลิปได้ไหม | ผู้ใช้ 17/12 | ✅ ได้ (มีเคสใน mockup) |
 | 4 | Maker (walk-in) ขอใบยืนยันแทน Owner ได้ไหม | BA | ⏳ |
 | 5 | Note บังคับไหม (mockup ไม่บังคับ) | BA | ⏳ |
+| 6 | ใบยืนยันใบที่ 2 (หลังเพิ่มทุนครบ) ได้เลขใหม่ไหม (mockup: CERT-…-T1 → CERT-…-T2) | BE | ⏳ |
+| 7 | ระหว่างทุนที่ 2 ยังไม่ครบ ขอใบเดิมซ้ำ (จ่ายค่าธรรมเนียมอีกครั้ง) ได้ไหม (mockup: ได้) | BA | ⏳ |

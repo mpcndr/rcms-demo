@@ -1,14 +1,14 @@
 // Screen states of "cert-slips" for the screen index (picker). Loaded by build.mjs inside the screens.js closure: helpers and R() come from screens/_lib.js;
 // the picker order is screens/_order.json (not the order of this file).
   /* 17/12 DEC-377: capital certificate by payment slip (screens/cert-slips.js). certReq(S, eid, st) puts an open request on the enterprise (ownCert: screens/owner-capital-detail.states.js) */
-  function certReq(S, eid, st, reason) {
+  function certReq(S, eid, st, reason, no) {
     var id = 'INV-CRT-2026-0050';
     var iv = { id: id, ent: eid, kind: 'certfee', title: { en: 'Capital certificate fee', lo: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນທຶນ' }, amt: 100000, due: '04/08/2026', proofAt: '04/08/2026',
       status: st === 'APPROVED' ? 'PAID' : st === 'REJECTED' ? 'PENDING' : 'PROOF_SENT',
       iss: '04/08/2026', due: '03/09/2026', tr: 'T1',
       cs: { st: st, by: 'owner', name: '990000001005', file: 'payment-slip.pdf', note: 'Transferred from BCEL One', at: '04/08/2026 09:30', reason: reason || '',
         trail: [{ act: 'up', at: '04/08/2026 09:30', name: '990000001005' }].concat(st === 'PENDING' ? [] : [{ act: st === 'APPROVED' ? 'approve' : 'reject', at: '04/08/2026 14:10', name: 'FE0000004', reason: reason || '' }]) } };
-    if (st === 'APPROVED') { iv.paidAt = '04/08/2026'; iv.receipt = 'RCP-CRT-2026-0050'; iv.channel = 'transfer'; iv.certNo = 'CERT-2025-1005-T1'; }
+    if (st === 'APPROVED') { iv.paidAt = '04/08/2026'; iv.receipt = 'RCP-CRT-2026-0050'; iv.channel = 'transfer'; iv.certNo = no || 'CERT-2025-1005-T1'; }
     S.invs.push(iv); ent(S, eid).certReq = id;
   }
   R('owner-cert-upload', G.owner, 'ใหม่ 17/12 · Owner · กด Request certificate = modal Capital certificate (ไม่มี QR): ปุ่ม ✕ · "Pay the one-time certificate issuance fee…" · แถว Enterprise / Fully paid capital / Coverage / Certificate issuance fee · Upload payment slip + Note (ไม่บังคับ) · ปุ่ม Back / Request certificate · ไม่แนบสลิปแล้วกด Request certificate = ข้อความแดงใต้ช่อง (DEC-377)', 'owner', 'mycap', function (S) { ownCert(S); S.modal = { type: 'certup', ent: E1005 }; });
@@ -28,3 +28,24 @@
     if (s.id === 'owner-cert-rejected-inv') s.retired = 'ตัดออก 17/12: My Invoices ไม่แสดงค่าธรรมเนียมใบยืนยันที่ยังไม่อนุมัติ (DEC-377)';
     if (/^(owner-cert-(upload|upload-file|waiting|rejected|modal)|checker-cert-slip)/.test(s.id)) s.fresh = '17/12';
   });
+  /* 17/12: capital increase cases. Tranche 1 completed + tranche 2 (increase) open = Declare (for tranche 2) and Request certificate (old certificate, tranche 1 only) side by side;
+     tranche 2 completed = Request certificate gives certificate no. 2 covering both tranches. certT1Done: the tranche-1 certificate was already requested and downloaded once. */
+  function certT1Done(S) {
+    var e = ent(S, E1005);
+    e.certLog = [{ d: '30/07/2026', u: 'ອິນຟີນິເທັກ', inv: 'INV-CRT-2026-0001', no: 'CERT-2025-1005-T1', amt: 100000 }];
+    S.invs.push({ id: 'INV-CRT-2026-0001', ent: E1005, kind: 'certfee', title: { en: 'Capital certificate fee', lo: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນທຶນ' }, amt: 100000, iss: '30/07/2026', due: '30/07/2026', status: 'PAID', paidAt: '30/07/2026', receipt: 'RCP-CRT-0001', channel: 'transfer', certNo: 'CERT-2025-1005-T1',
+      cs: { st: 'APPROVED', by: 'owner', name: '990000001005', file: 'payment-slip.pdf', note: '', at: '30/07/2026 09:10', reason: '', dl: true, trail: [{ act: 'up', at: '30/07/2026 09:10', name: '990000001005' }, { act: 'approve', at: '30/07/2026 10:20', name: 'FE0000004' }] } });
+  }
+  function certT2Done(S) {   // tranche 2 paid in full, approved and signed: capital completed, certificate record no. 2
+    var e = ent(S, E1005);
+    e.paid = e.cap; e.status = 'COMPLETED'; e.incDue = null;
+    e.hist.push({ d: '04/08/2026', a: { lo: 'ອະນຸມັດ', en: 'Approved' }, m: '', v: 300000000, u: 'ຫົວໜ້າພະແນກ', f: '-', ch: '', st: 'complete', tr: 'T2' });
+    e.certs.push({ tr: 'T2', ids: ['T1', 'T2'], no: 'CERT-2025-1005-T2', amt: e.cap, at: '04/08/2026', by: 'ຫົວໜ້າພະແນກ' });
+  }
+  R('owner-cert-incr-t1', G.owner, 'ใหม่ 17/12 · Owner · เพิ่มทุน: ทุนแรก (Tranche 1) completed แล้ว ทุนที่ 2 (เพิ่มทุน) ยังไม่ชำระ · หัว Capital Details มีทั้ง "Declare capital payment online" (แจ้งชำระทุนที่ 2) และ "Request certificate" (ได้ใบเดิมที่ครอบคลุมทุนแรกเท่านั้น) · เคยขอใบทุนแรกไปแล้ว 1 ครั้ง (History + My Invoices & Receipts) (DEC-377)', 'owner', 'mycap', function (S) { ownCert(S); certT1Done(S); });
+  R('owner-cert-incr-t1-upload', G.owner, 'ใหม่ 17/12 · Owner · เพิ่มทุน ทุนที่ 2 ยังไม่ครบ: กด Request certificate = modal อัปโหลดสลิป · Fully paid capital = 180,000,000 LAK (ทุนแรกเท่านั้น) (DEC-377)', 'owner', 'mycap', function (S) { ownCert(S); certT1Done(S); S.modal = { type: 'certup', ent: E1005 }; });
+  R('owner-cert-incr-t1-modal', G.owner, 'ใหม่ 17/12 · Owner · เพิ่มทุน ทุนที่ 2 ยังไม่ครบ: Checker อนุมัติสลิปแล้ว = ใบยืนยันใบเดิม (CERT-2025-1005-T1) ครอบคลุม 180,000,000 LAK · Download (DEC-377)', 'owner', 'mycap', function (S) { ownCert(S); certT1Done(S); certReq(S, E1005, 'APPROVED', '', 'CERT-2025-1005-T1'); S.modal = { type: 'certmodal', ent: E1005 }; });
+  R('owner-cert-incr-t2-done', G.owner, 'ใหม่ 17/12 · Owner · เพิ่มทุน: ทุนที่ 2 completed แล้ว (ทุนครบ 480,000,000 LAK) · ไม่มีปุ่ม Declare แล้ว เหลือ "Request certificate" = ขอใบยืนยันใบที่ 2 (DEC-377)', 'owner', 'mycap', function (S) { ownCert(S); certT1Done(S); certT2Done(S); });
+  R('owner-cert-incr-t2-upload', G.owner, 'ใหม่ 17/12 · Owner · ทุนที่ 2 completed: กด Request certificate = modal อัปโหลดสลิป · Fully paid capital = 480,000,000 LAK (ทั้ง 2 ทุน) (DEC-377)', 'owner', 'mycap', function (S) { ownCert(S); certT1Done(S); certT2Done(S); S.modal = { type: 'certup', ent: E1005 }; });
+  R('owner-cert-incr-t2-modal', G.owner, 'ใหม่ 17/12 · Owner · ทุนที่ 2 completed: Checker อนุมัติสลิปแล้ว = ใบยืนยันใบที่ 2 (CERT-2025-1005-T2) ครอบคลุม 480,000,000 LAK · Download (DEC-377)', 'owner', 'mycap', function (S) { ownCert(S); certT1Done(S); certT2Done(S); certReq(S, E1005, 'APPROVED', '', 'CERT-2025-1005-T2'); S.modal = { type: 'certmodal', ent: E1005 }; });
+  SCREENS.forEach(function (s) { if (/^owner-cert-incr-/.test(s.id)) s.fresh = '17/12'; });
