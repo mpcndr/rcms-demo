@@ -129,7 +129,7 @@
           : iv.status === 'PENDING' ? ''   // DEC-327 (01/12): each penalty invoice is paid on its own (own Upload proof button), not bundled with the submission fee
           : iv.status === 'PAID' ? btn(' ghost', 'data-viewrec', 'receipt', t('viewReceipt')) : '';   // DEC-329 / 08/12 DEC-369: the certificate-fee row opens the same Payment receipt modal as the other paid rows (was a new tab, button e-Receipt)
         return '<tr' + (iv.kind === 'penalty' ? ' data-rvpen="' + (iv.status === 'PENDING' ? 'u' : 'p') + '"' : '') + '><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + X.invTypePill(iv) + '</td><td>' + L(iv.title) + sub + '</td>' +
-          '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + iv.due + '</td><td class="r">' + rvInvPill(iv) + X.ppRejHint(iv) + '</td><td class="r" style="padding-right:16px"><div class="pw-acts">' + act + '</div></td></tr>';
+          '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + (iv.kind === 'certfee' ? '-' : iv.due) + '</td><td class="r">' + rvInvPill(iv) + X.ppRejHint(iv) + '</td><td class="r" style="padding-right:16px"><div class="pw-acts">' + act + '</div></td></tr>';
       }).join('');
       var pens = myInv.filter(function (iv) { return iv.kind === 'penalty'; });
       // the banner carries status + penalties, so the in-card note only counts the other unpaid invoices

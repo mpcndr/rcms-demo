@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261217-1403-8d05158+pr37">
-<meta name="rcms-build-label" content="2026-12-17 14:03 · 8d05158+pr37">
+<meta name="rcms-build" content="20261217-1417-8d05158+pr38">
+<meta name="rcms-build-label" content="2026-12-17 14:17 · 8d05158+pr38">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261217-1403-8d05158+pr37","label":"2026-12-17 14:03 · 8d05158+pr37","short":"02/12 17:20 · 8d05158+"};</script>
+<script>window.__RCMS_BUILD={"id":"20261217-1417-8d05158+pr38","label":"2026-12-17 14:17 · 8d05158+pr38","short":"02/12 17:20 · 8d05158+"};</script>
 <script>
 (function(){
 'use strict';
@@ -9707,7 +9707,7 @@ vModal = function () {
           : iv.status === 'PENDING' ? ''   // DEC-327 (01/12): each penalty invoice is paid on its own (own Upload proof button), not bundled with the submission fee
           : iv.status === 'PAID' ? btn(' ghost', 'data-viewrec', 'receipt', t('viewReceipt')) : '';   // DEC-329 / 08/12 DEC-369: the certificate-fee row opens the same Payment receipt modal as the other paid rows (was a new tab, button e-Receipt)
         return '<tr' + (iv.kind === 'penalty' ? ' data-rvpen="' + (iv.status === 'PENDING' ? 'u' : 'p') + '"' : '') + '><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + X.invTypePill(iv) + '</td><td>' + L(iv.title) + sub + '</td>' +
-          '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + iv.due + '</td><td class="r">' + rvInvPill(iv) + X.ppRejHint(iv) + '</td><td class="r" style="padding-right:16px"><div class="pw-acts">' + act + '</div></td></tr>';
+          '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + (iv.kind === 'certfee' ? '-' : iv.due) + '</td><td class="r">' + rvInvPill(iv) + X.ppRejHint(iv) + '</td><td class="r" style="padding-right:16px"><div class="pw-acts">' + act + '</div></td></tr>';
       }).join('');
       var pens = myInv.filter(function (iv) { return iv.kind === 'penalty'; });
       // the banner carries status + penalties, so the in-card note only counts the other unpaid invoices
@@ -11085,13 +11085,13 @@ docRow = function (f, opt) {
     csMenu: 'Certificate fee slips', csTitle: 'Certificate fee slips', csEmpty: 'No slips in this list',
     csRevTitle: 'Certificate fee slip', csFile: 'Payment slip', csNote: 'Owner note', csReasonLbl: 'Reason (required to reject)', csReasonPh: 'Tell the Owner why the slip is rejected',
     csReasonErr: 'Enter the reason before rejecting', csApproved: 'Slip approved - the Owner can download the certificate', csRejected: 'Slip rejected - the Owner can upload again',
-    csStPending: 'Pending', csStApproved: 'Approved', csStRejected: 'Rejected', csActUp: 'Uploaded slip', csRejReason: 'Reject reason'
+    csStPending: 'Pending', csStApproved: 'Approved', csStRejected: 'Rejected', csActUp: 'Uploaded slip', csRejReason: 'Reject reason', csApBy: 'Approved by', csApAt: 'Approved at', csRjBy: 'Rejected by', csRjAt: 'Rejected at'
   });
   Object.assign(D.lo, {
     csMenu: 'ສະລິບຄ່າທຳນຽມໃບຢັ້ງຢືນ', csTitle: 'ສະລິບຄ່າທຳນຽມໃບຢັ້ງຢືນ', csEmpty: 'ບໍ່ມີສະລິບໃນລາຍການນີ້',
     csRevTitle: 'ສະລິບຄ່າທຳນຽມໃບຢັ້ງຢືນ', csFile: 'ສະລິບການຊຳລະ', csNote: 'ໝາຍເຫດຂອງເຈົ້າຂອງ', csReasonLbl: 'ເຫດຜົນ (ຈຳເປັນເມື່ອປະຕິເສດ)', csReasonPh: 'ບອກເຈົ້າຂອງວ່າເປັນຫຍັງຈຶ່ງປະຕິເສດສະລິບ',
     csReasonErr: 'ກະລຸນາໃສ່ເຫດຜົນກ່ອນປະຕິເສດ', csApproved: 'ອະນຸມັດສະລິບແລ້ວ - ເຈົ້າຂອງດາວໂຫຼດໃບຢັ້ງຢືນໄດ້', csRejected: 'ປະຕິເສດສະລິບແລ້ວ - ເຈົ້າຂອງອັບໂຫຼດໃໝ່ໄດ້',
-    csStPending: 'ລໍຖ້າ', csStApproved: 'ອະນຸມັດແລ້ວ', csStRejected: 'ປະຕິເສດ', csActUp: 'ອັບໂຫຼດສະລິບ', csRejReason: 'ເຫດຜົນທີ່ປະຕິເສດ'
+    csStPending: 'ລໍຖ້າ', csStApproved: 'ອະນຸມັດແລ້ວ', csStRejected: 'ປະຕິເສດ', csActUp: 'ອັບໂຫຼດສະລິບ', csRejReason: 'ເຫດຜົນທີ່ປະຕິເສດ', csApBy: 'ອະນຸມັດໂດຍ', csApAt: 'ອະນຸມັດເມື່ອ', csRjBy: 'ປະຕິເສດໂດຍ', csRjAt: 'ປະຕິເສດເມື່ອ'
   });
 
   function invOf(id) { return S.invs.filter(function (x) { return x.id === id; })[0]; }
@@ -11181,10 +11181,11 @@ docRow = function (f, opt) {
       t('ocRejHead').replace('{inv}', '<span class="num">' + esc(iv.id) + '</span>').replace('{date}', '<span class="num">' + esc(last.at || cs.at) + '</span>') + '</b>' +
       '<div class="rv-bsub"><b>' + t('rvReason') + '</b>' + esc(cs.reason || '') + '</div><div class="rv-bsub">' + t('ocRejNext') + '</div></div></div>';
   };
-  function trailHtml(cs) {
-    return (cs.trail || []).map(function (x) {
-      return '<div class="fs-sub" style="margin-top:3px"><span class="num">' + x.at + '</span> · <span class="num">' + esc(x.name || '') + '</span> · ' + t({ up: 'csActUp', approve: 'ppvActApprove', reject: 'ppvActReject' }[x.act] || 'csActUp') + '' + '</div>';
-    }).join('') || '-';
+  function decided(cs) {   // the Checker decision of the slip: two rows, none while pending
+    var d = (cs.trail || []).filter(function (x) { return x.act === 'approve' || x.act === 'reject'; }).pop();
+    if (!d) return '';
+    var ap = d.act === 'approve', row = function (k, v) { return '<div><span class="k">' + t(k) + '</span><span class="v num">' + esc(v || '-') + '</span></div>'; };
+    return row(ap ? 'csApBy' : 'csRjBy', d.name) + row(ap ? 'csApAt' : 'csRjAt', d.at);
   }
   var _vModal = vModal;
   vModal = function () {
@@ -11200,10 +11201,11 @@ docRow = function (f, opt) {
       '<div class="fs-slip"><span class="fs-ico">' + luSvg('receipt') + '</span><div><b>' + t('csFile') + '</b><div class="fs-sub num">' + esc(cs.file || 'payment-slip.pdf') + ' · 284 KB</div></div></div>' +
       // 17/12: rows as the real review screen: Enterprise, Invoice no., Tranche, Amount, Issued, Due, Uploaded by, Uploaded at, Uploader note, History
       '<div class="kv">' + kv(t('ppvColEnt'), esc(entName(e)) + '<div class="fs-sub num">' + iv.ent + '</div>') + kv(t('ppvColInv'), iv.id, 'num') + kv(t('ppvColTr'), esc(trLbl(e, iv))) +
-      kv(t('ppvColAmt'), fmt(iv.amt) + ' LAK', 'num') + kv(t('ppvIssued'), iv.iss || '-', 'num') + kv(t('ppvDue'), iv.due || '-', 'num') +
+      kv(t('ppvColAmt'), fmt(iv.amt) + ' LAK', 'num') + kv(t('ppvIssued'), iv.iss || '-', 'num') + kv(t('ppvDue'), '-', 'num') +   // 17/12: a certificate fee has no deadline
+     
       kv(t('ppvColBy'), esc(cs.name || t('ppvOwner')), 'num') + kv(t('ppvColAt'), cs.at, 'num') + kv(t('ppvNote'), esc(cs.note || '-')) + (cs.st === 'REJECTED' ? kv(t('csRejReason'), esc(cs.reason || '')) : '') +   // 17/12: Reject reason row
       
-      kv(t('ppvTrail'), trailHtml(cs)) + '</div>' +
+      decided(cs) + '</div>' +   // 17/12: Approved by / Approved at (or Rejected by / Rejected at) instead of the History row
       (open ? '<div class="field" style="margin-top:14px"><label>' + t('csReasonLbl') + '</label><textarea rows="3" data-csreason placeholder="' + esc(t('csReasonPh')) + '">' + esc(S.csReason || '') + '</textarea>' +
         (S.csErr ? '<div class="fs-err">' + t('csReasonErr') + '</div>' : '') + '</div>' : '') +
       '<div class="acts" style="margin-top:16px">' + foot + '</div></div></div>';
@@ -18282,11 +18284,11 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
   R('owner-cert-waiting', G.owner, 'ใหม่ 17/12 · Owner · ส่งสลิปแล้ว รอ Checker อนุมัติ: กด Request certificate = modal แจ้งว่ารอ Checker (เลขใบแจ้งหนี้ + เวลาที่อัปโหลด) · Close · My Invoices ยังไม่มีแถวค่าธรรมเนียม (ขึ้นเมื่อ Checker อนุมัติแล้ว) (DEC-377)', 'owner', 'mycap', function (S) { ownCert(S); certReq(S, E1005, 'PENDING'); S.modal = { type: 'certwait', ent: E1005 }; });
   R('owner-cert-rejected', G.owner, 'ใหม่ 17/12 · Owner · Checker ปฏิเสธสลิป: กด Request certificate = modal อัปโหลดสลิปอีกครั้ง มีแบนเนอร์แดงแบบเดียวกับคำขอที่ถูกปฏิเสธ (Payment slip … was rejected on … · Reason: … · Upload a new slip…) · ส่งใหม่ใช้ใบแจ้งหนี้เดิม แล้วไปหน้ารอ Checker (DEC-377)', 'owner', 'mycap', function (S) { ownCert(S); certReq(S, E1005, 'REJECTED', 'The slip amount does not match the certificate fee (100,000 LAK).'); S.modal = { type: 'certup', ent: E1005 }; });
   R('checker-cert-slips', G.checker, 'ใหม่ 17/12 · Checker · แท็บ Certificate fee slips ต่อจาก Penalty proofs · การ์ด Certificate fee slips · Pending | Done · คอลัมน์ Enterprise / Invoice no. / Amount (LAK) / Uploaded at / Status (DEC-377)', 'checker', 'dash', function (S) { S.dashTab = 'certslips'; });
-  R('checker-cert-slip-review', G.checker, 'ใหม่ 17/12 · Checker · คลิกแถว = modal สลิปค่าธรรมเนียมใบยืนยัน: ไฟล์สลิป + Enterprise, Invoice no., Tranche, Amount, Issued, Due (+30 วัน), Uploaded by, Uploaded at, Uploader note, History · Approve (ใบแจ้งหนี้ PAID, Owner ดาวน์โหลดได้) / Reject (ต้องมีเหตุผล) (DEC-377)', 'checker', 'dash', function (S) { S.dashTab = 'certslips'; S.modal = { type: 'csreview', id: 'INV-CRT-2026-0101' }; });
+  R('checker-cert-slip-review', G.checker, 'ใหม่ 17/12 · Checker · คลิกแถว = modal สลิปค่าธรรมเนียมใบยืนยัน: ไฟล์สลิป + Enterprise, Invoice no., Tranche, Amount, Issued, Due (-), Uploaded by, Uploaded at, Uploader note (อนุมัติ / ปฏิเสธแล้ว: Approved by / at หรือ Rejected by / at) · Approve (ใบแจ้งหนี้ PAID, Owner ดาวน์โหลดได้) / Reject (ต้องมีเหตุผล) (DEC-377)', 'checker', 'dash', function (S) { S.dashTab = 'certslips'; S.modal = { type: 'csreview', id: 'INV-CRT-2026-0101' }; });
   R('checker-cert-slips-done', G.checker, 'ใหม่ 17/12 · Checker · Certificate fee slips แท็บ Done (อนุมัติ / ปฏิเสธแล้ว) (DEC-377)', 'checker', 'dash', function (S) { S.dashTab = 'certslips'; S.csTab = 'done'; });
   R('checker-cert-slip-reject-err', G.checker, 'ใหม่ 17/12 · Checker · กด Reject โดยไม่ใส่เหตุผล = ข้อความแดง "Enter the reason before rejecting" ใต้ช่อง ไม่ส่ง (DEC-377)', 'checker', 'dash', function (S) { S.dashTab = 'certslips'; S.csErr = true; S.csReason = ''; S.modal = { type: 'csreview', id: 'INV-CRT-2026-0101' }; });
   R('checker-cert-slip-reject-reason', G.checker, 'ใหม่ 17/12 · Checker · ใส่เหตุผลแล้ว พร้อมกด Reject (สลิปกลับไปให้ Owner อัปโหลดใหม่ · toast "Slip rejected - the Owner can upload again") (DEC-377)', 'checker', 'dash', function (S) { S.dashTab = 'certslips'; S.csErr = false; S.csReason = 'The slip amount does not match the certificate fee (100,000 LAK).'; S.modal = { type: 'csreview', id: 'INV-CRT-2026-0101' }; });
-  R('checker-cert-slip-rejected', G.checker, 'ใหม่ 17/12 · Checker · แท็บ Done · สลิปที่ปฏิเสธแล้ว: ป้าย Rejected + แถว Reject reason + History "Rejected" · ไม่มีปุ่ม Approve / Reject (DEC-377)', 'checker', 'dash', function (S) { S.dashTab = 'certslips'; S.csTab = 'done'; S.modal = { type: 'csreview', id: 'INV-CRT-2026-0099' }; });
+  R('checker-cert-slip-rejected', G.checker, 'ใหม่ 17/12 · Checker · แท็บ Done · สลิปที่ปฏิเสธแล้ว: ป้าย Rejected + แถว Reject reason, Rejected by, Rejected at · ไม่มีปุ่ม Approve / Reject (DEC-377)', 'checker', 'dash', function (S) { S.dashTab = 'certslips'; S.csTab = 'done'; S.modal = { type: 'csreview', id: 'INV-CRT-2026-0099' }; });
   R('owner-cert-rejected-inv', G.owner, 'ตัดออก 17/12 · Owner · หลัง Checker ปฏิเสธสลิป My Invoices ไม่แสดงแถวค่าธรรมเนียม (เหตุผลอยู่ใน modal อัปโหลดของ Request certificate) (DEC-377)', 'owner', 'mycap', function (S) { ownCert(S); certReq(S, E1005, 'REJECTED', 'The slip amount does not match the certificate fee (100,000 LAK).'); scrollInv(); });
   /* picker marks (17/12): the QR modal of the certificate fee is no longer part of the flow (struck through, the state is kept) */
   SCREENS.forEach(function (s) {
