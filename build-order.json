@@ -133,6 +133,7 @@
     "screens/admin-settings.states.js",
     "screens/viewer-overview.states.js",
     "screens/summary-dashboard.states.js",
-    "screens/waive-request.states.js"
+    "screens/waive-request.states.js",
+    "screens/dec-index.states.js"
   ]
 }

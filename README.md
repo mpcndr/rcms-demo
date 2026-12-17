@@ -13,6 +13,7 @@
 | `screens/<slug>.js` (+ `.css`) | โค้ดของหน้าจอเดียว ชื่อ slug ตรงกับทะเบียนหน้าจอ `rcms-knowledge/design/screens.md` หน้าจอที่ไม่มีโค้ดของตัวเองไม่มีไฟล์ |
 | `screens/<slug>.states.js` | state ของหน้าจอนั้นในตัวเลือกหน้าจอ (picker) — `R(...)` ทีละตัว |
 | `screens/_lib.js`, `screens.js`, `screens/_order.json` | helper ของ state (`R`, `G`, ...), ตัว picker, และลำดับใน picker |
+| `screens/dec-index.states.js` | (17/12) รายการ DEC ของ picker: ชื่อ DEC + จอที่ doc ใน `docs/decisions/` อ้างถึง · **สร้างด้วย `node headless/dec-index.cjs`** หลังเพิ่ม / แก้ doc ห้ามแก้มือ · picker รวมกับเลข DEC ที่เขียนใน label ของ `R(...)` (จัดกลุ่มตาม DEC / ตาม role, ค้นหาเลข DEC เช่น `374`) |
 | `variants/`, `autofill.js`, `screens.css` | เหมือนเดิม |
 | `build-order.json` | ลำดับโหลดไฟล์ทั้งหมด (`js`, `css`, `states`) — build จะ fail ถ้ามีไฟล์ในโฟลเดอร์ข้างบนที่ไม่อยู่ในรายการ |
 | `headless/` | ตัวทดสอบ: snapshot ทุกหน้าจอ, `all.cjs` (เล่นทุกเคสผ่าน Checker → Approver แล้วเช็กทุก role หลังแต่ละขั้น), `scen.cjs` / `scen2.cjs` (Return / Reject), `badges.cjs`, `audit.cjs` (01/12: ตรวจว่าสำเนาข้อมูลของคำขอตรงกันทุกที่ ต่อบริษัท ต่อ state: แถว Capital & History, `S.tasks`, Paid, Under Review, tranche, ใบรับรอง, งานประเมิน) |
