@@ -3,3 +3,15 @@
 
 /* 17/12 DEC-377: rejected certificate slip = rv-banner (shared/capital-common.css) inside the upload modal */
 .modal .cs-rej{margin:0 0 16px;text-align:left}
+
+/* 17/12 DEC-377: certificate upload modal as the real screen (x, grey summary, drop zone + file line) */
+.modal.cs-up{position:relative}
+.cs-x{position:absolute;top:16px;right:16px;width:30px;height:30px;border:0;background:none;border-radius:8px;color:var(--muted,#6B7290);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.cs-x:hover{background:var(--soft,#F4F5FA)}
+.cs-x svg{width:18px;height:18px}
+.cs-up h3{padding-right:36px}
+.kv.cs-sum{background:var(--soft,#F4F5FA);border:1px solid var(--line,#E3E6EF);border-radius:10px;padding:6px 14px;margin-top:12px}
+.kv.cs-sum>div{border-bottom:0;padding:6px 0}
+.cs-file{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;font-size:12.5px;color:var(--ink,#1B2240)}
+.cs-frm{border:0;background:none;color:var(--bad,#C8202E);cursor:pointer;padding:2px;display:flex}
+.cs-frm svg{width:16px;height:16px}
