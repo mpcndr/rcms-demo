@@ -5,7 +5,9 @@
     var id = 'INV-CRT-2026-0050';
     var iv = { id: id, ent: eid, kind: 'certfee', title: { en: 'Capital certificate fee', lo: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນທຶນ' }, amt: 100000, due: '04/08/2026', proofAt: '04/08/2026',
       status: st === 'APPROVED' ? 'PAID' : st === 'REJECTED' ? 'PENDING' : 'PROOF_SENT',
-      cs: { st: st, by: 'owner', file: 'payment-slip.pdf', note: 'Transferred from BCEL One', at: '04/08/2026 09:30', reason: reason || '' } };
+      iss: '04/08/2026', due: '03/09/2026', tr: 'T1',
+      cs: { st: st, by: 'owner', name: '990000001005', file: 'payment-slip.pdf', note: 'Transferred from BCEL One', at: '04/08/2026 09:30', reason: reason || '',
+        trail: [{ act: 'up', at: '04/08/2026 09:30', name: '990000001005' }].concat(st === 'PENDING' ? [] : [{ act: st === 'APPROVED' ? 'approve' : 'reject', at: '04/08/2026 14:10', name: 'FE0000004', reason: reason || '' }]) } };
     if (st === 'APPROVED') { iv.paidAt = '04/08/2026'; iv.receipt = 'RCP-CRT-2026-0050'; iv.channel = 'transfer'; iv.certNo = 'CERT-2025-1005-T1'; }
     S.invs.push(iv); ent(S, eid).certReq = id;
   }
@@ -14,7 +16,7 @@
   R('owner-cert-waiting', G.owner, 'ใหม่ 17/12 · Owner · ส่งสลิปแล้ว รอ Checker อนุมัติ: กด Request certificate = modal แจ้งว่ารอ Checker (เลขใบแจ้งหนี้ + เวลาที่อัปโหลด) · Close · My Invoices มีแถวค่าธรรมเนียมใบยืนยัน Proof sent (DEC-377)', 'owner', 'mycap', function (S) { ownCert(S); certReq(S, E1005, 'PENDING'); S.modal = { type: 'certwait', ent: E1005 }; });
   R('owner-cert-rejected', G.owner, 'ใหม่ 17/12 · Owner · Checker ปฏิเสธสลิป: กด Request certificate = modal อัปโหลดสลิปอีกครั้ง พร้อมเหตุผลสีแดง · My Invoices แถวค่าธรรมเนียมเป็น Due + เหตุผล (DEC-377)', 'owner', 'mycap', function (S) { ownCert(S); certReq(S, E1005, 'REJECTED', 'The slip amount does not match the certificate fee (100,000 LAK).'); S.modal = { type: 'certup', ent: E1005 }; });
   R('checker-cert-slips', G.checker, 'ใหม่ 17/12 · Checker · แท็บ Certificate fee slips ต่อจาก Penalty proofs · การ์ด Certificate fee slips · Pending | Done · คอลัมน์ Enterprise / Invoice no. / Amount (LAK) / Uploaded at / Status (DEC-377)', 'checker', 'dash', function (S) { S.dashTab = 'certslips'; });
-  R('checker-cert-slip-review', G.checker, 'ใหม่ 17/12 · Checker · คลิกแถว = modal สลิปค่าธรรมเนียมใบยืนยัน: ไฟล์สลิป, วิสาหกิจ, เลขใบแจ้งหนี้, จำนวน, เวลาอัปโหลด, Note ของ Owner · Approve (ใบแจ้งหนี้ PAID, Owner ดาวน์โหลดได้) / Reject (ต้องมีเหตุผล) (DEC-377)', 'checker', 'dash', function (S) { S.dashTab = 'certslips'; S.modal = { type: 'csreview', id: 'INV-CRT-2026-0101' }; });
+  R('checker-cert-slip-review', G.checker, 'ใหม่ 17/12 · Checker · คลิกแถว = modal สลิปค่าธรรมเนียมใบยืนยัน: ไฟล์สลิป + Enterprise, Invoice no., Tranche, Amount, Issued, Due (+30 วัน), Uploaded by, Uploaded at, Uploader note, History · Approve (ใบแจ้งหนี้ PAID, Owner ดาวน์โหลดได้) / Reject (ต้องมีเหตุผล) (DEC-377)', 'checker', 'dash', function (S) { S.dashTab = 'certslips'; S.modal = { type: 'csreview', id: 'INV-CRT-2026-0101' }; });
   R('checker-cert-slips-done', G.checker, 'ใหม่ 17/12 · Checker · Certificate fee slips แท็บ Done (อนุมัติ / ปฏิเสธแล้ว) (DEC-377)', 'checker', 'dash', function (S) { S.dashTab = 'certslips'; S.csTab = 'done'; });
   /* picker marks (17/12): the QR modal of the certificate fee is no longer part of the flow (struck through, the state is kept) */
   SCREENS.forEach(function (s) {

@@ -48,7 +48,21 @@
 - การ์ด **Certificate fee slips** (LO: ສະລິບຄ່າທຳນຽມໃບຢັ້ງຢືນ) · ชิป **Pending | Done** · pager 10 แถว (เหมือน Penalty proofs)
 - คอลัมน์: **Enterprise** (ชื่อ + เลขทะเบียน) | **Invoice no.** | **Amount (LAK)** | **Uploaded at** | **Status** (Pending / Approved / Rejected)
 - ว่าง: `No slips in this list`
-- คลิกแถว = modal **Certificate fee slip INV-…** + ป้ายสถานะ: ไฟล์สลิป · Enterprise · Invoice no. · Amount · Uploaded at · Owner note · (Rejected: เหตุผล)
+- คลิกแถว = modal **Certificate fee slip INV-…** + ป้ายสถานะ: ไฟล์สลิป + แถวข้อมูล (ปรับตามหน้าจอจริง 17/12):
+
+| แถว | ค่า |
+|---|---|
+| Enterprise | ชื่อ + เลขทะเบียน (บรรทัดล่าง) |
+| Invoice no. | เลขใบแจ้งหนี้ค่าธรรมเนียม |
+| Tranche | ส่วนทุนล่าสุดที่ชำระครบ (ที่ใบยืนยันครอบคลุม) เช่น `Tranche 1 - Registered capital` |
+| Amount (LAK) | `100,000 LAK` |
+| Issued | วันที่ออกใบแจ้งหนี้ (วันที่อัปโหลดสลิป) |
+| Due | Issued + 30 วัน |
+| Uploaded by | ผู้อัปโหลด (user id) |
+| Uploaded at | วันเวลาที่อัปโหลด |
+| Uploader note | Note ของ Owner หรือ `-` |
+| (Rejected) Reason | เหตุผลที่ปฏิเสธ |
+| History | บรรทัดละ action: `{dd/mm/yyyy hh:mm} · {user} · Uploaded slip / Approved / Rejected · {reason}` |
   - Pending: ช่อง `Reason (required to reject)` + **Approve** · **Reject** (danger) · **Close**
   - Reject ไม่มีเหตุผล → `Enter the reason before rejecting` ไม่ส่ง
   - Approve → ใบแจ้งหนี้ PAID + ใบเสร็จ + เลขใบยืนยัน + แถว History (Certificate requested) · toast `Slip approved - the Owner can download the certificate`
@@ -61,7 +75,7 @@ Screen: `owner-cert-upload`, `owner-cert-upload-file`, `owner-cert-waiting`, `ow
 1. API ขอใบยืนยัน: รับสลิป (ไฟล์) + note → สร้างใบแจ้งหนี้ค่าธรรมเนียมใบยืนยัน (หรือใช้ใบเดิมที่ถูกปฏิเสธ) สถานะ PROOF_SENT + record สลิป `{ status: PENDING, file, note, uploadedAt, uploadedBy }`
 2. API สถานะคำขอล่าสุดของวิสาหกิจ: none / PENDING / APPROVED (ยังไม่ดาวน์โหลด) / REJECTED + reason
 3. API ดาวน์โหลดใบยืนยัน: อนุญาตเมื่อคำขอ APPROVED และยังไม่ดาวน์โหลด · ดาวน์โหลดแล้วปิดคำขอ (1 คำขอ = 1 ไฟล์) · **ไม่มีเงื่อนไข 15 นาที**
-4. Checker: list สลิป (Pending / Done) field: enterprise (ชื่อ, เลขทะเบียน), invoiceNo, amount, uploadedAt, status + pagination · approve (→ ใบแจ้งหนี้ PAID, ออกใบเสร็จ, เลขใบยืนยัน, history) · reject (reason บังคับ → ใบแจ้งหนี้กลับเป็นค้างชำระ)
+4. Checker: list สลิป (Pending / Done) field: enterprise (ชื่อ, เลขทะเบียน), invoiceNo, amount, uploadedAt, status + pagination · detail: tranche, issuedDate, dueDate, uploadedBy, uploadedAt, note, history [{ at, user, action, reason }] · approve (→ ใบแจ้งหนี้ PAID, ออกใบเสร็จ, เลขใบยืนยัน, history) · reject (reason บังคับ → ใบแจ้งหนี้กลับเป็นค้างชำระ)
 5. ยกเลิก flow QR ค่าธรรมเนียมใบยืนยันผ่าน APB
 
 ## ❓ คำถามเปิด

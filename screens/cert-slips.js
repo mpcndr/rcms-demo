@@ -6,7 +6,7 @@
    Checker: tab "Certificate fee slips" after Penalty proofs in the workspace (S.dashTab 'certslips', screens/checker-dashboard.js), card "Certificate fee slips", chips Pending | Done,
      columns Enterprise | Invoice no. | Amount (LAK) | Uploaded at | Status. Row click = review modal: slip, invoice data, Owner note; pending: reason + Approve / Reject (reason required).
      Approve = invoice PAID + receipt + certificate no. + History row (e.certLog); Reject = invoice back to PENDING, the Owner sees the reason and uploads again.
-   Record: iv.cs = { st: 'PENDING'|'APPROVED'|'REJECTED', file, note, at, reason, by, dl } on the certfee invoice; e.certReq = id of the open request (cleared after the download).
+   Record: iv.cs = { st: 'PENDING'|'APPROVED'|'REJECTED', file, note, at, reason, by, name, dl, trail: [{ act: up|approve|reject, at, name, reason }] }; invoice iss / due (+30 days) / tr (latest fully paid tranche) on the certfee invoice; e.certReq = id of the open request (cleared after the download).
    window.__rcmsRv: csCard, csPending, csReqOf, csSubmit, csDownloaded.
    @vars: S, D
    @patches: vModal, bind
@@ -19,19 +19,28 @@
     csMenu: 'Certificate fee slips', csTitle: 'Certificate fee slips', csEmpty: 'No slips in this list',
     csRevTitle: 'Certificate fee slip', csFile: 'Payment slip', csNote: 'Owner note', csReasonLbl: 'Reason (required to reject)', csReasonPh: 'Tell the Owner why the slip is rejected',
     csReasonErr: 'Enter the reason before rejecting', csApproved: 'Slip approved - the Owner can download the certificate', csRejected: 'Slip rejected - the Owner can upload again',
-    csStPending: 'Pending', csStApproved: 'Approved', csStRejected: 'Rejected'
+    csStPending: 'Pending', csStApproved: 'Approved', csStRejected: 'Rejected', csActUp: 'Uploaded slip'
   });
   Object.assign(D.lo, {
     csMenu: 'ສະລິບຄ່າທຳນຽມໃບຢັ້ງຢືນ', csTitle: 'ສະລິບຄ່າທຳນຽມໃບຢັ້ງຢືນ', csEmpty: 'ບໍ່ມີສະລິບໃນລາຍການນີ້',
     csRevTitle: 'ສະລິບຄ່າທຳນຽມໃບຢັ້ງຢືນ', csFile: 'ສະລິບການຊຳລະ', csNote: 'ໝາຍເຫດຂອງເຈົ້າຂອງ', csReasonLbl: 'ເຫດຜົນ (ຈຳເປັນເມື່ອປະຕິເສດ)', csReasonPh: 'ບອກເຈົ້າຂອງວ່າເປັນຫຍັງຈຶ່ງປະຕິເສດສະລິບ',
     csReasonErr: 'ກະລຸນາໃສ່ເຫດຜົນກ່ອນປະຕິເສດ', csApproved: 'ອະນຸມັດສະລິບແລ້ວ - ເຈົ້າຂອງດາວໂຫຼດໃບຢັ້ງຢືນໄດ້', csRejected: 'ປະຕິເສດສະລິບແລ້ວ - ເຈົ້າຂອງອັບໂຫຼດໃໝ່ໄດ້',
-    csStPending: 'ລໍຖ້າ', csStApproved: 'ອະນຸມັດແລ້ວ', csStRejected: 'ປະຕິເສດ'
+    csStPending: 'ລໍຖ້າ', csStApproved: 'ອະນຸມັດແລ້ວ', csStRejected: 'ປະຕິເສດ', csActUp: 'ອັບໂຫຼດສະລິບ'
   });
 
   function invOf(id) { return S.invs.filter(function (x) { return x.id === id; })[0]; }
   function entOf(id) { return S.ents.concat(typeof ownerEnts === 'function' ? ownerEnts() : []).filter(function (x) { return x.id === id; })[0]; }
   function entName(e) { return e ? (lang === 'lo' ? e.name : (e.nameEn || e.name)) : '-'; }
   function certNo(e) { var ci = e && X.tr && X.ownerCertInfo ? X.ownerCertInfo(e, X.tr.calc(e), true) : null; return ci ? ci.no : ''; }
+  function addDays(dmy, n) { var p = dmy.split('/'), d = new Date(Date.UTC(+p[2], +p[1] - 1, +p[0] + n)); return ('0' + d.getUTCDate()).slice(-2) + '/' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '/' + d.getUTCFullYear(); }
+  // 17/12: tranche shown for the fee = the latest fully paid tranche (the one the certificate covers up to)
+  function lastFullTr(e) {   // no fully paid tranche in a demo seed -> the first tranche
+    var all = e && X.tr ? X.tr.calc(e) : [], rows = all.filter(function (r) { return r.paid >= r.cap; });
+    return rows.length ? rows[rows.length - 1].id : all.length ? all[0].id : '';
+  }
+  function trLbl(e, iv) { return window.__rcmsPw && window.__rcmsPw.trLbl ? window.__rcmsPw.trLbl(e, iv) : '-'; }
+  // invoice data of a new fee invoice: issued = upload day, due = +30 days (as the real screen)
+  function feeDates(iv, day) { iv.iss = day; iv.due = addDays(day, 30); }
   function newInvId() {
     var n = 0; S.invs.forEach(function (x) { var m = /^INV-CRT-2026-(\d+)$/.exec(x.id); if (m) n = Math.max(n, Number(m[1])); });
     return 'INV-CRT-2026-' + ('000' + (n + 1)).slice(-4);
@@ -42,11 +51,13 @@
   X.csSubmit = function (e, file, note) {   // Request certificate in the upload modal: new invoice, or the rejected one again
     var iv = X.csReqOf(e), at = TODAY + ' ' + TIME;
     if (!iv || iv.cs.st !== 'REJECTED') {
-      iv = { id: newInvId(), ent: e.id, kind: 'certfee', title: { en: 'Capital certificate fee', lo: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນທຶນ' }, amt: X.CERT_FEE, due: TODAY };
-      S.invs.push(iv);
+      iv = { id: newInvId(), ent: e.id, kind: 'certfee', title: { en: 'Capital certificate fee', lo: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນທຶນ' }, amt: X.CERT_FEE, tr: lastFullTr(e) };
+      feeDates(iv, TODAY); S.invs.push(iv);
     }
     iv.status = 'PROOF_SENT'; iv.proofAt = TODAY;
-    iv.cs = { st: 'PENDING', by: 'owner', file: file, note: note || '', at: at, reason: '' };
+    var trail = iv.cs && iv.cs.trail ? iv.cs.trail : [];   // a re-upload after a reject keeps the earlier lines
+    trail.push({ act: 'up', at: at, name: who().n });
+    iv.cs = { st: 'PENDING', by: 'owner', name: who().n, file: file, note: note || '', at: at, reason: '', trail: trail };
     e.certReq = iv.id;
     return iv;
   };
@@ -56,16 +67,18 @@
   function seed() {
     if (S.csSeeded) return;
     S.csSeeded = true;
-    var put = function (eid, st, file, note, at, id) {
+    var put = function (eid, st, file, note, at, id, up, ck) {
       var e = entOf(eid); if (!e || S.invs.some(function (x) { return x.id === id; })) return;
-      var iv = { id: id, ent: eid, kind: 'certfee', title: { en: 'Capital certificate fee', lo: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນທຶນ' }, amt: X.CERT_FEE, due: at.slice(0, 10),
-        status: st === 'APPROVED' ? 'PAID' : 'PROOF_SENT', proofAt: at.slice(0, 10), cs: { st: st, by: 'owner', file: file, note: note, at: at, reason: '', dl: st === 'APPROVED' } };
+      var trail = [{ act: 'up', at: at, name: up }].concat(st === 'APPROVED' ? [{ act: 'approve', at: at.slice(0, 10) + ' 16:30', name: ck }] : []);
+      var iv = { id: id, ent: eid, kind: 'certfee', title: { en: 'Capital certificate fee', lo: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນທຶນ' }, amt: X.CERT_FEE, tr: lastFullTr(e),
+        status: st === 'APPROVED' ? 'PAID' : 'PROOF_SENT', proofAt: at.slice(0, 10), cs: { st: st, by: 'owner', name: up, file: file, note: note, at: at, reason: '', dl: st === 'APPROVED', trail: trail } };
+      feeDates(iv, at.slice(0, 10));
       if (st === 'APPROVED') { iv.paidAt = at.slice(0, 10); iv.receipt = 'RCP-' + id.slice(4); iv.channel = 'transfer'; iv.certNo = certNo(e); }
       else e.certReq = id;
       S.invs.push(iv);
     };
-    put('ELN-2025-1016', 'PENDING', 'certificate-fee-slip.pdf', 'Transferred from BCEL One', '04/08/2026 09:40', 'INV-CRT-2026-0101');
-    put('ELN-2025-1011', 'APPROVED', 'slip-apb.jpg', '', '02/08/2026 14:12', 'INV-CRT-2026-0100');
+    put('ELN-2025-1016', 'PENDING', 'certificate-fee-slip.pdf', 'Transferred from BCEL One', '04/08/2026 09:40', 'INV-CRT-2026-0101', '990000000016');
+    put('ELN-2025-1011', 'APPROVED', 'slip-apb.jpg', '', '02/08/2026 14:12', 'INV-CRT-2026-0100', '990000000011', 'FE0000004');
   }
   function rows() { seed(); return S.invs.filter(function (iv) { return iv.kind === 'certfee' && iv.cs; }); }
   function isPending(iv) { return iv.cs.st === 'PENDING'; }
@@ -93,6 +106,11 @@
       chip('pending', 'ppvPending', np.length) + chip('done', 'ppvDone', nd.length) + '</div>' + body + '</div></div>';
   };
 
+  function trailHtml(cs) {
+    return (cs.trail || []).map(function (x) {
+      return '<div class="fs-sub" style="margin-top:3px"><span class="num">' + x.at + '</span> · <span class="num">' + esc(x.name || '') + '</span> · ' + t({ up: 'csActUp', approve: 'ppvActApprove', reject: 'ppvActReject' }[x.act] || 'csActUp') + (x.reason ? ' · ' + esc(x.reason) : '') + '</div>';
+    }).join('') || '-';
+  }
   var _vModal = vModal;
   vModal = function () {
     var m = S.modal;
@@ -105,9 +123,11 @@
       : '<button class="btn ghost" data-close>' + t('ppvClose') + '</button>';
     return '<div class="veil" id="veil"><div class="modal fs-modal"><h3>' + t('csRevTitle') + ' <span class="num">' + iv.id + '</span> ' + stPill(iv) + '</h3>' +
       '<div class="fs-slip"><span class="fs-ico">' + luSvg('receipt') + '</span><div><b>' + t('csFile') + '</b><div class="fs-sub num">' + esc(cs.file || 'payment-slip.pdf') + ' · 284 KB</div></div></div>' +
-      '<div class="kv">' + kv(t('ppvColEnt'), esc(entName(e)) + '<div class="fs-sub num">' + iv.ent + '</div>') + kv(t('ppvColInv'), iv.id, 'num') + kv(t('ppvColAmt'), fmt(iv.amt) + ' LAK', 'num') +
-      kv(t('ppvColAt'), cs.at, 'num') + kv(t('csNote'), esc(cs.note || '-')) +
-      (cs.st === 'REJECTED' ? kv(t('csReasonLbl').replace(/ \(.*\)/, ''), esc(cs.reason || '')) : '') + '</div>' +
+      // 17/12: rows as the real review screen: Enterprise, Invoice no., Tranche, Amount, Issued, Due, Uploaded by, Uploaded at, Uploader note, History
+      '<div class="kv">' + kv(t('ppvColEnt'), esc(entName(e)) + '<div class="fs-sub num">' + iv.ent + '</div>') + kv(t('ppvColInv'), iv.id, 'num') + kv(t('ppvColTr'), esc(trLbl(e, iv))) +
+      kv(t('ppvColAmt'), fmt(iv.amt) + ' LAK', 'num') + kv(t('ppvIssued'), iv.iss || '-', 'num') + kv(t('ppvDue'), iv.due || '-', 'num') +
+      kv(t('ppvColBy'), esc(cs.name || t('ppvOwner')), 'num') + kv(t('ppvColAt'), cs.at, 'num') + kv(t('ppvNote'), esc(cs.note || '-')) +
+      (cs.st === 'REJECTED' ? kv(t('csReasonLbl').replace(/ \(.*\)/, ''), esc(cs.reason || '')) : '') + kv(t('ppvTrail'), trailHtml(cs)) + '</div>' +
       (open ? '<div class="field" style="margin-top:14px"><label>' + t('csReasonLbl') + '</label><textarea rows="3" data-csreason placeholder="' + esc(t('csReasonPh')) + '">' + esc(S.csReason || '') + '</textarea>' +
         (S.csErr ? '<div class="fs-err">' + t('csReasonErr') + '</div>' : '') + '</div>' : '') +
       '<div class="acts" style="margin-top:16px">' + foot + '</div></div></div>';
@@ -128,8 +148,10 @@
         if (b.dataset.csdo === 'reject') {
           if (!(S.csReason || '').trim()) { S.csErr = true; render(); return; }
           iv.cs.st = 'REJECTED'; iv.cs.reason = S.csReason.trim(); iv.cs.by2 = who().n; iv.status = 'PENDING';
+          (iv.cs.trail = iv.cs.trail || []).push({ act: 'reject', at: TODAY + ' ' + TIME, name: who().n, reason: iv.cs.reason });
           S.modal = null; S.csReason = ''; S.csErr = false; render(); toast(t('ppvReject'), t('csRejected'), false); return;
         }
+        (iv.cs.trail = iv.cs.trail || []).push({ act: 'approve', at: TODAY + ' ' + TIME, name: who().n });
         iv.cs.st = 'APPROVED'; iv.cs.by2 = who().n; iv.status = 'PAID'; iv.paidAt = TODAY; iv.channel = 'transfer'; iv.receipt = 'RCP-' + iv.id.slice(4); iv.certNo = certNo(e);
         if (e) (e.certLog = e.certLog || []).push({ d: TODAY, u: e.name, inv: iv.id, no: iv.certNo, amt: iv.amt });   // DEC-329 History row, now when the fee is approved
         S.modal = null; render(); toast(t('ppvApprove'), t('csApproved'), true);
