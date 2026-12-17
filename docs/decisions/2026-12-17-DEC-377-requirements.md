@@ -21,16 +21,18 @@
 | Checker อนุมัติ (APPROVED) ยังไม่ดาวน์โหลด | **Capital certificate** (ดาวน์โหลด) |
 | Checker ปฏิเสธ (REJECTED) | **Upload payment slip** + เหตุผลสีแดงด้านบน |
 
-#### Modal Upload payment slip
+#### Modal Upload payment slip (หน้าตาตามหน้าจอจริง 17/12)
 
 | No | Field | Object type | M/O | รายละเอียด |
 |---|---|---|---|---|
-| 1 | หัว **Capital certificate** + บรรทัด **Upload payment slip** | Label | – | LO: ໃບຢັ້ງຢືນທຶນ / ອັບໂຫຼດສະລິບການຊຳລະ |
-| 2 | แบนเนอร์ถูกปฏิเสธ | Alert (แบนเนอร์แดงของระบบ แบบเดียวกับคำขอที่ถูกปฏิเสธ) | – | เฉพาะเมื่อสลิปก่อนหน้าถูกปฏิเสธ: หัว `Payment slip {INV} was rejected on {วันเวลา}` · `Reason: {เหตุผล}` · `Upload a new slip to request the certificate again.` |
-| 3 | สลิป | File upload (drop zone) | M | "Click to choose a file, or drag it here" · แนบแล้วแสดงชื่อไฟล์ + ขนาด + ✕ |
-| 4 | Note | Textarea | O | label / placeholder **Note** (ໝາຍເຫດ) |
-| 5 | Request certificate | Button (primary) | – | ไม่มีสลิป → ข้อความแดงใต้ช่อง `Upload the payment slip` / `ກະລຸນາອັບໂຫຼດສະລິບການຊຳລະ` · มีสลิป → ส่ง + toast `Payment slip sent` / `Waiting for the Checker to approve` แล้ว**เปลี่ยนเป็น modal รอ Checker อนุมัติทันที** (17/12) |
-| 6 | Back | Button (ghost) | – | ปิด modal ไม่บันทึก |
+| 1 | หัว **Capital certificate** + ปุ่ม ✕ มุมขวาบน | Label / Icon button | – | ✕ = ปิด modal ไม่บันทึก |
+| 2 | บรรทัดนำ | Text | – | `Pay the one-time certificate issuance fee to download this certificate.` / LO `ຊຳລະຄ່າທຳນຽມອອກໃບຢັ້ງຢືນຄັ້ງດຽວ ເພື່ອດາວໂຫຼດໃບຢັ້ງຢືນນີ້.` |
+| 3 | แบนเนอร์ถูกปฏิเสธ | Alert (แบนเนอร์แดงของระบบ) | – | เฉพาะเมื่อสลิปก่อนหน้าถูกปฏิเสธ: `Payment slip {INV} was rejected on {วันเวลา}` · `Reason: {เหตุผล}` · `Upload a new slip to request the certificate again.` |
+| 4 | กล่องสรุป (พื้นเทา) | Read-only | – | Enterprise · Fully paid capital (`{จำนวน} LAK`) · Coverage (`The certificate covers only capital fully paid so far`) · **Certificate issuance fee** `100,000 LAK` |
+| 5 | Upload payment slip | File upload (drop zone) | M | label เหนือช่อง · ช่องลากวางแสดงตลอด · แนบแล้วมีบรรทัด `{ชื่อไฟล์} · {ขนาด}` + ✕ สีแดง (เอาออก) ใต้ช่อง |
+| 6 | Note | Textarea | O | label / placeholder **Note** (ໝາຍເຫດ) |
+| 7 | Send | Button (primary) | – | ไม่มีสลิป → ข้อความแดงใต้ช่อง `Upload the payment slip` / `ກະລຸນາອັບໂຫຼດສະລິບການຊຳລະ` · มีสลิป → ส่ง + toast `Payment slip sent` / `Waiting for the Checker to approve` แล้วเปลี่ยนเป็น modal รอ Checker อนุมัติทันที · LO `ສົ່ງ` |
+| 8 | Close | Button (ghost) | – | ปิด modal ไม่บันทึก |
 
 - การ์ด **My Invoices** เปลี่ยนชื่อเป็น **My Invoices & Receipts** (LO: ໃບແຈ້ງໜີ້ ແລະ ໃບຮັບເງິນຂອງຂ້ອຍ) (17/12)
 - **My Invoices แสดงแถวค่าธรรมเนียมใบยืนยันเฉพาะเมื่อ Checker อนุมัติแล้ว (Paid + View receipt)** · คอลัมน์ Deadline ของแถวนี้ = `-` · ระหว่างรอ / ถูกปฏิเสธ ไม่มีแถวใน My Invoices (17/12)

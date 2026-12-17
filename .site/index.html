@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261217-1417-8d05158+pr38">
-<meta name="rcms-build-label" content="2026-12-17 14:17 · 8d05158+pr38">
+<meta name="rcms-build" content="20261217-1620-8d05158+pr39">
+<meta name="rcms-build-label" content="2026-12-17 16:20 · 8d05158+pr39">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261217-1417-8d05158+pr38","label":"2026-12-17 14:17 · 8d05158+pr38","short":"02/12 17:20 · 8d05158+"};</script>
+<script>window.__RCMS_BUILD={"id":"20261217-1620-8d05158+pr39","label":"2026-12-17 16:20 · 8d05158+pr39","short":"02/12 17:20 · 8d05158+"};</script>
 <script>
 (function(){
 'use strict';
@@ -9604,7 +9604,7 @@ vModal = function () {
   Object.assign(D.lo, { invTyHead: 'ປະເພດ', invTyPen: 'ຄ່າປັບ', invTyCert: 'ໃບຢັ້ງຢືນ', invTyErc: 'ໃບຮັບເງິນເອເລັກໂຕຣນິກ', invTySvc: 'ຄ່າທຳນຽມ' });
   Object.assign(D.en, {
     ocReq: 'Request certificate', ocBlock: 'Certificate cannot be requested while the capital is overdue or a penalty is unpaid', ocQrTitle: 'Certificate fee',
-    ocModalTitle: 'Capital certificate', ocUpSub: 'Upload payment slip', ocUpNote: 'Note', ocUpErr: 'Upload the payment slip',
+    ocModalTitle: 'Capital certificate', ocUpSub: 'Upload payment slip', ocUpLead: 'Pay the one-time certificate issuance fee to download this certificate.', ocFeeLbl: 'Certificate issuance fee', ocSend: 'Send', ocUpNote: 'Note', ocUpErr: 'Upload the payment slip',
     ocUpRej: 'The previous slip was rejected: {why}',
     ocRejHead: 'Payment slip {inv} was rejected on {date}', ocRejNext: 'Upload a new slip to request the certificate again.', ocUpDone: 'Payment slip sent', ocUpDoneSub: 'Waiting for the Checker to approve',
     ocWait: 'Your payment slip is waiting for the Checker to approve. The certificate can be downloaded once it is approved.', ocCovers: 'The certificate covers only capital fully paid so far', ocCum: 'Fully paid capital',
@@ -9612,7 +9612,7 @@ vModal = function () {
   });
   Object.assign(D.lo, {
     ocReq: 'ຂໍໃບຢັ້ງຢືນ', ocBlock: 'ບໍ່ສາມາດຂໍໃບຢັ້ງຢືນໄດ້ ໃນຂະນະທີ່ທຶນເກີນກຳນົດ ຫຼື ມີຄ່າປັບຄ້າງຊຳລະ', ocQrTitle: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນ',
-    ocModalTitle: 'ໃບຢັ້ງຢືນທຶນ', ocUpSub: 'ອັບໂຫຼດສະລິບການຊຳລະ', ocUpNote: 'ໝາຍເຫດ', ocUpErr: 'ກະລຸນາອັບໂຫຼດສະລິບການຊຳລະ',
+    ocModalTitle: 'ໃບຢັ້ງຢືນທຶນ', ocUpSub: 'ອັບໂຫຼດສະລິບການຊຳລະ', ocUpLead: 'ຊຳລະຄ່າທຳນຽມອອກໃບຢັ້ງຢືນຄັ້ງດຽວ ເພື່ອດາວໂຫຼດໃບຢັ້ງຢືນນີ້.', ocFeeLbl: 'ຄ່າທຳນຽມອອກໃບຢັ້ງຢືນ', ocSend: 'ສົ່ງ', ocUpNote: 'ໝາຍເຫດ', ocUpErr: 'ກະລຸນາອັບໂຫຼດສະລິບການຊຳລະ',
     ocUpRej: 'ສະລິບກ່ອນໜ້າຖືກປະຕິເສດ: {why}',
     ocRejHead: 'ສະລິບການຊຳລະ {inv} ຖືກປະຕິເສດ ວັນທີ {date}', ocRejNext: 'ອັບໂຫຼດສະລິບໃໝ່ເພື່ອຂໍໃບຢັ້ງຢືນອີກຄັ້ງ.', ocUpDone: 'ສົ່ງສະລິບການຊຳລະແລ້ວ', ocUpDoneSub: 'ລໍຖ້າ Checker ອະນຸມັດ',
     ocWait: 'ສະລິບການຊຳລະຂອງທ່ານກຳລັງລໍຖ້າ Checker ອະນຸມັດ. ດາວໂຫຼດໃບຢັ້ງຢືນໄດ້ເມື່ອອະນຸມັດແລ້ວ.', ocCovers: 'ໃບຢັ້ງຢືນຄຸ້ມຄອງສະເພາະທຶນທີ່ຊຳລະຄົບແລ້ວຈົນເຖິງປັດຈຸບັນ', ocCum: 'ທຶນທີ່ຊຳລະຄົບແລ້ວ',
@@ -10208,15 +10208,21 @@ vModal = function () {
         '<button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';
     }
     if (S.modal && S.modal.type === 'certup') {   // 17/12 DEC-377: Request certificate = upload the payment slip of the certificate fee (no QR); Note is optional
-      var ue = certEnt(S.modal.ent), rq = X.csReqOf(ue), rej = rq && rq.cs.st === 'REJECTED', f = S.modal.file;
-      return '<div class="veil" id="veil"><div class="modal"><h3>' + t('ocModalTitle') + '</h3><p>' + t('ocUpSub') + '</p>' +
+      // 17/12 layout of the real screen: title + x, one-time fee line, grey summary (Enterprise, Fully paid capital, Coverage, Certificate issuance fee),
+      // "Upload payment slip" + drop zone (always shown) + file line under it (name · size, red x), Note, Close / Send
+      var ue = certEnt(S.modal.ent), uci = certInfo(ue), rq = X.csReqOf(ue), rej = rq && rq.cs.st === 'REJECTED', f = S.modal.file;
+      var row = function (k, v, cls) { return '<div><span class="k">' + k + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span></div>'; };
+      return '<div class="veil" id="veil"><div class="modal cs-up"><button type="button" class="cs-x" data-close aria-label="' + esc(t('close')) + '">' + luSvg('x') + '</button>' +
+        '<h3>' + t('ocModalTitle') + '</h3><p>' + t('ocUpLead') + '</p>' +
         (rej ? X.csRejBox(rq) : '') +   // 17/12: the team's red banner (head, Reason, next step)
-        (f ? '<div class="filelist"><div class="filerow up"><span class="fic">' + luSvg('circleCheck') + '</span><div class="fmeta"><b>' + esc(f) + '</b><span>284 KB</span></div>' +
-            '<span class="frm" data-certuprm="1" title="' + t('cancel') + '">✕</span></div></div>'
-          : '<div class="drop" data-certupdrop="1" role="button" tabindex="0"><span class="dropIcon">' + luSvg('upload') + '</span><b>' + t('suDropT') + '</b></div>') +
-        (S.modal.err ? '<div class="hint err">' + t('ocUpErr') + '</div>' : '') +
-        '<div class="field" style="margin-top:16px"><label for="certUpNote">' + t('ocUpNote') + '</label><textarea id="certUpNote" rows="3" placeholder="' + esc(t('ocUpNote')) + '">' + esc(S.modal.note || '') + '</textarea></div>' +
-        '<div class="acts" style="margin-top:16px"><button class="btn" data-certupok="1">' + t('ocReq') + '</button><button class="btn ghost" data-close>' + t('sbfBack') + '</button></div></div></div>';
+        '<div class="kv cs-sum">' + row(t('cEnt'), esc(ue ? (lang === 'lo' ? ue.name : ue.nameEn || ue.name) : S.modal.ent)) + row(t('ocCum'), fmt(uci ? uci.cum : 0) + ' LAK') +
+        row(t('ocScope'), t('ocCovers')) + row(t('ocFeeLbl'), fmt(X.CERT_FEE) + ' LAK') + '</div>' +
+        '<div class="field" style="margin-top:16px"><label>' + t('ocUpSub') + '</label>' +
+        '<div class="drop" data-certupdrop="1" role="button" tabindex="0"><span class="dropIcon">' + luSvg('upload') + '</span><b>' + t('suDropT') + '</b></div>' +
+        (f ? '<div class="cs-file"><span>' + esc(f) + ' · 284 KB</span><button type="button" class="cs-frm" data-certuprm="1" aria-label="' + esc(t('cancel')) + '">' + luSvg('x') + '</button></div>' : '') +
+        (S.modal.err ? '<div class="hint err">' + t('ocUpErr') + '</div>' : '') + '</div>' +
+        '<div class="field" style="margin-top:12px"><label for="certUpNote">' + t('ocUpNote') + '</label><textarea id="certUpNote" rows="3" placeholder="' + esc(t('ocUpNote')) + '">' + esc(S.modal.note || '') + '</textarea></div>' +
+        '<div class="acts" style="margin-top:16px"><button class="btn" data-certupok="1">' + t('ocSend') + '</button><button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';
     }
     if (S.modal && S.modal.type === 'certwait') {   // 17/12 DEC-377: slip sent, the Checker has not approved it yet
       var we = certEnt(S.modal.ent), wq = X.csReqOf(we);
@@ -16497,6 +16503,18 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 
 /* 17/12 DEC-377: rejected certificate slip = rv-banner (shared/capital-common.css) inside the upload modal */
 .modal .cs-rej{margin:0 0 16px;text-align:left}
+
+/* 17/12 DEC-377: certificate upload modal as the real screen (x, grey summary, drop zone + file line) */
+.modal.cs-up{position:relative}
+.cs-x{position:absolute;top:16px;right:16px;width:30px;height:30px;border:0;background:none;border-radius:8px;color:var(--muted,#6B7290);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.cs-x:hover{background:var(--soft,#F4F5FA)}
+.cs-x svg{width:18px;height:18px}
+.cs-up h3{padding-right:36px}
+.kv.cs-sum{background:var(--soft,#F4F5FA);border:1px solid var(--line,#E3E6EF);border-radius:10px;padding:6px 14px;margin-top:12px}
+.kv.cs-sum>div{border-bottom:0;padding:6px 0}
+.cs-file{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;font-size:12.5px;color:var(--ink,#1B2240)}
+.cs-frm{border:0;background:none;color:var(--bad,#C8202E);cursor:pointer;padding:2px;display:flex}
+.cs-frm svg{width:16px;height:16px}
 /* 03/12 DEC-354 penalty waive request (shared/waive-request.js) */
 .pw-acts{display:inline-flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .pw-ent{font-size:12.5px;color:var(--muted);margin:-4px 0 10px}
@@ -18279,8 +18297,8 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
     if (st === 'APPROVED') { iv.paidAt = '04/08/2026'; iv.receipt = 'RCP-CRT-2026-0050'; iv.channel = 'transfer'; iv.certNo = 'CERT-2025-1005-T1'; }
     S.invs.push(iv); ent(S, eid).certReq = id;
   }
-  R('owner-cert-upload', G.owner, 'ใหม่ 17/12 · Owner · กด Request certificate = modal Capital certificate "Upload payment slip" (ไม่มี QR) · ช่องอัปโหลดสลิป + Note (ไม่บังคับ) · ปุ่ม Back / Request certificate · ไม่แนบสลิปแล้วกด = ข้อความแดงใต้ช่อง (DEC-377)', 'owner', 'mycap', function (S) { ownCert(S); S.modal = { type: 'certup', ent: E1005 }; });
-  R('owner-cert-upload-file', G.owner, 'ใหม่ 17/12 · Owner · แนบสลิปแล้ว (payment-slip.pdf · กด ✕ เอาออกได้) + ใส่ Note · กด Request certificate = ส่งให้ Checker + toast "Payment slip sent" แล้วขึ้น modal รอ Checker ทันที (DEC-377)', 'owner', 'mycap', function (S) { ownCert(S); S.modal = { type: 'certup', ent: E1005, file: 'payment-slip.pdf', note: 'Transferred from BCEL One' }; });
+  R('owner-cert-upload', G.owner, 'ใหม่ 17/12 · Owner · กด Request certificate = modal Capital certificate (ไม่มี QR): ปุ่ม ✕ · "Pay the one-time certificate issuance fee…" · กล่องสรุป Enterprise / Fully paid capital / Coverage / Certificate issuance fee · Upload payment slip + Note (ไม่บังคับ) · ปุ่ม Close / Send · ไม่แนบสลิปแล้วกด Send = ข้อความแดงใต้ช่อง (DEC-377)', 'owner', 'mycap', function (S) { ownCert(S); S.modal = { type: 'certup', ent: E1005 }; });
+  R('owner-cert-upload-file', G.owner, 'ใหม่ 17/12 · Owner · แนบสลิปแล้ว (บรรทัดชื่อไฟล์ · ขนาด ใต้ช่องอัปโหลด กด ✕ แดงเอาออกได้) + ใส่ Note · กด Send = ส่งให้ Checker + toast "Payment slip sent" แล้วขึ้น modal รอ Checker ทันที (DEC-377)', 'owner', 'mycap', function (S) { ownCert(S); S.modal = { type: 'certup', ent: E1005, file: 'payment-slip.pdf', note: 'Transferred from BCEL One' }; });
   R('owner-cert-waiting', G.owner, 'ใหม่ 17/12 · Owner · ส่งสลิปแล้ว รอ Checker อนุมัติ: กด Request certificate = modal แจ้งว่ารอ Checker (เลขใบแจ้งหนี้ + เวลาที่อัปโหลด) · Close · My Invoices ยังไม่มีแถวค่าธรรมเนียม (ขึ้นเมื่อ Checker อนุมัติแล้ว) (DEC-377)', 'owner', 'mycap', function (S) { ownCert(S); certReq(S, E1005, 'PENDING'); S.modal = { type: 'certwait', ent: E1005 }; });
   R('owner-cert-rejected', G.owner, 'ใหม่ 17/12 · Owner · Checker ปฏิเสธสลิป: กด Request certificate = modal อัปโหลดสลิปอีกครั้ง มีแบนเนอร์แดงแบบเดียวกับคำขอที่ถูกปฏิเสธ (Payment slip … was rejected on … · Reason: … · Upload a new slip…) · ส่งใหม่ใช้ใบแจ้งหนี้เดิม แล้วไปหน้ารอ Checker (DEC-377)', 'owner', 'mycap', function (S) { ownCert(S); certReq(S, E1005, 'REJECTED', 'The slip amount does not match the certificate fee (100,000 LAK).'); S.modal = { type: 'certup', ent: E1005 }; });
   R('checker-cert-slips', G.checker, 'ใหม่ 17/12 · Checker · แท็บ Certificate fee slips ต่อจาก Penalty proofs · การ์ด Certificate fee slips · Pending | Done · คอลัมน์ Enterprise / Invoice no. / Amount (LAK) / Uploaded at / Status (DEC-377)', 'checker', 'dash', function (S) { S.dashTab = 'certslips'; });
