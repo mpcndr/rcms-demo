@@ -48,7 +48,7 @@
       // 04/12: same layout as the e-receipt modal (title, label / value rows, buttons with Close; no Preview)
       return '<div class="veil" id="veil"><div class="modal"><h3>' + t('ocModalTitle') + '</h3>' +
         '<div class="kv">' +
-        '<div><span class="k">' + t('cEnt') + '</span><span class="v">' + esc(cm ? cm.name : S.modal.ent) + '</span></div>' +
+        '<div><span class="k">' + t('cEnt') + '</span><span class="v">' + esc(cm ? (lang === 'lo' ? cm.name : cm.nameEn || cm.name) : S.modal.ent) + '</span></div>' +   // 17/12: name in the page language (as the upload modal)
         '<div><span class="k">' + t('ocTrCov') + '</span><span class="v">' + coveredTr(cm) + '</span></div>' +
         '<div><span class="k">' + t('ocCum') + '</span><span class="v num">' + fmt(cmi ? cmi.cum : 0) + ' LAK</span></div>' +
         '<div><span class="k">' + t('ocScope') + '</span><span class="v">' + t('ocCovers') + '</span></div></div>' +

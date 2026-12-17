@@ -43,7 +43,7 @@
 - แถว Invoice no. · Uploaded at · ปุ่ม Close
 
 #### Modal Capital certificate (หลังอนุมัติ)
-- หัว Capital certificate · แถว Enterprise · **Covered tranches** (17/12) · Fully paid capital · Coverage ("The certificate covers only capital fully paid so far") · **ไม่มีข้อความ 15 นาที**
+- หัว Capital certificate · แถว Enterprise (ชื่อตามภาษาที่เลือก) · **Covered tranches** (17/12) · Fully paid capital · Coverage ("The certificate covers only capital fully paid so far") · **ไม่มีข้อความ 15 นาที**
 - ปุ่ม Close · **Download** → ดาวน์โหลดไฟล์, toast `Certificate downloaded`, **ปิด modal** และจบคำขอนี้ (กดครั้งต่อไป = อัปโหลดสลิปใหม่)
 
 ### กรณีเพิ่มทุน (17/12)

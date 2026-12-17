@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261217-1839-8d05158+pr42">
-<meta name="rcms-build-label" content="2026-12-17 18:39 · 8d05158+pr42">
+<meta name="rcms-build" content="20261217-1848-8d05158+pr42">
+<meta name="rcms-build-label" content="2026-12-17 18:48 · 8d05158+pr42">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261217-1839-8d05158+pr42","label":"2026-12-17 18:39 · 8d05158+pr42","short":"02/12 17:20 · 8d05158+"};</script>
+<script>window.__RCMS_BUILD={"id":"20261217-1848-8d05158+pr42","label":"2026-12-17 18:48 · 8d05158+pr42","short":"02/12 17:20 · 8d05158+"};</script>
 <script>
 (function(){
 'use strict';
@@ -10207,7 +10207,7 @@ vModal = function () {
       // 04/12: same layout as the e-receipt modal (title, label / value rows, buttons with Close; no Preview)
       return '<div class="veil" id="veil"><div class="modal"><h3>' + t('ocModalTitle') + '</h3>' +
         '<div class="kv">' +
-        '<div><span class="k">' + t('cEnt') + '</span><span class="v">' + esc(cm ? cm.name : S.modal.ent) + '</span></div>' +
+        '<div><span class="k">' + t('cEnt') + '</span><span class="v">' + esc(cm ? (lang === 'lo' ? cm.name : cm.nameEn || cm.name) : S.modal.ent) + '</span></div>' +   // 17/12: name in the page language (as the upload modal)
         '<div><span class="k">' + t('ocTrCov') + '</span><span class="v">' + coveredTr(cm) + '</span></div>' +
         '<div><span class="k">' + t('ocCum') + '</span><span class="v num">' + fmt(cmi ? cmi.cum : 0) + ' LAK</span></div>' +
         '<div><span class="k">' + t('ocScope') + '</span><span class="v">' + t('ocCovers') + '</span></div></div>' +
