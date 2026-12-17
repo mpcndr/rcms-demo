@@ -1,0 +1,88 @@
+# DEC-377 และ requirement หน้าบ้าน / หลังบ้าน (17/12/2026)
+
+ยึด mockup + DEC ล่าสุด · Screen id เปิดใน mockup ได้ด้วย `#<id>@en`
+
+## ตารางตัดสินใจ
+
+| DEC | เรื่อง | สรุป |
+|---|---|---|
+| DEC-377 | ใบยืนยันทุน (Capital certificate): จ่ายค่าธรรมเนียมด้วย**สลิป** แทน QR | Request certificate → อัปโหลดสลิป + Note → รอ Checker อนุมัติ → Checker อนุมัติ → Request certificate เปิด modal ใบยืนยัน → Download แล้วปิด modal · **1 คำขอ = 1 ดาวน์โหลด** ครั้งต่อไปเริ่มอัปโหลดใหม่ · **ไม่มีกรอบเวลา 15 นาทีแล้ว** · Checker มีแท็บ **Certificate fee slips** ต่อจาก Penalty proofs · แทน DEC-290 ส่วน QR / 15 นาที (ปุ่มและเงื่อนไขปิดปุ่มคงเดิม) |
+
+## FE (หน้าบ้าน)
+
+### Owner · Capital Details › ปุ่ม Request certificate
+- ปุ่ม ตำแหน่ง และเงื่อนไขปิดปุ่ม (เกินกำหนด / มีค่าปรับค้าง) เหมือนเดิม (DEC-290)
+- กดปุ่ม → เปิด modal ตามสถานะคำขอล่าสุดของวิสาหกิจ:
+
+| สถานะคำขอ | Modal |
+|---|---|
+| ไม่มีคำขอ / ดาวน์โหลดไปแล้ว | **Upload payment slip** |
+| รอ Checker (PENDING) | **รอ Checker อนุมัติ** |
+| Checker อนุมัติ (APPROVED) ยังไม่ดาวน์โหลด | **Capital certificate** (ดาวน์โหลด) |
+| Checker ปฏิเสธ (REJECTED) | **Upload payment slip** + เหตุผลสีแดงด้านบน |
+
+#### Modal Upload payment slip
+
+| No | Field | Object type | M/O | รายละเอียด |
+|---|---|---|---|---|
+| 1 | หัว **Capital certificate** + บรรทัด **Upload payment slip** | Label | – | LO: ໃບຢັ້ງຢືນທຶນ / ອັບໂຫຼດສະລິບການຊຳລະ |
+| 2 | เหตุผลที่ถูกปฏิเสธ | Inline text (แดง) | – | เฉพาะเมื่อสลิปก่อนหน้าถูกปฏิเสธ: `The previous slip was rejected: {reason}` |
+| 3 | สลิป | File upload (drop zone) | M | "Click to choose a file, or drag it here" · แนบแล้วแสดงชื่อไฟล์ + ขนาด + ✕ |
+| 4 | Note | Textarea | O | label / placeholder **Note** (ໝາຍເຫດ) |
+| 5 | Request certificate | Button (primary) | – | ไม่มีสลิป → ข้อความแดงใต้ช่อง `Upload the payment slip` / `ກະລຸນາອັບໂຫຼດສະລິບການຊຳລະ` · มีสลิป → ส่ง, ปิด modal, toast `Payment slip sent` / `Waiting for the Checker to approve` |
+| 6 | Back | Button (ghost) | – | ปิด modal ไม่บันทึก |
+
+- ส่งแล้ว: My Invoices มีแถวค่าธรรมเนียมใบยืนยัน (Type = Certificate) สถานะ **Proof sent · pending check**
+- ถูกปฏิเสธ: แถวเดิมกลับเป็น Due + เหตุผลใต้ป้าย ไม่มีปุ่ม Upload proof ในแถว (อัปโหลดใหม่จากปุ่ม Request certificate ใช้ใบแจ้งหนี้เดิม)
+
+#### Modal รอ Checker อนุมัติ
+- หัว Capital certificate · ข้อความ `Your payment slip is waiting for the Checker to approve. The certificate can be downloaded once it is approved.`
+- แถว Invoice no. · Uploaded at · ปุ่ม Close
+
+#### Modal Capital certificate (หลังอนุมัติ)
+- หัว Capital certificate · แถว Enterprise · Fully paid capital · Coverage ("The certificate covers only capital fully paid so far") · **ไม่มีข้อความ 15 นาที**
+- ปุ่ม Close · **Download** → ดาวน์โหลดไฟล์, toast `Certificate downloaded`, **ปิด modal** และจบคำขอนี้ (กดครั้งต่อไป = อัปโหลดสลิปใหม่)
+
+### Checker · Verification Workspace › แท็บ Certificate fee slips
+- แท็บต่อจาก **Penalty proofs**: To verify · Penalty proofs · **Certificate fee slips** · Waive requests · Forwarded - pending approval · ตัวเลข = รายการ Pending · นับรวมใน badge เมนู workspace
+- การ์ด **Certificate fee slips** (LO: ສະລິບຄ່າທຳນຽມໃບຢັ້ງຢືນ) · ชิป **Pending | Done** · pager 10 แถว (เหมือน Penalty proofs)
+- คอลัมน์: **Enterprise** (ชื่อ + เลขทะเบียน) | **Invoice no.** | **Amount (LAK)** | **Uploaded at** | **Status** (Pending / Approved / Rejected)
+- ว่าง: `No slips in this list`
+- คลิกแถว = modal **Certificate fee slip INV-…** + ป้ายสถานะ: ไฟล์สลิป + แถวข้อมูล (ปรับตามหน้าจอจริง 17/12):
+
+| แถว | ค่า |
+|---|---|
+| Enterprise | ชื่อ + เลขทะเบียน (บรรทัดล่าง) |
+| Invoice no. | เลขใบแจ้งหนี้ค่าธรรมเนียม |
+| Tranche | ส่วนทุนล่าสุดที่ชำระครบ (ที่ใบยืนยันครอบคลุม) เช่น `Tranche 1 - Registered capital` |
+| Amount (LAK) | `100,000 LAK` |
+| Issued | วันที่ออกใบแจ้งหนี้ (วันที่อัปโหลดสลิป) |
+| Due | Issued + 30 วัน |
+| Uploaded by | ผู้อัปโหลด (user id) |
+| Uploaded at | วันเวลาที่อัปโหลด |
+| Uploader note | Note ของ Owner หรือ `-` |
+| (Rejected) Reason | เหตุผลที่ปฏิเสธ |
+| History | บรรทัดละ action: `{dd/mm/yyyy hh:mm} · {user} · Uploaded slip / Approved / Rejected · {reason}` |
+  - Pending: ช่อง `Reason (required to reject)` + **Approve** · **Reject** (danger) · **Close**
+  - Reject ไม่มีเหตุผล → `Enter the reason before rejecting` ไม่ส่ง
+  - Approve → ใบแจ้งหนี้ PAID + ใบเสร็จ + เลขใบยืนยัน + แถว History (Certificate requested) · toast `Slip approved - the Owner can download the certificate`
+  - Reject → toast `Slip rejected - the Owner can upload again`
+- Super Admin (Checker workspace ดูอย่างเดียว): เห็นแท็บ ไม่มีปุ่ม Approve / Reject
+
+Screen: `owner-cert-upload`, `owner-cert-upload-file`, `owner-cert-waiting`, `owner-cert-modal`, `owner-cert-rejected`, `checker-cert-slips`, `checker-cert-slip-review`, `checker-cert-slips-done` · ตัดออก: `owner-cert-qr`
+
+## BE (หลังบ้าน)
+1. API ขอใบยืนยัน: รับสลิป (ไฟล์) + note → สร้างใบแจ้งหนี้ค่าธรรมเนียมใบยืนยัน (หรือใช้ใบเดิมที่ถูกปฏิเสธ) สถานะ PROOF_SENT + record สลิป `{ status: PENDING, file, note, uploadedAt, uploadedBy }`
+2. API สถานะคำขอล่าสุดของวิสาหกิจ: none / PENDING / APPROVED (ยังไม่ดาวน์โหลด) / REJECTED + reason
+3. API ดาวน์โหลดใบยืนยัน: อนุญาตเมื่อคำขอ APPROVED และยังไม่ดาวน์โหลด · ดาวน์โหลดแล้วปิดคำขอ (1 คำขอ = 1 ไฟล์) · **ไม่มีเงื่อนไข 15 นาที**
+4. Checker: list สลิป (Pending / Done) field: enterprise (ชื่อ, เลขทะเบียน), invoiceNo, amount, uploadedAt, status + pagination · detail: tranche, issuedDate, dueDate, uploadedBy, uploadedAt, note, history [{ at, user, action, reason }] · approve (→ ใบแจ้งหนี้ PAID, ออกใบเสร็จ, เลขใบยืนยัน, history) · reject (reason บังคับ → ใบแจ้งหนี้กลับเป็นค้างชำระ)
+5. ยกเลิก flow QR ค่าธรรมเนียมใบยืนยันผ่าน APB
+
+## ❓ คำถามเปิด
+| No | ประเด็น | ถามใคร | สถานะ |
+|---|---|---|:-:|
+| 1 | modal อัปโหลดสลิปควรแสดงยอดค่าธรรมเนียม (100,000 LAK) / เลขใบแจ้งหนี้ให้ Owner เห็นก่อนโอนไหม (รูปที่ได้ไม่มี mockup จึงไม่ใส่) | BA / Design | ⏳ |
+| 2 | Checker ต้องกด Review จอง 15 นาทีก่อน Approve / Reject เหมือน Penalty proofs ไหม (mockup ไม่มีขั้นจอง) | BA | ⏳ |
+| 3 | Checker Reject สลิปได้ไหม (mockup มี Reject + เหตุผล เหมือน Penalty proofs) | BA | ⏳ |
+| 4 | Maker (walk-in) ขอใบยืนยันแทน Owner ได้ไหม | BA | ⏳ |
+| 5 | Note บังคับไหม (mockup ไม่บังคับ) | BA | ⏳ |

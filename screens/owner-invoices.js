@@ -12,6 +12,7 @@
    3. (removed 19/11) the old e-receipt 'sent' step now lives in zzzzzzzzzzzzzzzzzzzzzzzzz-ereceipt.
    4. Maker hint ppWalkin: no "by QR".
    5. Seed receipts with channel 'qr' (PAID invoices) say "Bank transfer": D.chQR relabelled (receipt modal channel label). dcChQR / modeCashD are not rendered by any screen (base dict only), left as they are.
+   17/12 DEC-377: certificate by payment slip (no QR, no 15-minute window): modals certup (upload slip + note), certwait, certmodal; Checker side in screens/cert-slips.js.
    @vars: S, D
    @patches: bind, vModal
    (reads t, esc, fmt, luSvg, render, toast, go, ownerEnt, invOf-style S.invs lookups)
@@ -36,10 +37,10 @@
   var certInfo = function (e) { return e && X.tr ? X.ownerCertInfo(e, X.tr.calc(e), true) : null; };
   var _vModalInv = vModal;
   vModal = function () {
-    if (S.modal && S.modal.type === 'certmodal') {   // DEC-290: certificate modal (Preview opens a watermarked tab, Download saves the mock PDF)
+    if (S.modal && S.modal.type === 'certmodal') {   // DEC-290 / 17/12 DEC-377: certificate modal after the Checker approved the slip (no 15-minute note); Download closes it (one request = one download)
       var cm = certEnt(S.modal.ent), cmi = certInfo(cm);
-      // 04/12: same layout as the e-receipt modal (title, note, label / value rows, buttons with Close; no Preview)
-      return '<div class="veil" id="veil"><div class="modal"><h3>' + t('ocModalTitle') + '</h3><p>' + t('ocModalNote') + '</p>' +
+      // 04/12: same layout as the e-receipt modal (title, label / value rows, buttons with Close; no Preview)
+      return '<div class="veil" id="veil"><div class="modal"><h3>' + t('ocModalTitle') + '</h3>' +
         '<div class="kv">' +
         '<div><span class="k">' + t('cEnt') + '</span><span class="v">' + esc(cm ? cm.name : S.modal.ent) + '</span></div>' +
         '<div><span class="k">' + t('ocCum') + '</span><span class="v num">' + fmt(cmi ? cmi.cum : 0) + ' LAK</span></div>' +
@@ -47,13 +48,22 @@
         '<div class="acts" style="margin-top:16px"><button class="btn" data-certdl="1">' + luSvg('download') + t('ocDownload') + '</button>' +   // .acts is row-reverse: first = right
         '<button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';
     }
-    if (S.modal && S.modal.type === 'certqr') {   // DEC-280 / DEC-290: certificate fee by QR straight to APB (same look as the submission-fee modal 'sbfqr' in shared/declare-form.js, which is tied to S.form); click on the QR = paid
-      var qr = fakeQR('APB-CERT-FEE').replace('width:180px;height:180px', 'width:160px;height:160px');
-      return '<div class="veil" id="veil"><div class="modal er-modal" style="text-align:center"><h3>' + t('ocQrTitle') + '</h3>' +
-        '<div class="num" style="font-size:24px;font-weight:600;margin:6px 0 12px">' + fmt(X.CERT_FEE) + ' <span style="font-size:12px;color:var(--muted);font-weight:400">LAK</span></div>' +
-        '<button type="button" class="rf-qr" data-certsim="1" aria-label="' + esc(t('erScan')) + '">' + qr + '<span class="rf-qrtag">' + t('erQrTag') + '</span></button>' +
-        '<div class="rf-scan">' + t('erScan') + '</div><div class="rf-wait">' + t('erWait') + '</div><div class="rf-demo">' + t('erDemo') + '</div>' +
-        '<div class="acts" style="margin-top:16px;justify-content:center"><button class="btn ghost" data-close>' + t('sbfBack') + '</button></div></div></div>';
+    if (S.modal && S.modal.type === 'certup') {   // 17/12 DEC-377: Request certificate = upload the payment slip of the certificate fee (no QR); Note is optional
+      var ue = certEnt(S.modal.ent), rq = X.csReqOf(ue), rej = rq && rq.cs.st === 'REJECTED' ? rq.cs.reason : '', f = S.modal.file;
+      return '<div class="veil" id="veil"><div class="modal"><h3>' + t('ocModalTitle') + '</h3><p>' + t('ocUpSub') + '</p>' +
+        (rej ? '<div class="hint err" style="margin:0 0 12px">' + esc(t('ocUpRej').replace('{why}', rej)) + '</div>' : '') +
+        (f ? '<div class="filelist"><div class="filerow up"><span class="fic">' + luSvg('circleCheck') + '</span><div class="fmeta"><b>' + esc(f) + '</b><span>284 KB</span></div>' +
+            '<span class="frm" data-certuprm="1" title="' + t('cancel') + '">✕</span></div></div>'
+          : '<div class="drop" data-certupdrop="1" role="button" tabindex="0"><span class="dropIcon">' + luSvg('upload') + '</span><b>' + t('suDropT') + '</b></div>') +
+        (S.modal.err ? '<div class="hint err">' + t('ocUpErr') + '</div>' : '') +
+        '<div class="field" style="margin-top:16px"><label for="certUpNote">' + t('ocUpNote') + '</label><textarea id="certUpNote" rows="3" placeholder="' + esc(t('ocUpNote')) + '">' + esc(S.modal.note || '') + '</textarea></div>' +
+        '<div class="acts" style="margin-top:16px"><button class="btn" data-certupok="1">' + t('ocReq') + '</button><button class="btn ghost" data-close>' + t('sbfBack') + '</button></div></div></div>';
+    }
+    if (S.modal && S.modal.type === 'certwait') {   // 17/12 DEC-377: slip sent, the Checker has not approved it yet
+      var we = certEnt(S.modal.ent), wq = X.csReqOf(we);
+      return '<div class="veil" id="veil"><div class="modal"><h3>' + t('ocModalTitle') + '</h3><p>' + t('ocWait') + '</p>' +
+        (wq ? '<div class="kv"><div><span class="k">' + t('ppvColInv') + '</span><span class="v num">' + wq.id + '</span></div><div><span class="k">' + t('ppvColAt') + '</span><span class="v num">' + wq.cs.at + '</span></div></div>' : '') +
+        '<div class="acts" style="margin-top:16px"><button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';
     }
     if (S.modal && S.modal.type === 'receipt') {   // 08/12 DEC-369: the View receipt modal is the receipt of a paid invoice, not the e-Receipt document -> title "Payment receipt"
       var rh = String(_vModalInv.apply(this, arguments)).replace('<h3>' + t('recTab') + '</h3>', '<h3>' + t('payRcpt') + '</h3>');
@@ -78,25 +88,25 @@
   bind = function () {
     _bind.apply(this, arguments);
     var all = function (s, fn) { document.querySelectorAll(s).forEach(fn); };
-    /* DEC-290 certificate: Request certificate -> (fee paid < 15 min ago ? certificate modal : QR modal -> simulated payment -> certificate modal) */
+    /* 17/12 DEC-377: Request certificate -> open request PENDING ? waiting modal : APPROVED ? certificate modal : upload-slip modal (also after a rejected slip) */
     all('[data-ocertreq]', function (b) {
       b.onclick = function () {
-        var id = b.getAttribute('data-ocertreq'), e = certEnt(id);
-        S.modal = { type: e && e.certPaidAt && Date.now() - e.certPaidAt < X.CERT_WINDOW ? 'certmodal' : 'certqr', ent: id }; render();
+        var id = b.getAttribute('data-ocertreq'), rq = X.csReqOf(certEnt(id)), st = rq ? rq.cs.st : '';
+        S.modal = { type: st === 'PENDING' ? 'certwait' : st === 'APPROVED' ? 'certmodal' : 'certup', ent: id }; render();
       };
     });
-    all('[data-certsim]', function (b) {
+    all('[data-certupdrop]', function (b) { b.onclick = function () { S.modal.file = 'payment-slip.pdf'; S.modal.err = false; keepNote(); render(); }; });   // mock: a click attaches a sample slip
+    all('[data-certuprm]', function (b) { b.onclick = function () { S.modal.file = ''; keepNote(); render(); }; });
+    all('[data-certupok]', function (b) {
       b.onclick = function () {
-        var e = certEnt(S.modal && S.modal.ent); if (!e) return;
-        /* DEC-329 (01/12): each simulated payment leaves an invoice (My Invoices) + a certLog row (History tab); re-entry inside the 15-min window never gets here */
-        var today = '04/08/2026', n = 0, ci = certInfo(e);
-        S.invs.forEach(function (x) { var m = /^INV-CRT-2026-(\d+)$/.exec(x.id); if (m) n = Math.max(n, Number(m[1])); });
-        var run = ('000' + (n + 1)).slice(-4), invId = 'INV-CRT-2026-' + run, no = ci ? ci.no : '';
-        S.invs.push({ id: invId, ent: e.id, kind: 'certfee', title: { en: 'Capital certificate fee', lo: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນທຶນ' }, amt: X.CERT_FEE, due: today, status: 'PAID', paidAt: today, receipt: 'RCP-CRT-' + run, channel: 'qr', certNo: no });
-        (e.certLog = e.certLog || []).push({ d: today, u: who().n, inv: invId, no: no, amt: X.CERT_FEE });
-        e.certPaidAt = Date.now(); S.modal = { type: 'certmodal', ent: e.id }; render(); toast(t('erPaid'), t('ocQrTitle'), true);
+        keepNote();
+        if (!S.modal.file) { S.modal.err = true; render(); return; }
+        var e = certEnt(S.modal.ent); if (!e) return;
+        X.csSubmit(e, S.modal.file, S.modal.note);
+        S.modal = null; render(); toast(t('ocUpDone'), t('ocUpDoneSub'), true);
       };
     });
+    function keepNote() { var n = document.getElementById('certUpNote'); if (n && S.modal) S.modal.note = n.value; }
     all('[data-certprev]', function (b) {
       b.onclick = function () {
         var e = certEnt(S.modal && S.modal.ent), ci = certInfo(e); if (!ci) return;
@@ -124,6 +134,7 @@
       b.onclick = function () {
         var e = certEnt(S.modal && S.modal.ent), ci = certInfo(e); if (!ci) return;
         var nm = 'capital-certificate-' + ci.no.replace(/[^A-Za-z0-9-]/g, '') + '.pdf'; rvSaveBlob(rvMockPdf(nm), nm);
+        X.csDownloaded(e);   // 17/12 DEC-377: one request = one download; the next Request certificate starts with the upload again
         S.modal = null; render(); toast(t('ocDlDone'), nm + ' · ' + fmt(ci.cum) + ' LAK', true);
       };
     });

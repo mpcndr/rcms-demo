@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261217-1057-8d05158+pr33">
-<meta name="rcms-build-label" content="2026-12-17 10:57 · 8d05158+pr33">
+<meta name="rcms-build" content="20261217-1222-8d05158+pr34">
+<meta name="rcms-build-label" content="2026-12-17 12:22 · 8d05158+pr34">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261217-1057-8d05158+pr33","label":"2026-12-17 10:57 · 8d05158+pr33","short":"02/12 17:20 · 8d05158+"};</script>
+<script>window.__RCMS_BUILD={"id":"20261217-1222-8d05158+pr34","label":"2026-12-17 12:22 · 8d05158+pr34","short":"02/12 17:20 · 8d05158+"};</script>
 <script>
 (function(){
 'use strict';
@@ -8946,7 +8946,7 @@ vModal = function () {
     if (S.role === 'external') return [['portal', I('globe'), 'portal']];
     // DEC-154 (+ 17/11 follow-up): Checker and Approver have no Finance and no Valuation Queue
     if (S.role === 'checker') {   // 23/11 DEC-283: flat; badge = To verify + Penalty proofs (the Forwarded tab is not counted)
-      var nc = nStage('checker') + X.ppvPending() + (window.__rcmsWr ? window.__rcmsWr.pending('checker') : 0);   // 03/12 DEC-354: + Waive requests
+      var nc = nStage('checker') + X.ppvPending() + (X.csPending ? X.csPending() : 0) + (window.__rcmsWr ? window.__rcmsWr.pending('checker') : 0);   // 03/12 DEC-354: + Waive requests · 17/12 DEC-377: + Certificate fee slips
       return [sdash, ent, ['dash', I('layoutDashboard'), 'nvChecker', nc || ''], rep];
     }
     if (S.role === 'approver') {   // the read-only Super Admin is approver + S.ro (DEC-141)
@@ -9589,7 +9589,7 @@ vModal = function () {
   Object.assign(D.lo, { penBlockMsg: 'ມີຄ່າປັບຄ້າງຊຳລະ — ກະລຸນາຊຳລະໃບແຈ້ງໜີ້ຄ່າປັບແຕ່ລະໃບໃນ My Invoices ກ່ອນແຈ້ງຊຳລະ', penBlockGo: 'ໄປທີ່ My Invoices' });
   /* DEC-290 (24/11, replaces DEC-280 / DEC-281 button rules): ONE button "Request certificate" top-right of the Capital Details header, label never changes. Shown when a certificate is issued
      (e.certs non-empty, or a fully paid + signed legacy seed). Disabled (same look as Declare) when the enterprise is OVERDUE or has an unpaid penalty. Click (screens/owner-invoices.js):
-     fee paid < 15 min ago (e.certPaidAt) -> certificate modal 'certmodal'; otherwise QR modal 'certqr' (100,000 LAK) -> simulated payment -> certificate modal.
+     17/12 DEC-377 (replaces the QR + 15-minute window): upload the fee slip -> Checker approves -> certificate modal -> Download (one request = one download); screens/cert-slips.js.
      The certificate covers only capital fully paid so far (cumulative of the fully paid tranches). No "Capital certificates" card on this page any more. Button built by X.ownerCertAct. */
   X.CERT_FEE = 100000;
   /* DEC-329 (01/12): My Invoices "Type" pill by category */
@@ -9599,15 +9599,18 @@ vModal = function () {
   };
   Object.assign(D.en, { invTyHead: 'Type', invTyPen: 'Penalty', invTyCert: 'Certificate', invTyErc: 'e-Receipt', invTySvc: 'Service fee' });
   Object.assign(D.lo, { invTyHead: 'ປະເພດ', invTyPen: 'ຄ່າປັບ', invTyCert: 'ໃບຢັ້ງຢືນ', invTyErc: 'ໃບຮັບເງິນເອເລັກໂຕຣນິກ', invTySvc: 'ຄ່າທຳນຽມ' });
-  X.CERT_WINDOW = 15 * 60 * 1000;
   Object.assign(D.en, {
     ocReq: 'Request certificate', ocBlock: 'Certificate cannot be requested while the capital is overdue or a penalty is unpaid', ocQrTitle: 'Certificate fee',
-    ocModalTitle: 'Capital certificate', ocModalNote: 'Download is available for 15 minutes after payment.', ocCovers: 'The certificate covers only capital fully paid so far', ocCum: 'Fully paid capital',
+    ocModalTitle: 'Capital certificate', ocUpSub: 'Upload payment slip', ocUpNote: 'Note', ocUpErr: 'Upload the payment slip',
+    ocUpRej: 'The previous slip was rejected: {why}', ocUpDone: 'Payment slip sent', ocUpDoneSub: 'Waiting for the Checker to approve',
+    ocWait: 'Your payment slip is waiting for the Checker to approve. The certificate can be downloaded once it is approved.', ocCovers: 'The certificate covers only capital fully paid so far', ocCum: 'Fully paid capital',
     ocScope: 'Coverage', ocPreview: 'Preview', ocDownload: 'Download', ocDlDone: 'Certificate downloaded'
   });
   Object.assign(D.lo, {
     ocReq: 'ຂໍໃບຢັ້ງຢືນ', ocBlock: 'ບໍ່ສາມາດຂໍໃບຢັ້ງຢືນໄດ້ ໃນຂະນະທີ່ທຶນເກີນກຳນົດ ຫຼື ມີຄ່າປັບຄ້າງຊຳລະ', ocQrTitle: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນ',
-    ocModalTitle: 'ໃບຢັ້ງຢືນທຶນ', ocModalNote: 'ດາວໂຫຼດໄດ້ພາຍໃນ 15 ນາທີ ຫຼັງຊຳລະ.', ocCovers: 'ໃບຢັ້ງຢືນຄຸ້ມຄອງສະເພາະທຶນທີ່ຊຳລະຄົບແລ້ວຈົນເຖິງປັດຈຸບັນ', ocCum: 'ທຶນທີ່ຊຳລະຄົບແລ້ວ',
+    ocModalTitle: 'ໃບຢັ້ງຢືນທຶນ', ocUpSub: 'ອັບໂຫຼດສະລິບການຊຳລະ', ocUpNote: 'ໝາຍເຫດ', ocUpErr: 'ກະລຸນາອັບໂຫຼດສະລິບການຊຳລະ',
+    ocUpRej: 'ສະລິບກ່ອນໜ້າຖືກປະຕິເສດ: {why}', ocUpDone: 'ສົ່ງສະລິບການຊຳລະແລ້ວ', ocUpDoneSub: 'ລໍຖ້າ Checker ອະນຸມັດ',
+    ocWait: 'ສະລິບການຊຳລະຂອງທ່ານກຳລັງລໍຖ້າ Checker ອະນຸມັດ. ດາວໂຫຼດໃບຢັ້ງຢືນໄດ້ເມື່ອອະນຸມັດແລ້ວ.', ocCovers: 'ໃບຢັ້ງຢືນຄຸ້ມຄອງສະເພາະທຶນທີ່ຊຳລະຄົບແລ້ວຈົນເຖິງປັດຈຸບັນ', ocCum: 'ທຶນທີ່ຊຳລະຄົບແລ້ວ',
     ocScope: 'ຂອບເຂດ', ocPreview: 'ເບິ່ງຕົວຢ່າງ', ocDownload: 'ດາວໂຫຼດ', ocDlDone: 'ດາວໂຫຼດໃບຢັ້ງຢືນແລ້ວ'
   });
   // eligibility of the legacy seed (no e.certs), DEC-290: at least ONE tranche fully paid and signed (a fully paid tranche is signed unless e.sigPendAt / e.unsignedTr marks it pending);
@@ -9694,10 +9697,11 @@ vModal = function () {
         // 16/11 (user review): Status column = pill only; buttons in a separate Action column.
         // 19/11 DEC-211: no pay-by-QR. PENDING (fee or penalty) -> Upload proof of payment only (same flow as the Maker) · PAID -> View receipt · WAIVED / PROOF_SENT -> none
         var btn = function (cls, attr, icon, label) { return '<button class="btn sm pw-btn' + cls + '" ' + attr + '="' + iv.id + '">' + luSvg(icon) + label + '</button>'; };
-        var act = iv.status === 'PENDING' ? btn('', 'data-pproof', 'upload', t('ppBtn'))   // DEC-327 (01/12): each penalty invoice is paid on its own (own Upload proof button), not bundled with the submission fee
+        var act = iv.status === 'PENDING' && iv.kind !== 'certfee' ? btn('', 'data-pproof', 'upload', t('ppBtn'))   // 17/12 DEC-377: a rejected certificate slip is uploaded again from Request certificate
+          : iv.status === 'PENDING' ? ''   // DEC-327 (01/12): each penalty invoice is paid on its own (own Upload proof button), not bundled with the submission fee
           : iv.status === 'PAID' ? btn(' ghost', 'data-viewrec', 'receipt', t('viewReceipt')) : '';   // DEC-329 / 08/12 DEC-369: the certificate-fee row opens the same Payment receipt modal as the other paid rows (was a new tab, button e-Receipt)
         return '<tr' + (iv.kind === 'penalty' ? ' data-rvpen="' + (iv.status === 'PENDING' ? 'u' : 'p') + '"' : '') + '><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + X.invTypePill(iv) + '</td><td>' + L(iv.title) + sub + '</td>' +
-          '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + iv.due + '</td><td class="r">' + rvInvPill(iv) + X.ppRejHint(iv) + '</td><td class="r" style="padding-right:16px"><div class="pw-acts">' + act + '</div></td></tr>';
+          '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + iv.due + '</td><td class="r">' + rvInvPill(iv) + X.ppRejHint(iv) + (iv.kind === 'certfee' && iv.status === 'PENDING' && iv.cs && iv.cs.st === 'REJECTED' ? '<div class="hint" style="margin-top:4px;white-space:normal">' + esc(t('ocUpRej').replace('{why}', iv.cs.reason || '')) + '</div>' : '') + '</td><td class="r" style="padding-right:16px"><div class="pw-acts">' + act + '</div></td></tr>';
       }).join('');
       var pens = myInv.filter(function (iv) { return iv.kind === 'penalty'; });
       // the banner carries status + penalties, so the in-card note only counts the other unpaid invoices
@@ -10161,6 +10165,7 @@ vModal = function () {
    3. (removed 19/11) the old e-receipt 'sent' step now lives in zzzzzzzzzzzzzzzzzzzzzzzzz-ereceipt.
    4. Maker hint ppWalkin: no "by QR".
    5. Seed receipts with channel 'qr' (PAID invoices) say "Bank transfer": D.chQR relabelled (receipt modal channel label). dcChQR / modeCashD are not rendered by any screen (base dict only), left as they are.
+   17/12 DEC-377: certificate by payment slip (no QR, no 15-minute window): modals certup (upload slip + note), certwait, certmodal; Checker side in screens/cert-slips.js.
    @vars: S, D
    @patches: bind, vModal
    (reads t, esc, fmt, luSvg, render, toast, go, ownerEnt, invOf-style S.invs lookups)
@@ -10185,10 +10190,10 @@ vModal = function () {
   var certInfo = function (e) { return e && X.tr ? X.ownerCertInfo(e, X.tr.calc(e), true) : null; };
   var _vModalInv = vModal;
   vModal = function () {
-    if (S.modal && S.modal.type === 'certmodal') {   // DEC-290: certificate modal (Preview opens a watermarked tab, Download saves the mock PDF)
+    if (S.modal && S.modal.type === 'certmodal') {   // DEC-290 / 17/12 DEC-377: certificate modal after the Checker approved the slip (no 15-minute note); Download closes it (one request = one download)
       var cm = certEnt(S.modal.ent), cmi = certInfo(cm);
-      // 04/12: same layout as the e-receipt modal (title, note, label / value rows, buttons with Close; no Preview)
-      return '<div class="veil" id="veil"><div class="modal"><h3>' + t('ocModalTitle') + '</h3><p>' + t('ocModalNote') + '</p>' +
+      // 04/12: same layout as the e-receipt modal (title, label / value rows, buttons with Close; no Preview)
+      return '<div class="veil" id="veil"><div class="modal"><h3>' + t('ocModalTitle') + '</h3>' +
         '<div class="kv">' +
         '<div><span class="k">' + t('cEnt') + '</span><span class="v">' + esc(cm ? cm.name : S.modal.ent) + '</span></div>' +
         '<div><span class="k">' + t('ocCum') + '</span><span class="v num">' + fmt(cmi ? cmi.cum : 0) + ' LAK</span></div>' +
@@ -10196,13 +10201,22 @@ vModal = function () {
         '<div class="acts" style="margin-top:16px"><button class="btn" data-certdl="1">' + luSvg('download') + t('ocDownload') + '</button>' +   // .acts is row-reverse: first = right
         '<button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';
     }
-    if (S.modal && S.modal.type === 'certqr') {   // DEC-280 / DEC-290: certificate fee by QR straight to APB (same look as the submission-fee modal 'sbfqr' in shared/declare-form.js, which is tied to S.form); click on the QR = paid
-      var qr = fakeQR('APB-CERT-FEE').replace('width:180px;height:180px', 'width:160px;height:160px');
-      return '<div class="veil" id="veil"><div class="modal er-modal" style="text-align:center"><h3>' + t('ocQrTitle') + '</h3>' +
-        '<div class="num" style="font-size:24px;font-weight:600;margin:6px 0 12px">' + fmt(X.CERT_FEE) + ' <span style="font-size:12px;color:var(--muted);font-weight:400">LAK</span></div>' +
-        '<button type="button" class="rf-qr" data-certsim="1" aria-label="' + esc(t('erScan')) + '">' + qr + '<span class="rf-qrtag">' + t('erQrTag') + '</span></button>' +
-        '<div class="rf-scan">' + t('erScan') + '</div><div class="rf-wait">' + t('erWait') + '</div><div class="rf-demo">' + t('erDemo') + '</div>' +
-        '<div class="acts" style="margin-top:16px;justify-content:center"><button class="btn ghost" data-close>' + t('sbfBack') + '</button></div></div></div>';
+    if (S.modal && S.modal.type === 'certup') {   // 17/12 DEC-377: Request certificate = upload the payment slip of the certificate fee (no QR); Note is optional
+      var ue = certEnt(S.modal.ent), rq = X.csReqOf(ue), rej = rq && rq.cs.st === 'REJECTED' ? rq.cs.reason : '', f = S.modal.file;
+      return '<div class="veil" id="veil"><div class="modal"><h3>' + t('ocModalTitle') + '</h3><p>' + t('ocUpSub') + '</p>' +
+        (rej ? '<div class="hint err" style="margin:0 0 12px">' + esc(t('ocUpRej').replace('{why}', rej)) + '</div>' : '') +
+        (f ? '<div class="filelist"><div class="filerow up"><span class="fic">' + luSvg('circleCheck') + '</span><div class="fmeta"><b>' + esc(f) + '</b><span>284 KB</span></div>' +
+            '<span class="frm" data-certuprm="1" title="' + t('cancel') + '">✕</span></div></div>'
+          : '<div class="drop" data-certupdrop="1" role="button" tabindex="0"><span class="dropIcon">' + luSvg('upload') + '</span><b>' + t('suDropT') + '</b></div>') +
+        (S.modal.err ? '<div class="hint err">' + t('ocUpErr') + '</div>' : '') +
+        '<div class="field" style="margin-top:16px"><label for="certUpNote">' + t('ocUpNote') + '</label><textarea id="certUpNote" rows="3" placeholder="' + esc(t('ocUpNote')) + '">' + esc(S.modal.note || '') + '</textarea></div>' +
+        '<div class="acts" style="margin-top:16px"><button class="btn" data-certupok="1">' + t('ocReq') + '</button><button class="btn ghost" data-close>' + t('sbfBack') + '</button></div></div></div>';
+    }
+    if (S.modal && S.modal.type === 'certwait') {   // 17/12 DEC-377: slip sent, the Checker has not approved it yet
+      var we = certEnt(S.modal.ent), wq = X.csReqOf(we);
+      return '<div class="veil" id="veil"><div class="modal"><h3>' + t('ocModalTitle') + '</h3><p>' + t('ocWait') + '</p>' +
+        (wq ? '<div class="kv"><div><span class="k">' + t('ppvColInv') + '</span><span class="v num">' + wq.id + '</span></div><div><span class="k">' + t('ppvColAt') + '</span><span class="v num">' + wq.cs.at + '</span></div></div>' : '') +
+        '<div class="acts" style="margin-top:16px"><button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';
     }
     if (S.modal && S.modal.type === 'receipt') {   // 08/12 DEC-369: the View receipt modal is the receipt of a paid invoice, not the e-Receipt document -> title "Payment receipt"
       var rh = String(_vModalInv.apply(this, arguments)).replace('<h3>' + t('recTab') + '</h3>', '<h3>' + t('payRcpt') + '</h3>');
@@ -10227,25 +10241,25 @@ vModal = function () {
   bind = function () {
     _bind.apply(this, arguments);
     var all = function (s, fn) { document.querySelectorAll(s).forEach(fn); };
-    /* DEC-290 certificate: Request certificate -> (fee paid < 15 min ago ? certificate modal : QR modal -> simulated payment -> certificate modal) */
+    /* 17/12 DEC-377: Request certificate -> open request PENDING ? waiting modal : APPROVED ? certificate modal : upload-slip modal (also after a rejected slip) */
     all('[data-ocertreq]', function (b) {
       b.onclick = function () {
-        var id = b.getAttribute('data-ocertreq'), e = certEnt(id);
-        S.modal = { type: e && e.certPaidAt && Date.now() - e.certPaidAt < X.CERT_WINDOW ? 'certmodal' : 'certqr', ent: id }; render();
+        var id = b.getAttribute('data-ocertreq'), rq = X.csReqOf(certEnt(id)), st = rq ? rq.cs.st : '';
+        S.modal = { type: st === 'PENDING' ? 'certwait' : st === 'APPROVED' ? 'certmodal' : 'certup', ent: id }; render();
       };
     });
-    all('[data-certsim]', function (b) {
+    all('[data-certupdrop]', function (b) { b.onclick = function () { S.modal.file = 'payment-slip.pdf'; S.modal.err = false; keepNote(); render(); }; });   // mock: a click attaches a sample slip
+    all('[data-certuprm]', function (b) { b.onclick = function () { S.modal.file = ''; keepNote(); render(); }; });
+    all('[data-certupok]', function (b) {
       b.onclick = function () {
-        var e = certEnt(S.modal && S.modal.ent); if (!e) return;
-        /* DEC-329 (01/12): each simulated payment leaves an invoice (My Invoices) + a certLog row (History tab); re-entry inside the 15-min window never gets here */
-        var today = '04/08/2026', n = 0, ci = certInfo(e);
-        S.invs.forEach(function (x) { var m = /^INV-CRT-2026-(\d+)$/.exec(x.id); if (m) n = Math.max(n, Number(m[1])); });
-        var run = ('000' + (n + 1)).slice(-4), invId = 'INV-CRT-2026-' + run, no = ci ? ci.no : '';
-        S.invs.push({ id: invId, ent: e.id, kind: 'certfee', title: { en: 'Capital certificate fee', lo: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນທຶນ' }, amt: X.CERT_FEE, due: today, status: 'PAID', paidAt: today, receipt: 'RCP-CRT-' + run, channel: 'qr', certNo: no });
-        (e.certLog = e.certLog || []).push({ d: today, u: who().n, inv: invId, no: no, amt: X.CERT_FEE });
-        e.certPaidAt = Date.now(); S.modal = { type: 'certmodal', ent: e.id }; render(); toast(t('erPaid'), t('ocQrTitle'), true);
+        keepNote();
+        if (!S.modal.file) { S.modal.err = true; render(); return; }
+        var e = certEnt(S.modal.ent); if (!e) return;
+        X.csSubmit(e, S.modal.file, S.modal.note);
+        S.modal = null; render(); toast(t('ocUpDone'), t('ocUpDoneSub'), true);
       };
     });
+    function keepNote() { var n = document.getElementById('certUpNote'); if (n && S.modal) S.modal.note = n.value; }
     all('[data-certprev]', function (b) {
       b.onclick = function () {
         var e = certEnt(S.modal && S.modal.ent), ci = certInfo(e); if (!ci) return;
@@ -10273,6 +10287,7 @@ vModal = function () {
       b.onclick = function () {
         var e = certEnt(S.modal && S.modal.ent), ci = certInfo(e); if (!ci) return;
         var nm = 'capital-certificate-' + ci.no.replace(/[^A-Za-z0-9-]/g, '') + '.pdf'; rvSaveBlob(rvMockPdf(nm), nm);
+        X.csDownloaded(e);   // 17/12 DEC-377: one request = one download; the next Request certificate starts with the upload again
         S.modal = null; render(); toast(t('ocDlDone'), nm + ' · ' + fmt(ci.cum) + ' LAK', true);
       };
     });
@@ -11042,6 +11057,167 @@ docRow = function (f, opt) {
     }
   };
 })();
+/* screens/cert-slips.js - 17/12 DEC-377: capital certificate by payment slip (no QR, no 15-minute download window). Screen states: screens/cert-slips.states.js.
+   Owner (Capital Details, button "Request certificate" built by X.ownerCertAct in screens/owner-capital-detail.js; modals in screens/owner-invoices.js):
+     Request certificate -> modal "Upload payment slip" (slip + note) -> [Request certificate] = certificate-fee invoice INV-CRT-… (kind certfee, status PROOF_SENT) + slip record iv.cs
+     -> waiting for the Checker -> Checker approves -> Request certificate opens the certificate modal (Close / Download) -> Download saves the file and closes the modal;
+     one request = one download, the next click starts again with the upload. A rejected slip: the next click opens the upload again with the reason (same invoice).
+   Checker: tab "Certificate fee slips" after Penalty proofs in the workspace (S.dashTab 'certslips', screens/checker-dashboard.js), card "Certificate fee slips", chips Pending | Done,
+     columns Enterprise | Invoice no. | Amount (LAK) | Uploaded at | Status. Row click = review modal: slip, invoice data, Owner note; pending: reason + Approve / Reject (reason required).
+     Approve = invoice PAID + receipt + certificate no. + History row (e.certLog); Reject = invoice back to PENDING, the Owner sees the reason and uploads again.
+   Record: iv.cs = { st: 'PENDING'|'APPROVED'|'REJECTED', file, note, at, reason, by, name, dl, trail: [{ act: up|approve|reject, at, name, reason }] }; invoice iss / due (+30 days) / tr (latest fully paid tranche) on the certfee invoice; e.certReq = id of the open request (cleared after the download).
+   window.__rcmsRv: csCard, csPending, csReqOf, csSubmit, csDownloaded.
+   @vars: S, D
+   @patches: vModal, bind
+*/
+(function () {
+  'use strict';
+  var TODAY = '04/08/2026', TIME = '11:05';
+  var X = window.__rcmsRv = window.__rcmsRv || {};
+  Object.assign(D.en, {
+    csMenu: 'Certificate fee slips', csTitle: 'Certificate fee slips', csEmpty: 'No slips in this list',
+    csRevTitle: 'Certificate fee slip', csFile: 'Payment slip', csNote: 'Owner note', csReasonLbl: 'Reason (required to reject)', csReasonPh: 'Tell the Owner why the slip is rejected',
+    csReasonErr: 'Enter the reason before rejecting', csApproved: 'Slip approved - the Owner can download the certificate', csRejected: 'Slip rejected - the Owner can upload again',
+    csStPending: 'Pending', csStApproved: 'Approved', csStRejected: 'Rejected', csActUp: 'Uploaded slip'
+  });
+  Object.assign(D.lo, {
+    csMenu: 'ສະລິບຄ່າທຳນຽມໃບຢັ້ງຢືນ', csTitle: 'ສະລິບຄ່າທຳນຽມໃບຢັ້ງຢືນ', csEmpty: 'ບໍ່ມີສະລິບໃນລາຍການນີ້',
+    csRevTitle: 'ສະລິບຄ່າທຳນຽມໃບຢັ້ງຢືນ', csFile: 'ສະລິບການຊຳລະ', csNote: 'ໝາຍເຫດຂອງເຈົ້າຂອງ', csReasonLbl: 'ເຫດຜົນ (ຈຳເປັນເມື່ອປະຕິເສດ)', csReasonPh: 'ບອກເຈົ້າຂອງວ່າເປັນຫຍັງຈຶ່ງປະຕິເສດສະລິບ',
+    csReasonErr: 'ກະລຸນາໃສ່ເຫດຜົນກ່ອນປະຕິເສດ', csApproved: 'ອະນຸມັດສະລິບແລ້ວ - ເຈົ້າຂອງດາວໂຫຼດໃບຢັ້ງຢືນໄດ້', csRejected: 'ປະຕິເສດສະລິບແລ້ວ - ເຈົ້າຂອງອັບໂຫຼດໃໝ່ໄດ້',
+    csStPending: 'ລໍຖ້າ', csStApproved: 'ອະນຸມັດແລ້ວ', csStRejected: 'ປະຕິເສດ', csActUp: 'ອັບໂຫຼດສະລິບ'
+  });
+
+  function invOf(id) { return S.invs.filter(function (x) { return x.id === id; })[0]; }
+  function entOf(id) { return S.ents.concat(typeof ownerEnts === 'function' ? ownerEnts() : []).filter(function (x) { return x.id === id; })[0]; }
+  function entName(e) { return e ? (lang === 'lo' ? e.name : (e.nameEn || e.name)) : '-'; }
+  function certNo(e) { var ci = e && X.tr && X.ownerCertInfo ? X.ownerCertInfo(e, X.tr.calc(e), true) : null; return ci ? ci.no : ''; }
+  function addDays(dmy, n) { var p = dmy.split('/'), d = new Date(Date.UTC(+p[2], +p[1] - 1, +p[0] + n)); return ('0' + d.getUTCDate()).slice(-2) + '/' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '/' + d.getUTCFullYear(); }
+  // 17/12: tranche shown for the fee = the latest fully paid tranche (the one the certificate covers up to)
+  function lastFullTr(e) {   // no fully paid tranche in a demo seed -> the first tranche
+    var all = e && X.tr ? X.tr.calc(e) : [], rows = all.filter(function (r) { return r.paid >= r.cap; });
+    return rows.length ? rows[rows.length - 1].id : all.length ? all[0].id : '';
+  }
+  function trLbl(e, iv) { return window.__rcmsPw && window.__rcmsPw.trLbl ? window.__rcmsPw.trLbl(e, iv) : '-'; }
+  // invoice data of a new fee invoice: issued = upload day, due = +30 days (as the real screen)
+  function feeDates(iv, day) { iv.iss = day; iv.due = addDays(day, 30); }
+  function newInvId() {
+    var n = 0; S.invs.forEach(function (x) { var m = /^INV-CRT-2026-(\d+)$/.exec(x.id); if (m) n = Math.max(n, Number(m[1])); });
+    return 'INV-CRT-2026-' + ('000' + (n + 1)).slice(-4);
+  }
+
+  /* Owner side: the open request of an enterprise (or null) */
+  X.csReqOf = function (e) { var iv = e && e.certReq ? invOf(e.certReq) : null; return iv && iv.cs ? iv : null; };
+  X.csSubmit = function (e, file, note) {   // Request certificate in the upload modal: new invoice, or the rejected one again
+    var iv = X.csReqOf(e), at = TODAY + ' ' + TIME;
+    if (!iv || iv.cs.st !== 'REJECTED') {
+      iv = { id: newInvId(), ent: e.id, kind: 'certfee', title: { en: 'Capital certificate fee', lo: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນທຶນ' }, amt: X.CERT_FEE, tr: lastFullTr(e) };
+      feeDates(iv, TODAY); S.invs.push(iv);
+    }
+    iv.status = 'PROOF_SENT'; iv.proofAt = TODAY;
+    var trail = iv.cs && iv.cs.trail ? iv.cs.trail : [];   // a re-upload after a reject keeps the earlier lines
+    trail.push({ act: 'up', at: at, name: who().n });
+    iv.cs = { st: 'PENDING', by: 'owner', name: who().n, file: file, note: note || '', at: at, reason: '', trail: trail };
+    e.certReq = iv.id;
+    return iv;
+  };
+  X.csDownloaded = function (e) { var iv = X.csReqOf(e); if (iv) iv.cs.dl = true; e.certReq = null; };   // one request = one download
+
+  /* lazy seed (first Checker render of a session): ELN-2025-1016 pending, ELN-2025-1011 approved earlier */
+  function seed() {
+    if (S.csSeeded) return;
+    S.csSeeded = true;
+    var put = function (eid, st, file, note, at, id, up, ck) {
+      var e = entOf(eid); if (!e || S.invs.some(function (x) { return x.id === id; })) return;
+      var trail = [{ act: 'up', at: at, name: up }].concat(st === 'APPROVED' ? [{ act: 'approve', at: at.slice(0, 10) + ' 16:30', name: ck }] : []);
+      var iv = { id: id, ent: eid, kind: 'certfee', title: { en: 'Capital certificate fee', lo: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນທຶນ' }, amt: X.CERT_FEE, tr: lastFullTr(e),
+        status: st === 'APPROVED' ? 'PAID' : 'PROOF_SENT', proofAt: at.slice(0, 10), cs: { st: st, by: 'owner', name: up, file: file, note: note, at: at, reason: '', dl: st === 'APPROVED', trail: trail } };
+      feeDates(iv, at.slice(0, 10));
+      if (st === 'APPROVED') { iv.paidAt = at.slice(0, 10); iv.receipt = 'RCP-' + id.slice(4); iv.channel = 'transfer'; iv.certNo = certNo(e); }
+      else e.certReq = id;
+      S.invs.push(iv);
+    };
+    put('ELN-2025-1016', 'PENDING', 'certificate-fee-slip.pdf', 'Transferred from BCEL One', '04/08/2026 09:40', 'INV-CRT-2026-0101', '990000000016');
+    put('ELN-2025-1011', 'APPROVED', 'slip-apb.jpg', '', '02/08/2026 14:12', 'INV-CRT-2026-0100', '990000000011', 'FE0000004');
+  }
+  function rows() { seed(); return S.invs.filter(function (iv) { return iv.kind === 'certfee' && iv.cs; }); }
+  function isPending(iv) { return iv.cs.st === 'PENDING'; }
+  function stPill(iv) {
+    var m = { PENDING: ['p-warn', 'csStPending'], APPROVED: ['p-ok', 'csStApproved'], REJECTED: ['p-bad', 'csStRejected'] }[iv.cs.st] || ['p-idle', 'csStPending'];
+    return '<span class="pill ' + m[0] + '">' + t(m[1]) + '</span>';
+  }
+  X.csPending = function () { return rows().filter(isPending).length; };
+
+  /* Checker card: same look as Penalty proofs (fs-* table, Pending / Done chips, shared pager) */
+  X.csCard = function () {
+    var tab = S.csTab === 'done' ? 'done' : 'pending';
+    var all = rows().slice().reverse(), np = all.filter(isPending), nd = all.filter(function (x) { return !isPending(x); });
+    var list = tab === 'pending' ? np : nd;
+    var chip = function (k, lbl, n) { return '<button type="button" class="fs-chip' + (tab === k ? ' on' : '') + '" data-cstab="' + k + '">' + t(lbl) + ' <span>' + n + '</span></button>'; };
+    var pg = paginate('cs' + tab, list, tab);
+    var body = list.length ? '<table><thead><tr><th style="padding-left:16px">' + t('ppvColEnt') + '</th><th>' + t('ppvColInv') + '</th><th class="r">' + t('ppvColAmt') + '</th><th>' + t('ppvColAt') +
+      '</th><th style="padding-right:16px">' + t('cStatus') + '</th></tr></thead><tbody>' +
+      pg.items.map(function (iv) {
+        var e = entOf(iv.ent);
+        return '<tr class="fs-row" data-csopen="' + iv.id + '"><td style="padding-left:16px"><b>' + esc(entName(e)) + '</b><div class="fs-sub num">' + iv.ent + '</div></td><td class="num">' + iv.id +
+          '</td><td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + iv.cs.at + '</td><td style="padding-right:16px">' + stPill(iv) + '</td></tr>';
+      }).join('') + '</tbody></table>' + pg.bar : '<div class="empty">' + t('csEmpty') + '</div>';
+    return '<div class="card"><div class="h"><h3>' + t('csTitle') + '</h3></div><div class="c" style="padding:12px 0 0"><div class="fs-chips">' +
+      chip('pending', 'ppvPending', np.length) + chip('done', 'ppvDone', nd.length) + '</div>' + body + '</div></div>';
+  };
+
+  function trailHtml(cs) {
+    return (cs.trail || []).map(function (x) {
+      return '<div class="fs-sub" style="margin-top:3px"><span class="num">' + x.at + '</span> · <span class="num">' + esc(x.name || '') + '</span> · ' + t({ up: 'csActUp', approve: 'ppvActApprove', reject: 'ppvActReject' }[x.act] || 'csActUp') + (x.reason ? ' · ' + esc(x.reason) : '') + '</div>';
+    }).join('') || '-';
+  }
+  var _vModal = vModal;
+  vModal = function () {
+    var m = S.modal;
+    if (!m || m.type !== 'csreview') return _vModal.apply(this, arguments);
+    var iv = invOf(m.id); if (!iv || !iv.cs) return '';
+    var e = entOf(iv.ent), cs = iv.cs, open = isPending(iv) && !S.ro;
+    var kv = function (k, v, cls) { return '<div><span class="k">' + k + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span></div>'; };
+    var foot = open
+      ? '<button class="btn" data-csdo="approve">' + t('ppvApprove') + '</button><button class="btn danger" data-csdo="reject">' + t('ppvReject') + '</button><button class="btn ghost" data-close>' + t('ppvClose') + '</button>'
+      : '<button class="btn ghost" data-close>' + t('ppvClose') + '</button>';
+    return '<div class="veil" id="veil"><div class="modal fs-modal"><h3>' + t('csRevTitle') + ' <span class="num">' + iv.id + '</span> ' + stPill(iv) + '</h3>' +
+      '<div class="fs-slip"><span class="fs-ico">' + luSvg('receipt') + '</span><div><b>' + t('csFile') + '</b><div class="fs-sub num">' + esc(cs.file || 'payment-slip.pdf') + ' · 284 KB</div></div></div>' +
+      // 17/12: rows as the real review screen: Enterprise, Invoice no., Tranche, Amount, Issued, Due, Uploaded by, Uploaded at, Uploader note, History
+      '<div class="kv">' + kv(t('ppvColEnt'), esc(entName(e)) + '<div class="fs-sub num">' + iv.ent + '</div>') + kv(t('ppvColInv'), iv.id, 'num') + kv(t('ppvColTr'), esc(trLbl(e, iv))) +
+      kv(t('ppvColAmt'), fmt(iv.amt) + ' LAK', 'num') + kv(t('ppvIssued'), iv.iss || '-', 'num') + kv(t('ppvDue'), iv.due || '-', 'num') +
+      kv(t('ppvColBy'), esc(cs.name || t('ppvOwner')), 'num') + kv(t('ppvColAt'), cs.at, 'num') + kv(t('ppvNote'), esc(cs.note || '-')) +
+      (cs.st === 'REJECTED' ? kv(t('csReasonLbl').replace(/ \(.*\)/, ''), esc(cs.reason || '')) : '') + kv(t('ppvTrail'), trailHtml(cs)) + '</div>' +
+      (open ? '<div class="field" style="margin-top:14px"><label>' + t('csReasonLbl') + '</label><textarea rows="3" data-csreason placeholder="' + esc(t('csReasonPh')) + '">' + esc(S.csReason || '') + '</textarea>' +
+        (S.csErr ? '<div class="fs-err">' + t('csReasonErr') + '</div>' : '') + '</div>' : '') +
+      '<div class="acts" style="margin-top:16px">' + foot + '</div></div></div>';
+  };
+
+  var _bind = bind;
+  bind = function () {
+    _bind.apply(this, arguments);
+    var each = function (sel, fn) { document.querySelectorAll(sel).forEach(fn); };
+    each('[data-cstab]', function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.csTab = b.dataset.cstab; render(); }; });
+    each('[data-csopen]', function (r) { r.onclick = function () { S.csReason = ''; S.csErr = false; S.modal = { type: 'csreview', id: r.dataset.csopen }; render(); }; });
+    each('[data-csreason]', function (ta) { ta.oninput = function () { S.csReason = ta.value; }; });
+    each('[data-csdo]', function (b) {
+      b.onclick = function (ev) {
+        ev.stopPropagation();
+        var iv = invOf(S.modal.id); if (!iv || !iv.cs) return;
+        var e = entOf(iv.ent);
+        if (b.dataset.csdo === 'reject') {
+          if (!(S.csReason || '').trim()) { S.csErr = true; render(); return; }
+          iv.cs.st = 'REJECTED'; iv.cs.reason = S.csReason.trim(); iv.cs.by2 = who().n; iv.status = 'PENDING';
+          (iv.cs.trail = iv.cs.trail || []).push({ act: 'reject', at: TODAY + ' ' + TIME, name: who().n, reason: iv.cs.reason });
+          S.modal = null; S.csReason = ''; S.csErr = false; render(); toast(t('ppvReject'), t('csRejected'), false); return;
+        }
+        (iv.cs.trail = iv.cs.trail || []).push({ act: 'approve', at: TODAY + ' ' + TIME, name: who().n });
+        iv.cs.st = 'APPROVED'; iv.cs.by2 = who().n; iv.status = 'PAID'; iv.paidAt = TODAY; iv.channel = 'transfer'; iv.receipt = 'RCP-' + iv.id.slice(4); iv.certNo = certNo(e);
+        if (e) (e.certLog = e.certLog || []).push({ d: TODAY, u: e.name, inv: iv.id, no: iv.certNo, amt: iv.amt });   // DEC-329 History row, now when the fee is approved
+        S.modal = null; render(); toast(t('ppvApprove'), t('csApproved'), true);
+      };
+    });
+  };
+})();
 
 /* ---- end screens/penalty-proofs.js ---- */
 /* ---- mockup layer: screens/enterprise-search.js ---- */
@@ -11699,7 +11875,7 @@ exportActs = function () { return ''; };
    review-2026-11-08-zz-capital-type-head.js, review-2026-11-08-zz-ck-list.js (no Time column, no "hot" card), review-2026-11-08-zz-no-high-value.js, d3-part2 (no "Returned by me").
    23/11 stage B6: the columns and pills that listCard wraps used to add by post-processing are in the rows here: queue = oldest first + "Submitted" age column (DEC-143,
    window.__rcmsRv.queueByAge / queueAgeCell from shared/staff-dashboards.js), "Pending reject" pill and "Appraised Completed" pill (DEC-050, d3-part2 B17);
-   23/11 DEC-283: one page, in-page tabs (S.dashTab) like the Maker workspace: queue = To verify, penproofs = Penalty proofs (card of screens/penalty-proofs.js), atAp = Forwarded - pending approval (grey count).
+   23/11 DEC-283: one page, in-page tabs (S.dashTab) like the Maker workspace: queue = To verify, penproofs = Penalty proofs (card of screens/penalty-proofs.js), certslips = Certificate fee slips (17/12 DEC-377, screens/cert-slips.js), atAp = Forwarded - pending approval (grey count).
    25/11 DEC-308: To verify - the Review button asks first (modal 'Start reviewing this request?', reserved 15 min, other Checkers do not see it) then opens the editable review page; a row click opens the review page view-only (S.taskRo); no count badge on the Forwarded card title.
    01/12 DEC-336 / DEC-337: the table has no Action column and no Review button, and no "Submit by" filter; a row click opens the read-only review page, which carries a text button "Review" (checker-task-review.js)
    -> the claim modal below (S.modal ckClaim, idx = the task) -> Start reviewing = S.taskRo = null (the page becomes decidable); Cancel stays read-only. Forwarded rows stay view-only.
@@ -11709,7 +11885,7 @@ Object.assign(D.lo, { ckTabVerify: 'ລໍຖ້າກວດສອບ', ckTabFwd
 vCheckerDash = function () {
   var X = window.__rcmsRv;
   S.taskRo = null;   // 25/11 DEC-308: a stale view-only flag never leaks into the next review page
-  if (['queue', 'penproofs', 'waivereq', 'atAp'].indexOf(S.dashTab) < 0) S.dashTab = 'queue';   // 03/12 DEC-354: + Waive requests tab   // 20/11 d3-part2: no "Returned by me"; 23/11 DEC-283: three tabs, default To verify
+  if (['queue', 'penproofs', 'certslips', 'waivereq', 'atAp'].indexOf(S.dashTab) < 0) S.dashTab = 'queue';   // 17/12 DEC-377: + Certificate fee slips   // 03/12 DEC-354: + Waive requests tab   // 20/11 d3-part2: no "Returned by me"; 23/11 DEC-283: three tabs, default To verify
   var me = who().n, myQ = [], atAp = [];
   S.tasks.forEach(function (x, i) { if (x.stage === 'checker') myQ.push([x, i]); else if (x.stage === 'approve') atAp.push([x, i]); });
   // 08/11: no "High value" pill, 09/11: no "Assets" pill (the Capital type column says it); the unpaid-penalty pill stays
@@ -11721,6 +11897,8 @@ vCheckerDash = function () {
   var card;
   if (S.dashTab === 'penproofs') {
     card = X.ppvCard();
+  } else if (S.dashTab === 'certslips') {   // 17/12 DEC-377 (screens/cert-slips.js)
+    card = X.csCard();
   } else if (S.dashTab === 'waivereq') {   // 03/12 DEC-354 (shared/waive-request.js)
     card = window.__rcmsWr.card('checker');
   } else if (S.dashTab === 'atAp') {   // 09/11: no stage-pill column (listCard adds the Status column, DEC-133)
@@ -11752,7 +11930,7 @@ vCheckerDash = function () {
       } });
     card = card.replace(/(<h3>[^<]*<\/h3>)<span class="cnt"[^>]*>[^<]*<\/span>/, '$1');   // 25/11: no count badge next to the title (the pager shows the total)
   }
-  var tabBar = '<div class="ftabs">' + [['queue', t('ckTabVerify'), myQ.length], ['penproofs', t('ppvMenu'), X.ppvPending()], ['waivereq', t('wrMenu'), window.__rcmsWr.pending('checker')], ['atAp', t('ckTabFwd'), atAp.length, 1]].map(function (tb) {   // same pill tab strip as the Maker workspace
+  var tabBar = '<div class="ftabs">' + [['queue', t('ckTabVerify'), myQ.length], ['penproofs', t('ppvMenu'), X.ppvPending()], ['certslips', t('csMenu'), X.csPending()], ['waivereq', t('wrMenu'), window.__rcmsWr.pending('checker')], ['atAp', t('ckTabFwd'), atAp.length, 1]].map(function (tb) {   // same pill tab strip as the Maker workspace
     return '<div class="ft' + (S.dashTab === tb[0] ? ' on' : '') + '" data-subtab="dash:' + tb[0] + '">' + tb[1] + ' <b class="num"' + (tb[3] ? ' style="color:var(--muted)"' : '') + '>' + tb[2] + '</b></div>';
   }).join('') + '</div>';
   return shell(t('ckTitle'), '', '<div class="toolbar">' + tabBar + '</div>' + card, '', t('mkGreeting') + ' <b>' + me + '</b>');
@@ -17653,8 +17831,8 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
   function ownCert(S) { var e = ent(S, E1005); e.sigPendAt = null; e.unsignedTr = null; e.certs = [{ tr: 'T1', ids: ['T1'], no: 'CERT-2025-1005-T1', amt: e.cap, at: '23/07/2026', by: 'ຫົວໜ້າພະແນກ' }]; incApply(S, E1005); asOwner(S, E1005); }
   R('owner-cert-request', G.owner, 'ใหม่ 24/11 · Owner · ออกใบรับรองรอบ 1 แล้ว + เพิ่มทุนรอชำระ: ปุ่ม "Request certificate" (ป้ายคงเดิมเสมอ) ขวาบนหัว Capital Details ข้างปุ่มแจ้งชำระ · ไม่มีการ์ด Capital certificates แล้ว (DEC-290)', 'owner', 'mycap', function (S) { ownCert(S); });
   R('owner-cert-disabled', G.owner, 'ใหม่ 24/11 · Owner · เกินกำหนด/มีค่าปรับค้าง: ปุ่ม "Request certificate" เป็นสีเทา กดไม่ได้ (ชี้เมาส์เห็นเหตุผล) เหมือนปุ่มแจ้งชำระที่ปิด (DEC-290)', 'owner', 'mycap', function (S) { ownCert(S); ent(S, E1005).status = 'OVERDUE'; });
-  R('owner-cert-qr', G.owner, 'ใหม่ 24/11 · Owner · กด Request certificate (ยังไม่จ่าย หรือจ่ายเกิน 15 นาที) → modal QR ค่าธรรมเนียม 100,000 LAK (คลิก QR = จำลองว่าจ่ายแล้ว → เปิด modal ใบรับรอง) (DEC-290)', 'owner', 'mycap', function (S) { ownCert(S); S.modal = { type: 'certqr', ent: E1005 }; });
-  R('owner-cert-modal', G.owner, 'ใหม่ 24/11 · Owner · modal Capital certificate (จ่ายค่าธรรมเนียมไม่เกิน 15 นาที): บอกว่าดาวน์โหลดได้ 15 นาที + ยอดทุนที่ชำระครบแล้วสะสม · ปุ่มซ้าย Preview (เปิดแท็บใหม่ มี watermark) ขวา Download (toast แล้วปิด) (DEC-290)', 'owner', 'mycap', function (S) { ownCert(S); ent(S, E1005).certPaidAt = Date.now(); S.modal = { type: 'certmodal', ent: E1005 }; });
+  R('owner-cert-qr', G.owner, 'ตัดออก 17/12 (DEC-377 ไม่มี QR) · Owner · กด Request certificate (ยังไม่จ่าย หรือจ่ายเกิน 15 นาที) → modal QR ค่าธรรมเนียม 100,000 LAK (คลิก QR = จำลองว่าจ่ายแล้ว → เปิด modal ใบรับรอง) (DEC-290)', 'owner', 'mycap', function (S) { ownCert(S); S.modal = { type: 'certqr', ent: E1005 }; });
+  R('owner-cert-modal', G.owner, 'แก้ 17/12 · Owner · Checker อนุมัติสลิปแล้ว กด Request certificate = modal Capital certificate (ไม่มีข้อความ 15 นาที) · Close / Download · Download แล้วปิด modal และต้องขอใหม่ครั้งหน้า (1 คำขอ = 1 ดาวน์โหลด) (DEC-377)', 'owner', 'mycap', function (S) { ownCert(S); certReq(S, E1005, 'APPROVED'); S.modal = { type: 'certmodal', ent: E1005 }; });
   R('owner-cert-history', G.owner, 'ใหม่ 01/12 · Owner · ขอใบยืนยันทุนแล้ว 1 ครั้ง (จ่ายค่าธรรมเนียม 100,000 LAK): แท็บ History มีแถว Certificate requested · My Invoices มีคอลัมน์ Type แยก Penalty / Certificate / e-Receipt / Service fee · แถวค่าธรรมเนียมใบยืนยันมีปุ่ม e-Receipt (DEC-329)', 'owner', 'mycap', function (S) {
     ownCert(S); var e = ent(S, E1005);
     e.certLog = [{ d: '30/07/2026', u: 'ອິນຟີນິເທັກ', inv: 'INV-CRT-2026-0001', no: 'CERT-2025-1005-T1', amt: 100000 }];
@@ -18065,6 +18243,31 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
   });
   R('owner-pen-proof-modal', G.owner, 'ใหม่ 16/11 · Owner · กด Upload proof of payment ที่ค่าปรับ = modal เดียวกับฝั่ง Maker (แนบไฟล์แล้ว) (DEC-099)' + PF, 'owner', 'mycap', function (S) {
     asOwner(S, E1016); scrollInv(); S.modal = { type: 'pproof', inv: pendOf(S, E1016)[0].id, file: 'bank-slip.pdf', note: '' };
+  });
+// Screen states of "cert-slips" for the screen index (picker). Loaded by build.mjs inside the screens.js closure: helpers and R() come from screens/_lib.js;
+// the picker order is screens/_order.json (not the order of this file).
+  /* 17/12 DEC-377: capital certificate by payment slip (screens/cert-slips.js). certReq(S, eid, st) puts an open request on the enterprise (ownCert: screens/owner-capital-detail.states.js) */
+  function certReq(S, eid, st, reason) {
+    var id = 'INV-CRT-2026-0050';
+    var iv = { id: id, ent: eid, kind: 'certfee', title: { en: 'Capital certificate fee', lo: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນທຶນ' }, amt: 100000, due: '04/08/2026', proofAt: '04/08/2026',
+      status: st === 'APPROVED' ? 'PAID' : st === 'REJECTED' ? 'PENDING' : 'PROOF_SENT',
+      iss: '04/08/2026', due: '03/09/2026', tr: 'T1',
+      cs: { st: st, by: 'owner', name: '990000001005', file: 'payment-slip.pdf', note: 'Transferred from BCEL One', at: '04/08/2026 09:30', reason: reason || '',
+        trail: [{ act: 'up', at: '04/08/2026 09:30', name: '990000001005' }].concat(st === 'PENDING' ? [] : [{ act: st === 'APPROVED' ? 'approve' : 'reject', at: '04/08/2026 14:10', name: 'FE0000004', reason: reason || '' }]) } };
+    if (st === 'APPROVED') { iv.paidAt = '04/08/2026'; iv.receipt = 'RCP-CRT-2026-0050'; iv.channel = 'transfer'; iv.certNo = 'CERT-2025-1005-T1'; }
+    S.invs.push(iv); ent(S, eid).certReq = id;
+  }
+  R('owner-cert-upload', G.owner, 'ใหม่ 17/12 · Owner · กด Request certificate = modal Capital certificate "Upload payment slip" (ไม่มี QR) · ช่องอัปโหลดสลิป + Note (ไม่บังคับ) · ปุ่ม Back / Request certificate · ไม่แนบสลิปแล้วกด = ข้อความแดงใต้ช่อง (DEC-377)', 'owner', 'mycap', function (S) { ownCert(S); S.modal = { type: 'certup', ent: E1005 }; });
+  R('owner-cert-upload-file', G.owner, 'ใหม่ 17/12 · Owner · แนบสลิปแล้ว (payment-slip.pdf · กด ✕ เอาออกได้) + ใส่ Note · กด Request certificate = ส่งให้ Checker + toast "Payment slip sent" (DEC-377)', 'owner', 'mycap', function (S) { ownCert(S); S.modal = { type: 'certup', ent: E1005, file: 'payment-slip.pdf', note: 'Transferred from BCEL One' }; });
+  R('owner-cert-waiting', G.owner, 'ใหม่ 17/12 · Owner · ส่งสลิปแล้ว รอ Checker อนุมัติ: กด Request certificate = modal แจ้งว่ารอ Checker (เลขใบแจ้งหนี้ + เวลาที่อัปโหลด) · Close · My Invoices มีแถวค่าธรรมเนียมใบยืนยัน Proof sent (DEC-377)', 'owner', 'mycap', function (S) { ownCert(S); certReq(S, E1005, 'PENDING'); S.modal = { type: 'certwait', ent: E1005 }; });
+  R('owner-cert-rejected', G.owner, 'ใหม่ 17/12 · Owner · Checker ปฏิเสธสลิป: กด Request certificate = modal อัปโหลดสลิปอีกครั้ง พร้อมเหตุผลสีแดง · My Invoices แถวค่าธรรมเนียมเป็น Due + เหตุผล (DEC-377)', 'owner', 'mycap', function (S) { ownCert(S); certReq(S, E1005, 'REJECTED', 'The slip amount does not match the certificate fee (100,000 LAK).'); S.modal = { type: 'certup', ent: E1005 }; });
+  R('checker-cert-slips', G.checker, 'ใหม่ 17/12 · Checker · แท็บ Certificate fee slips ต่อจาก Penalty proofs · การ์ด Certificate fee slips · Pending | Done · คอลัมน์ Enterprise / Invoice no. / Amount (LAK) / Uploaded at / Status (DEC-377)', 'checker', 'dash', function (S) { S.dashTab = 'certslips'; });
+  R('checker-cert-slip-review', G.checker, 'ใหม่ 17/12 · Checker · คลิกแถว = modal สลิปค่าธรรมเนียมใบยืนยัน: ไฟล์สลิป + Enterprise, Invoice no., Tranche, Amount, Issued, Due (+30 วัน), Uploaded by, Uploaded at, Uploader note, History · Approve (ใบแจ้งหนี้ PAID, Owner ดาวน์โหลดได้) / Reject (ต้องมีเหตุผล) (DEC-377)', 'checker', 'dash', function (S) { S.dashTab = 'certslips'; S.modal = { type: 'csreview', id: 'INV-CRT-2026-0101' }; });
+  R('checker-cert-slips-done', G.checker, 'ใหม่ 17/12 · Checker · Certificate fee slips แท็บ Done (อนุมัติ / ปฏิเสธแล้ว) (DEC-377)', 'checker', 'dash', function (S) { S.dashTab = 'certslips'; S.csTab = 'done'; });
+  /* picker marks (17/12): the QR modal of the certificate fee is no longer part of the flow (struck through, the state is kept) */
+  SCREENS.forEach(function (s) {
+    if (s.id === 'owner-cert-qr') s.retired = 'ตัดออก 17/12: ไม่มี QR ค่าธรรมเนียมใบยืนยันแล้ว อัปโหลดสลิปแทน (DEC-377)';
+    if (/^(owner-cert-(upload|upload-file|waiting|rejected|modal)|checker-cert-slip)/.test(s.id)) s.fresh = '17/12';
   });
 
 /* ---- screens/app-shell.states.js ---- */
@@ -18557,25 +18760,26 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
   SCREENS.forEach(function (s) { if (WR_FRESH.indexOf(s.id) >= 0) s.fresh = '03/12'; if (WR_RETIRED[s.id]) s.retired = WR_RETIRED[s.id]; });
 /* 17/12: DEC list of the screen picker (screens.js), GENERATED by `node headless/dec-index.cjs` from docs/decisions/*.md. Do not edit by hand.
    t = DEC title from the docs, s = screen ids the docs name for that DEC. The picker adds the DEC numbers written in each screen label. */
-  var DEC_INDEX = {"DEC-376":{"t":"การแจ้งเตือนออกใบแจ้งหนี้ค่าปรับ ไม่มี \"pay by {วันที่}\"","s":["tr3-owner-notif"]},
-    "DEC-375":{"t":"หน้า API Log (เมนู Admin) ปรับตามหน้าจอจริง","s":["admin-apilog"]},
-    "DEC-374":{"t":"Login Log และ External API Log: ปุ่ม Search / Clear + ช่วงวันที่","s":["sdash-admin","sdash-admin-apilog"]},
-    "DEC-373":{"t":"งานประเมิน: ตัด Network type ทุกจุด","s":["valfirm-list","valfirm-list-multi","valfirm-list-returned","valfirm-list-moic-mixed","mx-viewer-valqueue","valfirm-job-view","valfirm-job-doing-files"]},
-    "DEC-372":{"t":"Approval Workspace: แท็บ Approved","s":["approver-dash-approved","mx-viewer-approver"]},
-    "DEC-371":{"t":"Dashboard ของ Maker","s":["sdash-maker-district"]},
-    "DEC-370":{"t":"ปุ่ม Edit ของ Maker บนหน้า Payment request","s":["maker-tx-returned","maker-claim-modal"]},
-    "DEC-369":{"t":"ชื่อใบเสร็จในตาราง Invoices","s":["owner-invoices-system-fees","owner-cert-history"]},
-    "DEC-368":{"t":"แบนเนอร์คำขอถูกตีกลับบนหน้าวิสาหกิจ","s":["checker-detail-returned","approver-detail-returned","mx-viewer-detail-returned","maker-detail-returned"]},
-    "DEC-367":{"t":"หน้า Login: ปุ่ม Home","s":["login-cred"]},
-    "DEC-366":{"t":"ปุ่ม Print ใน Capital & History เปลี่ยนเป็น \"Document Tracking / ໃບຕິດຕາມເອກະສານ\"","s":["owner-mycap-completed"]},
-    "DEC-365":{"t":"Modal Capital certificate หน้าตาเหมือน modal e-Receipt, มีปุ่ม Close, ไม่มี Preview","s":["owner-cert-modal"]},
-    "DEC-364":{"t":"การ์ด History ของคำขอ (ดูข้อ 2)","s":["owner-tx-history","owner-tx-multi-items","owner-tx","checker-task-multi-appraised"]},
-    "DEC-363":{"t":"Valuation firm ของ Asset เป็น dropdown","s":["owner-declare-docs"]},
-    "DEC-362":{"t":"Login ไม่มีลิงก์ Verify enterprise status และตัวเลขสถิติ 3 ตัว","s":["login-cred"]},
-    "DEC-361":{"t":"Waive result (คนที่ทำ action ล่าสุด + เหตุผล reject บรรทัดล่าง) แทน History","s":["maker-detail-waive-rejected","approver-detail-waive"]},
-    "DEC-360":{"t":"ISIC บรรทัดเดียว + \"View all (n)\"","s":["maker-detail-pending"]},
-    "DEC-359":{"t":"Reports: ไม่มี hint ใต้ตัวกรอง, Province มีไอคอน (i)","s":["mx-viewer-reports"]},
-    "DEC-358":{"t":"Reports: ตัวเลือกช่วงเดือน (สูงสุด 3 เดือน, ไม่มี *)","s":["mx-viewer-reports"]},
+  var DEC_INDEX = {"DEC-377":{"t":"ใบยืนยันทุน (Capital certificate): จ่ายค่าธรรมเนียมด้วยสลิป แทน QR","s":["owner-cert-upload","owner-cert-waiting","owner-cert-modal","owner-cert-rejected","checker-cert-slips","checker-cert-slip-review","owner-cert-qr","checker-cert-slips-done"]},
+    "DEC-376":{"t":"15/12","s":["tr3-owner-notif"]},
+    "DEC-375":{"t":"15/12","s":["admin-apilog","tr3-owner-notif"]},
+    "DEC-374":{"t":"14/12","s":["sdash-admin","sdash-admin-apilog"]},
+    "DEC-373":{"t":"11/12 (+17/12)","s":["mx-viewer-valqueue","valfirm-job-view","valfirm-job-doing-files","valfirm-list","valfirm-list-multi","valfirm-list-returned","valfirm-list-moic-mixed"]},
+    "DEC-372":{"t":"11/12","s":["approver-dash-approved","mx-viewer-approver","mx-viewer-valqueue","valfirm-job-view","valfirm-job-doing-files","valfirm-list"]},
+    "DEC-371":{"t":"08/12","s":["sdash-maker-district"]},
+    "DEC-370":{"t":"08/12","s":["maker-tx-returned","maker-claim-modal"]},
+    "DEC-369":{"t":"08/12","s":["owner-invoices-system-fees","owner-cert-history"]},
+    "DEC-368":{"t":"08/12","s":["maker-detail-returned","checker-detail-returned","approver-detail-returned","mx-viewer-detail-returned"]},
+    "DEC-367":{"t":"08/12","s":["login-cred","maker-detail-returned","checker-detail-returned","approver-detail-returned","mx-viewer-detail-returned","owner-invoices-system-fees","owner-cert-history","maker-tx-returned","maker-claim-modal","sdash-maker-district"]},
+    "DEC-366":{"t":"04/12","s":["owner-mycap-completed"]},
+    "DEC-365":{"t":"04/12","s":["owner-cert-modal"]},
+    "DEC-364":{"t":"04/12","s":["owner-tx-history","owner-tx-multi-items","owner-tx","checker-task-multi-appraised"]},
+    "DEC-363":{"t":"04/12","s":["owner-declare-docs"]},
+    "DEC-362":{"t":"04/12","s":["login-cred"]},
+    "DEC-361":{"t":"04/12","s":["maker-detail-waive-rejected","approver-detail-waive"]},
+    "DEC-360":{"t":"04/12","s":["maker-detail-pending"]},
+    "DEC-359":{"t":"04/12","s":["mx-viewer-reports"]},
+    "DEC-358":{"t":"04/12","s":["mx-viewer-reports","maker-detail-pending","maker-detail-waive-rejected","approver-detail-waive","login-cred","owner-declare-docs","owner-cert-modal","owner-mycap-completed"]},
     "DEC-357":{"t":"","s":["maker-detail-waive","maker-detail-waive-pending","approver-detail-waive"]},
     "DEC-354":{"t":"ขอยกเว้นค่าปรับ (waive) = Maker ขอ → Checker → Approver","s":["checker-waive-queue","approver-waive-queue","approver-waive-reject-modal","maker-detail-waive","maker-waive-request-modal","maker-detail-waive-pending","maker-detail-waive-rejected","checker-waive-review","checker-waive-claim","checker-waive-decide","checker-waive-reject-modal","approver-waive-review","approver-waive-decide","checker-detail-waive","checker-task-waive","approver-detail-waive","approver-task-waive","checker-waive-modal","checker-detail-waive-modal"]},
     "DEC-353":{"t":"ตัวเลือกแผนชำระทุนมาจาก backend (3 แบบ)","s":["maker-declare-plans","maker-declare-custom"]},
@@ -18595,7 +18799,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
     "DEC-308":{"t":"","s":["checker-dash-queue","checker-task-readonly","checker-task-claim-modal"]},
     "DEC-307":{"t":"","s":["valfirm-list","valfirm-job-view","valfirm-claim-modal"]}};
 
-  var SCREEN_ORDER = ["public-home","public-home-short","public-results","public-results-tin-empty","public-detail","public-stats","public-stats-reg","public-stats-reg-yearly","login-cred","login-cred-error","login-otp","signup-1","signup-1-passport","signup-1-error","signup-2","signup-3-owner","signup-3-owner-uploaded","signup-3-other","signup-done","modal-forgot-id","modal-forgot-otp","modal-forgot-new","modal-forgot-new-error","modal-verify-empty","modal-verify-match","modal-verify-notfound","owner-list","owner-regfee-locked","owner-regfee-check-notfound","owner-mycap-pending","owner-mycap-nocap","owner-mycap","owner-mycap-waiting","owner-declare-pending","owner-mycap-returned","owner-mycap-rejected","owner-declare-resubmit","owner-mycap-overdue-nopay","owner-mycap-overdue-t1","owner-mycap-overdue","owner-mycap-overdue-paid","owner-mycap-overdue-120","owner-mycap-penalty-blocked","owner-cert-request","owner-cert-disabled","owner-cert-qr","owner-cert-modal","owner-cert-history","owner-ereceipt-button","owner-ereceipt-request","owner-ereceipt-qr","owner-ereceipt-sent","checker-pen-proofs","checker-pen-proof-review","checker-pen-proof-claim","checker-pen-proof-decide","owner-pen-proof-rejected","owner-ereceipt-doc","tr3-owner-mycap","tr3-owner-declare","tr3-owner-declare-t2","tr3-maker-declare","tr-declare-remaining","tr-declare-single","doc-cash-domestic","doc-cash-foreign","doc-vehicle","doc-building","doc-land","doc-labour","doc-petition-missing","doc-limit-reached","tr4-owner-declare-3paid","tr3-owner-declare-drafts","tr3-owner-declare-draft-t3","tr3-owner-declare-switch-dirty","tr3-owner-declare-switch-silent","tr3-owner-notif","tr3-owner-invoices","owner-invoices-system-fees","tr2-owner-mycap","tr2-owner-invoices","maker-detail-waive","maker-waive-request-modal","maker-detail-waive-pending","maker-detail-waive-rejected","checker-waive-queue","checker-waive-review","checker-waive-claim","checker-waive-decide","checker-waive-reject-modal","approver-waive-queue","approver-waive-review","approver-waive-decide","approver-waive-reject-modal","checker-task-waive","checker-waive-modal","checker-detail-waive","checker-detail-waive-modal","approver-detail-waive","approver-task-waive","maker-pen-proof","maker-pen-proof-modal","maker-pen-proof-pending","owner-pen-proof-pending","owner-pen-actions","owner-pen-proof-modal","owner-mycap-suspended","owner-mycap-completed","owner-mycap-completed-2inst","owner-tx","owner-tx-returned","owner-mycap-resubmitted","owner-mycap-resubmitted-log","owner-mycap-appraisal","owner-mycap-appraisal-done","owner-mycap-appraisal-log","checker-dash-after-appraisal","checker-task-appraised","owner-view-over-appraisal","owner-view-under-appraisal","owner-view-payment-groups","owner-tx-history","checker-task-over-appraisal","checker-task-history","approver-task-over-appraisal","valfirm-dash","valfirm-dash-empty","valfirm-job-return","modal-valfirm-return","valfirm-list-returned","valfirm-job-returned","owner-mycap-asset-returned","owner-tx-asset-returned","owner-mycap-multi-submitted","owner-tx-multi-items","valfirm-list-multi","valfirm-list-multi-mekong","valfirm-job-multi-mekong","owner-mycap-multi-asset-returned","checker-task-multi-appraised","checker-task-moic-asset","valfirm-list-moic-mixed","checker-task-below-min","checker-task-onetime-partial","checker-task-inst1-below-30","inc-s1-pending","inc-s2-appraisal","inc-s2-checker","inc-s2-checker-task","inc-s2-approver-task","inc-s2-after-approve","inc-s4-partial","inc-s3-completed","inc-s3-declare","inc-s1-declare","inc-s4-declare","owner-declare-asset-returned","owner-declare-asset-returned-add","owner-mycap-valuer-return","owner-declare-save-draft","owner-declare-type-cashonly","owner-declare-over-type","owner-declare-cash-under-min","owner-declare-cash-partial","owner-declare-field-errors","owner-declare-asset-other","owner-declare-fee-pay","owner-declare-fee-qr","owner-declare-fee-paid","owner-declare-final-mismatch","owner-mycap-drafts","modal-draft-delete","owner-declare-draft-continue","owner-draft-view","modal-draft-inprogress","owner-declare","owner-declare-overdue-first","owner-declare-first","owner-declare-split-below","owner-declare-amt-adjusted","owner-declare-inst2-35","owner-declare-blocks","owner-declare-docs","owner-declare-labour-remark","owner-declare-over","modal-declare-once-split","owner-mobile","owner-mobile-overdue","modal-receipt-paid","modal-receipt-refunded","newuser-empty","modal-forgot-first","modal-forgot-first-error","maker-dash-ret","maker-claim-modal","owner-mycap-maker-draft-hidden","maker-draft-view","maker-usermenu","maker-bell","maker-ent","maker-ent-overdue","maker-ent-adv","maker-detail-partial","maker-detail-pending","maker-detail-1003","maker-detail-overdue","maker-detail-overdue-nopay","maker-detail-overdue-t1","maker-detail-overdue-paid","maker-detail-overdue-120","tr3-maker-detail","tr2-maker-detail","maker-detail-suspended","maker-detail-liquidation","maker-detail-completed","maker-detail-returned","checker-detail-returned","approver-detail-returned","mx-viewer-detail-returned","maker-detail-rejected","maker-declare-resubmit","maker-tx","maker-tx-returned","maker-declare-full","maker-declare-plans","maker-declare-custom","maker-declare-partial","maker-declare-blocks","maker-declare-contact-ebrs","maker-declare-contact-empty","maker-declare-contact-error","maker-declare-fee-pay","maker-declare-summary-pending","maker-declare-first-30","modal-chgpay","checker-dash-queue","checker-task-readonly","checker-task-claim-modal","checker-dash-atap","checker-ent","checker-tx-returned","checker-task","modal-backreason","modal-backreason-error","checker-forward-modal","checker-forward-comment-history","modal-reject","modal-reject-error","checker-fin-fee","checker-fin-pen","tr-checker-fin-pen","checker-fin-rec","modal-receipt-staff","checker-rep","checker-rep-2","checker-rep-3","checker-rep-4","checker-rep-5","approver-dash-queue","approver-claim-modal","approver-task-view-only","approver-queue-bundled","approver-bundle-review","approver-bundle-return","approver-bundle-approve","checker-passed-waiting-tranche","approver-dash-approved","approver-dash-signed","approver-task","modal-reject-approver","modal-approve","modal-done","approver-cert-original","approver-cert-copy","valfirm-list","valfirm-claim-modal","valfirm-job-view","valfirm-job-doing","valfirm-job-seed-returned","valfirm-job-doing-files","valfirm-job-wait","valfirm-job-outapprove","valfirm-job-accepted","mx-tin-ent-maker","mx-ap-task-full","mx-ap-done-signed","mx-ap-cert-signed-viewer","mx-ck-reject-modal","mx-ap-pending-reject","mx-ap-cancel-reject-modal","ck-task-after-cancel-reject","mx-ap-queue-pending","mx-owner-reject-pending","mx-ap-queue-no-rej","mx-ck-atap-pending","mx-maker-detail-notes","mx-ck-queue-age","mx-ap-queue-age","mx-viewer-task-stepper","mx-viewer-task-stepper-appraisal","mx-viewer-task-stepper-pending","ap-ent-tranches","ap-sign-preview","ap-sign-otp-modal","ap-approve-completes-modal","ap-task-approve-partial","ck-ent-tranches","mx-owner-cert-signed","mx-viewer-dash","mx-viewer-reports","mx-viewer-queue","mx-viewer-maker","mx-viewer-valqueue","mx-viewer-valjob","mx-viewer-checker","mx-viewer-approver","mx-viewer-task","mx-viewer-task-pending","mx-viewer-ent","mx-viewer-detail","external-portal","external-portal-detail","sdash-checker-district","sdash-maker-district","sdash-approver-district","sdash-province","sdash-central","sdash-central-expanded","sdash-admin","sdash-admin-apilog","admin-dash","admin-ent","admin-rep","admin-set-param","admin-param-item-modal","admin-set-enttype","admin-enttype-doc-modal","admin-apilog","modal-clearcache","modal-keys","modal-help"];
+  var SCREEN_ORDER = ["public-home","public-home-short","public-results","public-results-tin-empty","public-detail","public-stats","public-stats-reg","public-stats-reg-yearly","login-cred","login-cred-error","login-otp","signup-1","signup-1-passport","signup-1-error","signup-2","signup-3-owner","signup-3-owner-uploaded","signup-3-other","signup-done","modal-forgot-id","modal-forgot-otp","modal-forgot-new","modal-forgot-new-error","modal-verify-empty","modal-verify-match","modal-verify-notfound","owner-list","owner-regfee-locked","owner-regfee-check-notfound","owner-mycap-pending","owner-mycap-nocap","owner-mycap","owner-mycap-waiting","owner-declare-pending","owner-mycap-returned","owner-mycap-rejected","owner-declare-resubmit","owner-mycap-overdue-nopay","owner-mycap-overdue-t1","owner-mycap-overdue","owner-mycap-overdue-paid","owner-mycap-overdue-120","owner-mycap-penalty-blocked","owner-cert-request","owner-cert-disabled","owner-cert-qr","owner-cert-upload","owner-cert-upload-file","owner-cert-waiting","owner-cert-modal","owner-cert-rejected","owner-cert-history","owner-ereceipt-button","owner-ereceipt-request","owner-ereceipt-qr","owner-ereceipt-sent","checker-pen-proofs","checker-pen-proof-review","checker-pen-proof-claim","checker-pen-proof-decide","checker-cert-slips","checker-cert-slip-review","checker-cert-slips-done","owner-pen-proof-rejected","owner-ereceipt-doc","tr3-owner-mycap","tr3-owner-declare","tr3-owner-declare-t2","tr3-maker-declare","tr-declare-remaining","tr-declare-single","doc-cash-domestic","doc-cash-foreign","doc-vehicle","doc-building","doc-land","doc-labour","doc-petition-missing","doc-limit-reached","tr4-owner-declare-3paid","tr3-owner-declare-drafts","tr3-owner-declare-draft-t3","tr3-owner-declare-switch-dirty","tr3-owner-declare-switch-silent","tr3-owner-notif","tr3-owner-invoices","owner-invoices-system-fees","tr2-owner-mycap","tr2-owner-invoices","maker-detail-waive","maker-waive-request-modal","maker-detail-waive-pending","maker-detail-waive-rejected","checker-waive-queue","checker-waive-review","checker-waive-claim","checker-waive-decide","checker-waive-reject-modal","approver-waive-queue","approver-waive-review","approver-waive-decide","approver-waive-reject-modal","checker-task-waive","checker-waive-modal","checker-detail-waive","checker-detail-waive-modal","approver-detail-waive","approver-task-waive","maker-pen-proof","maker-pen-proof-modal","maker-pen-proof-pending","owner-pen-proof-pending","owner-pen-actions","owner-pen-proof-modal","owner-mycap-suspended","owner-mycap-completed","owner-mycap-completed-2inst","owner-tx","owner-tx-returned","owner-mycap-resubmitted","owner-mycap-resubmitted-log","owner-mycap-appraisal","owner-mycap-appraisal-done","owner-mycap-appraisal-log","checker-dash-after-appraisal","checker-task-appraised","owner-view-over-appraisal","owner-view-under-appraisal","owner-view-payment-groups","owner-tx-history","checker-task-over-appraisal","checker-task-history","approver-task-over-appraisal","valfirm-dash","valfirm-dash-empty","valfirm-job-return","modal-valfirm-return","valfirm-list-returned","valfirm-job-returned","owner-mycap-asset-returned","owner-tx-asset-returned","owner-mycap-multi-submitted","owner-tx-multi-items","valfirm-list-multi","valfirm-list-multi-mekong","valfirm-job-multi-mekong","owner-mycap-multi-asset-returned","checker-task-multi-appraised","checker-task-moic-asset","valfirm-list-moic-mixed","checker-task-below-min","checker-task-onetime-partial","checker-task-inst1-below-30","inc-s1-pending","inc-s2-appraisal","inc-s2-checker","inc-s2-checker-task","inc-s2-approver-task","inc-s2-after-approve","inc-s4-partial","inc-s3-completed","inc-s3-declare","inc-s1-declare","inc-s4-declare","owner-declare-asset-returned","owner-declare-asset-returned-add","owner-mycap-valuer-return","owner-declare-save-draft","owner-declare-type-cashonly","owner-declare-over-type","owner-declare-cash-under-min","owner-declare-cash-partial","owner-declare-field-errors","owner-declare-asset-other","owner-declare-fee-pay","owner-declare-fee-qr","owner-declare-fee-paid","owner-declare-final-mismatch","owner-mycap-drafts","modal-draft-delete","owner-declare-draft-continue","owner-draft-view","modal-draft-inprogress","owner-declare","owner-declare-overdue-first","owner-declare-first","owner-declare-split-below","owner-declare-amt-adjusted","owner-declare-inst2-35","owner-declare-blocks","owner-declare-docs","owner-declare-labour-remark","owner-declare-over","modal-declare-once-split","owner-mobile","owner-mobile-overdue","modal-receipt-paid","modal-receipt-refunded","newuser-empty","modal-forgot-first","modal-forgot-first-error","maker-dash-ret","maker-claim-modal","owner-mycap-maker-draft-hidden","maker-draft-view","maker-usermenu","maker-bell","maker-ent","maker-ent-overdue","maker-ent-adv","maker-detail-partial","maker-detail-pending","maker-detail-1003","maker-detail-overdue","maker-detail-overdue-nopay","maker-detail-overdue-t1","maker-detail-overdue-paid","maker-detail-overdue-120","tr3-maker-detail","tr2-maker-detail","maker-detail-suspended","maker-detail-liquidation","maker-detail-completed","maker-detail-returned","checker-detail-returned","approver-detail-returned","mx-viewer-detail-returned","maker-detail-rejected","maker-declare-resubmit","maker-tx","maker-tx-returned","maker-declare-full","maker-declare-plans","maker-declare-custom","maker-declare-partial","maker-declare-blocks","maker-declare-contact-ebrs","maker-declare-contact-empty","maker-declare-contact-error","maker-declare-fee-pay","maker-declare-summary-pending","maker-declare-first-30","modal-chgpay","checker-dash-queue","checker-task-readonly","checker-task-claim-modal","checker-dash-atap","checker-ent","checker-tx-returned","checker-task","modal-backreason","modal-backreason-error","checker-forward-modal","checker-forward-comment-history","modal-reject","modal-reject-error","checker-fin-fee","checker-fin-pen","tr-checker-fin-pen","checker-fin-rec","modal-receipt-staff","checker-rep","checker-rep-2","checker-rep-3","checker-rep-4","checker-rep-5","approver-dash-queue","approver-claim-modal","approver-task-view-only","approver-queue-bundled","approver-bundle-review","approver-bundle-return","approver-bundle-approve","checker-passed-waiting-tranche","approver-dash-approved","approver-dash-signed","approver-task","modal-reject-approver","modal-approve","modal-done","approver-cert-original","approver-cert-copy","valfirm-list","valfirm-claim-modal","valfirm-job-view","valfirm-job-doing","valfirm-job-seed-returned","valfirm-job-doing-files","valfirm-job-wait","valfirm-job-outapprove","valfirm-job-accepted","mx-tin-ent-maker","mx-ap-task-full","mx-ap-done-signed","mx-ap-cert-signed-viewer","mx-ck-reject-modal","mx-ap-pending-reject","mx-ap-cancel-reject-modal","ck-task-after-cancel-reject","mx-ap-queue-pending","mx-owner-reject-pending","mx-ap-queue-no-rej","mx-ck-atap-pending","mx-maker-detail-notes","mx-ck-queue-age","mx-ap-queue-age","mx-viewer-task-stepper","mx-viewer-task-stepper-appraisal","mx-viewer-task-stepper-pending","ap-ent-tranches","ap-sign-preview","ap-sign-otp-modal","ap-approve-completes-modal","ap-task-approve-partial","ck-ent-tranches","mx-owner-cert-signed","mx-viewer-dash","mx-viewer-reports","mx-viewer-queue","mx-viewer-maker","mx-viewer-valqueue","mx-viewer-valjob","mx-viewer-checker","mx-viewer-approver","mx-viewer-task","mx-viewer-task-pending","mx-viewer-ent","mx-viewer-detail","external-portal","external-portal-detail","sdash-checker-district","sdash-maker-district","sdash-approver-district","sdash-province","sdash-central","sdash-central-expanded","sdash-admin","sdash-admin-apilog","admin-dash","admin-ent","admin-rep","admin-set-param","admin-param-item-modal","admin-set-enttype","admin-enttype-doc-modal","admin-apilog","modal-clearcache","modal-keys","modal-help"];
 /* Screen index, part 3 of 3: picker (overlay UI) for rcms-role-screens.html. Classic script; relies on window.__rcms (injected by build.mjs).
    NOT a standalone file: build.mjs composes ONE closure from screens/_lib.js (helpers, G, R) + every screens/<slug>.states.js
    (build-order.json "states") + this file, and defines SCREEN_ORDER (from screens/_order.json) just before it.

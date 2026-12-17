@@ -3,7 +3,7 @@
    review-2026-11-08-zz-capital-type-head.js, review-2026-11-08-zz-ck-list.js (no Time column, no "hot" card), review-2026-11-08-zz-no-high-value.js, d3-part2 (no "Returned by me").
    23/11 stage B6: the columns and pills that listCard wraps used to add by post-processing are in the rows here: queue = oldest first + "Submitted" age column (DEC-143,
    window.__rcmsRv.queueByAge / queueAgeCell from shared/staff-dashboards.js), "Pending reject" pill and "Appraised Completed" pill (DEC-050, d3-part2 B17);
-   23/11 DEC-283: one page, in-page tabs (S.dashTab) like the Maker workspace: queue = To verify, penproofs = Penalty proofs (card of screens/penalty-proofs.js), atAp = Forwarded - pending approval (grey count).
+   23/11 DEC-283: one page, in-page tabs (S.dashTab) like the Maker workspace: queue = To verify, penproofs = Penalty proofs (card of screens/penalty-proofs.js), certslips = Certificate fee slips (17/12 DEC-377, screens/cert-slips.js), atAp = Forwarded - pending approval (grey count).
    25/11 DEC-308: To verify - the Review button asks first (modal 'Start reviewing this request?', reserved 15 min, other Checkers do not see it) then opens the editable review page; a row click opens the review page view-only (S.taskRo); no count badge on the Forwarded card title.
    01/12 DEC-336 / DEC-337: the table has no Action column and no Review button, and no "Submit by" filter; a row click opens the read-only review page, which carries a text button "Review" (checker-task-review.js)
    -> the claim modal below (S.modal ckClaim, idx = the task) -> Start reviewing = S.taskRo = null (the page becomes decidable); Cancel stays read-only. Forwarded rows stay view-only.
@@ -13,7 +13,7 @@ Object.assign(D.lo, { ckTabVerify: 'ລໍຖ້າກວດສອບ', ckTabFwd
 vCheckerDash = function () {
   var X = window.__rcmsRv;
   S.taskRo = null;   // 25/11 DEC-308: a stale view-only flag never leaks into the next review page
-  if (['queue', 'penproofs', 'waivereq', 'atAp'].indexOf(S.dashTab) < 0) S.dashTab = 'queue';   // 03/12 DEC-354: + Waive requests tab   // 20/11 d3-part2: no "Returned by me"; 23/11 DEC-283: three tabs, default To verify
+  if (['queue', 'penproofs', 'certslips', 'waivereq', 'atAp'].indexOf(S.dashTab) < 0) S.dashTab = 'queue';   // 17/12 DEC-377: + Certificate fee slips   // 03/12 DEC-354: + Waive requests tab   // 20/11 d3-part2: no "Returned by me"; 23/11 DEC-283: three tabs, default To verify
   var me = who().n, myQ = [], atAp = [];
   S.tasks.forEach(function (x, i) { if (x.stage === 'checker') myQ.push([x, i]); else if (x.stage === 'approve') atAp.push([x, i]); });
   // 08/11: no "High value" pill, 09/11: no "Assets" pill (the Capital type column says it); the unpaid-penalty pill stays
@@ -25,6 +25,8 @@ vCheckerDash = function () {
   var card;
   if (S.dashTab === 'penproofs') {
     card = X.ppvCard();
+  } else if (S.dashTab === 'certslips') {   // 17/12 DEC-377 (screens/cert-slips.js)
+    card = X.csCard();
   } else if (S.dashTab === 'waivereq') {   // 03/12 DEC-354 (shared/waive-request.js)
     card = window.__rcmsWr.card('checker');
   } else if (S.dashTab === 'atAp') {   // 09/11: no stage-pill column (listCard adds the Status column, DEC-133)
@@ -56,7 +58,7 @@ vCheckerDash = function () {
       } });
     card = card.replace(/(<h3>[^<]*<\/h3>)<span class="cnt"[^>]*>[^<]*<\/span>/, '$1');   // 25/11: no count badge next to the title (the pager shows the total)
   }
-  var tabBar = '<div class="ftabs">' + [['queue', t('ckTabVerify'), myQ.length], ['penproofs', t('ppvMenu'), X.ppvPending()], ['waivereq', t('wrMenu'), window.__rcmsWr.pending('checker')], ['atAp', t('ckTabFwd'), atAp.length, 1]].map(function (tb) {   // same pill tab strip as the Maker workspace
+  var tabBar = '<div class="ftabs">' + [['queue', t('ckTabVerify'), myQ.length], ['penproofs', t('ppvMenu'), X.ppvPending()], ['certslips', t('csMenu'), X.csPending()], ['waivereq', t('wrMenu'), window.__rcmsWr.pending('checker')], ['atAp', t('ckTabFwd'), atAp.length, 1]].map(function (tb) {   // same pill tab strip as the Maker workspace
     return '<div class="ft' + (S.dashTab === tb[0] ? ' on' : '') + '" data-subtab="dash:' + tb[0] + '">' + tb[1] + ' <b class="num"' + (tb[3] ? ' style="color:var(--muted)"' : '') + '>' + tb[2] + '</b></div>';
   }).join('') + '</div>';
   return shell(t('ckTitle'), '', '<div class="toolbar">' + tabBar + '</div>' + card, '', t('mkGreeting') + ' <b>' + me + '</b>');

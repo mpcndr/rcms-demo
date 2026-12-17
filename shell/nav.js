@@ -70,7 +70,7 @@
     if (S.role === 'external') return [['portal', I('globe'), 'portal']];
     // DEC-154 (+ 17/11 follow-up): Checker and Approver have no Finance and no Valuation Queue
     if (S.role === 'checker') {   // 23/11 DEC-283: flat; badge = To verify + Penalty proofs (the Forwarded tab is not counted)
-      var nc = nStage('checker') + X.ppvPending() + (window.__rcmsWr ? window.__rcmsWr.pending('checker') : 0);   // 03/12 DEC-354: + Waive requests
+      var nc = nStage('checker') + X.ppvPending() + (X.csPending ? X.csPending() : 0) + (window.__rcmsWr ? window.__rcmsWr.pending('checker') : 0);   // 03/12 DEC-354: + Waive requests · 17/12 DEC-377: + Certificate fee slips
       return [sdash, ent, ['dash', I('layoutDashboard'), 'nvChecker', nc || ''], rep];
     }
     if (S.role === 'approver') {   // the read-only Super Admin is approver + S.ro (DEC-141)
