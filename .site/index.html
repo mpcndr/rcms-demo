@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261214-1347-8d05158+pr30">
-<meta name="rcms-build-label" content="2026-12-14 13:47 · 8d05158+pr30">
+<meta name="rcms-build" content="20261215-1751-8d05158+pr31">
+<meta name="rcms-build-label" content="2026-12-15 17:51 · 8d05158+pr31">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261214-1347-8d05158+pr30","label":"2026-12-14 13:47 · 8d05158+pr30","short":"02/12 17:20 · 8d05158+"};</script>
+<script>window.__RCMS_BUILD={"id":"20261215-1751-8d05158+pr31","label":"2026-12-15 17:51 · 8d05158+pr31","short":"02/12 17:20 · 8d05158+"};</script>
 <script>
 (function(){
 'use strict';
@@ -6205,7 +6205,7 @@ metric = function(tone,label,val,sub,delta){
       penInvs(e).forEach(function (iv) {   // one e-mail each time a penalty invoice is issued
         var r = rowOf(e, iv.tr), sh = r.shortLbl;
         gen.push({ t: B('📧 ອີເມວ · 08:00 · ອອກໃບແຈ້ງໜີ້ຄ່າປັບຊ່ວງ ' + iv.tier + ' — ' + sh.lo + ' — ' + iv.id, '📧 Email · 08:00 · Penalty tier ' + iv.tier + ' issued — ' + sh.en + ' — ' + iv.id),
-          s: B(nm + L(r.lbl) + ' · ' + fmt(iv.amt) + ' ກີບ · ກຳນົດຊຳລະ ' + iv.due, nm + L(r.lbl) + ' · ' + fmt(iv.amt) + ' LAK · pay by ' + iv.due),
+          s: B(nm + L(r.lbl) + ' · ' + fmt(iv.amt) + ' ກີບ', nm + L(r.lbl) + ' · ' + fmt(iv.amt) + ' LAK'),   // 15/12 DEC-376: a penalty invoice has no due date (BRD 5.8), so no "pay by"
           x: dm(iv.iss || iv.due) + ' · 08:00', c: iv.status === 'PENDING' ? 'var(--bad)' : 'var(--line)' });
       });
     });
@@ -12610,7 +12610,7 @@ vPortal = function () {
    Replaces vSet entirely. Sub-menu ids (S.setTab, sidebar sub-items of System Settings, listed in shell/nav.js):
      param    Parameter                       <- features/master-data/ParametersPage + components/ParamGroupList, ParamGroupPanel, ParamGroupHead, ParamItemFilters, ParamItemsTable, ParamGroupModal, ParamItemModal. Default tab.
      enttype  Enterprise type and document    <- EnterpriseTypesPage + EnterpriseTypeList, EnterpriseTypePanel, EnterpriseTypeHead, EnterpriseTypeDocuments(+Table), EnterpriseTypeModal, AddDocumentModal
-   API Log (DEC-147: Type column Internal / External) is a top-level admin menu item 'apilog', last in the sidebar: go('apilog') / S.view 'apilog' is mapped to view 'set' + S.apilog = true (render / go in shell/render.js);
+   API Log (DEC-147: Type column Internal / External; 15/12 DEC-375 filter card + Trace ID / Endpoint columns) is a top-level admin menu item 'apilog', last in the sidebar: go('apilog') / S.view 'apilog' is mapped to view 'set' + S.apilog = true (render / go in shell/render.js);
    vSet temporarily sets S.view = 'apilog' while it builds the shell so that menu row highlights.
    Text: strings come from rcms-web src/i18n/locales/en.json + lo.json (D keys 'rwSet.<json path>'; lo.json itself still has English for masterData.*); the two menu labels are DEC-303 wording; settings.api.type/internal/external are mockup-only (DEC-147).
    Data: DATA.groups / items / types / docs = dev-DB rows (see DATA); DATA.api is mockup-only (8 rows, 5th field type int|ext). The DB has no created_by, so every row counts as created by 'admin' (editable).
@@ -13129,15 +13129,22 @@ vPortal = function () {
   ],
   types: [["IND_ENT",1,"REGISTRATION"],["LIM_COMP",1,"REGISTRATION"],["SLIM_COMP",1,"REGISTRATION"],["PUB_COMP",1,"REGISTRATION"],["ORD_PART",1,"REGISTRATION"],["LIM_PART",1,"REGISTRATION"]],   // enterprise_type rows: [code, isActive, formCode]; names come from the ENTERPRISE_TYPE parameter group
   docs: [["IND_ENT","NEW","OWNER_ID",1],["IND_ENT","NEW","ENTERPRISE_REG_CERT",1]],   // document requirements: [enterpriseType, applicationType, documentType, mandatory]
-  api: [   // [destination, time, activity, duration, type] newest first; type 'int' = our own services, 'ext' = other systems (DEC-147)
-    ["TaxRIS","09:48:12","12","0.8s","ext"],
-    ["UMS","09:41:30","GET /users/me","0.2s","int"],
-    ["eBRS","09:37:02","sync 1,284","1.2s","ext"],
-    ["UMS","09:30:15","POST /auth/regenerate-token","0.3s","int"],
-    ["Lao Gov API","09:22:47","verify ID","1.6s","ext"],
-    ["UMS","09:15:04","POST /auth/login","0.4s","int"],
-    ["GovPay","08:40:21","payment callback","6.8s","ext"],
-    ["UMS","08:12:09","GET /users/me","0.2s","int"]
+  // 15/12 DEC-375: [date, time, traceId, endpoint, destination, type, activity, status, duration] newest first. type 'int' = our own services, 'ext' = other systems (DEC-147);
+  // status 'ok' / 'fail'. One request can log an internal and an external row with the same trace ID. Mockup log days end 18/11/2026 (same as the dashboard log card).
+  api: [
+    ["2026-11-18","16:49:04","BESSYD3JMB3TA5NRPB2M6NUNOU","/api/v2/ext/open-service/api/v1/qrcode/generate","APB Payment Gateway","ext","Generate payment QR","ok","0.1s"],
+    ["2026-11-18","16:49:04","BESSYD3JMB3TA5NRPB2M6NUNOU","/api/v1/apb/qrcode/generate","RCMS Core Service","int","Generate payment QR","ok","0.1s"],
+    ["2026-11-18","15:20:37","KQ7RT2WX9MDF4HZ6PLB3NCVA8E","/api/v2/ext/open-service/api/v1/payment/inquiry","APB Payment Gateway","ext","Check payment status","ok","0.3s"],
+    ["2026-11-18","15:20:36","KQ7RT2WX9MDF4HZ6PLB3NCVA8E","/api/v1/apb/payment/inquiry","RCMS Core Service","int","Check payment status","ok","0.4s"],
+    ["2026-11-18","11:02:15","T4HN8VZ2QK6MXR3BJW9DLF5CPY","/api/ebrs/enterprise/{tin}","eBRS","ext","Get enterprise data","fail","30.0s"],
+    ["2026-11-18","11:02:15","T4HN8VZ2QK6MXR3BJW9DLF5CPY","/api/v1/enterprise/sync","RCMS Core Service","int","Sync enterprise data","fail","30.1s"],
+    ["2026-11-18","09:41:30","R2MW6KJ9TB4QXN7HCZ3VPD8LFA","/api/gateway/ums/users/me","UMS","int","Get user profile","ok","0.2s"],
+    ["2026-11-18","09:15:04","F8PZ3LQ6WN2KDM9XRB7TCJ4HVE","/api/gateway/ums/auth/login","UMS","int","Sign in","ok","0.4s"],
+    ["2026-11-17","22:05:40","W5CJ9HD2PX7MKQ4TRN8BZL3FVA","/api/ebrs/reference-data","eBRS","ext","Sync reference data","fail","2.2s"],
+    ["2026-11-17","14:12:18","N3XB7QF5KZ9DPW2LMH6CRT4JVE","/api/minio/upload","MinIO","int","Upload document","ok","0.3s"],
+    ["2026-11-17","10:30:47","H9DM4ZR7XB2QNK6PWC3TLF8JVA","/api/taxris/tin/verify","TaxRIS","ext","Verify TIN","ok","0.8s"],
+    ["2026-11-17","09:05:11","C6LT2WN8RQ4ZXJ9MBK3PDH7FVE","/api/gateway/ums/auth/login","UMS","int","Sign in","ok","0.4s"],
+    ["2026-11-16","16:40:02","P7QK3XM9ZD2WRB6HNL4CTJ8FVA","/api/ebrs/enterprise/{tin}","eBRS","ext","Get enterprise data","ok","1.2s"]
   ]
 };
   Object.keys(I18N.en).forEach(function (k) { D.en['rwSet.' + k] = I18N.en[k]; });
@@ -13329,15 +13336,87 @@ vPortal = function () {
   }
 
   /* ---------- API Log ---------- */
-  /* ---------- API Log ---------- */
+  /* 15/12 DEC-375: layout of the real API Log page. Filter card: Search (endpoint or trace ID), Type, Status, Start date, End date (labels above, dd/mm/yyyy,
+     calendar icon, x clears the field to empty), then Search + Clear at the right. Nothing filters until Search (or Enter in Search); Clear resets.
+     Dates default to today .. today, both required, range up to 31 days (DEC-374 rule of the external log API); errors show under their own field.
+     Table card "API Log": Time (date + time) | Trace ID | Endpoint | Destination | Type | Activity | Status | Duration. State: S.rwApi (draft) / S.rwApi.app (searched). */
+  Object.assign(D.en, { alSearch: 'Search', alSearchPh: 'Endpoint or trace ID', alType: 'Type', alAllTypes: 'All types', alStatus: 'Status', alAllSt: 'All statuses',
+    alFrom: 'Start date', alTo: 'End date', alDatePh: 'dd/mm/yyyy', alBtnSearch: 'Search', alBtnClear: 'Clear', alTrace: 'Trace ID', alEndpoint: 'Endpoint', alFailed: 'Failed',
+    alErrFrom: 'Select a start date', alErrTo: 'Select an end date', alErrOrder: 'The end date must be on or after the start date', alErrRange: 'Select a range of up to 31 days', alClrDate: 'Clear date', alEmpty: 'No API calls match the filter' });
+  Object.assign(D.lo, { alSearch: 'ຄົ້ນຫາ', alSearchPh: 'Endpoint ຫຼື trace ID', alType: 'ປະເພດ', alAllTypes: 'ທຸກປະເພດ', alStatus: 'ສະຖານະ', alAllSt: 'ທຸກສະຖານະ',
+    alFrom: 'ວັນທີເລີ່ມ', alTo: 'ວັນທີສິ້ນສຸດ', alDatePh: 'dd/mm/yyyy', alBtnSearch: 'ຄົ້ນຫາ', alBtnClear: 'ລ້າງ', alTrace: 'Trace ID', alEndpoint: 'Endpoint', alFailed: 'ບໍ່ສຳເລັດ',
+    alErrFrom: 'ເລືອກວັນທີເລີ່ມ', alErrTo: 'ເລືອກວັນທີສິ້ນສຸດ', alErrOrder: 'ວັນທີສິ້ນສຸດຕ້ອງບໍ່ກ່ອນວັນທີເລີ່ມ', alErrRange: 'ເລືອກຊ່ວງບໍ່ເກີນ 31 ມື້', alClrDate: 'ລ້າງວັນທີ', alEmpty: 'ບໍ່ມີລາຍການທີ່ກົງກັບຕົວກອງ' });
+  ICO.calendar = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>';
+  ICO.brush = '<path d="m16 22-1-4"/><path d="M19 13.99a1 1 0 0 0 1-1V12a2 2 0 0 0-2-2h-3a1 1 0 0 1-1-1V4a2 2 0 0 0-4 0v5a1 1 0 0 1-1 1H6a2 2 0 0 0-2 2v.99a1 1 0 0 0 1 1"/><path d="M5 14h14l1.973 6.767A1 1 0 0 1 20 22H4a1 1 0 0 1-.973-1.233z"/><path d="m8 22 1-4"/>';
+  var AL_TODAY = '2026-11-18', AL_MAX = 31;   // mockup "today" of the logs; the real page uses the current date
+  function alAdd(iso, n) { var d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function alDays(a, b) { return Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 864e5) + 1; }
+  function alDmy(iso) { return iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : ''; }
+  function alDef() { return { q: '', type: 'all', st: 'all', f: AL_TODAY, t: AL_TODAY }; }
+  function alState() {
+    if (!S.rwApi) { S.rwApi = alDef(); S.rwApi.err = null; S.rwApi.app = alDef(); }
+    return S.rwApi;
+  }
+  function alErr(f, to) {
+    if (!f || !to) return { f: f ? '' : 'alErrFrom', t: to ? '' : 'alErrTo' };
+    if (to < f) return { t: 'alErrOrder' };
+    if (alDays(f, to) > AL_MAX) return { t: 'alErrRange' };
+    return null;
+  }
+  function alRows() {
+    var a = alState().app, q = a.q.trim().toLowerCase();
+    return DATA.api.filter(function (l) {
+      return (!q || l[3].toLowerCase().indexOf(q) >= 0 || l[2].toLowerCase().indexOf(q) >= 0) && (a.type === 'all' || l[5] === a.type) &&
+        (a.st === 'all' || l[7] === a.st) && (!a.f || l[0] >= a.f) && (!a.t || l[0] <= a.t);
+    });
+  }
+  function alField(label, ctrl, err) {
+    return '<div class="rw-afi"><div class="rw-alb">' + label + '</div>' + ctrl + (err ? '<div class="rw-aer" role="alert">' + t(err) + '</div>' : '') + '</div>';
+  }
+  function alDate(key, val, min, max, err) {
+    return alField(t(key === 'f' ? 'alFrom' : 'alTo'), '<label class="rw-in rw-adate' + (err ? ' err' : '') + '">' +
+      '<input readonly data-alopen="' + key + '" value="' + alDmy(val) + '" placeholder="' + t('alDatePh') + '" aria-label="' + t(key === 'f' ? 'alFrom' : 'alTo') + '">' +
+      '<input type="date" class="rw-anat" tabindex="-1" aria-hidden="true" data-ald="' + key + '" value="' + val + '"' + (min ? ' min="' + min + '"' : '') + ' max="' + max + '">' +
+      (val ? '<button type="button" class="rw-clr" data-alclr="' + key + '" aria-label="' + t('alClrDate') + '">' + ico('x') + '</button>' : '') + ico('calendar') + '</label>', err);
+  }
   function pageApi() {
-    var pg = paginate('rwApi', DATA.api, '', 10);
-    var heads = [[r('common.table.time')], [r('settings.api.destination')], [r('settings.api.type')], [r('common.table.activity')], [r('common.table.status')], [r('settings.api.duration'), 1]];
-    return '<section class="card">' + cardHead(r('settings.tabs.apiLog'), DATA.api.length, '', '', true) + '<div class="c" style="padding:12px 0 0"><table><thead><tr>' +
+    var a = alState(), e = a.err || {};
+    var fMin = a.t ? alAdd(a.t, -(AL_MAX - 1)) : '', fMax = a.t || AL_TODAY, tMin = a.f || '', tMax = a.f && alAdd(a.f, AL_MAX - 1) < AL_TODAY ? alAdd(a.f, AL_MAX - 1) : AL_TODAY;
+    var opt = function (v, l, cur) { return '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + l + '</option>'; };
+    var filt = '<section class="card rw-aflt"><div class="rw-agrid">' +
+      alField(t('alSearch'), '<label class="rw-in"><input id="rwAlq" data-alq="1" value="' + esc(a.q) + '" placeholder="' + t('alSearchPh') + '" autocomplete="off"></label>') +
+      alField(t('alType'), '<span class="rw-sel"><select data-alsel="type">' + opt('all', t('alAllTypes'), a.type) + opt('int', r('settings.api.internal'), a.type) + opt('ext', r('settings.api.external'), a.type) + '</select></span>') +
+      alField(t('alStatus'), '<span class="rw-sel"><select data-alsel="st">' + opt('all', t('alAllSt'), a.st) + opt('ok', r('common.success'), a.st) + opt('fail', t('alFailed'), a.st) + '</select></span>') +
+      alDate('f', a.f, fMin, fMax, e.f) + alDate('t', a.t, tMin, tMax, e.t) +
+      '</div><div class="rw-abtns">' + btn(ico('search') + t('alBtnSearch'), '', { pri: 1, attrs: 'data-algo="1"' }) + btn(ico('brush') + t('alBtnClear'), '', { attrs: 'data-alclear="1"' }) + '</div></section>';
+    var rows = alRows(), pg = paginate('rwApi', rows, JSON.stringify(a.app), 10);   // a new search goes back to page 1
+    var heads = [[r('common.table.time')], [t('alTrace')], [t('alEndpoint')], [r('settings.api.destination')], [r('settings.api.type')], [r('common.table.activity')], [r('common.table.status')], [r('settings.api.duration'), 1]];
+    return filt + '<section class="card">' + cardHead(r('settings.tabs.apiLog')) + '<div class="c" style="padding:12px 0 0"><table class="rw-atbl"><thead><tr>' +
       heads.map(function (h, i) { return '<th' + (h[1] ? ' class="r"' : '') + (i === 0 ? ' style="padding-left:16px"' : i === heads.length - 1 ? ' style="padding-right:16px"' : '') + '>' + h[0] + '</th>'; }).join('') + '</tr></thead><tbody>' +
-      pg.items.map(function (l) {
-        return '<tr><td style="padding-left:16px" class="num">' + esc(l[1]) + '</td><td>' + esc(l[0]) + '</td><td>' + (l[4] === 'ext' ? pill('proof', r('settings.api.external')) : pill('idle', r('settings.api.internal'))) + '</td><td>' + esc(l[2]) + '</td><td>' + pill('ok', r('common.success')) + '</td><td class="r num" style="padding-right:16px">' + esc(l[3]) + '</td></tr>';
-      }).join('') + '</tbody></table>' + pg.bar + '<div class="audit" style="margin:14px 16px 16px">' + r('settings.api.note') + '</div></div></section>';
+      (pg.items.length ? pg.items.map(function (l) {
+        return '<tr><td style="padding-left:16px" class="num">' + alDmy(l[0]) + '<br>' + esc(l[1]) + '</td><td class="num">' + esc(l[2]) + '</td><td class="num rw-aep">' + esc(l[3]) + '</td><td>' + esc(l[4]) + '</td><td>' +
+          (l[5] === 'ext' ? pill('rev', r('settings.api.external')) : pill('idle', r('settings.api.internal'))) + '</td><td>' + esc(l[6]) + '</td><td>' +
+          (l[7] === 'ok' ? pill('ok', r('common.success')) : pill('bad', t('alFailed'))) + '</td><td class="r num" style="padding-right:16px">' + esc(l[8]) + '</td></tr>';
+      }).join('') : '<tr><td colspan="8">' + emptyBox(t('alEmpty'), '', 1) + '</td></tr>') +
+      '</tbody></table>' + pg.bar + '<div class="audit" style="margin:14px 16px 16px">' + r('settings.api.note') + '</div></div></section>';
+  }
+  function alBind() {
+    var a = alState(), each = function (sel, fn) { document.querySelectorAll(sel).forEach(fn); };
+    var go = function () {
+      a.err = alErr(a.f, a.t);
+      if (!a.err) a.app = { q: a.q, type: a.type, st: a.st, f: a.f, t: a.t };
+      render();
+    };
+    each('[data-alq]', function (el) { el.oninput = function () { a.q = el.value; }; el.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); go(); } }; });
+    each('[data-alsel]', function (el) { el.onchange = function () { a[el.dataset.alsel] = el.value; }; });
+    each('[data-ald]', function (el) { el.onchange = function () { a[el.dataset.ald] = el.value; render(); }; });
+    each('[data-alopen]', function (el) {
+      el.onclick = function () { var n = el.parentNode.querySelector('[data-ald]'); try { n.showPicker(); } catch (x) { n.focus(); } };
+      el.onkeydown = function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); el.onclick(); } };
+    });
+    each('[data-alclr]', function (el) { el.onclick = function (ev) { ev.preventDefault(); ev.stopPropagation(); a[el.dataset.alclr] = ''; render(); }; });   // x leaves the field empty
+    each('[data-algo]', function (el) { el.onclick = go; });
+    each('[data-alclear]', function (el) { el.onclick = function () { var d = alDef(); Object.assign(a, d); a.err = null; a.app = alDef(); render(); }; });
   }
 
   var PAGES = { param: pageParam, enttype: pageEt, api: pageApi };
@@ -13597,6 +13676,7 @@ vPortal = function () {
       el[el.tagName === 'SELECT' ? 'onchange' : 'oninput'] = set;
     });
     each('[data-rwr]', function (el) { el.onchange = function () { if (S.modal && S.modal.v) S.modal.v[el.dataset.rwr] = el.value === '1'; }; });
+    if (S.view === 'set' && S.apilog) alBind();   // 15/12 DEC-375 API Log filter
     each('[data-rwchg]', function (el) { el.onchange = function () { var f = CHG[el.dataset.rwchg]; if (f) { f(el); rr(); } }; });
   };
   /* screen index helper (tools/demo-mockup/screens/admin-settings.states.js): window.__rcmsRwSet.open(S0, kind, a, b) */
@@ -16097,6 +16177,27 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
   .rwset .rw-pm,.rwset .rw-et{grid-template-columns:minmax(0,1fr)}
 }
 
+/* 15/12 DEC-375: API Log page filter card (layout of the real page) */
+.rwset .rw-aflt{padding:20px;margin-bottom:20px}
+.rwset .rw-agrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.rwset .rw-alb{font-size:11.5px;color:var(--ink2);padding:0 0 6px;line-height:1.5}
+.rwset .rw-aer{color:var(--rw-err);font-size:12px;line-height:1.5;margin-top:4px}
+.rwset .rw-abtns{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.rwset .rw-abtns .rw-ico{width:15px;height:15px;flex-basis:15px}
+.rwset .rw-adate{position:relative;cursor:pointer}
+.rwset .rw-adate input[readonly]{cursor:pointer}
+.rwset .rw-adate .rw-anat{position:absolute;left:0;bottom:0;width:100%;height:100%;opacity:0;pointer-events:none;border:0;padding:0}
+.rwset .rw-adate>.rw-ico{color:#A3A9C2}
+.rwset .rw-atbl td{vertical-align:top;white-space:nowrap}
+.rwset .rw-atbl td.rw-aep{white-space:normal;word-break:break-all;min-width:200px}   /* long endpoints wrap so the table fits the page */
+/* x shows on hover in place of the calendar icon (antd DatePicker); always shown on touch screens */
+.rwset .rw-adate .rw-clr{display:none}
+.rwset .rw-adate:hover .rw-clr{display:inline-flex}
+.rwset .rw-adate:hover .rw-clr+.rw-ico{display:none}
+@media (hover:none){.rwset .rw-adate .rw-clr{display:inline-flex}.rwset .rw-adate .rw-clr+.rw-ico{display:none}}
+@media (max-width:1100px){.rwset .rw-agrid{grid-template-columns:repeat(2,minmax(0,1fr))}.rwset .rw-agrid>.rw-afi:first-child{grid-column:1/-1}}
+@media (max-width:560px){.rwset .rw-agrid{grid-template-columns:1fr}}
+
 /* 11/11 Checker gate: antd-style alerts above the Case detail card, "Below required" tag, disabled Verify & forward button */
 .ck-alert{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border:1px solid;border-radius:8px;font-size:13px;line-height:1.5}
 .ck-alert .ck-ic{flex:none;display:inline-flex;margin-top:2px}
@@ -18337,7 +18438,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
   R('admin-param-item-modal', G.admin, 'ใหม่ 25/11 · Admin · ตั้งค่า · Parameter · Modal แก้ item PENALTY_OVERDUE_TIER1 · ช่อง Special purpose (ไม่บังคับ) (DEC-303)', 'admin', 'set', function (S) { window.__rcmsRwSet.open(S, 'pitem-edit', 'PENALTY_OVERDUE', 'PENALTY_OVERDUE_TIER1'); });
   R('admin-set-enttype', G.admin, 'ใหม่ 25/11 · Admin · ตั้งค่า · Enterprise type and document · เลือก IND_ENT แท็บ New registration: เอกสารที่ต้องแนบตอน onboarding (OWNER_ID, ENTERPRISE_REG_CERT · Mandatory) · ประเภทอื่นว่าง + ปุ่ม Add (DEC-303)', 'admin', 'set', function (S) { window.__rcmsRwSet.open(S, 'et-select', 'IND_ENT', 'NEW'); });
   R('admin-enttype-doc-modal', G.admin, 'ใหม่ 25/11 · Admin · ตั้งค่า · Enterprise type and document · Modal เพิ่มเอกสาร (เลือกจากกลุ่ม DOCUMENT_TYPE + ติ๊ก Mandatory) (DEC-303)', 'admin', 'set', function (S) { window.__rcmsRwSet.open(S, 'et-add', 'IND_ENT', 'NEW'); });
-  R('admin-apilog', G.admin, 'แก้ 17/11 · Admin · เมนู API Log (ย้ายออกจาก Settings · อยู่ท้ายสุดของ sidebar) · log การเรียกระบบอื่นทั้งระบบ + คอลัมน์ Type (DEC-147, DEC-162)', 'admin', 'apilog');
+  R('admin-apilog', G.admin, 'แก้ 17/11 · Admin · เมนู API Log (ย้ายออกจาก Settings · อยู่ท้ายสุดของ sidebar) · log การเรียกระบบอื่นทั้งระบบ + คอลัมน์ Type (DEC-147, DEC-162) · 15/12 การ์ดตัวกรอง Search / Type / Status / Start date / End date + ปุ่ม Search / Clear · คอลัมน์ Trace ID, Endpoint (DEC-375)', 'admin', 'apilog');
 
 /* ---- screens/viewer-overview.states.js ---- */
 // Screen states of "viewer-overview" for the screen index (picker). Loaded by build.mjs inside the screens.js closure: helpers and R() come from screens/_lib.js;
