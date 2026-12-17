@@ -24,16 +24,16 @@
   Object.assign(D.en, {
     ocReq: 'Request certificate', ocBlock: 'Certificate cannot be requested while the capital is overdue or a penalty is unpaid', ocQrTitle: 'Certificate fee',
     ocModalTitle: 'Capital certificate', ocUpSub: 'Upload payment slip', ocUpNote: 'Note', ocUpErr: 'Upload the payment slip',
-    ocUpRej: 'The previous slip was rejected: {why}', ocSlipRej: 'Slip rejected', ocReup: 'Upload slip again',
-    ocRejTitle: 'Payment slip rejected', ocRejNext: 'Upload a new slip to request the certificate again.', ocRejBy: 'By {who} (Checker) on {at}', ocUpDone: 'Payment slip sent', ocUpDoneSub: 'Waiting for the Checker to approve',
+    ocUpRej: 'The previous slip was rejected: {why}',
+    ocRejHead: 'Payment slip {inv} was rejected on {date}', ocRejNext: 'Upload a new slip to request the certificate again.', ocUpDone: 'Payment slip sent', ocUpDoneSub: 'Waiting for the Checker to approve',
     ocWait: 'Your payment slip is waiting for the Checker to approve. The certificate can be downloaded once it is approved.', ocCovers: 'The certificate covers only capital fully paid so far', ocCum: 'Fully paid capital',
     ocScope: 'Coverage', ocPreview: 'Preview', ocDownload: 'Download', ocDlDone: 'Certificate downloaded'
   });
   Object.assign(D.lo, {
     ocReq: 'ຂໍໃບຢັ້ງຢືນ', ocBlock: 'ບໍ່ສາມາດຂໍໃບຢັ້ງຢືນໄດ້ ໃນຂະນະທີ່ທຶນເກີນກຳນົດ ຫຼື ມີຄ່າປັບຄ້າງຊຳລະ', ocQrTitle: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນ',
     ocModalTitle: 'ໃບຢັ້ງຢືນທຶນ', ocUpSub: 'ອັບໂຫຼດສະລິບການຊຳລະ', ocUpNote: 'ໝາຍເຫດ', ocUpErr: 'ກະລຸນາອັບໂຫຼດສະລິບການຊຳລະ',
-    ocUpRej: 'ສະລິບກ່ອນໜ້າຖືກປະຕິເສດ: {why}', ocSlipRej: 'ສະລິບຖືກປະຕິເສດ', ocReup: 'ອັບໂຫຼດສະລິບໃໝ່',
-    ocRejTitle: 'ສະລິບການຊຳລະຖືກປະຕິເສດ', ocRejNext: 'ອັບໂຫຼດສະລິບໃໝ່ເພື່ອຂໍໃບຢັ້ງຢືນອີກຄັ້ງ.', ocRejBy: 'ໂດຍ {who} (Checker) ວັນທີ {at}', ocUpDone: 'ສົ່ງສະລິບການຊຳລະແລ້ວ', ocUpDoneSub: 'ລໍຖ້າ Checker ອະນຸມັດ',
+    ocUpRej: 'ສະລິບກ່ອນໜ້າຖືກປະຕິເສດ: {why}',
+    ocRejHead: 'ສະລິບການຊຳລະ {inv} ຖືກປະຕິເສດ ວັນທີ {date}', ocRejNext: 'ອັບໂຫຼດສະລິບໃໝ່ເພື່ອຂໍໃບຢັ້ງຢືນອີກຄັ້ງ.', ocUpDone: 'ສົ່ງສະລິບການຊຳລະແລ້ວ', ocUpDoneSub: 'ລໍຖ້າ Checker ອະນຸມັດ',
     ocWait: 'ສະລິບການຊຳລະຂອງທ່ານກຳລັງລໍຖ້າ Checker ອະນຸມັດ. ດາວໂຫຼດໃບຢັ້ງຢືນໄດ້ເມື່ອອະນຸມັດແລ້ວ.', ocCovers: 'ໃບຢັ້ງຢືນຄຸ້ມຄອງສະເພາະທຶນທີ່ຊຳລະຄົບແລ້ວຈົນເຖິງປັດຈຸບັນ', ocCum: 'ທຶນທີ່ຊຳລະຄົບແລ້ວ',
     ocScope: 'ຂອບເຂດ', ocPreview: 'ເບິ່ງຕົວຢ່າງ', ocDownload: 'ດາວໂຫຼດ', ocDlDone: 'ດາວໂຫຼດໃບຢັ້ງຢືນແລ້ວ'
   });
@@ -110,7 +110,8 @@
         '<div class="c"><div class="empty">' + t('ncTranche') + '</div></div></div>' +
         regCard + historySection(e) + invCard('<div class="empty">' + t('noInvoice') + '</div>');
     } else {
-      var myInv = S.invs.filter(function (x) { return x.ent === e.id; }).sort(function (a, b) {   // P11: unpaid first
+      // 17/12 DEC-377: a certificate fee is listed once the Checker approved the slip (no pending / rejected slip rows)
+      var myInv = S.invs.filter(function (x) { return x.ent === e.id && !(x.kind === 'certfee' && x.cs && x.status !== 'PAID'); }).sort(function (a, b) {   // P11: unpaid first
         var ua = a.status === 'PENDING' ? 0 : 1, ub = b.status === 'PENDING' ? 0 : 1;
         return ua - ub || parseD(a.due) - parseD(b.due) || (a.id < b.id ? -1 : 1);
       });
@@ -122,10 +123,10 @@
         // 19/11 DEC-211: no pay-by-QR. PENDING (fee or penalty) -> Upload proof of payment only (same flow as the Maker) · PAID -> View receipt · WAIVED / PROOF_SENT -> none
         var btn = function (cls, attr, icon, label) { return '<button class="btn sm pw-btn' + cls + '" ' + attr + '="' + iv.id + '">' + luSvg(icon) + label + '</button>'; };
         var act = iv.status === 'PENDING' && iv.kind !== 'certfee' ? btn('', 'data-pproof', 'upload', t('ppBtn'))   // 17/12 DEC-377: a rejected certificate slip is uploaded again from Request certificate
-          : iv.status === 'PENDING' ? (iv.cs && iv.cs.st === 'REJECTED' ? '<button class="btn sm pw-btn" data-certreup="' + iv.ent + '">' + luSvg('upload') + t('ocReup') + '</button>' : '')   // 17/12: rejected certificate slip -> Upload slip again   // DEC-327 (01/12): each penalty invoice is paid on its own (own Upload proof button), not bundled with the submission fee
+          : iv.status === 'PENDING' ? ''   // DEC-327 (01/12): each penalty invoice is paid on its own (own Upload proof button), not bundled with the submission fee
           : iv.status === 'PAID' ? btn(' ghost', 'data-viewrec', 'receipt', t('viewReceipt')) : '';   // DEC-329 / 08/12 DEC-369: the certificate-fee row opens the same Payment receipt modal as the other paid rows (was a new tab, button e-Receipt)
         return '<tr' + (iv.kind === 'penalty' ? ' data-rvpen="' + (iv.status === 'PENDING' ? 'u' : 'p') + '"' : '') + '><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + X.invTypePill(iv) + '</td><td>' + L(iv.title) + sub + '</td>' +
-          '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + iv.due + '</td><td class="r">' + (iv.kind === 'certfee' && iv.status === 'PENDING' && iv.cs && iv.cs.st === 'REJECTED' ? '<span class="pill p-bad" title="' + esc(iv.cs.reason || '') + '">' + t('ocSlipRej') + '</span>' : rvInvPill(iv)) + X.ppRejHint(iv) + '</td><td class="r" style="padding-right:16px"><div class="pw-acts">' + act + '</div></td></tr>';
+          '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + iv.due + '</td><td class="r">' + rvInvPill(iv) + X.ppRejHint(iv) + '</td><td class="r" style="padding-right:16px"><div class="pw-acts">' + act + '</div></td></tr>';
       }).join('');
       var pens = myInv.filter(function (iv) { return iv.kind === 'penalty'; });
       // the banner carries status + penalties, so the in-card note only counts the other unpaid invoices
