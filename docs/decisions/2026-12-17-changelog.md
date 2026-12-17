@@ -16,6 +16,7 @@
 | 17/12 | เพิ่มเคสเพิ่มทุนในรายการจอ: ทุนแรกครบ + ทุนที่ 2 ค้าง (Declare + Request certificate ได้ใบเดิม) / ทุนที่ 2 ครบ (ขอใบที่ 2) | DEC-377 | `owner-cert-incr-t1`, `owner-cert-incr-t1-upload`, `owner-cert-incr-t1-modal`, `owner-cert-incr-t2-done`, `owner-cert-incr-t2-upload`, `owner-cert-incr-t2-modal` | `screens/cert-slips.states.js`, `screens/_order.json` |
 | 17/12 | modal อัปโหลดสลิปและ modal ใบยืนยัน: เพิ่มแถว **Covered tranches** (ทุนที่ชำระครบ บรรทัดละทุน คั่นด้วย - ) ต่อจาก Enterprise · modal ใบยืนยันแสดงชื่อวิสาหกิจตามภาษาที่เลือก | DEC-377 | `owner-cert-incr-t1-upload`, `owner-cert-incr-t2-upload`, `owner-cert-incr-t2-modal`, `owner-cert-modal` | `screens/owner-invoices.js`, `screens/owner-capital-detail.js` |
 | 17/12 | modal อัปโหลดสลิปและ modal ใบยืนยัน: ตัดแถว Coverage (ซ้ำกับ Covered tranches) | DEC-377 | `owner-cert-upload`, `owner-cert-modal`, `owner-cert-incr-t1-upload`, `owner-cert-incr-t2-modal` | `screens/owner-invoices.js` |
+| 17/12 | modal อัปโหลดสลิป: ปุ่ม Back เปลี่ยนเป็น Close · ไม่มีปุ่ม ✕ มุมขวาบน | DEC-377 | `owner-cert-upload`, `owner-cert-upload-file`, `owner-cert-rejected` | `screens/owner-invoices.js`, `screens/penalty-proofs.css` |
 
 Requirement หน้าบ้าน / หลังบ้าน DEC-377: `2026-12-17-DEC-377-requirements.md`
 
