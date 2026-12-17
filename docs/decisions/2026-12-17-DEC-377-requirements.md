@@ -26,14 +26,14 @@
 | No | Field | Object type | M/O | รายละเอียด |
 |---|---|---|---|---|
 | 1 | หัว **Capital certificate** + บรรทัด **Upload payment slip** | Label | – | LO: ໃບຢັ້ງຢືນທຶນ / ອັບໂຫຼດສະລິບການຊຳລະ |
-| 2 | เหตุผลที่ถูกปฏิเสธ | Inline text (แดง) | – | เฉพาะเมื่อสลิปก่อนหน้าถูกปฏิเสธ: `The previous slip was rejected: {reason}` |
+| 2 | แบนเนอร์ถูกปฏิเสธ | Alert (แบนเนอร์แดงของระบบ แบบเดียวกับคำขอที่ถูกปฏิเสธ) | – | เฉพาะเมื่อสลิปก่อนหน้าถูกปฏิเสธ: หัว `Payment slip {INV} was rejected on {วันเวลา}` · `Reason: {เหตุผล}` · `Upload a new slip to request the certificate again.` |
 | 3 | สลิป | File upload (drop zone) | M | "Click to choose a file, or drag it here" · แนบแล้วแสดงชื่อไฟล์ + ขนาด + ✕ |
 | 4 | Note | Textarea | O | label / placeholder **Note** (ໝາຍເຫດ) |
 | 5 | Request certificate | Button (primary) | – | ไม่มีสลิป → ข้อความแดงใต้ช่อง `Upload the payment slip` / `ກະລຸນາອັບໂຫຼດສະລິບການຊຳລະ` · มีสลิป → ส่ง + toast `Payment slip sent` / `Waiting for the Checker to approve` แล้ว**เปลี่ยนเป็น modal รอ Checker อนุมัติทันที** (17/12) |
 | 6 | Back | Button (ghost) | – | ปิด modal ไม่บันทึก |
 
-- ส่งแล้ว: My Invoices มีแถวค่าธรรมเนียมใบยืนยัน (Type = Certificate) สถานะ **Proof sent · pending check**
-- ถูกปฏิเสธ: แถวเดิมกลับเป็น Due + เหตุผลใต้ป้าย ไม่มีปุ่ม Upload proof ในแถว (อัปโหลดใหม่จากปุ่ม Request certificate ใช้ใบแจ้งหนี้เดิม)
+- **My Invoices แสดงแถวค่าธรรมเนียมใบยืนยันเฉพาะเมื่อ Checker อนุมัติแล้ว (Paid + View receipt)** · ระหว่างรอ / ถูกปฏิเสธ ไม่มีแถวใน My Invoices (17/12)
+- ถูกปฏิเสธ: อัปโหลดใหม่จากปุ่ม Request certificate (ใช้ใบแจ้งหนี้เดิม)
 
 #### Modal รอ Checker อนุมัติ
 - หัว Capital certificate · ข้อความ `Your payment slip is waiting for the Checker to approve. The certificate can be downloaded once it is approved.`
@@ -61,8 +61,8 @@
 | Uploaded by | ผู้อัปโหลด (user id) |
 | Uploaded at | วันเวลาที่อัปโหลด |
 | Uploader note | Note ของ Owner หรือ `-` |
-| (Rejected) Reason | เหตุผลที่ปฏิเสธ |
-| History | บรรทัดละ action: `{dd/mm/yyyy hh:mm} · {user} · Uploaded slip / Approved / Rejected · {reason}` |
+| (Rejected) Reject reason | เหตุผลที่ปฏิเสธ |
+| History | บรรทัดละ action: `{dd/mm/yyyy hh:mm} · {user} · Uploaded slip / Approved / Rejected` |
   - Pending: ช่อง `Reason (required to reject)` + **Approve** · **Reject** (danger) · **Close**
   - Reject ไม่มีเหตุผล → `Enter the reason before rejecting` ไม่ส่ง
   - Approve → ใบแจ้งหนี้ PAID + ใบเสร็จ + เลขใบยืนยัน + แถว History (Certificate requested) · toast `Slip approved - the Owner can download the certificate`
@@ -74,11 +74,13 @@
 |---|---|---|
 | Checker | กด Reject ไม่ใส่เหตุผล = `Enter the reason before rejecting` ไม่ส่ง | `checker-cert-slip-reject-err` |
 | Checker | ใส่เหตุผลแล้วกด Reject → toast `Slip rejected - the Owner can upload again` · รายการย้ายไปแท็บ Done | `checker-cert-slip-reject-reason` |
-| Checker | แท็บ Done: ป้าย Rejected + แถว Reason + History `Rejected · {เหตุผล}` · ไม่มีปุ่มตัดสิน | `checker-cert-slip-rejected` |
-| Owner | My Invoices: แถวค่าธรรมเนียมเป็น Pending Payment + `The previous slip was rejected: {เหตุผล}` · ไม่มีปุ่มในแถว | `owner-cert-rejected-inv` |
-| Owner | กด Request certificate = modal อัปโหลดสลิปพร้อมเหตุผลสีแดง · ส่งใหม่ใช้ใบแจ้งหนี้เดิม → modal รอ Checker | `owner-cert-rejected` |
+| Checker | แท็บ Done: ป้าย Rejected + แถว **Reject reason** (ต่อจาก Uploader note) · History บรรทัด `Rejected` · ไม่มีปุ่มตัดสิน | `checker-cert-slip-rejected` |
+| Owner | My Invoices: **ไม่มีแถว**ค่าธรรมเนียม (ขึ้นเมื่ออนุมัติแล้วเท่านั้น) | – |
+| Owner | กด Request certificate = modal อัปโหลดสลิป มี**แบนเนอร์แดงแบบเดียวกับคำขอที่ถูกปฏิเสธ**: `Payment slip {INV} was rejected on {วันเวลา}` · `Reason: {เหตุผล}` · `Upload a new slip to request the certificate again.` · ส่งใหม่ใช้ใบแจ้งหนี้เดิม → modal รอ Checker | `owner-cert-rejected` |
 
-Screen: `owner-cert-upload`, `owner-cert-upload-file`, `owner-cert-waiting`, `owner-cert-modal`, `owner-cert-rejected`, `owner-cert-rejected-inv`, `checker-cert-slips`, `checker-cert-slip-review`, `checker-cert-slips-done`, `checker-cert-slip-reject-err`, `checker-cert-slip-reject-reason`, `checker-cert-slip-rejected` · ตัดออก: `owner-cert-qr`
+ข้อความ LO: ສະລິບການຊຳລະ {INV} ຖືກປະຕິເສດ ວັນທີ {วันเวลา} · ເຫດຜົນ: · ອັບໂຫຼດສະລິບໃໝ່ເພື່ອຂໍໃບຢັ້ງຢືນອີກຄັ້ງ. · แถว Checker: ເຫດຜົນທີ່ປະຕິເສດ
+
+Screen: `owner-cert-upload`, `owner-cert-upload-file`, `owner-cert-waiting`, `owner-cert-modal`, `owner-cert-rejected`, `checker-cert-slips`, `checker-cert-slip-review`, `checker-cert-slips-done`, `checker-cert-slip-reject-err`, `checker-cert-slip-reject-reason`, `checker-cert-slip-rejected` · ตัดออก: `owner-cert-qr`, `owner-cert-rejected-inv`
 
 ## BE (หลังบ้าน)
 1. API ขอใบยืนยัน: รับสลิป (ไฟล์) + note → สร้างใบแจ้งหนี้ค่าธรรมเนียมใบยืนยัน (หรือใช้ใบเดิมที่ถูกปฏิเสธ) สถานะ PROOF_SENT + record สลิป `{ status: PENDING, file, note, uploadedAt, uploadedBy }`

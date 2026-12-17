@@ -49,9 +49,9 @@
         '<button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';
     }
     if (S.modal && S.modal.type === 'certup') {   // 17/12 DEC-377: Request certificate = upload the payment slip of the certificate fee (no QR); Note is optional
-      var ue = certEnt(S.modal.ent), rq = X.csReqOf(ue), rej = rq && rq.cs.st === 'REJECTED' ? rq.cs.reason : '', f = S.modal.file;
+      var ue = certEnt(S.modal.ent), rq = X.csReqOf(ue), rej = rq && rq.cs.st === 'REJECTED', f = S.modal.file;
       return '<div class="veil" id="veil"><div class="modal"><h3>' + t('ocModalTitle') + '</h3><p>' + t('ocUpSub') + '</p>' +
-        (rej ? '<div class="hint err" style="margin:0 0 12px">' + esc(t('ocUpRej').replace('{why}', rej)) + '</div>' : '') +
+        (rej ? X.csRejBox(rq) : '') +   // 17/12: the team's red banner (head, Reason, next step)
         (f ? '<div class="filelist"><div class="filerow up"><span class="fic">' + luSvg('circleCheck') + '</span><div class="fmeta"><b>' + esc(f) + '</b><span>284 KB</span></div>' +
             '<span class="frm" data-certuprm="1" title="' + t('cancel') + '">✕</span></div></div>'
           : '<div class="drop" data-certupdrop="1" role="button" tabindex="0"><span class="dropIcon">' + luSvg('upload') + '</span><b>' + t('suDropT') + '</b></div>') +

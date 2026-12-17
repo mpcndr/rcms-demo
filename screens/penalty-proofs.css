@@ -1,2 +1,5 @@
 /* 16/11 DEC-123: pill for a returned proof (still read by the waive patch status pill); the queue / review styles went with the Penalty payments menu (17/11) */
 .pill.p-ret{background:#FFE9D6;color:#C2410C}
+
+/* 17/12 DEC-377: rejected certificate slip = rv-banner (shared/capital-common.css) inside the upload modal */
+.modal .cs-rej{margin:0 0 16px;text-align:left}
