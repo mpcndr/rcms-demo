@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261217-1738-8d05158+pr41">
-<meta name="rcms-build-label" content="2026-12-17 17:38 · 8d05158+pr41">
+<meta name="rcms-build" content="20261217-1822-8d05158+pr42">
+<meta name="rcms-build-label" content="2026-12-17 18:22 · 8d05158+pr42">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261217-1738-8d05158+pr41","label":"2026-12-17 17:38 · 8d05158+pr41","short":"02/12 17:20 · 8d05158+"};</script>
+<script>window.__RCMS_BUILD={"id":"20261217-1822-8d05158+pr42","label":"2026-12-17 18:22 · 8d05158+pr42","short":"02/12 17:20 · 8d05158+"};</script>
 <script>
 (function(){
 'use strict';
@@ -9604,7 +9604,7 @@ vModal = function () {
   Object.assign(D.lo, { invTyHead: 'ປະເພດ', invTyPen: 'ຄ່າປັບ', invTyCert: 'ໃບຢັ້ງຢືນ', invTyErc: 'ໃບຮັບເງິນເອເລັກໂຕຣນິກ', invTySvc: 'ຄ່າທຳນຽມ' });
   Object.assign(D.en, {
     ocReq: 'Request certificate', ocBlock: 'Certificate cannot be requested while the capital is overdue or a penalty is unpaid', ocQrTitle: 'Certificate fee',
-    ocModalTitle: 'Capital certificate', ocUpSub: 'Upload payment slip', ocUpLead: 'Pay the one-time certificate issuance fee to download this certificate.', ocFeeLbl: 'Certificate issuance fee', ocSend: 'Send', ocUpNote: 'Note', ocUpErr: 'Upload the payment slip',
+    ocModalTitle: 'Capital certificate', ocUpSub: 'Upload payment slip', ocUpLead: 'Pay the one-time certificate issuance fee to download this certificate.', ocFeeLbl: 'Certificate issuance fee', ocTrCov: 'Covered tranches', ocSend: 'Send', ocUpNote: 'Note', ocUpErr: 'Upload the payment slip',
     ocUpRej: 'The previous slip was rejected: {why}',
     ocRejHead: 'Payment slip {inv} was rejected on {date}', ocRejNext: 'Upload a new slip to request the certificate again.', ocUpDone: 'Payment slip sent', ocUpDoneSub: 'Waiting for the Checker to approve',
     ocWait: 'Your payment slip is waiting for the Checker to approve. The certificate can be downloaded once it is approved.', ocCovers: 'The certificate covers only capital fully paid so far', ocCum: 'Fully paid capital',
@@ -9612,7 +9612,7 @@ vModal = function () {
   });
   Object.assign(D.lo, {
     ocReq: 'ຂໍໃບຢັ້ງຢືນ', ocBlock: 'ບໍ່ສາມາດຂໍໃບຢັ້ງຢືນໄດ້ ໃນຂະນະທີ່ທຶນເກີນກຳນົດ ຫຼື ມີຄ່າປັບຄ້າງຊຳລະ', ocQrTitle: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນ',
-    ocModalTitle: 'ໃບຢັ້ງຢືນທຶນ', ocUpSub: 'ອັບໂຫຼດສະລິບການຊຳລະ', ocUpLead: 'ຊຳລະຄ່າທຳນຽມອອກໃບຢັ້ງຢືນຄັ້ງດຽວ ເພື່ອດາວໂຫຼດໃບຢັ້ງຢືນນີ້.', ocFeeLbl: 'ຄ່າທຳນຽມອອກໃບຢັ້ງຢືນ', ocSend: 'ສົ່ງ', ocUpNote: 'ໝາຍເຫດ', ocUpErr: 'ກະລຸນາອັບໂຫຼດສະລິບການຊຳລະ',
+    ocModalTitle: 'ໃບຢັ້ງຢືນທຶນ', ocUpSub: 'ອັບໂຫຼດສະລິບການຊຳລະ', ocUpLead: 'ຊຳລະຄ່າທຳນຽມອອກໃບຢັ້ງຢືນຄັ້ງດຽວ ເພື່ອດາວໂຫຼດໃບຢັ້ງຢືນນີ້.', ocFeeLbl: 'ຄ່າທຳນຽມອອກໃບຢັ້ງຢືນ', ocTrCov: 'ສ່ວນທຶນທີ່ຄຸ້ມຄອງ', ocSend: 'ສົ່ງ', ocUpNote: 'ໝາຍເຫດ', ocUpErr: 'ກະລຸນາອັບໂຫຼດສະລິບການຊຳລະ',
     ocUpRej: 'ສະລິບກ່ອນໜ້າຖືກປະຕິເສດ: {why}',
     ocRejHead: 'ສະລິບການຊຳລະ {inv} ຖືກປະຕິເສດ ວັນທີ {date}', ocRejNext: 'ອັບໂຫຼດສະລິບໃໝ່ເພື່ອຂໍໃບຢັ້ງຢືນອີກຄັ້ງ.', ocUpDone: 'ສົ່ງສະລິບການຊຳລະແລ້ວ', ocUpDoneSub: 'ລໍຖ້າ Checker ອະນຸມັດ',
     ocWait: 'ສະລິບການຊຳລະຂອງທ່ານກຳລັງລໍຖ້າ Checker ອະນຸມັດ. ດາວໂຫຼດໃບຢັ້ງຢືນໄດ້ເມື່ອອະນຸມັດແລ້ວ.', ocCovers: 'ໃບຢັ້ງຢືນຄຸ້ມຄອງສະເພາະທຶນທີ່ຊຳລະຄົບແລ້ວຈົນເຖິງປັດຈຸບັນ', ocCum: 'ທຶນທີ່ຊຳລະຄົບແລ້ວ',
@@ -10196,12 +10196,19 @@ vModal = function () {
   var certInfo = function (e) { return e && X.tr ? X.ownerCertInfo(e, X.tr.calc(e), true) : null; };
   var _vModalInv = vModal;
   vModal = function () {
+    // 17/12 DEC-377: which tranches the certificate covers (fully paid ones), one per line, labels as the Capital tranches card
+    function coveredTr(e) {
+      var rows = e && X.tr ? X.tr.calc(e).filter(function (r) { return r.paid >= r.cap; }) : [];
+      var lbl = function (r) { return window.__rcmsPw && window.__rcmsPw.trLbl ? window.__rcmsPw.trLbl(e, { tr: r.id }) : r.id; };
+      return rows.length ? rows.map(function (r) { return '<div>' + esc(lbl(r)) + '</div>'; }).join('') : '-';
+    }
     if (S.modal && S.modal.type === 'certmodal') {   // DEC-290 / 17/12 DEC-377: certificate modal after the Checker approved the slip (no 15-minute note); Download closes it (one request = one download)
       var cm = certEnt(S.modal.ent), cmi = certInfo(cm);
       // 04/12: same layout as the e-receipt modal (title, label / value rows, buttons with Close; no Preview)
       return '<div class="veil" id="veil"><div class="modal"><h3>' + t('ocModalTitle') + '</h3>' +
         '<div class="kv">' +
         '<div><span class="k">' + t('cEnt') + '</span><span class="v">' + esc(cm ? cm.name : S.modal.ent) + '</span></div>' +
+        '<div><span class="k">' + t('ocTrCov') + '</span><span class="v">' + coveredTr(cm) + '</span></div>' +
         '<div><span class="k">' + t('ocCum') + '</span><span class="v num">' + fmt(cmi ? cmi.cum : 0) + ' LAK</span></div>' +
         '<div><span class="k">' + t('ocScope') + '</span><span class="v">' + t('ocCovers') + '</span></div></div>' +
         '<div class="acts" style="margin-top:16px"><button class="btn" data-certdl="1">' + luSvg('download') + t('ocDownload') + '</button>' +   // .acts is row-reverse: first = right
@@ -10215,7 +10222,7 @@ vModal = function () {
       return '<div class="veil" id="veil"><div class="modal cs-up"><button type="button" class="cs-x" data-close aria-label="' + esc(t('close')) + '">' + luSvg('x') + '</button>' +
         '<h3>' + t('ocModalTitle') + '</h3><p>' + t('ocUpLead') + '</p>' +
         (rej ? X.csRejBox(rq) : '') +   // 17/12: the team's red banner (head, Reason, next step)
-        '<div class="kv">' + row(t('cEnt'), esc(ue ? (lang === 'lo' ? ue.name : ue.nameEn || ue.name) : S.modal.ent)) + row(t('ocCum'), fmt(uci ? uci.cum : 0) + ' LAK', 'num') +   // 17/12: plain rows (no grey box), amounts in mono
+        '<div class="kv">' + row(t('cEnt'), esc(ue ? (lang === 'lo' ? ue.name : ue.nameEn || ue.name) : S.modal.ent)) + row(t('ocTrCov'), coveredTr(ue)) + row(t('ocCum'), fmt(uci ? uci.cum : 0) + ' LAK', 'num') +   // 17/12: plain rows (no grey box), amounts in mono
         row(t('ocScope'), t('ocCovers')) + row(t('ocFeeLbl'), fmt(X.CERT_FEE) + ' LAK', 'num') + '</div>' +
         '<div class="field" style="margin-top:16px"><label>' + t('ocUpSub') + '</label>' +
         '<div class="drop" data-certupdrop="1" role="button" tabindex="0"><span class="dropIcon">' + luSvg('upload') + '</span><b>' + t('suDropT') + '</b></div>' +

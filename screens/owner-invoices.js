@@ -37,12 +37,19 @@
   var certInfo = function (e) { return e && X.tr ? X.ownerCertInfo(e, X.tr.calc(e), true) : null; };
   var _vModalInv = vModal;
   vModal = function () {
+    // 17/12 DEC-377: which tranches the certificate covers (fully paid ones), one per line, labels as the Capital tranches card
+    function coveredTr(e) {
+      var rows = e && X.tr ? X.tr.calc(e).filter(function (r) { return r.paid >= r.cap; }) : [];
+      var lbl = function (r) { return window.__rcmsPw && window.__rcmsPw.trLbl ? window.__rcmsPw.trLbl(e, { tr: r.id }) : r.id; };
+      return rows.length ? rows.map(function (r) { return '<div>' + esc(lbl(r)) + '</div>'; }).join('') : '-';
+    }
     if (S.modal && S.modal.type === 'certmodal') {   // DEC-290 / 17/12 DEC-377: certificate modal after the Checker approved the slip (no 15-minute note); Download closes it (one request = one download)
       var cm = certEnt(S.modal.ent), cmi = certInfo(cm);
       // 04/12: same layout as the e-receipt modal (title, label / value rows, buttons with Close; no Preview)
       return '<div class="veil" id="veil"><div class="modal"><h3>' + t('ocModalTitle') + '</h3>' +
         '<div class="kv">' +
         '<div><span class="k">' + t('cEnt') + '</span><span class="v">' + esc(cm ? cm.name : S.modal.ent) + '</span></div>' +
+        '<div><span class="k">' + t('ocTrCov') + '</span><span class="v">' + coveredTr(cm) + '</span></div>' +
         '<div><span class="k">' + t('ocCum') + '</span><span class="v num">' + fmt(cmi ? cmi.cum : 0) + ' LAK</span></div>' +
         '<div><span class="k">' + t('ocScope') + '</span><span class="v">' + t('ocCovers') + '</span></div></div>' +
         '<div class="acts" style="margin-top:16px"><button class="btn" data-certdl="1">' + luSvg('download') + t('ocDownload') + '</button>' +   // .acts is row-reverse: first = right
@@ -56,7 +63,7 @@
       return '<div class="veil" id="veil"><div class="modal cs-up"><button type="button" class="cs-x" data-close aria-label="' + esc(t('close')) + '">' + luSvg('x') + '</button>' +
         '<h3>' + t('ocModalTitle') + '</h3><p>' + t('ocUpLead') + '</p>' +
         (rej ? X.csRejBox(rq) : '') +   // 17/12: the team's red banner (head, Reason, next step)
-        '<div class="kv">' + row(t('cEnt'), esc(ue ? (lang === 'lo' ? ue.name : ue.nameEn || ue.name) : S.modal.ent)) + row(t('ocCum'), fmt(uci ? uci.cum : 0) + ' LAK', 'num') +   // 17/12: plain rows (no grey box), amounts in mono
+        '<div class="kv">' + row(t('cEnt'), esc(ue ? (lang === 'lo' ? ue.name : ue.nameEn || ue.name) : S.modal.ent)) + row(t('ocTrCov'), coveredTr(ue)) + row(t('ocCum'), fmt(uci ? uci.cum : 0) + ' LAK', 'num') +   // 17/12: plain rows (no grey box), amounts in mono
         row(t('ocScope'), t('ocCovers')) + row(t('ocFeeLbl'), fmt(X.CERT_FEE) + ' LAK', 'num') + '</div>' +
         '<div class="field" style="margin-top:16px"><label>' + t('ocUpSub') + '</label>' +
         '<div class="drop" data-certupdrop="1" role="button" tabindex="0"><span class="dropIcon">' + luSvg('upload') + '</span><b>' + t('suDropT') + '</b></div>' +
