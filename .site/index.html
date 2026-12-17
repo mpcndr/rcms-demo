@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261217-1231-8d05158+pr35">
-<meta name="rcms-build-label" content="2026-12-17 12:31 · 8d05158+pr35">
+<meta name="rcms-build" content="20261217-1318-8d05158+pr36">
+<meta name="rcms-build-label" content="2026-12-17 13:18 · 8d05158+pr36">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261217-1231-8d05158+pr35","label":"2026-12-17 12:31 · 8d05158+pr35","short":"02/12 17:20 · 8d05158+"};</script>
+<script>window.__RCMS_BUILD={"id":"20261217-1318-8d05158+pr36","label":"2026-12-17 13:18 · 8d05158+pr36","short":"02/12 17:20 · 8d05158+"};</script>
 <script>
 (function(){
 'use strict';
@@ -9602,14 +9602,16 @@ vModal = function () {
   Object.assign(D.en, {
     ocReq: 'Request certificate', ocBlock: 'Certificate cannot be requested while the capital is overdue or a penalty is unpaid', ocQrTitle: 'Certificate fee',
     ocModalTitle: 'Capital certificate', ocUpSub: 'Upload payment slip', ocUpNote: 'Note', ocUpErr: 'Upload the payment slip',
-    ocUpRej: 'The previous slip was rejected: {why}', ocUpDone: 'Payment slip sent', ocUpDoneSub: 'Waiting for the Checker to approve',
+    ocUpRej: 'The previous slip was rejected: {why}', ocSlipRej: 'Slip rejected', ocReup: 'Upload slip again',
+    ocRejTitle: 'Payment slip rejected', ocRejNext: 'Upload a new slip to request the certificate again.', ocRejBy: 'By {who} (Checker) on {at}', ocUpDone: 'Payment slip sent', ocUpDoneSub: 'Waiting for the Checker to approve',
     ocWait: 'Your payment slip is waiting for the Checker to approve. The certificate can be downloaded once it is approved.', ocCovers: 'The certificate covers only capital fully paid so far', ocCum: 'Fully paid capital',
     ocScope: 'Coverage', ocPreview: 'Preview', ocDownload: 'Download', ocDlDone: 'Certificate downloaded'
   });
   Object.assign(D.lo, {
     ocReq: 'ຂໍໃບຢັ້ງຢືນ', ocBlock: 'ບໍ່ສາມາດຂໍໃບຢັ້ງຢືນໄດ້ ໃນຂະນະທີ່ທຶນເກີນກຳນົດ ຫຼື ມີຄ່າປັບຄ້າງຊຳລະ', ocQrTitle: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນ',
     ocModalTitle: 'ໃບຢັ້ງຢືນທຶນ', ocUpSub: 'ອັບໂຫຼດສະລິບການຊຳລະ', ocUpNote: 'ໝາຍເຫດ', ocUpErr: 'ກະລຸນາອັບໂຫຼດສະລິບການຊຳລະ',
-    ocUpRej: 'ສະລິບກ່ອນໜ້າຖືກປະຕິເສດ: {why}', ocUpDone: 'ສົ່ງສະລິບການຊຳລະແລ້ວ', ocUpDoneSub: 'ລໍຖ້າ Checker ອະນຸມັດ',
+    ocUpRej: 'ສະລິບກ່ອນໜ້າຖືກປະຕິເສດ: {why}', ocSlipRej: 'ສະລິບຖືກປະຕິເສດ', ocReup: 'ອັບໂຫຼດສະລິບໃໝ່',
+    ocRejTitle: 'ສະລິບການຊຳລະຖືກປະຕິເສດ', ocRejNext: 'ອັບໂຫຼດສະລິບໃໝ່ເພື່ອຂໍໃບຢັ້ງຢືນອີກຄັ້ງ.', ocRejBy: 'ໂດຍ {who} (Checker) ວັນທີ {at}', ocUpDone: 'ສົ່ງສະລິບການຊຳລະແລ້ວ', ocUpDoneSub: 'ລໍຖ້າ Checker ອະນຸມັດ',
     ocWait: 'ສະລິບການຊຳລະຂອງທ່ານກຳລັງລໍຖ້າ Checker ອະນຸມັດ. ດາວໂຫຼດໃບຢັ້ງຢືນໄດ້ເມື່ອອະນຸມັດແລ້ວ.', ocCovers: 'ໃບຢັ້ງຢືນຄຸ້ມຄອງສະເພາະທຶນທີ່ຊຳລະຄົບແລ້ວຈົນເຖິງປັດຈຸບັນ', ocCum: 'ທຶນທີ່ຊຳລະຄົບແລ້ວ',
     ocScope: 'ຂອບເຂດ', ocPreview: 'ເບິ່ງຕົວຢ່າງ', ocDownload: 'ດາວໂຫຼດ', ocDlDone: 'ດາວໂຫຼດໃບຢັ້ງຢືນແລ້ວ'
   });
@@ -9698,10 +9700,10 @@ vModal = function () {
         // 19/11 DEC-211: no pay-by-QR. PENDING (fee or penalty) -> Upload proof of payment only (same flow as the Maker) · PAID -> View receipt · WAIVED / PROOF_SENT -> none
         var btn = function (cls, attr, icon, label) { return '<button class="btn sm pw-btn' + cls + '" ' + attr + '="' + iv.id + '">' + luSvg(icon) + label + '</button>'; };
         var act = iv.status === 'PENDING' && iv.kind !== 'certfee' ? btn('', 'data-pproof', 'upload', t('ppBtn'))   // 17/12 DEC-377: a rejected certificate slip is uploaded again from Request certificate
-          : iv.status === 'PENDING' ? ''   // DEC-327 (01/12): each penalty invoice is paid on its own (own Upload proof button), not bundled with the submission fee
+          : iv.status === 'PENDING' ? (iv.cs && iv.cs.st === 'REJECTED' ? '<button class="btn sm pw-btn" data-certreup="' + iv.ent + '">' + luSvg('upload') + t('ocReup') + '</button>' : '')   // 17/12: rejected certificate slip -> Upload slip again   // DEC-327 (01/12): each penalty invoice is paid on its own (own Upload proof button), not bundled with the submission fee
           : iv.status === 'PAID' ? btn(' ghost', 'data-viewrec', 'receipt', t('viewReceipt')) : '';   // DEC-329 / 08/12 DEC-369: the certificate-fee row opens the same Payment receipt modal as the other paid rows (was a new tab, button e-Receipt)
         return '<tr' + (iv.kind === 'penalty' ? ' data-rvpen="' + (iv.status === 'PENDING' ? 'u' : 'p') + '"' : '') + '><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + X.invTypePill(iv) + '</td><td>' + L(iv.title) + sub + '</td>' +
-          '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + iv.due + '</td><td class="r">' + rvInvPill(iv) + X.ppRejHint(iv) + (iv.kind === 'certfee' && iv.status === 'PENDING' && iv.cs && iv.cs.st === 'REJECTED' ? '<div class="hint" style="margin-top:4px;white-space:normal">' + esc(t('ocUpRej').replace('{why}', iv.cs.reason || '')) + '</div>' : '') + '</td><td class="r" style="padding-right:16px"><div class="pw-acts">' + act + '</div></td></tr>';
+          '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + iv.due + '</td><td class="r">' + (iv.kind === 'certfee' && iv.status === 'PENDING' && iv.cs && iv.cs.st === 'REJECTED' ? '<span class="pill p-bad" title="' + esc(iv.cs.reason || '') + '">' + t('ocSlipRej') + '</span>' : rvInvPill(iv)) + X.ppRejHint(iv) + '</td><td class="r" style="padding-right:16px"><div class="pw-acts">' + act + '</div></td></tr>';
       }).join('');
       var pens = myInv.filter(function (iv) { return iv.kind === 'penalty'; });
       // the banner carries status + penalties, so the in-card note only counts the other unpaid invoices
@@ -10202,9 +10204,9 @@ vModal = function () {
         '<button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';
     }
     if (S.modal && S.modal.type === 'certup') {   // 17/12 DEC-377: Request certificate = upload the payment slip of the certificate fee (no QR); Note is optional
-      var ue = certEnt(S.modal.ent), rq = X.csReqOf(ue), rej = rq && rq.cs.st === 'REJECTED' ? rq.cs.reason : '', f = S.modal.file;
+      var ue = certEnt(S.modal.ent), rq = X.csReqOf(ue), rej = rq && rq.cs.st === 'REJECTED', f = S.modal.file;
       return '<div class="veil" id="veil"><div class="modal"><h3>' + t('ocModalTitle') + '</h3><p>' + t('ocUpSub') + '</p>' +
-        (rej ? '<div class="hint err" style="margin:0 0 12px">' + esc(t('ocUpRej').replace('{why}', rej)) + '</div>' : '') +
+        (rej ? X.csRejBox(rq, true) : '') +   // 17/12: callout (title, Checker + date, reason, next step) instead of a red text line
         (f ? '<div class="filelist"><div class="filerow up"><span class="fic">' + luSvg('circleCheck') + '</span><div class="fmeta"><b>' + esc(f) + '</b><span>284 KB</span></div>' +
             '<span class="frm" data-certuprm="1" title="' + t('cancel') + '">✕</span></div></div>'
           : '<div class="drop" data-certupdrop="1" role="button" tabindex="0"><span class="dropIcon">' + luSvg('upload') + '</span><b>' + t('suDropT') + '</b></div>') +
@@ -10248,6 +10250,7 @@ vModal = function () {
         S.modal = { type: st === 'PENDING' ? 'certwait' : st === 'APPROVED' ? 'certmodal' : 'certup', ent: id }; render();
       };
     });
+    all('[data-certreup]', function (b) { b.onclick = function () { S.modal = { type: 'certup', ent: b.getAttribute('data-certreup') }; render(); }; });   // 17/12: My Invoices row of a rejected slip
     all('[data-certupdrop]', function (b) { b.onclick = function () { S.modal.file = 'payment-slip.pdf'; S.modal.err = false; keepNote(); render(); }; });   // mock: a click attaches a sample slip
     all('[data-certuprm]', function (b) { b.onclick = function () { S.modal.file = ''; keepNote(); render(); }; });
     all('[data-certupok]', function (b) {
@@ -11167,9 +11170,16 @@ docRow = function (f, opt) {
       chip('pending', 'ppvPending', np.length) + chip('done', 'ppvDone', nd.length) + '</div>' + body + '</div></div>';
   };
 
+  /* 17/12: rejected slip callout (Owner upload modal: forOwner = adds the next step; Checker review modal: the decision) */
+  X.csRejBox = function (iv, forOwner) {
+    var cs = iv.cs, last = (cs.trail || []).filter(function (x) { return x.act === 'reject'; }).pop() || {};
+    return '<div class="cs-rej" role="alert"><span class="cs-rej-ic">' + luSvg('triangleAlert') + '</span><div class="cs-rej-tx"><b>' + t('ocRejTitle') + '</b>' +
+      (last.at ? '<div class="cs-rej-meta">' + t('ocRejBy').replace('{who}', esc(last.name || '')).replace('{at}', last.at) + '</div>' : '') +
+      '<div class="cs-rej-why">' + esc(cs.reason || '') + '</div>' + (forOwner ? '<div class="cs-rej-next">' + t('ocRejNext') + '</div>' : '') + '</div></div>';
+  };
   function trailHtml(cs) {
     return (cs.trail || []).map(function (x) {
-      return '<div class="fs-sub" style="margin-top:3px"><span class="num">' + x.at + '</span> · <span class="num">' + esc(x.name || '') + '</span> · ' + t({ up: 'csActUp', approve: 'ppvActApprove', reject: 'ppvActReject' }[x.act] || 'csActUp') + (x.reason ? ' · ' + esc(x.reason) : '') + '</div>';
+      return '<div class="fs-sub" style="margin-top:3px"><span class="num">' + x.at + '</span> · <span class="num">' + esc(x.name || '') + '</span> · ' + t({ up: 'csActUp', approve: 'ppvActApprove', reject: 'ppvActReject' }[x.act] || 'csActUp') + '' + '</div>';
     }).join('') || '-';
   }
   var _vModal = vModal;
@@ -11183,12 +11193,13 @@ docRow = function (f, opt) {
       ? '<button class="btn" data-csdo="approve">' + t('ppvApprove') + '</button><button class="btn danger" data-csdo="reject">' + t('ppvReject') + '</button><button class="btn ghost" data-close>' + t('ppvClose') + '</button>'
       : '<button class="btn ghost" data-close>' + t('ppvClose') + '</button>';
     return '<div class="veil" id="veil"><div class="modal fs-modal"><h3>' + t('csRevTitle') + ' <span class="num">' + iv.id + '</span> ' + stPill(iv) + '</h3>' +
+      (cs.st === 'REJECTED' ? X.csRejBox(iv, false) : '') +   // 17/12: the decision on top, in a callout
       '<div class="fs-slip"><span class="fs-ico">' + luSvg('receipt') + '</span><div><b>' + t('csFile') + '</b><div class="fs-sub num">' + esc(cs.file || 'payment-slip.pdf') + ' · 284 KB</div></div></div>' +
       // 17/12: rows as the real review screen: Enterprise, Invoice no., Tranche, Amount, Issued, Due, Uploaded by, Uploaded at, Uploader note, History
       '<div class="kv">' + kv(t('ppvColEnt'), esc(entName(e)) + '<div class="fs-sub num">' + iv.ent + '</div>') + kv(t('ppvColInv'), iv.id, 'num') + kv(t('ppvColTr'), esc(trLbl(e, iv))) +
       kv(t('ppvColAmt'), fmt(iv.amt) + ' LAK', 'num') + kv(t('ppvIssued'), iv.iss || '-', 'num') + kv(t('ppvDue'), iv.due || '-', 'num') +
       kv(t('ppvColBy'), esc(cs.name || t('ppvOwner')), 'num') + kv(t('ppvColAt'), cs.at, 'num') + kv(t('ppvNote'), esc(cs.note || '-')) +
-      (cs.st === 'REJECTED' ? kv(t('csReasonLbl').replace(/ \(.*\)/, ''), esc(cs.reason || '')) : '') + kv(t('ppvTrail'), trailHtml(cs)) + '</div>' +
+      kv(t('ppvTrail'), trailHtml(cs)) + '</div>' +
       (open ? '<div class="field" style="margin-top:14px"><label>' + t('csReasonLbl') + '</label><textarea rows="3" data-csreason placeholder="' + esc(t('csReasonPh')) + '">' + esc(S.csReason || '') + '</textarea>' +
         (S.csErr ? '<div class="fs-err">' + t('csReasonErr') + '</div>' : '') + '</div>' : '') +
       '<div class="acts" style="margin-top:16px">' + foot + '</div></div></div>';
@@ -16477,6 +16488,16 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 
 /* 16/11 DEC-123: pill for a returned proof (still read by the waive patch status pill); the queue / review styles went with the Penalty payments menu (17/11) */
 .pill.p-ret{background:#FFE9D6;color:#C2410C}
+
+/* 17/12 DEC-377: rejected certificate slip callout (Owner upload modal + Checker review modal) */
+.cs-rej{display:flex;gap:12px;align-items:flex-start;margin:0 0 16px;padding:14px 16px;border:1px solid #F0CBC6;border-radius:10px;background:#FFF6F6;color:#8A1F28;font-size:12.5px;line-height:1.55;text-align:left}
+.cs-rej-ic{width:28px;height:28px;flex:0 0 28px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--badbg,#FDE7E7);color:var(--bad,#C8202E)}
+.cs-rej-ic svg{width:16px;height:16px}
+.cs-rej-tx{min-width:0}
+.cs-rej-tx b{display:block;font-size:13px;color:#7A1520}
+.cs-rej-meta{color:#A2525A;font-size:11.5px;margin-top:1px}
+.cs-rej-why{margin-top:6px;color:#3B1218}
+.cs-rej-next{margin-top:6px;color:var(--ink2,#3B4260)}
 /* 03/12 DEC-354 penalty waive request (shared/waive-request.js) */
 .pw-acts{display:inline-flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .pw-ent{font-size:12.5px;color:var(--muted);margin:-4px 0 10px}

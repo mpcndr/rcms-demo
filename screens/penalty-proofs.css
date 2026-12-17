@@ -1,2 +1,12 @@
 /* 16/11 DEC-123: pill for a returned proof (still read by the waive patch status pill); the queue / review styles went with the Penalty payments menu (17/11) */
 .pill.p-ret{background:#FFE9D6;color:#C2410C}
+
+/* 17/12 DEC-377: rejected certificate slip callout (Owner upload modal + Checker review modal) */
+.cs-rej{display:flex;gap:12px;align-items:flex-start;margin:0 0 16px;padding:14px 16px;border:1px solid #F0CBC6;border-radius:10px;background:#FFF6F6;color:#8A1F28;font-size:12.5px;line-height:1.55;text-align:left}
+.cs-rej-ic{width:28px;height:28px;flex:0 0 28px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--badbg,#FDE7E7);color:var(--bad,#C8202E)}
+.cs-rej-ic svg{width:16px;height:16px}
+.cs-rej-tx{min-width:0}
+.cs-rej-tx b{display:block;font-size:13px;color:#7A1520}
+.cs-rej-meta{color:#A2525A;font-size:11.5px;margin-top:1px}
+.cs-rej-why{margin-top:6px;color:#3B1218}
+.cs-rej-next{margin-top:6px;color:var(--ink2,#3B4260)}

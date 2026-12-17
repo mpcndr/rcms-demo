@@ -74,9 +74,11 @@
 |---|---|---|
 | Checker | กด Reject ไม่ใส่เหตุผล = `Enter the reason before rejecting` ไม่ส่ง | `checker-cert-slip-reject-err` |
 | Checker | ใส่เหตุผลแล้วกด Reject → toast `Slip rejected - the Owner can upload again` · รายการย้ายไปแท็บ Done | `checker-cert-slip-reject-reason` |
-| Checker | แท็บ Done: ป้าย Rejected + แถว Reason + History `Rejected · {เหตุผล}` · ไม่มีปุ่มตัดสิน | `checker-cert-slip-rejected` |
-| Owner | My Invoices: แถวค่าธรรมเนียมเป็น Pending Payment + `The previous slip was rejected: {เหตุผล}` · ไม่มีปุ่มในแถว | `owner-cert-rejected-inv` |
-| Owner | กด Request certificate = modal อัปโหลดสลิปพร้อมเหตุผลสีแดง · ส่งใหม่ใช้ใบแจ้งหนี้เดิม → modal รอ Checker | `owner-cert-rejected` |
+| Checker | แท็บ Done: ป้าย Rejected + **กล่องแจ้งเตือนสีแดงบนสุด** (ไอคอน · `Payment slip rejected` · `By {user} (Checker) on {วันเวลา}` · เหตุผล) · History บรรทัด `Rejected` · ไม่มีปุ่มตัดสิน | `checker-cert-slip-rejected` |
+| Owner | My Invoices: แถวค่าธรรมเนียมป้าย **Slip rejected** (แดง) · ปุ่ม **Upload slip again** = เปิด modal อัปโหลดสลิป | `owner-cert-rejected-inv` |
+| Owner | กด Request certificate (หรือ Upload slip again) = modal อัปโหลดสลิป มี**กล่องแจ้งเตือนสีแดง**: `Payment slip rejected` · `By {user} (Checker) on {วันเวลา}` · เหตุผล · `Upload a new slip to request the certificate again.` · ส่งใหม่ใช้ใบแจ้งหนี้เดิม → modal รอ Checker | `owner-cert-rejected` |
+
+ข้อความ LO: ສະລິບການຊຳລະຖືກປະຕິເສດ · ໂດຍ {user} (Checker) ວັນທີ {วันเวลา} · ອັບໂຫຼດສະລິບໃໝ່ເພື່ອຂໍໃບຢັ້ງຢືນອີກຄັ້ງ. · ป้าย ສະລິບຖືກປະຕິເສດ · ปุ่ม ອັບໂຫຼດສະລິບໃໝ່
 
 Screen: `owner-cert-upload`, `owner-cert-upload-file`, `owner-cert-waiting`, `owner-cert-modal`, `owner-cert-rejected`, `owner-cert-rejected-inv`, `checker-cert-slips`, `checker-cert-slip-review`, `checker-cert-slips-done`, `checker-cert-slip-reject-err`, `checker-cert-slip-reject-reason`, `checker-cert-slip-rejected` · ตัดออก: `owner-cert-qr`
 

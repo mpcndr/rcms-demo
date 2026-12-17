@@ -108,9 +108,16 @@
       chip('pending', 'ppvPending', np.length) + chip('done', 'ppvDone', nd.length) + '</div>' + body + '</div></div>';
   };
 
+  /* 17/12: rejected slip callout (Owner upload modal: forOwner = adds the next step; Checker review modal: the decision) */
+  X.csRejBox = function (iv, forOwner) {
+    var cs = iv.cs, last = (cs.trail || []).filter(function (x) { return x.act === 'reject'; }).pop() || {};
+    return '<div class="cs-rej" role="alert"><span class="cs-rej-ic">' + luSvg('triangleAlert') + '</span><div class="cs-rej-tx"><b>' + t('ocRejTitle') + '</b>' +
+      (last.at ? '<div class="cs-rej-meta">' + t('ocRejBy').replace('{who}', esc(last.name || '')).replace('{at}', last.at) + '</div>' : '') +
+      '<div class="cs-rej-why">' + esc(cs.reason || '') + '</div>' + (forOwner ? '<div class="cs-rej-next">' + t('ocRejNext') + '</div>' : '') + '</div></div>';
+  };
   function trailHtml(cs) {
     return (cs.trail || []).map(function (x) {
-      return '<div class="fs-sub" style="margin-top:3px"><span class="num">' + x.at + '</span> · <span class="num">' + esc(x.name || '') + '</span> · ' + t({ up: 'csActUp', approve: 'ppvActApprove', reject: 'ppvActReject' }[x.act] || 'csActUp') + (x.reason ? ' · ' + esc(x.reason) : '') + '</div>';
+      return '<div class="fs-sub" style="margin-top:3px"><span class="num">' + x.at + '</span> · <span class="num">' + esc(x.name || '') + '</span> · ' + t({ up: 'csActUp', approve: 'ppvActApprove', reject: 'ppvActReject' }[x.act] || 'csActUp') + '' + '</div>';
     }).join('') || '-';
   }
   var _vModal = vModal;
@@ -124,12 +131,13 @@
       ? '<button class="btn" data-csdo="approve">' + t('ppvApprove') + '</button><button class="btn danger" data-csdo="reject">' + t('ppvReject') + '</button><button class="btn ghost" data-close>' + t('ppvClose') + '</button>'
       : '<button class="btn ghost" data-close>' + t('ppvClose') + '</button>';
     return '<div class="veil" id="veil"><div class="modal fs-modal"><h3>' + t('csRevTitle') + ' <span class="num">' + iv.id + '</span> ' + stPill(iv) + '</h3>' +
+      (cs.st === 'REJECTED' ? X.csRejBox(iv, false) : '') +   // 17/12: the decision on top, in a callout
       '<div class="fs-slip"><span class="fs-ico">' + luSvg('receipt') + '</span><div><b>' + t('csFile') + '</b><div class="fs-sub num">' + esc(cs.file || 'payment-slip.pdf') + ' · 284 KB</div></div></div>' +
       // 17/12: rows as the real review screen: Enterprise, Invoice no., Tranche, Amount, Issued, Due, Uploaded by, Uploaded at, Uploader note, History
       '<div class="kv">' + kv(t('ppvColEnt'), esc(entName(e)) + '<div class="fs-sub num">' + iv.ent + '</div>') + kv(t('ppvColInv'), iv.id, 'num') + kv(t('ppvColTr'), esc(trLbl(e, iv))) +
       kv(t('ppvColAmt'), fmt(iv.amt) + ' LAK', 'num') + kv(t('ppvIssued'), iv.iss || '-', 'num') + kv(t('ppvDue'), iv.due || '-', 'num') +
       kv(t('ppvColBy'), esc(cs.name || t('ppvOwner')), 'num') + kv(t('ppvColAt'), cs.at, 'num') + kv(t('ppvNote'), esc(cs.note || '-')) +
-      (cs.st === 'REJECTED' ? kv(t('csReasonLbl').replace(/ \(.*\)/, ''), esc(cs.reason || '')) : '') + kv(t('ppvTrail'), trailHtml(cs)) + '</div>' +
+      kv(t('ppvTrail'), trailHtml(cs)) + '</div>' +
       (open ? '<div class="field" style="margin-top:14px"><label>' + t('csReasonLbl') + '</label><textarea rows="3" data-csreason placeholder="' + esc(t('csReasonPh')) + '">' + esc(S.csReason || '') + '</textarea>' +
         (S.csErr ? '<div class="fs-err">' + t('csReasonErr') + '</div>' : '') + '</div>' : '') +
       '<div class="acts" style="margin-top:16px">' + foot + '</div></div></div>';
