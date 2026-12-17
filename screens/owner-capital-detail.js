@@ -11,7 +11,7 @@
   Object.assign(D.lo, { penBlockMsg: 'ມີຄ່າປັບຄ້າງຊຳລະ — ກະລຸນາຊຳລະໃບແຈ້ງໜີ້ຄ່າປັບແຕ່ລະໃບໃນ My Invoices ກ່ອນແຈ້ງຊຳລະ', penBlockGo: 'ໄປທີ່ My Invoices' });
   /* DEC-290 (24/11, replaces DEC-280 / DEC-281 button rules): ONE button "Request certificate" top-right of the Capital Details header, label never changes. Shown when a certificate is issued
      (e.certs non-empty, or a fully paid + signed legacy seed). Disabled (same look as Declare) when the enterprise is OVERDUE or has an unpaid penalty. Click (screens/owner-invoices.js):
-     fee paid < 15 min ago (e.certPaidAt) -> certificate modal 'certmodal'; otherwise QR modal 'certqr' (100,000 LAK) -> simulated payment -> certificate modal.
+     17/12 DEC-377 (replaces the QR + 15-minute window): upload the fee slip -> Checker approves -> certificate modal -> Download (one request = one download); screens/cert-slips.js.
      The certificate covers only capital fully paid so far (cumulative of the fully paid tranches). No "Capital certificates" card on this page any more. Button built by X.ownerCertAct. */
   X.CERT_FEE = 100000;
   /* DEC-329 (01/12): My Invoices "Type" pill by category */
@@ -21,15 +21,18 @@
   };
   Object.assign(D.en, { invTyHead: 'Type', invTyPen: 'Penalty', invTyCert: 'Certificate', invTyErc: 'e-Receipt', invTySvc: 'Service fee' });
   Object.assign(D.lo, { invTyHead: 'ປະເພດ', invTyPen: 'ຄ່າປັບ', invTyCert: 'ໃບຢັ້ງຢືນ', invTyErc: 'ໃບຮັບເງິນເອເລັກໂຕຣນິກ', invTySvc: 'ຄ່າທຳນຽມ' });
-  X.CERT_WINDOW = 15 * 60 * 1000;
   Object.assign(D.en, {
     ocReq: 'Request certificate', ocBlock: 'Certificate cannot be requested while the capital is overdue or a penalty is unpaid', ocQrTitle: 'Certificate fee',
-    ocModalTitle: 'Capital certificate', ocModalNote: 'Download is available for 15 minutes after payment.', ocCovers: 'The certificate covers only capital fully paid so far', ocCum: 'Fully paid capital',
+    ocModalTitle: 'Capital certificate', ocUpSub: 'Upload payment slip', ocUpNote: 'Note', ocUpErr: 'Upload the payment slip',
+    ocUpRej: 'The previous slip was rejected: {why}', ocUpDone: 'Payment slip sent', ocUpDoneSub: 'Waiting for the Checker to approve',
+    ocWait: 'Your payment slip is waiting for the Checker to approve. The certificate can be downloaded once it is approved.', ocCovers: 'The certificate covers only capital fully paid so far', ocCum: 'Fully paid capital',
     ocScope: 'Coverage', ocPreview: 'Preview', ocDownload: 'Download', ocDlDone: 'Certificate downloaded'
   });
   Object.assign(D.lo, {
     ocReq: 'ຂໍໃບຢັ້ງຢືນ', ocBlock: 'ບໍ່ສາມາດຂໍໃບຢັ້ງຢືນໄດ້ ໃນຂະນະທີ່ທຶນເກີນກຳນົດ ຫຼື ມີຄ່າປັບຄ້າງຊຳລະ', ocQrTitle: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນ',
-    ocModalTitle: 'ໃບຢັ້ງຢືນທຶນ', ocModalNote: 'ດາວໂຫຼດໄດ້ພາຍໃນ 15 ນາທີ ຫຼັງຊຳລະ.', ocCovers: 'ໃບຢັ້ງຢືນຄຸ້ມຄອງສະເພາະທຶນທີ່ຊຳລະຄົບແລ້ວຈົນເຖິງປັດຈຸບັນ', ocCum: 'ທຶນທີ່ຊຳລະຄົບແລ້ວ',
+    ocModalTitle: 'ໃບຢັ້ງຢືນທຶນ', ocUpSub: 'ອັບໂຫຼດສະລິບການຊຳລະ', ocUpNote: 'ໝາຍເຫດ', ocUpErr: 'ກະລຸນາອັບໂຫຼດສະລິບການຊຳລະ',
+    ocUpRej: 'ສະລິບກ່ອນໜ້າຖືກປະຕິເສດ: {why}', ocUpDone: 'ສົ່ງສະລິບການຊຳລະແລ້ວ', ocUpDoneSub: 'ລໍຖ້າ Checker ອະນຸມັດ',
+    ocWait: 'ສະລິບການຊຳລະຂອງທ່ານກຳລັງລໍຖ້າ Checker ອະນຸມັດ. ດາວໂຫຼດໃບຢັ້ງຢືນໄດ້ເມື່ອອະນຸມັດແລ້ວ.', ocCovers: 'ໃບຢັ້ງຢືນຄຸ້ມຄອງສະເພາະທຶນທີ່ຊຳລະຄົບແລ້ວຈົນເຖິງປັດຈຸບັນ', ocCum: 'ທຶນທີ່ຊຳລະຄົບແລ້ວ',
     ocScope: 'ຂອບເຂດ', ocPreview: 'ເບິ່ງຕົວຢ່າງ', ocDownload: 'ດາວໂຫຼດ', ocDlDone: 'ດາວໂຫຼດໃບຢັ້ງຢືນແລ້ວ'
   });
   // eligibility of the legacy seed (no e.certs), DEC-290: at least ONE tranche fully paid and signed (a fully paid tranche is signed unless e.sigPendAt / e.unsignedTr marks it pending);
@@ -116,10 +119,11 @@
         // 16/11 (user review): Status column = pill only; buttons in a separate Action column.
         // 19/11 DEC-211: no pay-by-QR. PENDING (fee or penalty) -> Upload proof of payment only (same flow as the Maker) · PAID -> View receipt · WAIVED / PROOF_SENT -> none
         var btn = function (cls, attr, icon, label) { return '<button class="btn sm pw-btn' + cls + '" ' + attr + '="' + iv.id + '">' + luSvg(icon) + label + '</button>'; };
-        var act = iv.status === 'PENDING' ? btn('', 'data-pproof', 'upload', t('ppBtn'))   // DEC-327 (01/12): each penalty invoice is paid on its own (own Upload proof button), not bundled with the submission fee
+        var act = iv.status === 'PENDING' && iv.kind !== 'certfee' ? btn('', 'data-pproof', 'upload', t('ppBtn'))   // 17/12 DEC-377: a rejected certificate slip is uploaded again from Request certificate
+          : iv.status === 'PENDING' ? ''   // DEC-327 (01/12): each penalty invoice is paid on its own (own Upload proof button), not bundled with the submission fee
           : iv.status === 'PAID' ? btn(' ghost', 'data-viewrec', 'receipt', t('viewReceipt')) : '';   // DEC-329 / 08/12 DEC-369: the certificate-fee row opens the same Payment receipt modal as the other paid rows (was a new tab, button e-Receipt)
         return '<tr' + (iv.kind === 'penalty' ? ' data-rvpen="' + (iv.status === 'PENDING' ? 'u' : 'p') + '"' : '') + '><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + X.invTypePill(iv) + '</td><td>' + L(iv.title) + sub + '</td>' +
-          '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + iv.due + '</td><td class="r">' + rvInvPill(iv) + X.ppRejHint(iv) + '</td><td class="r" style="padding-right:16px"><div class="pw-acts">' + act + '</div></td></tr>';
+          '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + iv.due + '</td><td class="r">' + rvInvPill(iv) + X.ppRejHint(iv) + (iv.kind === 'certfee' && iv.status === 'PENDING' && iv.cs && iv.cs.st === 'REJECTED' ? '<div class="hint" style="margin-top:4px;white-space:normal">' + esc(t('ocUpRej').replace('{why}', iv.cs.reason || '')) + '</div>' : '') + '</td><td class="r" style="padding-right:16px"><div class="pw-acts">' + act + '</div></td></tr>';
       }).join('');
       var pens = myInv.filter(function (iv) { return iv.kind === 'penalty'; });
       // the banner carries status + penalties, so the in-card note only counts the other unpaid invoices

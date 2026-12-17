@@ -1,0 +1,139 @@
+/* screens/cert-slips.js - 17/12 DEC-377: capital certificate by payment slip (no QR, no 15-minute download window). Screen states: screens/cert-slips.states.js.
+   Owner (Capital Details, button "Request certificate" built by X.ownerCertAct in screens/owner-capital-detail.js; modals in screens/owner-invoices.js):
+     Request certificate -> modal "Upload payment slip" (slip + note) -> [Request certificate] = certificate-fee invoice INV-CRT-… (kind certfee, status PROOF_SENT) + slip record iv.cs
+     -> waiting for the Checker -> Checker approves -> Request certificate opens the certificate modal (Close / Download) -> Download saves the file and closes the modal;
+     one request = one download, the next click starts again with the upload. A rejected slip: the next click opens the upload again with the reason (same invoice).
+   Checker: tab "Certificate fee slips" after Penalty proofs in the workspace (S.dashTab 'certslips', screens/checker-dashboard.js), card "Certificate fee slips", chips Pending | Done,
+     columns Enterprise | Invoice no. | Amount (LAK) | Uploaded at | Status. Row click = review modal: slip, invoice data, Owner note; pending: reason + Approve / Reject (reason required).
+     Approve = invoice PAID + receipt + certificate no. + History row (e.certLog); Reject = invoice back to PENDING, the Owner sees the reason and uploads again.
+   Record: iv.cs = { st: 'PENDING'|'APPROVED'|'REJECTED', file, note, at, reason, by, dl } on the certfee invoice; e.certReq = id of the open request (cleared after the download).
+   window.__rcmsRv: csCard, csPending, csReqOf, csSubmit, csDownloaded.
+   @vars: S, D
+   @patches: vModal, bind
+*/
+(function () {
+  'use strict';
+  var TODAY = '04/08/2026', TIME = '11:05';
+  var X = window.__rcmsRv = window.__rcmsRv || {};
+  Object.assign(D.en, {
+    csMenu: 'Certificate fee slips', csTitle: 'Certificate fee slips', csEmpty: 'No slips in this list',
+    csRevTitle: 'Certificate fee slip', csFile: 'Payment slip', csNote: 'Owner note', csReasonLbl: 'Reason (required to reject)', csReasonPh: 'Tell the Owner why the slip is rejected',
+    csReasonErr: 'Enter the reason before rejecting', csApproved: 'Slip approved - the Owner can download the certificate', csRejected: 'Slip rejected - the Owner can upload again',
+    csStPending: 'Pending', csStApproved: 'Approved', csStRejected: 'Rejected'
+  });
+  Object.assign(D.lo, {
+    csMenu: 'ສະລິບຄ່າທຳນຽມໃບຢັ້ງຢືນ', csTitle: 'ສະລິບຄ່າທຳນຽມໃບຢັ້ງຢືນ', csEmpty: 'ບໍ່ມີສະລິບໃນລາຍການນີ້',
+    csRevTitle: 'ສະລິບຄ່າທຳນຽມໃບຢັ້ງຢືນ', csFile: 'ສະລິບການຊຳລະ', csNote: 'ໝາຍເຫດຂອງເຈົ້າຂອງ', csReasonLbl: 'ເຫດຜົນ (ຈຳເປັນເມື່ອປະຕິເສດ)', csReasonPh: 'ບອກເຈົ້າຂອງວ່າເປັນຫຍັງຈຶ່ງປະຕິເສດສະລິບ',
+    csReasonErr: 'ກະລຸນາໃສ່ເຫດຜົນກ່ອນປະຕິເສດ', csApproved: 'ອະນຸມັດສະລິບແລ້ວ - ເຈົ້າຂອງດາວໂຫຼດໃບຢັ້ງຢືນໄດ້', csRejected: 'ປະຕິເສດສະລິບແລ້ວ - ເຈົ້າຂອງອັບໂຫຼດໃໝ່ໄດ້',
+    csStPending: 'ລໍຖ້າ', csStApproved: 'ອະນຸມັດແລ້ວ', csStRejected: 'ປະຕິເສດ'
+  });
+
+  function invOf(id) { return S.invs.filter(function (x) { return x.id === id; })[0]; }
+  function entOf(id) { return S.ents.concat(typeof ownerEnts === 'function' ? ownerEnts() : []).filter(function (x) { return x.id === id; })[0]; }
+  function entName(e) { return e ? (lang === 'lo' ? e.name : (e.nameEn || e.name)) : '-'; }
+  function certNo(e) { var ci = e && X.tr && X.ownerCertInfo ? X.ownerCertInfo(e, X.tr.calc(e), true) : null; return ci ? ci.no : ''; }
+  function newInvId() {
+    var n = 0; S.invs.forEach(function (x) { var m = /^INV-CRT-2026-(\d+)$/.exec(x.id); if (m) n = Math.max(n, Number(m[1])); });
+    return 'INV-CRT-2026-' + ('000' + (n + 1)).slice(-4);
+  }
+
+  /* Owner side: the open request of an enterprise (or null) */
+  X.csReqOf = function (e) { var iv = e && e.certReq ? invOf(e.certReq) : null; return iv && iv.cs ? iv : null; };
+  X.csSubmit = function (e, file, note) {   // Request certificate in the upload modal: new invoice, or the rejected one again
+    var iv = X.csReqOf(e), at = TODAY + ' ' + TIME;
+    if (!iv || iv.cs.st !== 'REJECTED') {
+      iv = { id: newInvId(), ent: e.id, kind: 'certfee', title: { en: 'Capital certificate fee', lo: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນທຶນ' }, amt: X.CERT_FEE, due: TODAY };
+      S.invs.push(iv);
+    }
+    iv.status = 'PROOF_SENT'; iv.proofAt = TODAY;
+    iv.cs = { st: 'PENDING', by: 'owner', file: file, note: note || '', at: at, reason: '' };
+    e.certReq = iv.id;
+    return iv;
+  };
+  X.csDownloaded = function (e) { var iv = X.csReqOf(e); if (iv) iv.cs.dl = true; e.certReq = null; };   // one request = one download
+
+  /* lazy seed (first Checker render of a session): ELN-2025-1016 pending, ELN-2025-1011 approved earlier */
+  function seed() {
+    if (S.csSeeded) return;
+    S.csSeeded = true;
+    var put = function (eid, st, file, note, at, id) {
+      var e = entOf(eid); if (!e || S.invs.some(function (x) { return x.id === id; })) return;
+      var iv = { id: id, ent: eid, kind: 'certfee', title: { en: 'Capital certificate fee', lo: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນທຶນ' }, amt: X.CERT_FEE, due: at.slice(0, 10),
+        status: st === 'APPROVED' ? 'PAID' : 'PROOF_SENT', proofAt: at.slice(0, 10), cs: { st: st, by: 'owner', file: file, note: note, at: at, reason: '', dl: st === 'APPROVED' } };
+      if (st === 'APPROVED') { iv.paidAt = at.slice(0, 10); iv.receipt = 'RCP-' + id.slice(4); iv.channel = 'transfer'; iv.certNo = certNo(e); }
+      else e.certReq = id;
+      S.invs.push(iv);
+    };
+    put('ELN-2025-1016', 'PENDING', 'certificate-fee-slip.pdf', 'Transferred from BCEL One', '04/08/2026 09:40', 'INV-CRT-2026-0101');
+    put('ELN-2025-1011', 'APPROVED', 'slip-apb.jpg', '', '02/08/2026 14:12', 'INV-CRT-2026-0100');
+  }
+  function rows() { seed(); return S.invs.filter(function (iv) { return iv.kind === 'certfee' && iv.cs; }); }
+  function isPending(iv) { return iv.cs.st === 'PENDING'; }
+  function stPill(iv) {
+    var m = { PENDING: ['p-warn', 'csStPending'], APPROVED: ['p-ok', 'csStApproved'], REJECTED: ['p-bad', 'csStRejected'] }[iv.cs.st] || ['p-idle', 'csStPending'];
+    return '<span class="pill ' + m[0] + '">' + t(m[1]) + '</span>';
+  }
+  X.csPending = function () { return rows().filter(isPending).length; };
+
+  /* Checker card: same look as Penalty proofs (fs-* table, Pending / Done chips, shared pager) */
+  X.csCard = function () {
+    var tab = S.csTab === 'done' ? 'done' : 'pending';
+    var all = rows().slice().reverse(), np = all.filter(isPending), nd = all.filter(function (x) { return !isPending(x); });
+    var list = tab === 'pending' ? np : nd;
+    var chip = function (k, lbl, n) { return '<button type="button" class="fs-chip' + (tab === k ? ' on' : '') + '" data-cstab="' + k + '">' + t(lbl) + ' <span>' + n + '</span></button>'; };
+    var pg = paginate('cs' + tab, list, tab);
+    var body = list.length ? '<table><thead><tr><th style="padding-left:16px">' + t('ppvColEnt') + '</th><th>' + t('ppvColInv') + '</th><th class="r">' + t('ppvColAmt') + '</th><th>' + t('ppvColAt') +
+      '</th><th style="padding-right:16px">' + t('cStatus') + '</th></tr></thead><tbody>' +
+      pg.items.map(function (iv) {
+        var e = entOf(iv.ent);
+        return '<tr class="fs-row" data-csopen="' + iv.id + '"><td style="padding-left:16px"><b>' + esc(entName(e)) + '</b><div class="fs-sub num">' + iv.ent + '</div></td><td class="num">' + iv.id +
+          '</td><td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + iv.cs.at + '</td><td style="padding-right:16px">' + stPill(iv) + '</td></tr>';
+      }).join('') + '</tbody></table>' + pg.bar : '<div class="empty">' + t('csEmpty') + '</div>';
+    return '<div class="card"><div class="h"><h3>' + t('csTitle') + '</h3></div><div class="c" style="padding:12px 0 0"><div class="fs-chips">' +
+      chip('pending', 'ppvPending', np.length) + chip('done', 'ppvDone', nd.length) + '</div>' + body + '</div></div>';
+  };
+
+  var _vModal = vModal;
+  vModal = function () {
+    var m = S.modal;
+    if (!m || m.type !== 'csreview') return _vModal.apply(this, arguments);
+    var iv = invOf(m.id); if (!iv || !iv.cs) return '';
+    var e = entOf(iv.ent), cs = iv.cs, open = isPending(iv) && !S.ro;
+    var kv = function (k, v, cls) { return '<div><span class="k">' + k + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span></div>'; };
+    var foot = open
+      ? '<button class="btn" data-csdo="approve">' + t('ppvApprove') + '</button><button class="btn danger" data-csdo="reject">' + t('ppvReject') + '</button><button class="btn ghost" data-close>' + t('ppvClose') + '</button>'
+      : '<button class="btn ghost" data-close>' + t('ppvClose') + '</button>';
+    return '<div class="veil" id="veil"><div class="modal fs-modal"><h3>' + t('csRevTitle') + ' <span class="num">' + iv.id + '</span> ' + stPill(iv) + '</h3>' +
+      '<div class="fs-slip"><span class="fs-ico">' + luSvg('receipt') + '</span><div><b>' + t('csFile') + '</b><div class="fs-sub num">' + esc(cs.file || 'payment-slip.pdf') + ' · 284 KB</div></div></div>' +
+      '<div class="kv">' + kv(t('ppvColEnt'), esc(entName(e)) + '<div class="fs-sub num">' + iv.ent + '</div>') + kv(t('ppvColInv'), iv.id, 'num') + kv(t('ppvColAmt'), fmt(iv.amt) + ' LAK', 'num') +
+      kv(t('ppvColAt'), cs.at, 'num') + kv(t('csNote'), esc(cs.note || '-')) +
+      (cs.st === 'REJECTED' ? kv(t('csReasonLbl').replace(/ \(.*\)/, ''), esc(cs.reason || '')) : '') + '</div>' +
+      (open ? '<div class="field" style="margin-top:14px"><label>' + t('csReasonLbl') + '</label><textarea rows="3" data-csreason placeholder="' + esc(t('csReasonPh')) + '">' + esc(S.csReason || '') + '</textarea>' +
+        (S.csErr ? '<div class="fs-err">' + t('csReasonErr') + '</div>' : '') + '</div>' : '') +
+      '<div class="acts" style="margin-top:16px">' + foot + '</div></div></div>';
+  };
+
+  var _bind = bind;
+  bind = function () {
+    _bind.apply(this, arguments);
+    var each = function (sel, fn) { document.querySelectorAll(sel).forEach(fn); };
+    each('[data-cstab]', function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.csTab = b.dataset.cstab; render(); }; });
+    each('[data-csopen]', function (r) { r.onclick = function () { S.csReason = ''; S.csErr = false; S.modal = { type: 'csreview', id: r.dataset.csopen }; render(); }; });
+    each('[data-csreason]', function (ta) { ta.oninput = function () { S.csReason = ta.value; }; });
+    each('[data-csdo]', function (b) {
+      b.onclick = function (ev) {
+        ev.stopPropagation();
+        var iv = invOf(S.modal.id); if (!iv || !iv.cs) return;
+        var e = entOf(iv.ent);
+        if (b.dataset.csdo === 'reject') {
+          if (!(S.csReason || '').trim()) { S.csErr = true; render(); return; }
+          iv.cs.st = 'REJECTED'; iv.cs.reason = S.csReason.trim(); iv.cs.by2 = who().n; iv.status = 'PENDING';
+          S.modal = null; S.csReason = ''; S.csErr = false; render(); toast(t('ppvReject'), t('csRejected'), false); return;
+        }
+        iv.cs.st = 'APPROVED'; iv.cs.by2 = who().n; iv.status = 'PAID'; iv.paidAt = TODAY; iv.channel = 'transfer'; iv.receipt = 'RCP-' + iv.id.slice(4); iv.certNo = certNo(e);
+        if (e) (e.certLog = e.certLog || []).push({ d: TODAY, u: e.name, inv: iv.id, no: iv.certNo, amt: iv.amt });   // DEC-329 History row, now when the fee is approved
+        S.modal = null; render(); toast(t('ppvApprove'), t('csApproved'), true);
+      };
+    });
+  };
+})();
