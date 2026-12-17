@@ -49,21 +49,21 @@
         '<button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';
     }
     if (S.modal && S.modal.type === 'certup') {   // 17/12 DEC-377: Request certificate = upload the payment slip of the certificate fee (no QR); Note is optional
-      // 17/12 layout of the real screen: title + x, one-time fee line, grey summary (Enterprise, Fully paid capital, Coverage, Certificate issuance fee),
-      // "Upload payment slip" + drop zone (always shown) + file line under it (name · size, red x), Note, Close / Send
+      // 17/12 layout of the real screen: title + x, one-time fee line, rows (Enterprise, Fully paid capital, Coverage, Certificate issuance fee),
+      // "Upload payment slip" + drop zone (always shown) + file line under it (name · size, red x), Note, Back / Request certificate
       var ue = certEnt(S.modal.ent), uci = certInfo(ue), rq = X.csReqOf(ue), rej = rq && rq.cs.st === 'REJECTED', f = S.modal.file;
       var row = function (k, v, cls) { return '<div><span class="k">' + k + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span></div>'; };
       return '<div class="veil" id="veil"><div class="modal cs-up"><button type="button" class="cs-x" data-close aria-label="' + esc(t('close')) + '">' + luSvg('x') + '</button>' +
         '<h3>' + t('ocModalTitle') + '</h3><p>' + t('ocUpLead') + '</p>' +
         (rej ? X.csRejBox(rq) : '') +   // 17/12: the team's red banner (head, Reason, next step)
-        '<div class="kv cs-sum">' + row(t('cEnt'), esc(ue ? (lang === 'lo' ? ue.name : ue.nameEn || ue.name) : S.modal.ent)) + row(t('ocCum'), fmt(uci ? uci.cum : 0) + ' LAK') +
-        row(t('ocScope'), t('ocCovers')) + row(t('ocFeeLbl'), fmt(X.CERT_FEE) + ' LAK') + '</div>' +
+        '<div class="kv">' + row(t('cEnt'), esc(ue ? (lang === 'lo' ? ue.name : ue.nameEn || ue.name) : S.modal.ent)) + row(t('ocCum'), fmt(uci ? uci.cum : 0) + ' LAK', 'num') +   // 17/12: plain rows (no grey box), amounts in mono
+        row(t('ocScope'), t('ocCovers')) + row(t('ocFeeLbl'), fmt(X.CERT_FEE) + ' LAK', 'num') + '</div>' +
         '<div class="field" style="margin-top:16px"><label>' + t('ocUpSub') + '</label>' +
         '<div class="drop" data-certupdrop="1" role="button" tabindex="0"><span class="dropIcon">' + luSvg('upload') + '</span><b>' + t('suDropT') + '</b></div>' +
         (f ? '<div class="cs-file"><span>' + esc(f) + ' · 284 KB</span><button type="button" class="cs-frm" data-certuprm="1" aria-label="' + esc(t('cancel')) + '">' + luSvg('x') + '</button></div>' : '') +
         (S.modal.err ? '<div class="hint err">' + t('ocUpErr') + '</div>' : '') + '</div>' +
         '<div class="field" style="margin-top:12px"><label for="certUpNote">' + t('ocUpNote') + '</label><textarea id="certUpNote" rows="3" placeholder="' + esc(t('ocUpNote')) + '">' + esc(S.modal.note || '') + '</textarea></div>' +
-        '<div class="acts" style="margin-top:16px"><button class="btn" data-certupok="1">' + t('ocSend') + '</button><button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';
+        '<div class="acts" style="margin-top:16px"><button class="btn" data-certupok="1">' + t('ocReq') + '</button><button class="btn ghost" data-close>' + t('sbfBack') + '</button></div></div></div>';   // 17/12: Back / Request certificate
     }
     if (S.modal && S.modal.type === 'certwait') {   // 17/12 DEC-377: slip sent, the Checker has not approved it yet
       var we = certEnt(S.modal.ent), wq = X.csReqOf(we);
