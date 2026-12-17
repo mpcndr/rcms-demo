@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261217-1822-8d05158+pr42">
-<meta name="rcms-build-label" content="2026-12-17 18:22 · 8d05158+pr42">
+<meta name="rcms-build" content="20261217-1839-8d05158+pr42">
+<meta name="rcms-build-label" content="2026-12-17 18:39 · 8d05158+pr42">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261217-1822-8d05158+pr42","label":"2026-12-17 18:22 · 8d05158+pr42","short":"02/12 17:20 · 8d05158+"};</script>
+<script>window.__RCMS_BUILD={"id":"20261217-1839-8d05158+pr42","label":"2026-12-17 18:39 · 8d05158+pr42","short":"02/12 17:20 · 8d05158+"};</script>
 <script>
 (function(){
 'use strict';
@@ -10199,7 +10199,7 @@ vModal = function () {
     // 17/12 DEC-377: which tranches the certificate covers (fully paid ones), one per line, labels as the Capital tranches card
     function coveredTr(e) {
       var rows = e && X.tr ? X.tr.calc(e).filter(function (r) { return r.paid >= r.cap; }) : [];
-      var lbl = function (r) { return window.__rcmsPw && window.__rcmsPw.trLbl ? window.__rcmsPw.trLbl(e, { tr: r.id }) : r.id; };
+      var lbl = function (r) { return (window.__rcmsPw && window.__rcmsPw.trLbl ? window.__rcmsPw.trLbl(e, { tr: r.id }) : r.id).replace(/ · /g, ' - '); };   // no middle dot on screen
       return rows.length ? rows.map(function (r) { return '<div>' + esc(lbl(r)) + '</div>'; }).join('') : '-';
     }
     if (S.modal && S.modal.type === 'certmodal') {   // DEC-290 / 17/12 DEC-377: certificate modal after the Checker approved the slip (no 15-minute note); Download closes it (one request = one download)
@@ -11117,7 +11117,7 @@ docRow = function (f, opt) {
     var all = e && X.tr ? X.tr.calc(e) : [], rows = all.filter(function (r) { return r.paid >= r.cap; });
     return rows.length ? rows[rows.length - 1].id : all.length ? all[0].id : '';
   }
-  function trLbl(e, iv) { return window.__rcmsPw && window.__rcmsPw.trLbl ? window.__rcmsPw.trLbl(e, iv) : '-'; }
+  function trLbl(e, iv) { return window.__rcmsPw && window.__rcmsPw.trLbl ? window.__rcmsPw.trLbl(e, iv).replace(/ · /g, ' - ') : '-'; }   // 'Tranche 1 - Registered capital' (no middle dot)
   // invoice data of a new fee invoice: issued = upload day, due = +30 days (as the real screen)
   function feeDates(iv, day) { iv.iss = day; iv.due = addDays(day, 30); }
   function newInvId() {

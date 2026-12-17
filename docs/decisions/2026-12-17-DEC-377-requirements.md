@@ -28,7 +28,7 @@
 | 1 | หัว **Capital certificate** + ปุ่ม ✕ มุมขวาบน | Label / Icon button | – | ✕ = ปิด modal ไม่บันทึก |
 | 2 | บรรทัดนำ | Text | – | `Pay the one-time certificate issuance fee to download this certificate.` / LO `ຊຳລະຄ່າທຳນຽມອອກໃບຢັ້ງຢືນຄັ້ງດຽວ ເພື່ອດາວໂຫຼດໃບຢັ້ງຢືນນີ້.` |
 | 3 | แบนเนอร์ถูกปฏิเสธ | Alert (แบนเนอร์แดงของระบบ) | – | เฉพาะเมื่อสลิปก่อนหน้าถูกปฏิเสธ: `Payment slip {INV} was rejected on {วันเวลา}` · `Reason: {เหตุผล}` · `Upload a new slip to request the certificate again.` |
-| 4 | แถวสรุป (แบบ label / value มีเส้นคั่น ไม่มีกล่องพื้นเทา) | Read-only | – | Enterprise · **Covered tranches** (17/12: ทุนที่ชำระครบ บรรทัดละทุน ชื่อเหมือนการ์ด Capital tranches เช่น `Tranche 1 · Registered capital`) · Fully paid capital (`{จำนวน} LAK`) · Coverage (`The certificate covers only capital fully paid so far`) · **Certificate issuance fee** `100,000 LAK` |
+| 4 | แถวสรุป (แบบ label / value มีเส้นคั่น ไม่มีกล่องพื้นเทา) | Read-only | – | Enterprise · **Covered tranches** (17/12: ทุนที่ชำระครบ บรรทัดละทุน ชื่อเหมือนการ์ด Capital tranches เช่น `Tranche 1 - Registered capital`) · Fully paid capital (`{จำนวน} LAK`) · Coverage (`The certificate covers only capital fully paid so far`) · **Certificate issuance fee** `100,000 LAK` |
 | 5 | Upload payment slip | File upload (drop zone) | M | label เหนือช่อง · ช่องลากวางแสดงตลอด · แนบแล้วมีบรรทัด `{ชื่อไฟล์} · {ขนาด}` + ✕ สีแดง (เอาออก) ใต้ช่อง |
 | 6 | Note | Textarea | O | label / placeholder **Note** (ໝາຍເຫດ) |
 | 7 | Request certificate | Button (primary) | – | ไม่มีสลิป → ข้อความแดงใต้ช่อง `Upload the payment slip` / `ກະລຸນາອັບໂຫຼດສະລິບການຊຳລະ` · มีสลิป → ส่ง + toast `Payment slip sent` / `Waiting for the Checker to approve` แล้วเปลี่ยนเป็น modal รอ Checker อนุมัติทันที |

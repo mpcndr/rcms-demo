@@ -39,7 +39,7 @@
     var all = e && X.tr ? X.tr.calc(e) : [], rows = all.filter(function (r) { return r.paid >= r.cap; });
     return rows.length ? rows[rows.length - 1].id : all.length ? all[0].id : '';
   }
-  function trLbl(e, iv) { return window.__rcmsPw && window.__rcmsPw.trLbl ? window.__rcmsPw.trLbl(e, iv) : '-'; }
+  function trLbl(e, iv) { return window.__rcmsPw && window.__rcmsPw.trLbl ? window.__rcmsPw.trLbl(e, iv).replace(/ · /g, ' - ') : '-'; }   // 'Tranche 1 - Registered capital' (no middle dot)
   // invoice data of a new fee invoice: issued = upload day, due = +30 days (as the real screen)
   function feeDates(iv, day) { iv.iss = day; iv.due = addDays(day, 30); }
   function newInvId() {

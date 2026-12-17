@@ -40,7 +40,7 @@
     // 17/12 DEC-377: which tranches the certificate covers (fully paid ones), one per line, labels as the Capital tranches card
     function coveredTr(e) {
       var rows = e && X.tr ? X.tr.calc(e).filter(function (r) { return r.paid >= r.cap; }) : [];
-      var lbl = function (r) { return window.__rcmsPw && window.__rcmsPw.trLbl ? window.__rcmsPw.trLbl(e, { tr: r.id }) : r.id; };
+      var lbl = function (r) { return (window.__rcmsPw && window.__rcmsPw.trLbl ? window.__rcmsPw.trLbl(e, { tr: r.id }) : r.id).replace(/ · /g, ' - '); };   // no middle dot on screen
       return rows.length ? rows.map(function (r) { return '<div>' + esc(lbl(r)) + '</div>'; }).join('') : '-';
     }
     if (S.modal && S.modal.type === 'certmodal') {   // DEC-290 / 17/12 DEC-377: certificate modal after the Checker approved the slip (no 15-minute note); Download closes it (one request = one download)
