@@ -3,7 +3,7 @@
   var DEC_INDEX = {"DEC-376":{"t":"การแจ้งเตือนออกใบแจ้งหนี้ค่าปรับ ไม่มี \"pay by {วันที่}\"","s":["tr3-owner-notif"]},
     "DEC-375":{"t":"หน้า API Log (เมนู Admin) ปรับตามหน้าจอจริง","s":["admin-apilog"]},
     "DEC-374":{"t":"Login Log และ External API Log: ปุ่ม Search / Clear + ช่วงวันที่","s":["sdash-admin","sdash-admin-apilog"]},
-    "DEC-373":{"t":"งานประเมิน: ตัด Network type ทุกจุด","s":["mx-viewer-valqueue","valfirm-job-view","valfirm-job-doing-files"]},
+    "DEC-373":{"t":"งานประเมิน: ตัด Network type ทุกจุด","s":["valfirm-list","valfirm-list-multi","valfirm-list-returned","valfirm-list-moic-mixed","mx-viewer-valqueue","valfirm-job-view","valfirm-job-doing-files"]},
     "DEC-372":{"t":"Approval Workspace: แท็บ Approved","s":["approver-dash-approved","mx-viewer-approver"]},
     "DEC-371":{"t":"Dashboard ของ Maker","s":["sdash-maker-district"]},
     "DEC-370":{"t":"ปุ่ม Edit ของ Maker บนหน้า Payment request","s":["maker-tx-returned","maker-claim-modal"]},

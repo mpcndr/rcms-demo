@@ -4,6 +4,7 @@
 |---|---|---|---|---|
 | 17/12 | **รายการจอ (picker)** จัดกลุ่มตาม DEC: DEC ใหม่สุดก่อน หัวกลุ่ม = เลข DEC + ชื่อเรื่อง + จำนวนจอ · จอที่อยู่หลาย DEC แสดงทุกกลุ่ม · จอที่ไม่มี DEC อยู่กลุ่ม "ไม่ระบุ DEC" ท้ายสุด · กลุ่มปิดไว้ก่อน ยกเว้น DEC ของจอที่เปิดอยู่ · สลับกลับเป็น "ตาม role" ได้ (จำค่าไว้) และแสดงเลข DEC ท้าย id | – (เครื่องมือ mockup) | ทุกจอ | `screens.js`, `screens.css`, `screens/dec-index.states.js`, `headless/dec-index.cjs`, `build-order.json`, `README.md` |
 | 17/12 | **ค้นหา DEC** ในรายการจอ: พิมพ์ `374` / `DEC-374` / `dec 374` = DEC นั้น · เลขสั้นกว่า 3 หลัก = DEC ที่ขึ้นต้นด้วยเลขนั้น (เช่น `37` = DEC-370 ถึง 376) · ข้อความอื่นค้นทั้งชื่อเรื่อง DEC, ชื่อจอ, id, role | – | ทุกจอ | `screens.js` |
+| 17/12 | My Valuation Jobs (บริษัทประเมิน): ตัดตัวกรองและคอลัมน์ **Network type** ที่ตกหล่นจากรอบ 11/12 · ตัวกรองเหลือ Reference / Enterprise / TIN / Status | DEC-373 | `valfirm-list` (+ `valfirm-list-multi`, `valfirm-list-returned`, `valfirm-list-moic-mixed`) | `screens/valfirm-jobs.js` |
 
 ## ที่มาของ DEC ของแต่ละจอ
 1. เลข DEC ที่เขียนใน label ของจอ (`R(...)` ใน `screens/*.states.js`)

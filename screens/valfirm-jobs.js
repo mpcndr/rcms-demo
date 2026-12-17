@@ -3,6 +3,7 @@
    The valuer's upload slots ([data-rvvdrop]) and the result handlers stay in the capital-common bind; the declared-documents tiles come from
    window.__rcmsRv.valDeclDocs / thumbGroups / docRows (shared/capital-common.js). The Maker's valuation queue + job modal: screens/maker-valuation-queue.js.
    @vars: VAL_LBL, MASTER, ASSET_FIELDS
+   17/12 DEC-373: My Valuation Jobs list without the Network type filter / column (window.__rcmsRv.listOpts.valFirm).
    @patches: vValJobDetail, vValFirm, valDocsErrMsg, vModal, bind
 */
 (function () {
@@ -37,6 +38,15 @@
     valClMsg: '{item} will be reserved for you for {min} minutes. Other users of your firm will not see it in their lists until you submit, cancel or the time runs out.', valClOk: 'Start appraising' });
   Object.assign(D.lo, { valClaimBtn: 'ປະເມີນ', valClTitle: 'ເລີ່ມປະເມີນວຽກນີ້ບໍ?',
     valClMsg: '{item} ຈະຖືກຈອງໄວ້ໃຫ້ທ່ານ {min} ນາທີ. ຜູ້ໃຊ້ຄົນອື່ນຂອງບໍລິສັດທ່ານຈະບໍ່ເຫັນວຽກນີ້ ຈົນກວ່າທ່ານຈະສົ່ງ, ຍົກເລີກ ຫຼື ໝົດເວລາ.', valClOk: 'ເລີ່ມປະເມີນ' });
+  // 17/12 DEC-373 (missed on 11/12): My Valuation Jobs has no Network type filter and no Network type column (only in-network firms get jobs)
+  X.listOpts.valFirm = function (o) {
+    var row = o.row;
+    return Object.assign({}, o, {
+      fields: o.fields.filter(function (f) { return f[0] !== 'net'; }),
+      heads: o.heads.filter(function (h) { return h[0] !== t('valFirmType'); }),
+      row: function (p) { return row(p).replace(/<td><span class="pill (?:p-ok|p-idle)">[^<]*<\/span><\/td>/, ''); }
+    });
+  };
   var _vValFirm = vValFirm;
   vValFirm = function () { var a = arguments, self = this;
     var html = S.role === 'valfirm' ? withFirmLabels(function () { return _vValFirm.apply(self, a); }) : _vValFirm.apply(this, a);

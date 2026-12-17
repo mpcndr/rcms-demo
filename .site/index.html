@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261217-1048-8d05158+pr32">
-<meta name="rcms-build-label" content="2026-12-17 10:48 · 8d05158+pr32">
+<meta name="rcms-build" content="20261217-1057-8d05158+pr33">
+<meta name="rcms-build-label" content="2026-12-17 10:57 · 8d05158+pr33">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261217-1048-8d05158+pr32","label":"2026-12-17 10:48 · 8d05158+pr32","short":"02/12 17:20 · 8d05158+"};</script>
+<script>window.__RCMS_BUILD={"id":"20261217-1057-8d05158+pr33","label":"2026-12-17 10:57 · 8d05158+pr33","short":"02/12 17:20 · 8d05158+"};</script>
 <script>
 (function(){
 'use strict';
@@ -12339,6 +12339,7 @@ Object.assign(D.lo, { ckClTitle: 'ເລີ່ມກວດສອບຄຳຂໍ�
    The valuer's upload slots ([data-rvvdrop]) and the result handlers stay in the capital-common bind; the declared-documents tiles come from
    window.__rcmsRv.valDeclDocs / thumbGroups / docRows (shared/capital-common.js). The Maker's valuation queue + job modal: screens/maker-valuation-queue.js.
    @vars: VAL_LBL, MASTER, ASSET_FIELDS
+   17/12 DEC-373: My Valuation Jobs list without the Network type filter / column (window.__rcmsRv.listOpts.valFirm).
    @patches: vValJobDetail, vValFirm, valDocsErrMsg, vModal, bind
 */
 (function () {
@@ -12373,6 +12374,15 @@ Object.assign(D.lo, { ckClTitle: 'ເລີ່ມກວດສອບຄຳຂໍ�
     valClMsg: '{item} will be reserved for you for {min} minutes. Other users of your firm will not see it in their lists until you submit, cancel or the time runs out.', valClOk: 'Start appraising' });
   Object.assign(D.lo, { valClaimBtn: 'ປະເມີນ', valClTitle: 'ເລີ່ມປະເມີນວຽກນີ້ບໍ?',
     valClMsg: '{item} ຈະຖືກຈອງໄວ້ໃຫ້ທ່ານ {min} ນາທີ. ຜູ້ໃຊ້ຄົນອື່ນຂອງບໍລິສັດທ່ານຈະບໍ່ເຫັນວຽກນີ້ ຈົນກວ່າທ່ານຈະສົ່ງ, ຍົກເລີກ ຫຼື ໝົດເວລາ.', valClOk: 'ເລີ່ມປະເມີນ' });
+  // 17/12 DEC-373 (missed on 11/12): My Valuation Jobs has no Network type filter and no Network type column (only in-network firms get jobs)
+  X.listOpts.valFirm = function (o) {
+    var row = o.row;
+    return Object.assign({}, o, {
+      fields: o.fields.filter(function (f) { return f[0] !== 'net'; }),
+      heads: o.heads.filter(function (h) { return h[0] !== t('valFirmType'); }),
+      row: function (p) { return row(p).replace(/<td><span class="pill (?:p-ok|p-idle)">[^<]*<\/span><\/td>/, ''); }
+    });
+  };
   var _vValFirm = vValFirm;
   vValFirm = function () { var a = arguments, self = this;
     var html = S.role === 'valfirm' ? withFirmLabels(function () { return _vValFirm.apply(self, a); }) : _vValFirm.apply(this, a);
@@ -18550,7 +18560,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
   var DEC_INDEX = {"DEC-376":{"t":"การแจ้งเตือนออกใบแจ้งหนี้ค่าปรับ ไม่มี \"pay by {วันที่}\"","s":["tr3-owner-notif"]},
     "DEC-375":{"t":"หน้า API Log (เมนู Admin) ปรับตามหน้าจอจริง","s":["admin-apilog"]},
     "DEC-374":{"t":"Login Log และ External API Log: ปุ่ม Search / Clear + ช่วงวันที่","s":["sdash-admin","sdash-admin-apilog"]},
-    "DEC-373":{"t":"งานประเมิน: ตัด Network type ทุกจุด","s":["mx-viewer-valqueue","valfirm-job-view","valfirm-job-doing-files"]},
+    "DEC-373":{"t":"งานประเมิน: ตัด Network type ทุกจุด","s":["valfirm-list","valfirm-list-multi","valfirm-list-returned","valfirm-list-moic-mixed","mx-viewer-valqueue","valfirm-job-view","valfirm-job-doing-files"]},
     "DEC-372":{"t":"Approval Workspace: แท็บ Approved","s":["approver-dash-approved","mx-viewer-approver"]},
     "DEC-371":{"t":"Dashboard ของ Maker","s":["sdash-maker-district"]},
     "DEC-370":{"t":"ปุ่ม Edit ของ Maker บนหน้า Payment request","s":["maker-tx-returned","maker-claim-modal"]},

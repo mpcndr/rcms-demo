@@ -29,10 +29,11 @@ Screen: `approver-dash-approved`, `mx-viewer-approver` → แท็บ Approved
 1. ตาราง Valuation Job (Super Admin): ตัดตัวกรองและคอลัมน์ **Network type** · คอลัมน์ที่เหลือ: Reference | Enterprise | TIN | Valuation firm | Est. value (LAK) | Status
 2. Modal รายละเอียดงานประเมิน (คลิกแถวในตาราง Valuation Job): ตัดแถว Network type
 3. หน้างานของบริษัทประเมิน (Valuation firm › My Valuation Jobs › เปิดงาน): ตัดช่อง Network type ในการ์ดสรุป · เหลือ Enterprise · Asset · Est. value
+3.1 (เพิ่ม 17/12 ตกหล่นรอบ 11/12) หน้า **My Valuation Jobs** ของบริษัทประเมิน (รายการงาน): ตัดตัวกรองและคอลัมน์ **Network type** · ตัวกรองที่เหลือ: Reference | Enterprise | TIN | Status · คอลัมน์ที่เหลือ: Reference | Enterprise | Asset type | TIN | Est. value (LAK) | Status | Action
 4. **ไม่เกี่ยว:** ฟอร์มแจ้งชำระของ Owner / Maker ยังเลือก MOIC (Checker) / In-network / Out-of-network ได้เหมือนเดิม (เป็นตัวกำหนดว่าทรัพย์สินไปบริษัทประเมินหรือไป Checker)
 5. ยังไม่ได้แตะ (รอยืนยัน): การ์ดสรุปด้านบนของ Valuation Job ที่มีช่อง "Approve the firm first" + โน้ต Out-of-network
 
-Screen: `mx-viewer-valqueue`, `valfirm-job-view`, `valfirm-job-doing-files`
+Screen: `mx-viewer-valqueue`, `valfirm-job-view`, `valfirm-job-doing-files`, `valfirm-list` (17/12)
 
 ## BE (หลังบ้าน)
 
