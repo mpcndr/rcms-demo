@@ -196,11 +196,11 @@
         ? '<button class="btn ghost" disabled>' + X.waitTxt(pend) + '</button>'
         : '<button class="btn" data-pay="1">' + t('addPaymentBtn') + '</button>')
       : '';
-    // 08/11: "Print data / certificate" only once capital is complete (other staff roles).
+    // 08/11: "Print data / certificate" only once capital is complete (other staff roles). 18/12 DEC-378: not for the Checker (the Approver keeps it).
     // 18/12 DEC-378: the Maker gets "Request certificate" in its place, same button, rules and slip flow as the Owner (X.ownerCertAct, modals in screens/owner-invoices.js), after the Declare button
     var cert = S.role === 'maker' ? (X.ownerCertAct ? X.ownerCertAct(e) : '') : '';
     var acts = S.role === 'maker' ? (cert ? (payBtn ? payBtn + ' ' + cert : cert) : payBtn)
-      : (e.status === 'COMPLETED' ? '<button class="btn ghost" data-soon="' + t('printData') + '">' + luSvg('printer') + t('printData') + '</button>' : '') + payBtn;
+      : (e.status === 'COMPLETED' && S.role !== 'checker' ? '<button class="btn ghost" data-soon="' + t('printData') + '">' + luSvg('printer') + t('printData') + '</button>' : '') + payBtn;
     var inner = X.statusBanner(e) + capSummary(e, acts, S.role === 'maker' ? makerNotes(e) : []) +
       regDetailCard(e).replace('<div class="card" style="margin-bottom:14px">', '<div class="card" style="margin-bottom:16px">') + penSection(e) + X.shHolding(e) + (X.tr ? X.tr.listCard(e) : '') + historySection(e);   // DEC-290: shareholders card directly above the read-only Capital tranches card (was the certificates card)
     // 17/11: the external (read-only) portal goes back to the portal
