@@ -25,14 +25,14 @@
 
 | No | Field | Object type | M/O | รายละเอียด |
 |---|---|---|---|---|
-| 1 | หัว **Capital certificate** + ปุ่ม ✕ มุมขวาบน | Label / Icon button | – | ✕ = ปิด modal ไม่บันทึก |
+| 1 | หัว **Capital certificate** | Label | – | ไม่มีปุ่ม ✕ มุมขวาบน (17/12) |
 | 2 | บรรทัดนำ | Text | – | `Pay the one-time certificate issuance fee to download this certificate.` / LO `ຊຳລະຄ່າທຳນຽມອອກໃບຢັ້ງຢືນຄັ້ງດຽວ ເພື່ອດາວໂຫຼດໃບຢັ້ງຢືນນີ້.` |
 | 3 | แบนเนอร์ถูกปฏิเสธ | Alert (แบนเนอร์แดงของระบบ) | – | เฉพาะเมื่อสลิปก่อนหน้าถูกปฏิเสธ: `Payment slip {INV} was rejected on {วันเวลา}` · `Reason: {เหตุผล}` · `Upload a new slip to request the certificate again.` |
-| 4 | แถวสรุป (แบบ label / value มีเส้นคั่น ไม่มีกล่องพื้นเทา) | Read-only | – | Enterprise · Fully paid capital (`{จำนวน} LAK`) · Coverage (`The certificate covers only capital fully paid so far`) · **Certificate issuance fee** `100,000 LAK` |
+| 4 | แถวสรุป (แบบ label / value มีเส้นคั่น ไม่มีกล่องพื้นเทา) | Read-only | – | Enterprise · **Covered tranches** (17/12: ทุนที่ชำระครบ บรรทัดละทุน ชื่อเหมือนการ์ด Capital tranches เช่น `Tranche 1 - Registered capital`) · Fully paid capital (`{จำนวน} LAK`) · **Certificate issuance fee** `100,000 LAK` |
 | 5 | Upload payment slip | File upload (drop zone) | M | label เหนือช่อง · ช่องลากวางแสดงตลอด · แนบแล้วมีบรรทัด `{ชื่อไฟล์} · {ขนาด}` + ✕ สีแดง (เอาออก) ใต้ช่อง |
 | 6 | Note | Textarea | O | label / placeholder **Note** (ໝາຍເຫດ) |
 | 7 | Request certificate | Button (primary) | – | ไม่มีสลิป → ข้อความแดงใต้ช่อง `Upload the payment slip` / `ກະລຸນາອັບໂຫຼດສະລິບການຊຳລະ` · มีสลิป → ส่ง + toast `Payment slip sent` / `Waiting for the Checker to approve` แล้วเปลี่ยนเป็น modal รอ Checker อนุมัติทันที |
-| 8 | Back | Button (ghost) | – | ปิด modal ไม่บันทึก |
+| 8 | Close | Button (ghost) | – | ปิด modal ไม่บันทึก |
 
 - การ์ด **My Invoices** เปลี่ยนชื่อเป็น **My Invoices & Receipts** (LO: ໃບແຈ້ງໜີ້ ແລະ ໃບຮັບເງິນຂອງຂ້ອຍ) (17/12)
 - **My Invoices แสดงแถวค่าธรรมเนียมใบยืนยันเฉพาะเมื่อ Checker อนุมัติแล้ว (Paid + View receipt)** · คอลัมน์ Deadline ของแถวนี้ = `-` · ระหว่างรอ / ถูกปฏิเสธ ไม่มีแถวใน My Invoices (17/12)
@@ -43,7 +43,7 @@
 - แถว Invoice no. · Uploaded at · ปุ่ม Close
 
 #### Modal Capital certificate (หลังอนุมัติ)
-- หัว Capital certificate · แถว Enterprise · Fully paid capital · Coverage ("The certificate covers only capital fully paid so far") · **ไม่มีข้อความ 15 นาที**
+- หัว Capital certificate · แถว Enterprise (ชื่อตามภาษาที่เลือก) · **Covered tranches** (17/12) · Fully paid capital · (ไม่มีแถว Coverage แล้ว 17/12) · **ไม่มีข้อความ 15 นาที**
 - ปุ่ม Close · **Download** → ดาวน์โหลดไฟล์, toast `Certificate downloaded`, **ปิด modal** และจบคำขอนี้ (กดครั้งต่อไป = อัปโหลดสลิปใหม่)
 
 ### กรณีเพิ่มทุน (17/12)
@@ -114,7 +114,7 @@ Screen: `owner-cert-upload`, `owner-cert-upload-file`, `owner-cert-waiting`, `ow
 | 1 | modal อัปโหลดสลิปควรแสดงยอดค่าธรรมเนียม (100,000 LAK) / เลขใบแจ้งหนี้ให้ Owner เห็นก่อนโอนไหม (รูปที่ได้ไม่มี mockup จึงไม่ใส่) | BA / Design | ⏳ |
 | 2 | Checker ต้องกด Review จอง 15 นาทีก่อน Approve / Reject เหมือน Penalty proofs ไหม (mockup ไม่มีขั้นจอง) | BA | ⏳ |
 | 3 | Checker Reject สลิปได้ไหม | ผู้ใช้ 17/12 | ✅ ได้ (มีเคสใน mockup) |
-| 4 | Maker (walk-in) ขอใบยืนยันแทน Owner ได้ไหม | BA | ⏳ |
+| 4 | Maker (walk-in) ขอใบยืนยันแทน Owner ได้ไหม | ผู้ใช้ 18/12 | ✅ ได้ flow เดียวกับ Owner (DEC-378) |
 | 5 | Note บังคับไหม (mockup ไม่บังคับ) | BA | ⏳ |
 | 6 | ใบยืนยันใบที่ 2 (หลังเพิ่มทุนครบ) ได้เลขใหม่ไหม (mockup: CERT-…-T1 → CERT-…-T2) | BE | ⏳ |
 | 7 | ระหว่างทุนที่ 2 ยังไม่ครบ ขอใบเดิมซ้ำ (จ่ายค่าธรรมเนียมอีกครั้ง) ได้ไหม (mockup: ได้) | BA | ⏳ |
