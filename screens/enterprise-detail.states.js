@@ -36,5 +36,12 @@
   R('ck-ent-tranches', G.checker, 'แก้ 24/11 · Checker · หน้ารายละเอียดวิสาหกิจ ELN-2025-1018 · การ์ด Capital tranches อ่านอย่างเดียว: งวด 1 จ่ายครบ · งวด 2 (เพิ่มทุน) ยังไม่ครบ · DEC-290 ตัดการ์ด Capital certificates ใช้ Capital tranches', 'checker', 'detail', function (S) { S.sel = E1018; });
   /* 18/12 DEC-379: Outstanding = Total - Confirmed - Under review (was Total - Confirmed, DEC-032). A rejected request leaves Under review and its amount is Outstanding again. */
   R('cap-out-review', G.maker, 'ใหม่ 18/12 · Maker · ELN-2025-1002 มีคำขอรอตรวจ 135,000,000: Under Review 135,000,000 · Outstanding = 450,000,000 − 0 − 135,000,000 = 315,000,000 (แถบมีช่วง Under review) (DEC-379)', 'maker', 'detail', function (S) { S.sel = E1002; });
-  R('cap-out-after-reject', G.maker, 'ใหม่ 18/12 · Maker · ELN-2025-1002 หลังคำขอถูกปฏิเสธ: Under Review 0 · ยอด 135,000,000 กลับไปอยู่ใน Outstanding = 450,000,000 (DEC-379)', 'maker', 'detail', function (S) { S.sel = E1002; dropTasks(S, function (x) { return x.ent && x.ent.id === E1002; }); });
+  R('cap-out-after-reject', G.maker, 'ใหม่ 18/12 · Maker · ELN-2025-1002 หลังคำขอถูกปฏิเสธ: Under Review 0 · ยอด 135,000,000 กลับไปอยู่ใน Outstanding = 450,000,000 · Capital & History ยังมีแถวคำขอนั้นสถานะ Rejected (DEC-379)', 'maker', 'detail', function (S) {   // 18/12: rejected like the Reject button does (shared/capital-common.js [data-rvrejok]): the request row stays in Capital & History as Rejected
+    S.sel = E1002; var e = ent(S, E1002), why = 'The bank statement does not match the declared amount.';
+    S.tasks.filter(function (x) { return x.ent && x.ent.id === E1002; }).forEach(function (x) {
+      e.hist.push({ d: '04/08/2026', a: { lo: 'ປະຕິເສດຄຳຂໍ - ' + why, en: 'Request rejected - ' + why }, m: '', v: 0, u: 'ທ. ສີວິໄລ', f: '-', ch: '', internal: '', st: 'rejected', rvBy: 'approver', ref: x.ref });
+      e.rvRej = { ref: x.ref, reason: { lo: why, en: why }, internal: '', by: 'ທ. ສີວິໄລ', stage: x.stage, at: '04/08/2026' };
+    });
+    S.tasks = S.tasks.filter(function (x) { return !(x.ent && x.ent.id === E1002); });
+  });
   SCREENS.forEach(function (s) { if (s.id === 'cap-out-review' || s.id === 'cap-out-after-reject') s.fresh = '18/12'; });
