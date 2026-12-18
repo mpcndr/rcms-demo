@@ -58,3 +58,7 @@
   R('maker-cert-rejected', G.maker, 'ใหม่ 18/12 · Maker · Checker ปฏิเสธสลิป: modal อัปโหลดใหม่ + แบนเนอร์แดงพร้อมเหตุผล (DEC-378)', 'maker', 'detail', function (S) { ownCert(S); certReq(S, E1005, 'REJECTED', 'The slip amount does not match the certificate fee (100,000 LAK).'); S.modal = { type: 'certup', ent: E1005 }; });
   R('maker-cert-modal', G.maker, 'ใหม่ 18/12 · Maker · Checker อนุมัติสลิปแล้ว: modal Capital certificate · Download แล้วปิด modal (1 คำขอ = 1 ดาวน์โหลด) (DEC-378)', 'maker', 'detail', function (S) { ownCert(S); certReq(S, E1005, 'APPROVED'); S.modal = { type: 'certmodal', ent: E1005 }; });
   SCREENS.forEach(function (s) { if (/^maker-cert-/.test(s.id)) s.fresh = '18/12'; });
+  /* 18/12 DEC-378: "Print data / certificate" stays for the Approver, the Checker has none */
+  R('approver-cert-print', G.approver, 'ใหม่ 18/12 · Approver · หน้าวิสาหกิจ COMPLETED: ยังมีปุ่ม "Print data / certificate" (DEC-378)', 'approver', 'detail', function (S) { S.sel = E1005; });
+  R('checker-cert-no-print', G.checker, 'ใหม่ 18/12 · Checker · หน้าวิสาหกิจ COMPLETED: ไม่มีปุ่ม "Print data / certificate" (DEC-378)', 'checker', 'detail', function (S) { S.sel = E1005; });
+  SCREENS.forEach(function (s) { if (s.id === 'approver-cert-print' || s.id === 'checker-cert-no-print') s.fresh = '18/12'; });

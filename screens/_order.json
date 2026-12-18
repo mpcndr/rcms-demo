@@ -73,6 +73,8 @@
 "maker-cert-waiting",
 "maker-cert-rejected",
 "maker-cert-modal",
+"approver-cert-print",
+"checker-cert-no-print",
 "checker-cert-slips",
 "checker-cert-slip-review",
 "checker-cert-slip-reject-err",

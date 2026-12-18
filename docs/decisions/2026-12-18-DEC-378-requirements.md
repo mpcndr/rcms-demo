@@ -6,7 +6,7 @@
 
 | DEC | เรื่อง | สรุป |
 |---|---|---|
-| DEC-378 | Maker ขอใบยืนยันทุน (Request certificate) แทน Owner | หน้าวิสาหกิจของ Maker: ปุ่ม **Print data / certificate** เปลี่ยนเป็น **Request certificate** · **ตัดปุ่ม View และ Download** (ใบยืนยันที่ลงนามแล้ว) ออก · ปุ่ม เงื่อนไข และ flow **เหมือน Owner ทุกอย่าง** (DEC-377): อัปโหลดสลิปค่าธรรมเนียม + Note → รอ Checker อนุมัติ → modal Capital certificate → Download แล้วปิด modal · 1 คำขอ = 1 ดาวน์โหลด · ตอบคำถามเปิดข้อ 4 ของ DEC-377 |
+| DEC-378 | Maker ขอใบยืนยันทุน (Request certificate) แทน Owner | **18/12 13:53:** Approver ยังมีปุ่ม Print data / certificate · Checker ไม่มี · หน้าวิสาหกิจของ Maker: ปุ่ม **Print data / certificate** เปลี่ยนเป็น **Request certificate** · **ตัดปุ่ม View และ Download** (ใบยืนยันที่ลงนามแล้ว) ออก · ปุ่ม เงื่อนไข และ flow **เหมือน Owner ทุกอย่าง** (DEC-377): อัปโหลดสลิปค่าธรรมเนียม + Note → รอ Checker อนุมัติ → modal Capital certificate → Download แล้วปิด modal · 1 คำขอ = 1 ดาวน์โหลด · ตอบคำถามเปิดข้อ 4 ของ DEC-377 |
 
 ## FE (หน้าบ้าน)
 
@@ -23,9 +23,9 @@
 - Modal ทุกตัวหน้าตาและข้อความเดียวกับ Owner (ไม่มีข้อความเฉพาะ Maker)
 - คำขอเป็นของ**วิสาหกิจ** ไม่ใช่ของคนกด: Maker ส่งแล้ว Owner กด Request certificate ก็เห็นสถานะเดียวกัน (และกลับกัน)
 - Checker เห็นสลิปที่ Maker ส่งในแท็บ Certificate fee slips ตามปกติ แถว **Uploaded by** = ชื่อ Maker
-- Role อื่น (Checker / Approver / Viewer) ยังมีปุ่ม Print data / certificate (placeholder) เมื่อ COMPLETED ตามเดิม (ดูคำถามเปิดข้อ 1)
+- **Approver** ยังมีปุ่ม Print data / certificate (placeholder) เมื่อ COMPLETED · **Checker ไม่มีปุ่มนี้** (18/12) · Viewer ตามเดิม (ดูคำถามเปิดข้อ 1)
 
-Mockup: `maker-cert-request`, `maker-cert-completed`, `maker-cert-disabled`, `maker-cert-upload`, `maker-cert-waiting`, `maker-cert-rejected`, `maker-cert-modal`
+Mockup: `approver-cert-print`, `checker-cert-no-print`, `maker-cert-request`, `maker-cert-completed`, `maker-cert-disabled`, `maker-cert-upload`, `maker-cert-waiting`, `maker-cert-rejected`, `maker-cert-modal`
 
 ## BE (หลังบ้าน)
 
@@ -38,6 +38,7 @@ Mockup: `maker-cert-request`, `maker-cert-completed`, `maker-cert-disabled`, `ma
 
 | No | ประเด็น | ถามใคร | สถานะ |
 |---|---|---|:-:|
-| 1 | Checker / Approver / Viewer ยังต้องมีปุ่ม Print data / certificate ไหม (mockup ยังเป็น placeholder กดแล้วขึ้น "เร็วๆ นี้") หรือตัดออก | BA | ⏳ |
+| 1 | Checker / Approver / Viewer ยังต้องมีปุ่ม Print data / certificate ไหม | ผู้ใช้ 18/12 | ✅ Approver มี · Checker ไม่มี · Viewer ยังไม่ได้ตัดสิน (mockup คงเดิม) |
+| 1.1 | ปุ่ม Print data / certificate ของ Approver กดแล้วได้อะไร (ใบยืนยันฉบับไหน มี / ไม่มีลายเซ็น `isSignFlag`, พิมพ์ข้อมูลวิสาหกิจด้วยไหม) mockup ยังเป็น placeholder | BA | ⏳ |
 | 2 | Maker ส่งแทน Owner: Owner ได้แจ้งเตือนไหมเมื่อ Checker อนุมัติ / ปฏิเสธ | BA | ⏳ |
 | 3 | BRD M03-02 / M03-04 (ดูตัวอย่าง พิมพ์ ส่งออก ค้นเอกสารย้อนหลัง บันทึกผู้พิมพ์) ฝั่งเจ้าหน้าที่ยังรองรับที่ไหน เมื่อไม่มี View / Download แล้ว | BA | ⏳ |
