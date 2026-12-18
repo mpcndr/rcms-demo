@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261218-1423-8d05158+pr44">
-<meta name="rcms-build-label" content="2026-12-18 14:23 · 8d05158+pr44">
+<meta name="rcms-build" content="20261218-1453-8d05158+pr44">
+<meta name="rcms-build-label" content="2026-12-18 14:53 · 8d05158+pr44">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261218-1423-8d05158+pr44","label":"2026-12-18 14:23 · 8d05158+pr44","short":"02/12 17:20 · 8d05158+"};</script>
+<script>window.__RCMS_BUILD={"id":"20261218-1453-8d05158+pr44","label":"2026-12-18 14:53 · 8d05158+pr44","short":"02/12 17:20 · 8d05158+"};</script>
 <script>
 (function(){
 'use strict';
@@ -4846,7 +4846,7 @@ function rvValPill(lbl) { return '<span class="pill ' + lbl[1] + '">' + t(lbl[0]
         tnMetric(outstanding === 0 ? 'green' : 'amber', t('rvOutstanding'), fmt(outstanding), sp.out + rvDbTag('คำนวณ: register_capital − paid_amount − ยอด Under Review (ทุนทั้งหมด − ยืนยันแล้ว − อยู่ระหว่างพิจารณา) · DEC-379')) +
         tnMetric(pendAmt ? 'violet' : 'muted', t('rvAwaiting'), fmt(pendAmt),
           sp.review + rvDbTag('คำนวณ: Σ amount ของคำขอที่ rcms_wf_capital_detail.status ∈ PENDING | APPRAISAL_PENDING | APPRAISAL_COMPLETED | APPROVED (Asset ใช้ยอดประเมินหลังประเมินเสร็จ · ไม่นับ RETURNED / REJECTED / draft) · DEC-031')),
-      segs: [{ k: 'confirmed', label: t('rvApproved'), amt: e.paid, color: window.__rcmsRv.nhColors.confirmed }, { k: 'review', label: t('rvAwaiting'), amt: pendAmt, color: window.__rcmsRv.nhColors.review }, { k: 'out', label: t('rvOutstanding'), amt: outstanding, color: window.__rcmsRv.nhColors.rest }]   // DEC-379: Under review has its own segment so the bar still adds up to Total
+      segs: [{ k: 'confirmed', label: t('rvApproved'), amt: e.paid, color: window.__rcmsRv.nhColors.confirmed }, { k: 'out', label: t('rvOutstanding'), amt: Math.max(0, e.cap - e.paid), color: window.__rcmsRv.nhColors.rest }]   // bar as before (Confirmed + the rest of the capital); DEC-379 changes the Outstanding tile only
     };
   }
   function rvCapBlock(e, opt) {
@@ -4878,8 +4878,7 @@ function rvValPill(lbl) { return '<span class="pill ' + lbl[1] + '">' + t(lbl[0]
         dbtag: sp.review + tag('คำนวณ: Σ amount ของคำขอที่ rcms_wf_capital_detail.status ∈ PENDING | APPRAISAL_PENDING | APPRAISAL_COMPLETED | APPROVED (Asset ใช้ยอดประเมินหลังประเมินเสร็จ · ไม่นับ RETURNED / REJECTED / draft) · DEC-031') },
     ];
     var segs = [{ k: 'confirmed', label: t('rvApproved'), amt: e.paid, color: window.__rcmsRv.nhColors.confirmed },
-      { k: 'review', label: t('rvAwaiting'), amt: review, color: window.__rcmsRv.nhColors.review },   // 18/12 DEC-379: Outstanding = Total - Confirmed - Under review
-      { k: 'out', label: t('rvOutstanding'), amt: out, color: window.__rcmsRv.nhColors.rest }];
+      { k: 'out', label: t('rvOutstanding'), amt: Math.max(0, remain), color: window.__rcmsRv.nhColors.rest }];   // bar as before (Confirmed + the rest of the capital); 18/12 DEC-379 changes the Outstanding tile only
     var noteHtml = (notes || []).filter(Boolean).map(function (n) {
       return '<div class="sc-note ' + n.tone + '"><span class="ni">' + luSvg(NOTE_ICON[n.tone] || 'triangleAlert') + '</span><div class="nt">' + n.text + '</div>' + (n.act ? '<div class="acts">' + n.act + '</div>' : '') + '</div>';
     }).join('');
@@ -9429,8 +9428,8 @@ vModal = function () {
     var cap = sum(mine, capOf), paid = sum(mine, paidOf), review = sum(mine, revOf), left = Math.max(0, cap - paid - review);   // 18/12 DEC-379: Outstanding = Total - Confirmed - Under review
     var pct = cap ? Math.round(paid / cap * 100) : 0;
     var over = mine.filter(function (e) { return e.status === 'OVERDUE'; }), done = mine.filter(function (e) { return e.status === 'COMPLETED'; });
-    var segs = [{ k: 'confirmed', label: t('nhConfirmed'), amt: paid, color: C1 }, { k: 'review', label: t('nhReview'), amt: review, color: C2 },
-      { k: 'out', label: t('nhOutstanding'), amt: left, color: REST }];   // 23/11 DEC-250 / 18/12 DEC-379: Confirmed + Under review + Outstanding (= the tiles)
+    var segs = [{ k: 'confirmed', label: t('nhConfirmed'), amt: paid, color: C1 },
+      { k: 'out', label: t('nhOutstanding'), amt: Math.max(0, cap - paid), color: REST }];   // 23/11 DEC-250: 2 segments as before; 18/12 DEC-379 changes the Outstanding tile only
     var lak = ' <small>LAK</small>';
     var tiles = [
       { k: 'total', label: t('nhTotal'), v: fmtC(cap) + lak, title: fmt(cap) + ' LAK' },
@@ -9538,8 +9537,8 @@ vModal = function () {
     var left = Math.max(0, cap - paid - review), pct = cap ? Math.round(paid / cap * 100) : 0;   // 18/12 DEC-379
     var pen = S.invs.filter(function (x) { return x.kind === 'penalty' && x.status === 'PENDING'; }), penAmt = sum(pen, function (x) { return x.amt || 0; });
     var lak = ' <small>LAK</small>', nDecl = S.tasks.length;
-    var segs = [{ k: 'confirmed', label: t('nhConfirmed'), amt: paid, color: C1 }, { k: 'review', label: t('nhReview'), amt: review, color: C2 },
-      { k: 'out', label: t('nhOutstanding'), amt: left, color: REST }];   // 23/11 DEC-250 / 18/12 DEC-379: Confirmed + Under review + Outstanding (= the tiles)
+    var segs = [{ k: 'confirmed', label: t('nhConfirmed'), amt: paid, color: C1 },
+      { k: 'out', label: t('nhOutstanding'), amt: Math.max(0, cap - paid), color: REST }];   // 23/11 DEC-250: 2 segments as before; 18/12 DEC-379 changes the Outstanding tile only
     var tiles = [
       { k: 'total', label: t('nhTotal'), v: fmtC(cap) + lak, title: fmt(cap) + ' LAK' },
       { k: 'confirmed', label: t('nhConfirmed'), v: fmtC(paid) + lak, tone: 'blue', title: fmt(paid) + ' LAK' },

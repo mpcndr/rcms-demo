@@ -732,7 +732,7 @@
         tnMetric(outstanding === 0 ? 'green' : 'amber', t('rvOutstanding'), fmt(outstanding), sp.out + rvDbTag('คำนวณ: register_capital − paid_amount − ยอด Under Review (ทุนทั้งหมด − ยืนยันแล้ว − อยู่ระหว่างพิจารณา) · DEC-379')) +
         tnMetric(pendAmt ? 'violet' : 'muted', t('rvAwaiting'), fmt(pendAmt),
           sp.review + rvDbTag('คำนวณ: Σ amount ของคำขอที่ rcms_wf_capital_detail.status ∈ PENDING | APPRAISAL_PENDING | APPRAISAL_COMPLETED | APPROVED (Asset ใช้ยอดประเมินหลังประเมินเสร็จ · ไม่นับ RETURNED / REJECTED / draft) · DEC-031')),
-      segs: [{ k: 'confirmed', label: t('rvApproved'), amt: e.paid, color: window.__rcmsRv.nhColors.confirmed }, { k: 'review', label: t('rvAwaiting'), amt: pendAmt, color: window.__rcmsRv.nhColors.review }, { k: 'out', label: t('rvOutstanding'), amt: outstanding, color: window.__rcmsRv.nhColors.rest }]   // DEC-379: Under review has its own segment so the bar still adds up to Total
+      segs: [{ k: 'confirmed', label: t('rvApproved'), amt: e.paid, color: window.__rcmsRv.nhColors.confirmed }, { k: 'out', label: t('rvOutstanding'), amt: Math.max(0, e.cap - e.paid), color: window.__rcmsRv.nhColors.rest }]   // bar as before (Confirmed + the rest of the capital); DEC-379 changes the Outstanding tile only
     };
   }
   function rvCapBlock(e, opt) {
@@ -764,8 +764,7 @@
         dbtag: sp.review + tag('คำนวณ: Σ amount ของคำขอที่ rcms_wf_capital_detail.status ∈ PENDING | APPRAISAL_PENDING | APPRAISAL_COMPLETED | APPROVED (Asset ใช้ยอดประเมินหลังประเมินเสร็จ · ไม่นับ RETURNED / REJECTED / draft) · DEC-031') },
     ];
     var segs = [{ k: 'confirmed', label: t('rvApproved'), amt: e.paid, color: window.__rcmsRv.nhColors.confirmed },
-      { k: 'review', label: t('rvAwaiting'), amt: review, color: window.__rcmsRv.nhColors.review },   // 18/12 DEC-379: Outstanding = Total - Confirmed - Under review
-      { k: 'out', label: t('rvOutstanding'), amt: out, color: window.__rcmsRv.nhColors.rest }];
+      { k: 'out', label: t('rvOutstanding'), amt: Math.max(0, remain), color: window.__rcmsRv.nhColors.rest }];   // bar as before (Confirmed + the rest of the capital); 18/12 DEC-379 changes the Outstanding tile only
     var noteHtml = (notes || []).filter(Boolean).map(function (n) {
       return '<div class="sc-note ' + n.tone + '"><span class="ni">' + luSvg(NOTE_ICON[n.tone] || 'triangleAlert') + '</span><div class="nt">' + n.text + '</div>' + (n.act ? '<div class="acts">' + n.act + '</div>' : '') + '</div>';
     }).join('');

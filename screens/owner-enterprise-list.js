@@ -179,8 +179,8 @@
     var cap = sum(mine, capOf), paid = sum(mine, paidOf), review = sum(mine, revOf), left = Math.max(0, cap - paid - review);   // 18/12 DEC-379: Outstanding = Total - Confirmed - Under review
     var pct = cap ? Math.round(paid / cap * 100) : 0;
     var over = mine.filter(function (e) { return e.status === 'OVERDUE'; }), done = mine.filter(function (e) { return e.status === 'COMPLETED'; });
-    var segs = [{ k: 'confirmed', label: t('nhConfirmed'), amt: paid, color: C1 }, { k: 'review', label: t('nhReview'), amt: review, color: C2 },
-      { k: 'out', label: t('nhOutstanding'), amt: left, color: REST }];   // 23/11 DEC-250 / 18/12 DEC-379: Confirmed + Under review + Outstanding (= the tiles)
+    var segs = [{ k: 'confirmed', label: t('nhConfirmed'), amt: paid, color: C1 },
+      { k: 'out', label: t('nhOutstanding'), amt: Math.max(0, cap - paid), color: REST }];   // 23/11 DEC-250: 2 segments as before; 18/12 DEC-379 changes the Outstanding tile only
     var lak = ' <small>LAK</small>';
     var tiles = [
       { k: 'total', label: t('nhTotal'), v: fmtC(cap) + lak, title: fmt(cap) + ' LAK' },
@@ -288,8 +288,8 @@
     var left = Math.max(0, cap - paid - review), pct = cap ? Math.round(paid / cap * 100) : 0;   // 18/12 DEC-379
     var pen = S.invs.filter(function (x) { return x.kind === 'penalty' && x.status === 'PENDING'; }), penAmt = sum(pen, function (x) { return x.amt || 0; });
     var lak = ' <small>LAK</small>', nDecl = S.tasks.length;
-    var segs = [{ k: 'confirmed', label: t('nhConfirmed'), amt: paid, color: C1 }, { k: 'review', label: t('nhReview'), amt: review, color: C2 },
-      { k: 'out', label: t('nhOutstanding'), amt: left, color: REST }];   // 23/11 DEC-250 / 18/12 DEC-379: Confirmed + Under review + Outstanding (= the tiles)
+    var segs = [{ k: 'confirmed', label: t('nhConfirmed'), amt: paid, color: C1 },
+      { k: 'out', label: t('nhOutstanding'), amt: Math.max(0, cap - paid), color: REST }];   // 23/11 DEC-250: 2 segments as before; 18/12 DEC-379 changes the Outstanding tile only
     var tiles = [
       { k: 'total', label: t('nhTotal'), v: fmtC(cap) + lak, title: fmt(cap) + ' LAK' },
       { k: 'confirmed', label: t('nhConfirmed'), v: fmtC(paid) + lak, tone: 'blue', title: fmt(paid) + ' LAK' },

@@ -6,7 +6,7 @@
 
 | DEC | เรื่อง | สรุป | แทน |
 |---|---|---|---|
-| DEC-379 | Outstanding ไม่นับยอดที่อยู่ระหว่างพิจารณา | **Outstanding = Total − Confirmed − Under Review** · ยอดที่ยื่นแล้วและอยู่ระหว่างพิจารณาย้ายจาก Outstanding ไป Under Review · คำขอถูกปฏิเสธ = ออกจาก Under Review แล้วกลับมาอยู่ใน Outstanding · แถบ progress มี 3 ช่วง Confirmed / Under Review / Outstanding รวมกันเท่ากับ Total | DEC-032 (Outstanding = Total − Confirmed) |
+| DEC-379 | Outstanding ไม่นับยอดที่อยู่ระหว่างพิจารณา | **Outstanding = Total − Confirmed − Under Review** · ยอดที่ยื่นแล้วและอยู่ระหว่างพิจารณาย้ายจาก Outstanding ไป Under Review · คำขอถูกปฏิเสธ = ออกจาก Under Review แล้วกลับมาอยู่ใน Outstanding · หน้าตา tile และแถบ progress เหมือนเดิม (เปลี่ยนแค่ตัวเลข Outstanding) | DEC-032 (Outstanding = Total − Confirmed) |
 
 ## FE (หน้าบ้าน)
 
@@ -19,11 +19,12 @@
 | 3 | **Outstanding** | **Total − Confirmed − Under Review** (ไม่ติดลบ) · แยก Cash (Domestic / Foreign) / Asset / Labour ด้วยสูตรเดียวกันต่อประเภท · สีเขียวเมื่อ 0 สีส้มเมื่อมากกว่า 0 (เหมือนเดิม) |
 | 4 | Under Review | ยอดคำขอที่อยู่ระหว่างพิจารณาทุกขั้น (เหมือนเดิม, DEC-031) |
 
-- แถบ progress: Confirmed (น้ำเงิน) · **Under Review (สีเดียวกับจุดของ tile Under Review)** · Outstanding (เทา) · ชี้เมาส์เห็นยอดและ % ของแต่ละช่วง
+- หน้าตาเหมือนเดิม: จุดสีหน้า label มีแค่ Confirmed (น้ำเงิน) กับ Outstanding (เทา) · Total และ Under Review ไม่มีจุด
+- แถบ progress เหมือนเดิม 2 ช่วง: Confirmed (น้ำเงิน) + ทุนที่ยังไม่ยืนยัน (เทา = Total − Confirmed)
 - คำขอถูก Return (แก้ไข) ยังนับเป็น Under Review ตามเดิม · ถูก Reject = ไม่นับ ยอดกลับไปที่ Outstanding
 
 ### Dashboard (hero ของ Owner และของเจ้าหน้าที่)
-- tile Outstanding และแถบใช้สูตรเดียวกัน (Total − Confirmed − Under review)
+- tile Outstanding ใช้สูตรเดียวกัน (Total − Confirmed − Under review) · แถบเหมือนเดิม
 
 ### ไม่เปลี่ยน
 - การ์ด Capital tranches (Paid / Outstanding ต่อทุน) ยังเป็น ทุน − ชำระแล้ว (ดูคำถามเปิดข้อ 1)
