@@ -114,7 +114,7 @@ Screen: `owner-cert-upload`, `owner-cert-upload-file`, `owner-cert-waiting`, `ow
 | 1 | modal อัปโหลดสลิปควรแสดงยอดค่าธรรมเนียม (100,000 LAK) / เลขใบแจ้งหนี้ให้ Owner เห็นก่อนโอนไหม (รูปที่ได้ไม่มี mockup จึงไม่ใส่) | BA / Design | ⏳ |
 | 2 | Checker ต้องกด Review จอง 15 นาทีก่อน Approve / Reject เหมือน Penalty proofs ไหม (mockup ไม่มีขั้นจอง) | BA | ⏳ |
 | 3 | Checker Reject สลิปได้ไหม | ผู้ใช้ 17/12 | ✅ ได้ (มีเคสใน mockup) |
-| 4 | Maker (walk-in) ขอใบยืนยันแทน Owner ได้ไหม | BA | ⏳ |
+| 4 | Maker (walk-in) ขอใบยืนยันแทน Owner ได้ไหม | ผู้ใช้ 18/12 | ✅ ได้ flow เดียวกับ Owner (DEC-378) |
 | 5 | Note บังคับไหม (mockup ไม่บังคับ) | BA | ⏳ |
 | 6 | ใบยืนยันใบที่ 2 (หลังเพิ่มทุนครบ) ได้เลขใหม่ไหม (mockup: CERT-…-T1 → CERT-…-T2) | BE | ⏳ |
 | 7 | ระหว่างทุนที่ 2 ยังไม่ครบ ขอใบเดิมซ้ำ (จ่ายค่าธรรมเนียมอีกครั้ง) ได้ไหม (mockup: ได้) | BA | ⏳ |

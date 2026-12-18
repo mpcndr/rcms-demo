@@ -58,7 +58,7 @@
     iv.status = 'PROOF_SENT'; iv.proofAt = TODAY;
     var trail = iv.cs && iv.cs.trail ? iv.cs.trail : [];   // a re-upload after a reject keeps the earlier lines
     trail.push({ act: 'up', at: at, name: who().n });
-    iv.cs = { st: 'PENDING', by: 'owner', name: who().n, file: file, note: note || '', at: at, reason: '', trail: trail };
+    iv.cs = { st: 'PENDING', by: S.role === 'maker' ? 'maker' : 'owner', name: who().n, file: file, note: note || '', at: at, reason: '', trail: trail };
     e.certReq = iv.id;
     return iv;
   };
