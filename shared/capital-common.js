@@ -712,7 +712,7 @@
         '<div class="sub"><span>' + t('rvSrcFor') + '</span><b class="num">' + fmt(src.fgn) + '</b></div>';
       return row; }).join('') + '</div>'; };
     return { total: rows(function (k) { return cb[k]; }, cs && cs.total), confirmed: rows(function (k) { return pd[k]; }, cs && cs.confirmed),
-      out: rows(function (k) { return Math.max(0, cb[k] - pd[k]); }, cs && cs.out), review: rows(function (k) { return pn[k]; }, cs && cs.review) };
+      out: rows(function (k) { return Math.max(0, cb[k] - pd[k] - pn[k]); }, cs && cs.out), review: rows(function (k) { return pn[k]; }, cs && cs.review) };
   }
   function tnMetric(tone, label, val, sub) {   // metric card whose value takes a --cdx-tn-* colour (css .rv-cap .sm.tn-*)
     return '<div class="sm' + (tone ? ' tn-' + tone : '') + '"><div class="k">' + label + '</div><div class="v"><span class="num">' + val + '</span></div>' + (sub ? '<div class="s">' + sub + '</div>' : '') + '</div>';
@@ -720,7 +720,7 @@
   function rvCapParts(e, opt) {   // opt.noDue: drop the "· Due dd/mm/yyyy · N days left" part (Declare with a tranche picker, Owner Capital Details: the due dates live in the tranche cards)
     var remain = e.cap - e.paid, pct = Math.round(e.paid / e.cap * 100), days = daysLeft(e.due), over = days < 0 && remain > 0;
     var pendAmt = rvPendShown(e);   // DEC-031: Capital Under Review = in-flight items of all 4 stages (appraisal, checker, approve); validation keeps rvPendSum
-    var outstanding = Math.max(0, e.cap - e.paid), sp = rvTypeSplit(e);   // DEC-032: Outstanding = registered capital - confirmed (paid) only
+    var outstanding = Math.max(0, e.cap - e.paid - pendAmt), sp = rvTypeSplit(e);   // 18/12 DEC-379 (was DEC-032 cap - paid): Outstanding = Total - Confirmed - Under review; a rejected request leaves Under review, so its amount is Outstanding again
     var dayCls = over ? 'over' : (days >= 0 && days <= 30 && remain > 0 ? 'soon' : '');
     var dayTxt = remain > 0 ? ' <span class="rv-days ' + dayCls + '">' + (over ? t('rvDaysOverN') : t('rvDaysLeftN')).replace('{n}', Math.abs(days)) + '</span>' : '';
     return {
@@ -729,10 +729,10 @@
         '<span class="rv-dbtag rv-dbprog">% = paid_amount ÷ register_capital' + (opt && opt.noDue ? '' : ' · Due = rcms_ms_enterprise.due_date · days overdue = due_date − วันนี้') + '</span>' },
       metrics: tnMetric('', t('rvCapTotal'), fmt(e.cap), sp.total + rvDbTag('rcms_ms_enterprise.register_capital')) +   // 23/11 DEC-250: order Total, Confirmed, Outstanding, Under review; tones = --cdx-tn-* (same rules as capSummary)
         tnMetric('blue', t('rvApproved'), fmt(e.paid), sp.confirmed + rvDbTag('rcms_ms_enterprise.paid_amount (= Σ rcms_ms_capital_detail.paid_amount)')) +
-        tnMetric(outstanding === 0 ? 'green' : 'amber', t('rvOutstanding'), fmt(outstanding), sp.out + rvDbTag('คำนวณ: register_capital − paid_amount (ทุนทั้งหมด − ทุนที่ยืนยันแล้ว) · DEC-032')) +
+        tnMetric(outstanding === 0 ? 'green' : 'amber', t('rvOutstanding'), fmt(outstanding), sp.out + rvDbTag('คำนวณ: register_capital − paid_amount − ยอด Under Review (ทุนทั้งหมด − ยืนยันแล้ว − อยู่ระหว่างพิจารณา) · DEC-379')) +
         tnMetric(pendAmt ? 'violet' : 'muted', t('rvAwaiting'), fmt(pendAmt),
           sp.review + rvDbTag('คำนวณ: Σ amount ของคำขอที่ rcms_wf_capital_detail.status ∈ PENDING | APPRAISAL_PENDING | APPRAISAL_COMPLETED | APPROVED (Asset ใช้ยอดประเมินหลังประเมินเสร็จ · ไม่นับ RETURNED / REJECTED / draft) · DEC-031')),
-      segs: [{ k: 'confirmed', label: t('rvApproved'), amt: e.paid, color: window.__rcmsRv.nhColors.confirmed }, { k: 'out', label: t('rvOutstanding'), amt: outstanding, color: window.__rcmsRv.nhColors.rest }]
+      segs: [{ k: 'confirmed', label: t('rvApproved'), amt: e.paid, color: window.__rcmsRv.nhColors.confirmed }, { k: 'review', label: t('rvAwaiting'), amt: pendAmt, color: window.__rcmsRv.nhColors.review }, { k: 'out', label: t('rvOutstanding'), amt: outstanding, color: window.__rcmsRv.nhColors.rest }]   // DEC-379: Under review has its own segment so the bar still adds up to Total
     };
   }
   function rvCapBlock(e, opt) {
@@ -754,16 +754,17 @@
     var call = '<div class="dn-note rv-dbcall"><span class="dn-tag">DB 08/11</span><span class="dn-txt">แสดงค่า rcms_ms_enterprise.paid_status จาก DB ตรงๆ ไปก่อน · ภาษาคน: <b>' + esc(code) + '</b>' +
       (meaning ? ' = ' + meaning : '') + '<span class="rv-dbl">' + list + '</span></span></div>';
     // 23/11 DEC-250: the card is the cdx hero (X.nidHero in screens/owner-enterprise-list.js, called at render time): title row + 2-segment bar + 4 tiles of full numbers (no Next deadline tile: each tranche has its own due date in the tranche cards)
-    var remain = e.cap - e.paid, out = Math.max(0, remain), review = rvPendShown(e), lak = ' <small>LAK</small>', sp = rvTypeSplit(e);
+    var remain = e.cap - e.paid, review = rvPendShown(e), out = Math.max(0, remain - review), lak = ' <small>LAK</small>', sp = rvTypeSplit(e);
     var tag = function (txt) { return rvDbTag(txt); };
     var tiles = [
       { k: 'total', label: t('rvCapTotal'), v: fmt(e.cap) + lak, dbtag: sp.total + tag('rcms_ms_enterprise.register_capital') },
       { k: 'confirmed', label: t('rvApproved'), v: fmt(e.paid) + lak, tone: 'blue', dbtag: sp.confirmed + tag('rcms_ms_enterprise.paid_amount (= Σ rcms_ms_capital_detail.paid_amount)') },
-      { k: 'out', label: t('rvOutstanding'), v: fmt(out) + lak, tone: out === 0 ? 'green' : 'amber', dbtag: sp.out + tag('คำนวณ: register_capital − paid_amount (ทุนทั้งหมด − ทุนที่ยืนยันแล้ว) · DEC-032') },
+      { k: 'out', label: t('rvOutstanding'), v: fmt(out) + lak, tone: out === 0 ? 'green' : 'amber', dbtag: sp.out + tag('คำนวณ: register_capital − paid_amount − ยอด Under Review (ทุนทั้งหมด − ยืนยันแล้ว − อยู่ระหว่างพิจารณา) · DEC-379') },
       { k: 'review', label: t('rvAwaiting'), v: fmt(review) + lak, tone: review > 0 ? 'violet' : 'muted',
         dbtag: sp.review + tag('คำนวณ: Σ amount ของคำขอที่ rcms_wf_capital_detail.status ∈ PENDING | APPRAISAL_PENDING | APPRAISAL_COMPLETED | APPROVED (Asset ใช้ยอดประเมินหลังประเมินเสร็จ · ไม่นับ RETURNED / REJECTED / draft) · DEC-031') },
     ];
     var segs = [{ k: 'confirmed', label: t('rvApproved'), amt: e.paid, color: window.__rcmsRv.nhColors.confirmed },
+      { k: 'review', label: t('rvAwaiting'), amt: review, color: window.__rcmsRv.nhColors.review },   // 18/12 DEC-379: Outstanding = Total - Confirmed - Under review
       { k: 'out', label: t('rvOutstanding'), amt: out, color: window.__rcmsRv.nhColors.rest }];
     var noteHtml = (notes || []).filter(Boolean).map(function (n) {
       return '<div class="sc-note ' + n.tone + '"><span class="ni">' + luSvg(NOTE_ICON[n.tone] || 'triangleAlert') + '</span><div class="nt">' + n.text + '</div>' + (n.act ? '<div class="acts">' + n.act + '</div>' : '') + '</div>';

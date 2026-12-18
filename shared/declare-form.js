@@ -220,7 +220,7 @@
   }
   X.cashSrc = function (e) {
     var cs = capSrc(e), pd = paidSrc(e, cs), pn = pendSrc(e, cs);
-    return { total: cs, confirmed: pd, out: { dom: Math.max(0, cs.dom - pd.dom), fgn: Math.max(0, cs.fgn - pd.fgn) }, review: pn };
+    return { total: cs, confirmed: pd, out: { dom: Math.max(0, cs.dom - pd.dom - pn.dom), fgn: Math.max(0, cs.fgn - pd.fgn - pn.fgn) }, review: pn };   // 18/12 DEC-379: Outstanding leaves out Under review
   };
   function spread(amt, cb) {   // split an amount over the three types by the registered shares (labour takes the rounding rest)
     var out = { cash: 0, asset: 0, labour: 0 }, cap = cb.cash + cb.asset + cb.labour || 1, left = amt;

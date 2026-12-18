@@ -176,11 +176,11 @@
   function ownerHero(mine) {
     var sum = sumL;
     var capOf = function (e) { return e.cap || 0; }, paidOf = function (e) { return e.paid || 0; };
-    var cap = sum(mine, capOf), paid = sum(mine, paidOf), review = sum(mine, revOf), left = cap - paid;
+    var cap = sum(mine, capOf), paid = sum(mine, paidOf), review = sum(mine, revOf), left = Math.max(0, cap - paid - review);   // 18/12 DEC-379: Outstanding = Total - Confirmed - Under review
     var pct = cap ? Math.round(paid / cap * 100) : 0;
     var over = mine.filter(function (e) { return e.status === 'OVERDUE'; }), done = mine.filter(function (e) { return e.status === 'COMPLETED'; });
-    var segs = [{ k: 'confirmed', label: t('nhConfirmed'), amt: paid, color: C1 },
-      { k: 'out', label: t('nhOutstanding'), amt: left, color: REST }];   // 23/11 DEC-250: 2 segments, Confirmed + Outstanding (= the tiles, DEC-032)
+    var segs = [{ k: 'confirmed', label: t('nhConfirmed'), amt: paid, color: C1 }, { k: 'review', label: t('nhReview'), amt: review, color: C2 },
+      { k: 'out', label: t('nhOutstanding'), amt: left, color: REST }];   // 23/11 DEC-250 / 18/12 DEC-379: Confirmed + Under review + Outstanding (= the tiles)
     var lak = ' <small>LAK</small>';
     var tiles = [
       { k: 'total', label: t('nhTotal'), v: fmtC(cap) + lak, title: fmt(cap) + ' LAK' },
@@ -285,11 +285,11 @@
     var sum = function (l, g) { return l.reduce(function (a, x) { return a + g(x); }, 0); };
     var ents = S.ents, cap = sum(ents, function (e) { return e.cap || 0; }), paid = sum(ents, function (e) { return e.paid || 0; });
     var review = sum(ents, revOf);
-    var left = cap - paid, pct = cap ? Math.round(paid / cap * 100) : 0;
+    var left = Math.max(0, cap - paid - review), pct = cap ? Math.round(paid / cap * 100) : 0;   // 18/12 DEC-379
     var pen = S.invs.filter(function (x) { return x.kind === 'penalty' && x.status === 'PENDING'; }), penAmt = sum(pen, function (x) { return x.amt || 0; });
     var lak = ' <small>LAK</small>', nDecl = S.tasks.length;
-    var segs = [{ k: 'confirmed', label: t('nhConfirmed'), amt: paid, color: C1 },
-      { k: 'out', label: t('nhOutstanding'), amt: left, color: REST }];   // 23/11 DEC-250: 2 segments, Confirmed + Outstanding (= the tiles, DEC-032)
+    var segs = [{ k: 'confirmed', label: t('nhConfirmed'), amt: paid, color: C1 }, { k: 'review', label: t('nhReview'), amt: review, color: C2 },
+      { k: 'out', label: t('nhOutstanding'), amt: left, color: REST }];   // 23/11 DEC-250 / 18/12 DEC-379: Confirmed + Under review + Outstanding (= the tiles)
     var tiles = [
       { k: 'total', label: t('nhTotal'), v: fmtC(cap) + lak, title: fmt(cap) + ' LAK' },
       { k: 'confirmed', label: t('nhConfirmed'), v: fmtC(paid) + lak, tone: 'blue', title: fmt(paid) + ' LAK' },
