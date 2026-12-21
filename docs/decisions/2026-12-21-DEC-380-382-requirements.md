@@ -7,7 +7,7 @@
 | DEC | เรื่อง | สรุป | แทน |
 |---|---|---|---|
 | DEC-380 | Document Tracking ย้ายไปหัว Capital Details | **11:21:** ปุ่ม **Document Tracking** (ใบติดตามเอกสาร) เป็น**ปุ่ม outline มีไอคอน download** อยู่หัวการ์ด Capital Details **ที่เดียวกับปุ่ม Declare** (และ Request certificate) · ดาวน์โหลดใบของ**คำขอที่ submit ล่าสุด** (ทุกสถานะ) · **เห็นแค่ Owner** · ตาราง Capital & History ไม่มีปุ่มนี้แล้ว (e-Receipt ยังอยู่ทุกแถว Completed) | DEC-366 (ปุ่มในตาราง Capital & History) |
-| DEC-381 | การ์ด **Additional documents** (เอกสารเพิ่มเติม) | อยู่**ใต้ Capital & History** บนหน้าวิสาหกิจของเจ้าหน้าที่ · แสดงเมื่อมีทุนที่ชำระครบอย่างน้อย 1 ทุน · **Maker อัปโหลดได้คนเดียว** · ผูกกับคำขอ (Capital no. ของคำขอที่ Completed = คำขอที่มี Document Tracking) · **ไม่มีขั้นอนุมัติ ไม่มีใคร approve** (21/12 11:12) อัปโหลดแล้วบันทึกทันที · Maker / Checker / Approver ดูและดาวน์โหลดได้ · Owner ไม่เห็น | BRD M03-06 / BR-036 (Maker ยื่น → Checker อนุมัติ) |
+| DEC-381 | การ์ด section **Additional documents** (เอกสารเพิ่มเติม) | การ์ด section **ใต้ Capital & History** บนหน้าวิสาหกิจของเจ้าหน้าที่ · แสดงเมื่อมีทุนที่ชำระครบอย่างน้อย 1 ทุน · **11:25: ไม่มี modal ไม่มีตาราง** การ์ดคือช่องอัปโหลด**แบบเดียวกับเอกสาร cash / asset / labour** ในฟอร์ม Declare (Additional documents · n/5 · Attach + chip ไฟล์) · **Maker แนบ / ลบได้คนเดียว** กด Attach แล้วบันทึกทันที · **ไม่มีขั้นอนุมัติ ไม่มีใคร approve** (11:12) · Checker / Approver คลิก chip เพื่อดาวน์โหลด · Owner ไม่เห็น | BRD M03-06 / BR-036 (Maker ยื่น → Checker อนุมัติ) |
 | DEC-382 | Maker: ใช้การ์ด My Invoices & Receipts แทนการ์ด Penalties | หน้าวิสาหกิจของ Maker **ไม่มีการ์ด Penalties** แล้ว · ใช้การ์ด **My Invoices & Receipts** ตัวเดียวกับ Owner (คอลัมน์ ปุ่ม และลำดับแถวเดียวกัน) วางล่างสุดของหน้าเหมือน Owner · ปุ่ม Waive ของ Maker (DEC-354) ย้ายมาอยู่คอลัมน์ Action ของแถวค่าปรับที่ยังไม่ชำระ | การ์ด Penalties ของ Maker (DEC-099, DEC-354) |
 
 ## FE (หน้าบ้าน)
@@ -24,34 +24,24 @@
 
 Mockup: `owner-doctrack-top`, `owner-doctrack-pending`, `maker-doctrack-none`
 
-### DEC-381 · หน้าวิสาหกิจ (เจ้าหน้าที่) › การ์ด Additional documents
+### DEC-381 · หน้าวิสาหกิจ (เจ้าหน้าที่) › การ์ด section Additional documents
 
-ตำแหน่ง: ต่อจากการ์ด Capital & History · แสดงเมื่อวิสาหกิจมีทุนที่ชำระครบอย่างน้อย 1 ทุน (COMPLETED หรือทุนแรกครบ + เพิ่มทุนค้าง) · role: Maker, Checker, Approver (Super Admin = ดูอย่างเดียว) · Owner ไม่มีการ์ดนี้
-
-| No | Field | Object type | M/O | รายละเอียด |
-|---|---|---|---|---|
-| 1 | หัว **Additional documents** + บรรทัดรอง | Label | – | `Documents added after the capital is paid in full. Staff only, the Owner does not see them.` |
-| 2 | **Upload documents** | Button (primary sm) | – | มุมขวาบนของการ์ด · **Maker เท่านั้น** |
-| 3 | ตาราง | Table + pager | – | คอลัมน์ Uploaded at · Capital no. · Documents (ชื่อไฟล์แรก + `n files` ถ้ามีหลายไฟล์) · Note · Uploaded by · Action (**Download** = ดาวน์โหลดทุกไฟล์ของแถว) · ใหม่สุดบน · ไม่มีคอลัมน์สถานะ |
-| 4 | คลิกแถว | Modal | – | Additional documents: Enterprise, Capital no., Uploaded by, Uploaded at, Note + ไฟล์ทุกไฟล์ (ปุ่ม Download ทีละไฟล์) · Close |
-| – | ว่าง | Empty | – | `No additional documents yet` |
-
-**Modal Upload additional documents (Maker)**
+ตำแหน่ง: การ์ดถัดจาก Capital & History · แสดงเมื่อวิสาหกิจมีทุนที่ชำระครบอย่างน้อย 1 ทุน (COMPLETED หรือทุนแรกครบ + เพิ่มทุนค้าง) · role: Maker, Checker, Approver (Super Admin = ดูอย่างเดียว) · Owner ไม่มีการ์ดนี้
+หน้าตา: แบบเดียวกับกล่องเอกสารของ cash / asset / labour และการ์ด Capital payment notification form ในฟอร์ม Declare (ไม่มี modal ไม่มีตาราง)
 
 | No | Field | Object type | M/O | รายละเอียด |
 |---|---|---|---|---|
-| 1 | บรรทัดนำ | Text | – | `The documents are added to the selected request. They do not change the capital, the approval or the certificate.` |
-| 2 | Enterprise | Read-only | – | ชื่อ + TIN |
-| 3 | Capital no. | Select | M | คำขอที่ Completed ของวิสาหกิจนี้ (`{Capital no.} · {วันที่} · {ยอด} LAK`) ค่าเริ่มต้น = คำขอล่าสุด |
-| 4 | Supporting documents | Upload slot **แบบเดียวกับเอกสารของ cash / asset / labour ในฟอร์ม Declare** | M | หัวกลุ่ม Supporting documents + บรรทัดกฎ `PDF, JPG, PNG · up to 5 files per document · 15 MB per file` · ช่อง **Additional documents \*** มีตัวนับ `n/5` + ปุ่ม **Attach** · แนบแล้วเป็น chip (✓ ชื่อไฟล์ · ขนาด · ✕) · ครบ 5 ไฟล์ปุ่ม Attach หายและขึ้น `Limit reached (5/5)` (BR-012) |
-| 5 | Note | Textarea | O | |
-| 6 | Upload | Button (primary) | – | ไม่มีไฟล์ = ข้อความแดง `Attach at least one document` ไม่บันทึก · มีไฟล์ = บันทึกทันที + toast `Documents uploaded` / `Added to Additional documents` + แถวใหม่บนสุด |
-| 7 | Close | Button (ghost) | – | ปิดไม่บันทึก |
+| 1 | หัว **Additional documents** | Label | – | |
+| 2 | บรรทัดรอง | Text | – | `Documents added after the capital is paid in full. Staff only, the Owner does not see them. · PDF, JPG, PNG - up to 5 files per document - 15 MB per file` |
+| 3 | ช่อง **Additional documents** | Upload slot (`.upslot`) | O | ตัวนับ `n/5` · ปุ่ม **Attach** (Maker เท่านั้น) · ไฟล์แสดงเป็น chip: ✓ ชื่อไฟล์ · ขนาด · ✕ (✕ เฉพาะ Maker) · hover chip = `Uploaded by {user} · {วันเวลา}` |
+| 4 | Attach (Maker) | Button | – | เลือกไฟล์แล้ว**บันทึกทันที** ไม่มีปุ่ม Save / Submit ไม่มีขั้นอนุมัติ · toast `Document uploaded` · PDF / JPG / PNG, ไฟล์ละ ≤ 15 MB, รวม ≤ 5 ไฟล์ (BR-012) · ครบ 5 = ปุ่ม Attach หาย + `Limit reached (5/5)` |
+| 5 | ✕ บน chip (Maker) | Icon button | – | ลบไฟล์ · toast `Document removed` |
+| 6 | คลิก chip (ทุก role) | Link | – | ดาวน์โหลดไฟล์นั้น |
+| – | ว่าง | Text | – | Maker = ช่อง `0/5` + Attach · Checker / Approver = `No additional documents yet` |
 
-- **ไม่มีขั้นอนุมัติ:** ไม่มีสถานะ Pending / Approved ไม่มีแท็บในคิวของ Checker ไม่มีปุ่ม Approve / Reject
 - ไม่เปลี่ยนยอดทุน ผลอนุมัติ หรือใบยืนยันเดิม และไม่ออกใบยืนยันใหม่ (เหมือน BR-036)
 
-Mockup: `maker-adddocs-card`, `maker-adddocs-upload`, `maker-adddocs-upload-files`, `maker-adddocs-upload-err`, `maker-adddocs-added`, `checker-adddocs`, `approver-adddocs`, `adddocs-view`, `owner-adddocs-none`
+Mockup: `maker-adddocs-card`, `maker-adddocs-empty`, `maker-adddocs-full`, `checker-adddocs`, `approver-adddocs`, `owner-adddocs-none`
 
 ### DEC-382 · หน้าวิสาหกิจของ Maker › My Invoices & Receipts
 
@@ -69,8 +59,8 @@ Mockup: `maker-invoices-card`, `maker-invoices-overdue`
 1. API ใบติดตามเอกสาร: ส่งไฟล์ใบติดตามเอกสารของคำขอที่ submit ล่าสุดของวิสาหกิจ (หรือรับ Capital no.) · อนุญาตเฉพาะ Owner ของวิสาหกิจ · ไม่มีคำขอ = FE ไม่แสดงปุ่ม
 
 ### DEC-381
-1. ตารางเอกสารเพิ่มเติม ผูกกับวิสาหกิจ + คำขอ (capital ref): id, ref, ไฟล์ (หลายไฟล์), note, ผู้อัปโหลด, เวลา · ไม่มี status
-2. API อัปโหลด: role Maker เท่านั้น · ตรวจว่าคำขอเป็นของวิสาหกิจนั้นและ Completed · ≤ 5 ไฟล์, PDF/JPG/PNG, ≤ 15 MB ต่อไฟล์
+1. ไฟล์เอกสารเพิ่มเติมผูกกับวิสาหกิจ: id, ชื่อไฟล์, ขนาด, ผู้อัปโหลด, เวลา · ไม่มี status
+2. API อัปโหลด (ทีละไฟล์) / ลบ: role Maker เท่านั้น · ≤ 5 ไฟล์ต่อวิสาหกิจ, PDF/JPG/PNG, ≤ 15 MB ต่อไฟล์
 3. API รายการ + ดาวน์โหลด: Maker, Checker, Approver, Super Admin · Owner ไม่ได้
 4. ไม่แตะยอดทุน ผลอนุมัติ และใบยืนยัน · บันทึกประวัติ (Audit log)
 
@@ -85,4 +75,4 @@ Mockup: `maker-invoices-card`, `maker-invoices-overdue`
 | 1 | BRD M03-06 / BR-036 / AC-19 ยังเขียนว่า Maker ยื่น → Checker อนุมัติ ต้องแก้ให้ตรง DEC-381 (ไม่มีการอนุมัติ) | BA | ⏳ |
 | 2 | BRD ข้อ 5.4 บอกว่าออกใบติดตามเอกสาร "ให้ผู้ยื่น" ทุกครั้งที่ Submit แต่ DEC-380 ให้ Owner เห็นอย่างเดียว · Maker ที่ยื่นแทนที่เคาน์เตอร์จะพิมพ์ให้ผู้ประกอบการได้อย่างไร | BA | ⏳ |
 | 3 | ชื่อการ์ดของ Maker ใช้ "My Invoices & Receipts" เหมือน Owner หรือตัดคำว่า My | BA | ⏳ |
-| 4 | Additional documents: ลบ / แก้แถวที่อัปโหลดผิดได้ไหม | BA | ⏳ |
+| 4 | Additional documents: ต้องผูกกับคำขอ (Capital no.) ไหม ตอนนี้ผูกกับวิสาหกิจ · เพดาน 5 ไฟล์ต่อวิสาหกิจพอไหม · Maker ลบไฟล์ที่ Maker คนอื่นอัปโหลดได้ไหม | BA | ⏳ |

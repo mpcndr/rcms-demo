@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261221-1124-nogit">
-<meta name="rcms-build-label" content="2026-12-21 11:24 · nogit">
+<meta name="rcms-build" content="20261221-1129-nogit">
+<meta name="rcms-build-label" content="2026-12-21 11:29 · nogit">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261221-1124-nogit","label":"2026-12-21 11:24 · nogit","short":"21/12 11:24 · nogit"};</script>
+<script>window.__RCMS_BUILD={"id":"20261221-1129-nogit","label":"2026-12-21 11:29 · nogit","short":"21/12 11:29 · nogit"};</script>
 <script>
 (function(){
 'use strict';
@@ -11051,35 +11051,31 @@ docRow = function (f, opt) {
 
 /* ---- end screens/cert-slips.js ---- */
 /* ---- mockup layer: screens/additional-docs.js ---- */
-/* screens/additional-docs.js - 21/12 DEC-381: "Additional documents" card on the staff enterprise page (vDetail, screens/enterprise-detail.js), under Capital & History.
+/* screens/additional-docs.js - 21/12 DEC-381: "Additional documents" section card on the staff enterprise page (vDetail, screens/enterprise-detail.js), under Capital & History.
    Screen states: screens/additional-docs.states.js.
+   21/12 11:25: no modal and no table. The card IS the upload section, built like a document box of the Declare form (cash / asset / labour, Capital payment
+   notification form): title, rule line, one upload slot "Additional documents" (n/5, Attach) and the files as chips under it.
    Shown to staff only (Maker, Checker, Approver; Super Admin = Approver read-only) once the enterprise has at least one tranche paid in full. The Owner never sees it.
-   Maker: "Upload documents" -> modal: Capital no. (a Completed request of this enterprise = the request its Document Tracking slip belongs to) + documents (up to 5 files, PDF / JPG / PNG, 15 MB each) + Note (optional)
-     -> Upload = saved at once (21/12: NO approval step, nobody approves) -> one row in the card.
-   Checker / Approver: view the rows and download the documents (no upload, no approve / reject). Super Admin: the same, read-only.
-   Row: Uploaded at | Capital no. | Documents | Note | Uploaded by | Action (Download). Row click / "View" = modal with every file (Download each).
-   Record: e.addDocs = [{ id, ref, files: [name], note, name, at }].
+   Maker: Attach adds a file at once (no Save step, NO approval: nobody approves), x on a chip removes it. Up to 5 files (BR-012), PDF / JPG / PNG, 15 MB each.
+   Checker / Approver: the same card without Attach and without x; a chip click downloads the file (every role).
+   Record: e.addDocs = [{ name, size, by, at }].
    window.__rcmsRv: adCard, adList.
    @vars: S, D
-   @patches: vModal, bind
+   @patches: bind
 */
 (function () {
   'use strict';
   var TODAY = '04/08/2026', TIME = '11:05', MAX = 5;
   var X = window.__rcmsRv = window.__rcmsRv || {};
   Object.assign(D.en, {
-    adTitle: 'Additional documents', adSub: 'Documents added after the capital is paid in full. Staff only, the Owner does not see them.', adUpBtn: 'Upload documents', adEmpty: 'No additional documents yet',
-    adColAt: 'Uploaded at', adColRef: 'Capital no.', adColFiles: 'Documents', adColNote: 'Note', adColBy: 'Uploaded by', adColAct: 'Action', adDl: 'Download', adView: 'View',
-    adUpTitle: 'Upload additional documents', adUpLead: 'The documents are added to the selected request. They do not change the capital, the approval or the certificate.',
-    adRefLbl: 'Capital no.', adFilesLbl: 'Supporting documents', adSlotLbl: 'Additional documents', adFilesHint: 'PDF, JPG, PNG · up to 5 files per document · 15 MB per file', adNoteLbl: 'Note', adUpOk: 'Upload',
-    adErrFile: 'Attach at least one document', adDone: 'Documents uploaded', adDoneSub: 'Added to Additional documents', adDlDone: 'Downloaded', adViewTitle: 'Additional documents', adFilesN: '{n} files', adFile1: '1 file'
+    adTitle: 'Additional documents', adSub: 'Documents added after the capital is paid in full. Staff only, the Owner does not see them.',
+    adSlotLbl: 'Additional documents', adRule: 'PDF, JPG, PNG - up to 5 files per document - 15 MB per file', adNone: 'No additional documents yet',
+    adDone: 'Document uploaded', adRm: 'Document removed', adDlDone: 'Downloaded', adBy: 'Uploaded by {by} · {at}'
   });
   Object.assign(D.lo, {
-    adTitle: 'ເອກະສານເພີ່ມເຕີມ', adSub: 'ເອກະສານທີ່ເພີ່ມຫຼັງຊຳລະທຶນຄົບ. ສະເພາະເຈົ້າໜ້າທີ່ ເຈົ້າຂອງບໍ່ເຫັນ.', adUpBtn: 'ອັບໂຫຼດເອກະສານ', adEmpty: 'ຍັງບໍ່ມີເອກະສານເພີ່ມເຕີມ',
-    adColAt: 'ອັບໂຫຼດເມື່ອ', adColRef: 'ເລກທີທຶນ', adColFiles: 'ເອກະສານ', adColNote: 'ໝາຍເຫດ', adColBy: 'ອັບໂຫຼດໂດຍ', adColAct: 'ການດຳເນີນການ', adDl: 'ດາວໂຫຼດ', adView: 'ເບິ່ງ',
-    adUpTitle: 'ອັບໂຫຼດເອກະສານເພີ່ມເຕີມ', adUpLead: 'ເອກະສານຈະຖືກເພີ່ມເຂົ້າຄຳຂໍທີ່ເລືອກ. ບໍ່ປ່ຽນແປງທຶນ, ຜົນອະນຸມັດ ຫຼື ໃບຢັ້ງຢືນ.',
-    adRefLbl: 'ເລກທີທຶນ', adFilesLbl: 'ເອກະສານປະກອບ', adSlotLbl: 'ເອກະສານເພີ່ມເຕີມ', adFilesHint: 'PDF, JPG, PNG · ສູງສຸດ 5 ໄຟລ໌ຕໍ່ເອກະສານ · ໄຟລ໌ລະ 15 MB', adNoteLbl: 'ໝາຍເຫດ', adUpOk: 'ອັບໂຫຼດ',
-    adErrFile: 'ກະລຸນາແນບເອກະສານຢ່າງໜ້ອຍ 1 ໄຟລ໌', adDone: 'ອັບໂຫຼດເອກະສານແລ້ວ', adDoneSub: 'ເພີ່ມເຂົ້າ ເອກະສານເພີ່ມເຕີມ ແລ້ວ', adDlDone: 'ດາວໂຫຼດແລ້ວ', adViewTitle: 'ເອກະສານເພີ່ມເຕີມ', adFilesN: '{n} ໄຟລ໌', adFile1: '1 ໄຟລ໌'
+    adTitle: 'ເອກະສານເພີ່ມເຕີມ', adSub: 'ເອກະສານທີ່ເພີ່ມຫຼັງຊຳລະທຶນຄົບ. ສະເພາະເຈົ້າໜ້າທີ່ ເຈົ້າຂອງບໍ່ເຫັນ.',
+    adSlotLbl: 'ເອກະສານເພີ່ມເຕີມ', adRule: 'PDF, JPG, PNG - ສູງສຸດ 5 ໄຟລ໌ຕໍ່ເອກະສານ - ໄຟລ໌ລະ 15 MB', adNone: 'ຍັງບໍ່ມີເອກະສານເພີ່ມເຕີມ',
+    adDone: 'ອັບໂຫຼດເອກະສານແລ້ວ', adRm: 'ລຶບເອກະສານແລ້ວ', adDlDone: 'ດາວໂຫຼດແລ້ວ', adBy: 'ອັບໂຫຼດໂດຍ {by} · {at}'
   });
   var SAMPLE = ['bank-confirmation-letter.pdf', 'board-resolution.pdf', 'shareholder-id-copy.jpg', 'transfer-statement-page2.pdf', 'other-document.png'];
 
@@ -11089,129 +11085,67 @@ docRow = function (f, opt) {
   // "paid in full": at least one tranche fully paid (same idea as Request certificate, DEC-290 / DEC-378)
   function paidFull(e) {
     if (e.status === 'COMPLETED') return true;
-    var rows = X.tr ? X.tr.calc(e) : [];
-    return rows.some(function (r) { return r.paid >= r.cap; });
+    return (X.tr ? X.tr.calc(e) : []).some(function (r) { return r.paid >= r.cap; });
   }
-  // the Completed requests of the enterprise (Capital no. options), newest first
-  function doneReqs(e) {
-    var rows = X.payRows ? X.payRows(e) : [];
-    return rows.filter(function (r) { return r.st === 'complete'; }).map(function (r) {
-      return { ref: r.ref || r.h.ref || ('CAP-' + String(r.h.d || '').split('/').reverse().join('').slice(0, 6) + '-' + ('00000' + (r.idx + 1)).slice(-6)), d: r.h.d, v: r.h.v };
-    }).reverse();
-  }
+  function size(n) { return typeof fileSizeMock === 'function' ? fileSizeMock(n) : '284 KB'; }
   function seed(e) {
     if (e.adSeeded) return;
     e.adSeeded = true;
     if (e.id === 'ELN-2025-1005' && !(e.addDocs || []).length) {
-      var rq = doneReqs(e)[0];
-      e.addDocs = [{ id: 'ADOC-2026-0001', ref: rq ? rq.ref : 'CAP-202607-000012', files: ['bank-confirmation-letter.pdf', 'board-resolution.pdf'], note: 'Original bank letter received at the counter', name: 'FE0000002', at: '28/07/2026 10:20' }];
+      e.addDocs = [{ name: 'bank-confirmation-letter.pdf', size: size('bank-confirmation-letter.pdf'), by: 'FE0000002', at: '28/07/2026 10:20' }];
     }
   }
-  X.adList = function (e) { seed(e); return (e.addDocs || []).slice().reverse(); };   // newest first
-  function filesCell(a) {
-    var n = a.files.length, first = esc(a.files[0] || '');
-    return '<span class="ad-file">' + luSvg('fileText') + '<span class="ad-fn" title="' + esc(a.files.join(', ')) + '">' + first + '</span></span>' +
-      (n > 1 ? '<div class="fs-sub">' + t('adFilesN').replace('{n}', n) + '</div>' : '');
-  }
+  X.adList = function (e) { seed(e); return e.addDocs || (e.addDocs = []); };
 
   X.adCard = function (e) {
     if (!e || !staff() || !paidFull(e)) return '';
-    var list = X.adList(e), pg = paginate('addocs', list, e.id);
-    var up = canUpload() ? '<button class="btn sm" data-adup="' + e.id + '" style="margin-left:auto">' + luSvg('upload') + t('adUpBtn') + '</button>' : '';
-    var body = list.length ? '<table><thead><tr><th style="padding-left:16px">' + t('adColAt') + '</th><th>' + t('adColRef') + '</th><th>' + t('adColFiles') + '</th><th>' + t('adColNote') + '</th><th>' + t('adColBy') +
-      '</th><th class="r" style="padding-right:16px">' + t('adColAct') + '</th></tr></thead><tbody>' +
-      pg.items.map(function (a) {
-        return '<tr class="ad-row" data-adopen="' + e.id + '|' + a.id + '"><td style="padding-left:16px" class="num">' + esc(a.at) + '</td><td class="num">' + esc(a.ref) + '</td><td>' + filesCell(a) + '</td>' +
-          '<td><span class="rv-ell" title="' + esc(a.note || '-') + '">' + esc(a.note || '-') + '</span></td><td class="num">' + esc(a.name) + '</td>' +
-          '<td class="r" style="padding-right:16px"><div class="pw-acts"><button class="btn ghost sm" data-addl="' + e.id + '|' + a.id + '">' + luSvg('download') + t('adDl') + '</button></div></td></tr>';
-      }).join('') + '</tbody></table>' + pg.bar : '<div class="empty">' + t('adEmpty') + '</div>';
-    return '<div class="card" id="rv-addocs" style="margin-top:16px"><div class="h"><h3>' + t('adTitle') + '</h3><span class="hs">' + t('adSub') + '</span>' + up + '</div>' +
-      '<div class="c" style="padding:12px 0 0">' + body + '</div></div>';
+    var files = X.adList(e), up = canUpload(), full = files.length >= MAX;
+    var chips = files.map(function (f, i) {
+      var tip = f.name + ' · ' + t('adBy').replace('{by}', f.by || '-').replace('{at}', f.at || '-');
+      return '<span class="upchip ad-chip" data-addl="' + e.id + '|' + i + '" title="' + esc(tip) + '" style="cursor:pointer">' + luSvg('circleCheck') +
+        '<span class="nm">' + esc(f.name) + '</span><small>' + esc(f.size || size(f.name)) + '</small>' +
+        (up ? '<span class="frm" data-adrm="' + e.id + '|' + i + '" title="' + esc(t('cancel')) + '">✕</span>' : '') + '</span>';
+    }).join('');
+    var slot = '<div class="uplist"><div class="upslot ad-slot"><div class="uphead"><span class="uplbl">' + t('adSlotLbl') + '</span>' +
+      '<span class="upcnt num">' + files.length + '/' + MAX + '</span>' +
+      (up && !full ? '<button type="button" class="upbtn" data-adattach="' + e.id + '">' + luSvg('upload') + t('upAttach') + '</button>' : '') + '</div>' +
+      (files.length ? '<div class="upfiles">' + chips + '</div>' : (up ? '' : '<div class="hint ad-none">' + t('adNone') + '</div>')) +
+      (up && full ? '<div class="hint nd-full">' + t('rvLimitReached').replace('{n}', files.length).replace('{max}', MAX) + '</div>' : '') + '</div></div>';
+    return '<div class="card rv-petcard ad-card" id="rv-addocs" style="margin-top:16px"><div class="c" style="padding:16px"><div class="fsec"><div class="fsh"><span class="n">' + t('adTitle') + '</span></div>' +
+      '<div class="fsub" style="margin:4px 0 16px">' + t('adSub') + ' · ' + t('adRule') + '</div>' + slot + '</div></div></div>';
   };
 
   function dl(name) { if (typeof rvSaveBlob === 'function' && typeof rvMockPdf === 'function') rvSaveBlob(rvMockPdf(name), name); }
-  function recOf(key) { var p = String(key).split('|'), e = entOf(p[0]); return { e: e, a: e ? (e.addDocs || []).filter(function (x) { return x.id === p[1]; })[0] : null }; }
-  function newId() {
-    var n = 0; S.ents.forEach(function (e) { (e.addDocs || []).forEach(function (a) { var m = /(\d+)$/.exec(a.id); if (m) n = Math.max(n, +m[1]); }); });
-    return 'ADOC-2026-' + ('000' + (n + 1)).slice(-4);
-  }
-
-  var _vModal = vModal;
-  vModal = function () {
-    var m = S.modal;
-    if (m && m.type === 'adup') {
-      var e = entOf(m.ent); if (!e) return '';
-      var reqs = doneReqs(e), files = m.files || [];
-      if (!m.ref && reqs[0]) m.ref = reqs[0].ref;
-      var opts = reqs.map(function (r) { return '<option value="' + esc(r.ref) + '"' + (r.ref === m.ref ? ' selected' : '') + '>' + esc(r.ref) + ' · ' + esc(r.d) + ' · ' + fmt(r.v) + ' LAK</option>'; }).join('');
-      return '<div class="veil" id="veil"><div class="modal ad-up"><h3>' + t('adUpTitle') + '</h3><p>' + t('adUpLead') + '</p>' +
-        '<div class="kv"><div><span class="k">' + t('cEnt') + '</span><span class="v">' + esc(lang === 'lo' ? e.name : (e.nameEn || e.name)) + '<div class="fs-sub num">' + e.id + '</div></span></div></div>' +
-        '<div class="field" style="margin-top:14px"><label for="adRef">' + t('adRefLbl') + ' *</label><select id="adRef" data-adref="1">' + opts + '</select></div>' +
-        // 21/12 (11:21): the same upload slot as the cash / asset / labour documents of the Declare form (.uplist / .upslot: label, n/5, Attach, file chips)
-        '<div class="field" style="margin-top:12px"><label>' + t('adFilesLbl') + '</label><div class="hint uprule">' + t('adFilesHint') + '</div>' +
-        '<div class="uplist"><div class="upslot ad-slot"><div class="uphead"><span class="uplbl">' + t('adSlotLbl') + ' *</span><span class="upcnt num">' + files.length + '/' + MAX + '</span>' +
-        (files.length < MAX ? '<button type="button" class="upbtn" data-addrop="1">' + luSvg('upload') + t('upAttach') + '</button>' : '') + '</div>' +
-        (files.length ? '<div class="upfiles">' + files.map(function (f, i) {
-          return '<span class="upchip" title="' + esc(f) + '">' + luSvg('circleCheck') + '<span class="nm">' + esc(f) + '</span><small>' + (typeof fileSizeMock === 'function' ? fileSizeMock(f) : '284 KB') + '</small>' +
-            '<span class="frm" data-adrm="' + i + '" title="' + esc(t('cancel')) + '">✕</span></span>';
-        }).join('') + '</div>' : '') +
-        (files.length >= MAX ? '<div class="hint nd-full">' + t('rvLimitReached').replace('{n}', files.length).replace('{max}', MAX) + '</div>' : '') +
-        (m.err ? '<div class="hint err">' + t('adErrFile') + '</div>' : '') + '</div></div></div>' +
-        '<div class="field" style="margin-top:12px"><label for="adNote">' + t('adNoteLbl') + '</label><textarea id="adNote" rows="3" placeholder="' + esc(t('adNoteLbl')) + '">' + esc(m.note || '') + '</textarea></div>' +
-        '<div class="acts" style="margin-top:16px"><button class="btn" data-adok="1">' + luSvg('upload') + t('adUpOk') + '</button><button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';   // .acts is row-reverse: first = right
-    }
-    if (m && m.type === 'adview') {
-      var o = recOf(m.key); if (!o.a) return '';
-      var ve = o.e, a = o.a, kv = function (k, v, cls) { return '<div><span class="k">' + k + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span></div>'; };
-      return '<div class="veil" id="veil"><div class="modal"><h3>' + t('adViewTitle') + '</h3>' +
-        '<div class="kv">' + kv(t('cEnt'), esc(lang === 'lo' ? ve.name : (ve.nameEn || ve.name)) + '<div class="fs-sub num">' + ve.id + '</div>') + kv(t('adColRef'), esc(a.ref), 'num') +
-        kv(t('adColBy'), esc(a.name), 'num') + kv(t('adColAt'), esc(a.at), 'num') + kv(t('adColNote'), esc(a.note || '-')) + '</div>' +
-        '<div class="ad-files">' + a.files.map(function (f) {
-          return '<div class="fs-slip"><span class="fs-ico">' + luSvg('fileText') + '</span><div style="flex:1;min-width:0"><b>' + esc(f) + '</b><div class="fs-sub num">284 KB</div></div>' +
-            '<button class="btn ghost sm" data-adfile="' + esc(f) + '">' + luSvg('download') + t('adDl') + '</button></div>';
-        }).join('') + '</div>' +
-        '<div class="acts" style="margin-top:16px"><button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';
-    }
-    return _vModal.apply(this, arguments);
-  };
+  function at(key) { var p = String(key).split('|'), e = entOf(p[0]); return { e: e, i: +p[1], f: e ? X.adList(e)[+p[1]] : null }; }
 
   var _bind = bind;
   bind = function () {
     _bind.apply(this, arguments);
     var each = function (sel, fn) { document.querySelectorAll(sel).forEach(fn); };
-    function keep() {
-      var n = document.getElementById('adNote'), r = document.getElementById('adRef');
-      if (S.modal && n) S.modal.note = n.value;
-      if (S.modal && r) S.modal.ref = r.value;
-    }
-    each('[data-adup]', function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.modal = { type: 'adup', ent: b.dataset.adup, files: [], note: '' }; render(); }; });
-    each('[data-addrop]', function (b) {   // mock: a click attaches the next sample document
-      b.onclick = function () { keep(); var f = S.modal.files; if (f.length < MAX) f.push(SAMPLE[f.length]); S.modal.err = false; render(); };
-    });
-    each('[data-adrm]', function (b) { b.onclick = function () { keep(); S.modal.files.splice(+b.dataset.adrm, 1); render(); }; });
-    each('[data-adok]', function (b) {
-      b.onclick = function () {
-        keep();
-        var m = S.modal, e = entOf(m.ent); if (!e) return;
-        if (!m.files.length) { m.err = true; render(); return; }
-        seed(e);
-        (e.addDocs = e.addDocs || []).push({ id: newId(), ref: m.ref, files: m.files.slice(), note: (m.note || '').trim(), name: who().n, at: TODAY + ' ' + TIME });   // saved at once, no approval (21/12)
-        S.modal = null; render(); toast(t('adDone'), t('adDoneSub'), true);
-        setTimeout(function () { var el = document.getElementById('rv-addocs'); if (el && el.scrollIntoView) el.scrollIntoView(); }, 60);
-      };
-    });
-    each('[data-adopen]', function (r) {
-      r.onclick = function (ev) { if (ev.target.closest && ev.target.closest('button, a')) return; S.modal = { type: 'adview', key: r.dataset.adopen }; render(); };
-    });
-    each('[data-addl]', function (b) {
+    each('[data-adattach]', function (b) {   // mock: a click attaches the next sample document, saved at once (no Save step, no approval)
       b.onclick = function (ev) {
         ev.stopPropagation();
-        var o = recOf(b.dataset.addl); if (!o.a) return;
-        o.a.files.forEach(dl);
-        toast(t('adDlDone'), o.a.files.length === 1 ? o.a.files[0] : t('adFilesN').replace('{n}', o.a.files.length), true);
+        var e = entOf(b.dataset.adattach); if (!e) return;
+        var list = X.adList(e); if (list.length >= MAX) return;
+        var used = list.map(function (f) { return f.name; }), name = SAMPLE.filter(function (n) { return used.indexOf(n) < 0; })[0] || ('document-' + (list.length + 1) + '.pdf');
+        list.push({ name: name, size: size(name), by: who().n, at: TODAY + ' ' + TIME });
+        render(); toast(t('adDone'), name, true);
       };
     });
-    each('[data-adfile]', function (b) { b.onclick = function () { dl(b.dataset.adfile); toast(t('adDlDone'), b.dataset.adfile, true); }; });
+    each('[data-adrm]', function (b) {
+      b.onclick = function (ev) {
+        ev.stopPropagation();
+        var o = at(b.dataset.adrm); if (!o.f) return;
+        X.adList(o.e).splice(o.i, 1); render(); toast(t('adRm'), o.f.name, false);
+      };
+    });
+    each('[data-addl]', function (c) {
+      c.onclick = function (ev) {
+        if (ev.target.closest && ev.target.closest('[data-adrm]')) return;
+        var o = at(c.dataset.addl); if (!o.f) return;
+        dl(o.f.name); toast(t('adDlDone'), o.f.name, true);
+      };
+    });
   };
 })();
 
@@ -17470,17 +17404,10 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 /* 01/12 valfirm-dashboard (view 'valdash'): reuses the sd-* classes of screens/summary-dashboard.css; only the empty state is its own */
 .vd-empty{padding:28px 12px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed var(--line);border-radius:10px;background:#FAFBFD}
 
-/* screens/additional-docs.css - 21/12 DEC-381: Additional documents card (staff enterprise page) */
-#rv-addocs .h{flex-wrap:wrap;gap:4px 10px}
-#rv-addocs .h .hs{flex-basis:100%;order:3}
-#rv-addocs tr.ad-row{cursor:pointer}
-#rv-addocs tr.ad-row:hover td{background:var(--soft,#F4F5FA)}
-#rv-addocs .rv-ell{display:inline-block;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
-.ad-file{display:inline-flex;align-items:center;gap:6px;max-width:240px}
-.ad-file svg{width:15px;height:15px;flex:none;color:var(--ink2,#3B4260)}
-.ad-fn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
-.ad-files{display:flex;flex-direction:column;gap:8px;margin-top:14px}
-.ad-files .fs-slip{display:flex;align-items:center;gap:10px;margin:0}
+/* screens/additional-docs.css - 21/12 DEC-381: Additional documents section card (staff enterprise page), same upload slot as the Declare form documents */
+.ad-card .uplist{margin:0}
+.ad-card .hint.ad-none{margin-top:6px;color:var(--muted)}
+.ad-card .upchip.ad-chip:hover{border-color:var(--m-line,#D5D9F0)}
 
 
 /* top-centre badge + notes popover (overlay chrome, not product UI) */
@@ -18574,25 +18501,23 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
   R('owner-doctrack-top', G.owner, 'ใหม่ 21/12 · Owner · ELN-2025-1011 ชำระครบ: ปุ่ม Document Tracking (outline + ไอคอน download) อยู่หัว Capital Details ที่เดียวกับปุ่ม Declare / Request certificate · ดาวน์โหลดใบติดตามเอกสารของคำขอที่ submit ล่าสุด · ตาราง Capital & History ไม่มีปุ่มนี้แล้ว (e-Receipt ยังอยู่) (DEC-380)', 'owner', 'mycap', function (S) { asOwner(S, 'ELN-2025-1011'); });
   R('owner-doctrack-pending', G.owner, 'ใหม่ 21/12 · Owner · คำขอล่าสุดยังรอ Checker (ELN-2025-1002): หัว Capital Details มี Document Tracking ข้างปุ่ม Declare (สถานะใดก็มี) (DEC-380)', 'owner', 'mycap', function (S) { asOwner(S, E1002); });
   R('maker-doctrack-none', G.maker, 'ใหม่ 21/12 · Maker · หน้าวิสาหกิจ: ไม่มีปุ่ม Document Tracking (เห็นแค่ Owner) (DEC-380)', 'maker', 'detail', function (S) { S.sel = 'ELN-2025-1011'; });
-  /* 21/12 DEC-381: Additional documents card under Capital & History. Maker uploads (no approval step), Maker / Checker / Approver view + download; the Owner does not see it */
-  function adScroll() { setTimeout(function () { var el = document.getElementById('rv-addocs'); if (el && el.scrollIntoView) el.scrollIntoView(); }, 60); }
-  R('maker-adddocs-card', G.maker, 'ใหม่ 21/12 · Maker · หน้าวิสาหกิจ COMPLETED: การ์ด Additional documents ใต้ Capital & History · ปุ่ม Upload documents · แถว: Uploaded at / Capital no. / Documents / Note / Uploaded by / Download · ไม่มีขั้นอนุมัติ (DEC-381)', 'maker', 'detail', function (S) { S.sel = E1005; adScroll(); });
-  R('maker-adddocs-upload', G.maker, 'ใหม่ 21/12 · Maker · กด Upload documents = modal: Capital no. (คำขอที่ Completed ของวิสาหกิจ) + Supporting documents แบบช่องอัปโหลดของ cash / asset / labour (Additional documents * · 0/5 · Attach) + Note (ไม่บังคับ) · Close / Upload (DEC-381)', 'maker', 'detail', function (S) { S.sel = E1005; S.modal = { type: 'adup', ent: E1005, files: [], note: '' }; });
-  R('maker-adddocs-upload-files', G.maker, 'ใหม่ 21/12 · Maker · แนบแล้ว 2 ไฟล์ (chip ชื่อไฟล์ · ขนาด + ✕ แบบเดียวกับฟอร์ม Declare) + Note · กด Upload = บันทึกทันที ไม่ต้องรอใครอนุมัติ (DEC-381)', 'maker', 'detail', function (S) { S.sel = E1005; S.modal = { type: 'adup', ent: E1005, files: ['bank-confirmation-letter.pdf', 'board-resolution.pdf'], note: 'Original letter from the bank' }; });
-  R('maker-adddocs-upload-err', G.maker, 'ใหม่ 21/12 · Maker · กด Upload โดยไม่แนบไฟล์ = ข้อความแดง "Attach at least one document" ไม่บันทึก (DEC-381)', 'maker', 'detail', function (S) { S.sel = E1005; S.modal = { type: 'adup', ent: E1005, files: [], note: '', err: true }; });
-  R('maker-adddocs-added', G.maker, 'ใหม่ 21/12 · Maker · อัปโหลดแล้ว: แถวใหม่ขึ้นบนสุดของการ์ด Additional documents ทันที (toast "Documents uploaded") (DEC-381)', 'maker', 'detail', function (S) {
-    S.sel = E1005; var e = ent(S, E1005); window.__rcmsRv.adList(e);
-    e.addDocs.push({ id: 'ADOC-2026-0002', ref: e.addDocs[0].ref, files: ['shareholder-id-copy.jpg', 'transfer-statement-page2.pdf', 'other-document.png'], note: 'Second page of the bank statement', name: 'FE0000002', at: '04/08/2026 11:05' });
-    adScroll();
-  });
-  R('checker-adddocs', G.checker, 'ใหม่ 21/12 · Checker · หน้าวิสาหกิจ: การ์ด Additional documents ดู + Download ได้ · ไม่มีปุ่ม Upload และไม่มี Approve / Reject (DEC-381)', 'checker', 'detail', function (S) { S.sel = E1005; adScroll(); });
-  R('approver-adddocs', G.approver, 'ใหม่ 21/12 · Approver · หน้าวิสาหกิจ: การ์ด Additional documents ดู + Download ได้ · ไม่มีปุ่ม Upload (DEC-381)', 'approver', 'detail', function (S) { S.sel = E1005; adScroll(); });
-  R('adddocs-view', G.checker, 'ใหม่ 21/12 · Checker · คลิกแถว = modal Additional documents: Enterprise, Capital no., Uploaded by / at, Note + ไฟล์ทุกไฟล์ (Download ทีละไฟล์) · Close (DEC-381)', 'checker', 'detail', function (S) { S.sel = E1005; window.__rcmsRv.adList(ent(S, E1005)); S.modal = { type: 'adview', key: E1005 + '|ADOC-2026-0001' }; });
+  /* 21/12 DEC-381 (11:25): Additional documents = section card under Capital & History, the upload slot of the Declare form (no modal, no table, no approval).
+     Maker attaches / removes; Checker / Approver download only; the Owner does not see it */
+  function adScroll() { setTimeout(function () { var el = document.getElementById('rv-addocs'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' }); }, 60); }
+  function adFiles(S, n) {
+    var e = ent(S, E1005), list = window.__rcmsRv.adList(e), names = ['board-resolution.pdf', 'shareholder-id-copy.jpg', 'transfer-statement-page2.pdf', 'other-document.png'];
+    for (var i = 0; i < n; i++) list.push({ name: names[i], size: '312 KB', by: 'FE0000002', at: '04/08/2026 11:0' + i });
+  }
+  R('maker-adddocs-card', G.maker, 'ใหม่ 21/12 · Maker · หน้าวิสาหกิจ COMPLETED: การ์ด section "Additional documents" ใต้ Capital & History · ช่องอัปโหลดแบบเดียวกับเอกสาร cash / asset / labour (Additional documents · 1/5 · Attach + chip ไฟล์) · กด Attach = บันทึกทันที ไม่มีขั้นอนุมัติ · ✕ ลบไฟล์ (DEC-381)', 'maker', 'detail', function (S) { S.sel = E1005; adScroll(); });
+  R('maker-adddocs-empty', G.maker, 'ใหม่ 21/12 · Maker · ยังไม่มีเอกสารเพิ่มเติม: ช่อง 0/5 + Attach (DEC-381)', 'maker', 'detail', function (S) { S.sel = E1005; window.__rcmsRv.adList(ent(S, E1005)).length = 0; adScroll(); });
+  R('maker-adddocs-full', G.maker, 'ใหม่ 21/12 · Maker · แนบครบ 5 ไฟล์: ปุ่ม Attach หาย + "Limit reached (5/5)" (DEC-381)', 'maker', 'detail', function (S) { S.sel = E1005; adFiles(S, 4); adScroll(); });
+  R('checker-adddocs', G.checker, 'ใหม่ 21/12 · Checker · การ์ด Additional documents: เห็นไฟล์ คลิก chip = ดาวน์โหลด · ไม่มี Attach / ✕ · ไม่มี Approve / Reject (DEC-381)', 'checker', 'detail', function (S) { S.sel = E1005; adFiles(S, 1); adScroll(); });
+  R('approver-adddocs', G.approver, 'ใหม่ 21/12 · Approver · การ์ด Additional documents ดาวน์โหลดได้อย่างเดียว (DEC-381)', 'approver', 'detail', function (S) { S.sel = E1005; adFiles(S, 1); adScroll(); });
   R('owner-adddocs-none', G.owner, 'ใหม่ 21/12 · Owner · Capital Details COMPLETED: ไม่มีการ์ด Additional documents (เจ้าหน้าที่เห็นเท่านั้น) (DEC-381)', 'owner', 'mycap', function (S) { asOwner(S, E1005); });
   /* 21/12 DEC-382: the Maker has no Penalties card; it gets the Owner's My Invoices & Receipts card (same columns and buttons + the Maker's Waive button) at the bottom of the page */
   R('maker-invoices-card', G.maker, 'ใหม่ 21/12 · Maker · ELN-2025-1016 ค่าปรับค้าง: ไม่มีการ์ด Penalties แล้ว · การ์ด My Invoices & Receipts แบบเดียวกับ Owner อยู่ล่างสุดของหน้า (Type / Item / Amount / Due / Status / Action) · แถวค่าปรับ Pending มี Waive + Upload proof of payment · แถว Paid มี View receipt (DEC-382)', 'maker', 'detail', function (S) { S.sel = E1016; scrollInv(); });
   R('maker-invoices-overdue', G.maker, 'ใหม่ 21/12 · Maker · ELN-2024-1004 OVERDUE 150 วัน: My Invoices & Receipts (ค่าปรับช่วง 1 Paid · ช่วง 2 Pending) (DEC-382)', 'maker', 'detail', function (S) { S.sel = E1004; scrollInv(); });
-  SCREENS.forEach(function (s) { if (/^(owner-doctrack|maker-doctrack|maker-adddocs|checker-adddocs|approver-adddocs|adddocs-view|owner-adddocs|maker-invoices)/.test(s.id)) s.fresh = '21/12'; });
+  SCREENS.forEach(function (s) { if (/^(owner-doctrack|maker-doctrack|maker-adddocs|checker-adddocs|approver-adddocs|owner-adddocs|maker-invoices)/.test(s.id)) s.fresh = '21/12'; });
 
 /* ---- screens/app-shell.states.js ---- */
 // Screen states of "app-shell" for the screen index (picker). Loaded by build.mjs inside the screens.js closure: helpers and R() come from screens/_lib.js;
@@ -19100,7 +19025,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 /* 17/12: DEC list of the screen picker (screens.js), GENERATED by `node headless/dec-index.cjs` from docs/decisions/*.md. Do not edit by hand.
    t = DEC title from the docs, s = screen ids the docs name for that DEC. The picker adds the DEC numbers written in each screen label. */
   var DEC_INDEX = {"DEC-382":{"t":"Maker: ใช้การ์ด My Invoices & Receipts แทนการ์ด Penalties","s":["maker-invoices-card","maker-invoices-overdue"]},
-    "DEC-381":{"t":"การ์ด Additional documents (เอกสารเพิ่มเติม)","s":["maker-adddocs-card","maker-adddocs-upload","maker-adddocs-upload-files","maker-adddocs-upload-err","maker-adddocs-added","checker-adddocs","approver-adddocs","adddocs-view","owner-adddocs-none"]},
+    "DEC-381":{"t":"การ์ด Additional documents (เอกสารเพิ่มเติม)","s":["maker-adddocs-card","maker-adddocs-empty","maker-adddocs-full","checker-adddocs","approver-adddocs","owner-adddocs-none"]},
     "DEC-380":{"t":"Document Tracking ย้ายไปหัว Capital Details","s":["owner-doctrack-top","owner-doctrack-pending","maker-doctrack-none"]},
     "DEC-379":{"t":"Outstanding ไม่นับยอดที่อยู่ระหว่างพิจารณา","s":["cap-out-review","cap-out-after-reject","maker-detail-pending","owner-list"]},
     "DEC-378":{"t":"Maker ขอใบยืนยันทุน (Request certificate) แทน Owner","s":["maker-cert-request","maker-cert-completed","maker-cert-disabled","maker-cert-upload","maker-cert-waiting","maker-cert-rejected","maker-cert-modal","approver-cert-print","checker-cert-no-print"]},
@@ -19143,7 +19068,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
     "DEC-308":{"t":"","s":["checker-dash-queue","checker-task-readonly","checker-task-claim-modal"]},
     "DEC-307":{"t":"","s":["valfirm-list","valfirm-job-view","valfirm-claim-modal"]}};
 
-  var SCREEN_ORDER = ["public-home","public-home-short","public-results","public-results-tin-empty","public-detail","public-stats","public-stats-reg","public-stats-reg-yearly","login-cred","login-cred-error","login-otp","signup-1","signup-1-passport","signup-1-error","signup-2","signup-3-owner","signup-3-owner-uploaded","signup-3-other","signup-done","modal-forgot-id","modal-forgot-otp","modal-forgot-new","modal-forgot-new-error","modal-verify-empty","modal-verify-match","modal-verify-notfound","owner-list","owner-regfee-locked","owner-regfee-check-notfound","owner-mycap-pending","owner-mycap-nocap","owner-mycap","owner-mycap-waiting","owner-declare-pending","owner-mycap-returned","owner-mycap-rejected","owner-declare-resubmit","owner-mycap-overdue-nopay","owner-mycap-overdue-t1","owner-mycap-overdue","owner-mycap-overdue-paid","owner-mycap-overdue-120","owner-mycap-penalty-blocked","owner-cert-request","owner-cert-disabled","owner-cert-qr","owner-cert-upload","owner-cert-upload-file","owner-cert-waiting","owner-cert-modal","owner-cert-rejected","owner-cert-incr-t1","owner-cert-incr-t1-upload","owner-cert-incr-t1-modal","owner-cert-incr-t2-done","owner-cert-incr-t2-upload","owner-cert-incr-t2-modal","owner-cert-rejected-inv","owner-cert-history","owner-ereceipt-button","owner-ereceipt-request","owner-ereceipt-qr","owner-ereceipt-sent","checker-pen-proofs","checker-pen-proof-review","checker-pen-proof-claim","checker-pen-proof-decide","maker-cert-request","maker-cert-completed","maker-cert-disabled","maker-cert-upload","maker-cert-waiting","maker-cert-rejected","maker-cert-modal","approver-cert-print","checker-cert-no-print","owner-doctrack-top","owner-doctrack-pending","maker-doctrack-none","maker-adddocs-card","maker-adddocs-upload","maker-adddocs-upload-files","maker-adddocs-upload-err","maker-adddocs-added","checker-adddocs","approver-adddocs","adddocs-view","owner-adddocs-none","maker-invoices-card","maker-invoices-overdue","checker-cert-slips","checker-cert-slip-review","checker-cert-slip-reject-err","checker-cert-slip-reject-reason","checker-cert-slips-done","checker-cert-slip-rejected","owner-pen-proof-rejected","owner-ereceipt-doc","tr3-owner-mycap","tr3-owner-declare","tr3-owner-declare-t2","tr3-maker-declare","tr-declare-remaining","tr-declare-single","doc-cash-domestic","doc-cash-foreign","doc-vehicle","doc-building","doc-land","doc-labour","doc-petition-missing","doc-limit-reached","tr4-owner-declare-3paid","tr3-owner-declare-drafts","tr3-owner-declare-draft-t3","tr3-owner-declare-switch-dirty","tr3-owner-declare-switch-silent","tr3-owner-notif","tr3-owner-invoices","owner-invoices-system-fees","tr2-owner-mycap","tr2-owner-invoices","maker-detail-waive","maker-waive-request-modal","maker-detail-waive-pending","maker-detail-waive-rejected","checker-waive-queue","checker-waive-review","checker-waive-claim","checker-waive-decide","checker-waive-reject-modal","approver-waive-queue","approver-waive-review","approver-waive-decide","approver-waive-reject-modal","checker-task-waive","checker-waive-modal","checker-detail-waive","checker-detail-waive-modal","approver-detail-waive","approver-task-waive","maker-pen-proof","maker-pen-proof-modal","maker-pen-proof-pending","owner-pen-proof-pending","owner-pen-actions","owner-pen-proof-modal","owner-mycap-suspended","owner-mycap-completed","owner-mycap-completed-2inst","owner-tx","owner-tx-returned","owner-mycap-resubmitted","owner-mycap-resubmitted-log","owner-mycap-appraisal","owner-mycap-appraisal-done","owner-mycap-appraisal-log","checker-dash-after-appraisal","checker-task-appraised","owner-view-over-appraisal","owner-view-under-appraisal","owner-view-payment-groups","owner-tx-history","checker-task-over-appraisal","checker-task-history","approver-task-over-appraisal","valfirm-dash","valfirm-dash-empty","valfirm-job-return","modal-valfirm-return","valfirm-list-returned","valfirm-job-returned","owner-mycap-asset-returned","owner-tx-asset-returned","owner-mycap-multi-submitted","owner-tx-multi-items","valfirm-list-multi","valfirm-list-multi-mekong","valfirm-job-multi-mekong","owner-mycap-multi-asset-returned","checker-task-multi-appraised","checker-task-moic-asset","valfirm-list-moic-mixed","checker-task-below-min","checker-task-onetime-partial","checker-task-inst1-below-30","inc-s1-pending","inc-s2-appraisal","inc-s2-checker","inc-s2-checker-task","inc-s2-approver-task","inc-s2-after-approve","inc-s4-partial","inc-s3-completed","inc-s3-declare","inc-s1-declare","inc-s4-declare","owner-declare-asset-returned","owner-declare-asset-returned-add","owner-mycap-valuer-return","owner-declare-save-draft","owner-declare-type-cashonly","owner-declare-over-type","owner-declare-cash-under-min","owner-declare-cash-partial","owner-declare-field-errors","owner-declare-asset-other","owner-declare-fee-pay","owner-declare-fee-qr","owner-declare-fee-paid","owner-declare-final-mismatch","owner-mycap-drafts","modal-draft-delete","owner-declare-draft-continue","owner-draft-view","modal-draft-inprogress","owner-declare","owner-declare-overdue-first","owner-declare-first","owner-declare-split-below","owner-declare-amt-adjusted","owner-declare-inst2-35","owner-declare-blocks","owner-declare-docs","owner-declare-labour-remark","owner-declare-over","modal-declare-once-split","owner-mobile","owner-mobile-overdue","modal-receipt-paid","modal-receipt-refunded","newuser-empty","modal-forgot-first","modal-forgot-first-error","maker-dash-ret","maker-claim-modal","owner-mycap-maker-draft-hidden","maker-draft-view","maker-usermenu","maker-bell","maker-ent","maker-ent-overdue","maker-ent-adv","maker-detail-partial","maker-detail-pending","cap-out-review","cap-out-after-reject","maker-detail-1003","maker-detail-overdue","maker-detail-overdue-nopay","maker-detail-overdue-t1","maker-detail-overdue-paid","maker-detail-overdue-120","tr3-maker-detail","tr2-maker-detail","maker-detail-suspended","maker-detail-liquidation","maker-detail-completed","maker-detail-returned","checker-detail-returned","approver-detail-returned","mx-viewer-detail-returned","maker-detail-rejected","maker-declare-resubmit","maker-tx","maker-tx-returned","maker-declare-full","maker-declare-plans","maker-declare-custom","maker-declare-partial","maker-declare-blocks","maker-declare-contact-ebrs","maker-declare-contact-empty","maker-declare-contact-error","maker-declare-fee-pay","maker-declare-summary-pending","maker-declare-first-30","modal-chgpay","checker-dash-queue","checker-task-readonly","checker-task-claim-modal","checker-dash-atap","checker-ent","checker-tx-returned","checker-task","modal-backreason","modal-backreason-error","checker-forward-modal","checker-forward-comment-history","modal-reject","modal-reject-error","checker-fin-fee","checker-fin-pen","tr-checker-fin-pen","checker-fin-rec","modal-receipt-staff","checker-rep","checker-rep-2","checker-rep-3","checker-rep-4","checker-rep-5","approver-dash-queue","approver-claim-modal","approver-task-view-only","approver-queue-bundled","approver-bundle-review","approver-bundle-return","approver-bundle-approve","checker-passed-waiting-tranche","approver-dash-approved","approver-dash-signed","approver-task","modal-reject-approver","modal-approve","modal-done","approver-cert-original","approver-cert-copy","valfirm-list","valfirm-claim-modal","valfirm-job-view","valfirm-job-doing","valfirm-job-seed-returned","valfirm-job-doing-files","valfirm-job-wait","valfirm-job-outapprove","valfirm-job-accepted","mx-tin-ent-maker","mx-ap-task-full","mx-ap-done-signed","mx-ap-cert-signed-viewer","mx-ck-reject-modal","mx-ap-pending-reject","mx-ap-cancel-reject-modal","ck-task-after-cancel-reject","mx-ap-queue-pending","mx-owner-reject-pending","mx-ap-queue-no-rej","mx-ck-atap-pending","mx-maker-detail-notes","mx-ck-queue-age","mx-ap-queue-age","mx-viewer-task-stepper","mx-viewer-task-stepper-appraisal","mx-viewer-task-stepper-pending","ap-ent-tranches","ap-sign-preview","ap-sign-otp-modal","ap-approve-completes-modal","ap-task-approve-partial","ck-ent-tranches","mx-owner-cert-signed","mx-viewer-dash","mx-viewer-reports","mx-viewer-queue","mx-viewer-maker","mx-viewer-valqueue","mx-viewer-valjob","mx-viewer-checker","mx-viewer-approver","mx-viewer-task","mx-viewer-task-pending","mx-viewer-ent","mx-viewer-detail","external-portal","external-portal-detail","sdash-checker-district","sdash-maker-district","sdash-approver-district","sdash-province","sdash-central","sdash-central-expanded","sdash-admin","sdash-admin-apilog","admin-dash","admin-ent","admin-rep","admin-set-param","admin-param-item-modal","admin-set-enttype","admin-enttype-doc-modal","admin-apilog","modal-clearcache","modal-keys","modal-help"];
+  var SCREEN_ORDER = ["public-home","public-home-short","public-results","public-results-tin-empty","public-detail","public-stats","public-stats-reg","public-stats-reg-yearly","login-cred","login-cred-error","login-otp","signup-1","signup-1-passport","signup-1-error","signup-2","signup-3-owner","signup-3-owner-uploaded","signup-3-other","signup-done","modal-forgot-id","modal-forgot-otp","modal-forgot-new","modal-forgot-new-error","modal-verify-empty","modal-verify-match","modal-verify-notfound","owner-list","owner-regfee-locked","owner-regfee-check-notfound","owner-mycap-pending","owner-mycap-nocap","owner-mycap","owner-mycap-waiting","owner-declare-pending","owner-mycap-returned","owner-mycap-rejected","owner-declare-resubmit","owner-mycap-overdue-nopay","owner-mycap-overdue-t1","owner-mycap-overdue","owner-mycap-overdue-paid","owner-mycap-overdue-120","owner-mycap-penalty-blocked","owner-cert-request","owner-cert-disabled","owner-cert-qr","owner-cert-upload","owner-cert-upload-file","owner-cert-waiting","owner-cert-modal","owner-cert-rejected","owner-cert-incr-t1","owner-cert-incr-t1-upload","owner-cert-incr-t1-modal","owner-cert-incr-t2-done","owner-cert-incr-t2-upload","owner-cert-incr-t2-modal","owner-cert-rejected-inv","owner-cert-history","owner-ereceipt-button","owner-ereceipt-request","owner-ereceipt-qr","owner-ereceipt-sent","checker-pen-proofs","checker-pen-proof-review","checker-pen-proof-claim","checker-pen-proof-decide","maker-cert-request","maker-cert-completed","maker-cert-disabled","maker-cert-upload","maker-cert-waiting","maker-cert-rejected","maker-cert-modal","approver-cert-print","checker-cert-no-print","owner-doctrack-top","owner-doctrack-pending","maker-doctrack-none","maker-adddocs-card","maker-adddocs-empty","maker-adddocs-full","checker-adddocs","approver-adddocs","owner-adddocs-none","maker-invoices-card","maker-invoices-overdue","checker-cert-slips","checker-cert-slip-review","checker-cert-slip-reject-err","checker-cert-slip-reject-reason","checker-cert-slips-done","checker-cert-slip-rejected","owner-pen-proof-rejected","owner-ereceipt-doc","tr3-owner-mycap","tr3-owner-declare","tr3-owner-declare-t2","tr3-maker-declare","tr-declare-remaining","tr-declare-single","doc-cash-domestic","doc-cash-foreign","doc-vehicle","doc-building","doc-land","doc-labour","doc-petition-missing","doc-limit-reached","tr4-owner-declare-3paid","tr3-owner-declare-drafts","tr3-owner-declare-draft-t3","tr3-owner-declare-switch-dirty","tr3-owner-declare-switch-silent","tr3-owner-notif","tr3-owner-invoices","owner-invoices-system-fees","tr2-owner-mycap","tr2-owner-invoices","maker-detail-waive","maker-waive-request-modal","maker-detail-waive-pending","maker-detail-waive-rejected","checker-waive-queue","checker-waive-review","checker-waive-claim","checker-waive-decide","checker-waive-reject-modal","approver-waive-queue","approver-waive-review","approver-waive-decide","approver-waive-reject-modal","checker-task-waive","checker-waive-modal","checker-detail-waive","checker-detail-waive-modal","approver-detail-waive","approver-task-waive","maker-pen-proof","maker-pen-proof-modal","maker-pen-proof-pending","owner-pen-proof-pending","owner-pen-actions","owner-pen-proof-modal","owner-mycap-suspended","owner-mycap-completed","owner-mycap-completed-2inst","owner-tx","owner-tx-returned","owner-mycap-resubmitted","owner-mycap-resubmitted-log","owner-mycap-appraisal","owner-mycap-appraisal-done","owner-mycap-appraisal-log","checker-dash-after-appraisal","checker-task-appraised","owner-view-over-appraisal","owner-view-under-appraisal","owner-view-payment-groups","owner-tx-history","checker-task-over-appraisal","checker-task-history","approver-task-over-appraisal","valfirm-dash","valfirm-dash-empty","valfirm-job-return","modal-valfirm-return","valfirm-list-returned","valfirm-job-returned","owner-mycap-asset-returned","owner-tx-asset-returned","owner-mycap-multi-submitted","owner-tx-multi-items","valfirm-list-multi","valfirm-list-multi-mekong","valfirm-job-multi-mekong","owner-mycap-multi-asset-returned","checker-task-multi-appraised","checker-task-moic-asset","valfirm-list-moic-mixed","checker-task-below-min","checker-task-onetime-partial","checker-task-inst1-below-30","inc-s1-pending","inc-s2-appraisal","inc-s2-checker","inc-s2-checker-task","inc-s2-approver-task","inc-s2-after-approve","inc-s4-partial","inc-s3-completed","inc-s3-declare","inc-s1-declare","inc-s4-declare","owner-declare-asset-returned","owner-declare-asset-returned-add","owner-mycap-valuer-return","owner-declare-save-draft","owner-declare-type-cashonly","owner-declare-over-type","owner-declare-cash-under-min","owner-declare-cash-partial","owner-declare-field-errors","owner-declare-asset-other","owner-declare-fee-pay","owner-declare-fee-qr","owner-declare-fee-paid","owner-declare-final-mismatch","owner-mycap-drafts","modal-draft-delete","owner-declare-draft-continue","owner-draft-view","modal-draft-inprogress","owner-declare","owner-declare-overdue-first","owner-declare-first","owner-declare-split-below","owner-declare-amt-adjusted","owner-declare-inst2-35","owner-declare-blocks","owner-declare-docs","owner-declare-labour-remark","owner-declare-over","modal-declare-once-split","owner-mobile","owner-mobile-overdue","modal-receipt-paid","modal-receipt-refunded","newuser-empty","modal-forgot-first","modal-forgot-first-error","maker-dash-ret","maker-claim-modal","owner-mycap-maker-draft-hidden","maker-draft-view","maker-usermenu","maker-bell","maker-ent","maker-ent-overdue","maker-ent-adv","maker-detail-partial","maker-detail-pending","cap-out-review","cap-out-after-reject","maker-detail-1003","maker-detail-overdue","maker-detail-overdue-nopay","maker-detail-overdue-t1","maker-detail-overdue-paid","maker-detail-overdue-120","tr3-maker-detail","tr2-maker-detail","maker-detail-suspended","maker-detail-liquidation","maker-detail-completed","maker-detail-returned","checker-detail-returned","approver-detail-returned","mx-viewer-detail-returned","maker-detail-rejected","maker-declare-resubmit","maker-tx","maker-tx-returned","maker-declare-full","maker-declare-plans","maker-declare-custom","maker-declare-partial","maker-declare-blocks","maker-declare-contact-ebrs","maker-declare-contact-empty","maker-declare-contact-error","maker-declare-fee-pay","maker-declare-summary-pending","maker-declare-first-30","modal-chgpay","checker-dash-queue","checker-task-readonly","checker-task-claim-modal","checker-dash-atap","checker-ent","checker-tx-returned","checker-task","modal-backreason","modal-backreason-error","checker-forward-modal","checker-forward-comment-history","modal-reject","modal-reject-error","checker-fin-fee","checker-fin-pen","tr-checker-fin-pen","checker-fin-rec","modal-receipt-staff","checker-rep","checker-rep-2","checker-rep-3","checker-rep-4","checker-rep-5","approver-dash-queue","approver-claim-modal","approver-task-view-only","approver-queue-bundled","approver-bundle-review","approver-bundle-return","approver-bundle-approve","checker-passed-waiting-tranche","approver-dash-approved","approver-dash-signed","approver-task","modal-reject-approver","modal-approve","modal-done","approver-cert-original","approver-cert-copy","valfirm-list","valfirm-claim-modal","valfirm-job-view","valfirm-job-doing","valfirm-job-seed-returned","valfirm-job-doing-files","valfirm-job-wait","valfirm-job-outapprove","valfirm-job-accepted","mx-tin-ent-maker","mx-ap-task-full","mx-ap-done-signed","mx-ap-cert-signed-viewer","mx-ck-reject-modal","mx-ap-pending-reject","mx-ap-cancel-reject-modal","ck-task-after-cancel-reject","mx-ap-queue-pending","mx-owner-reject-pending","mx-ap-queue-no-rej","mx-ck-atap-pending","mx-maker-detail-notes","mx-ck-queue-age","mx-ap-queue-age","mx-viewer-task-stepper","mx-viewer-task-stepper-appraisal","mx-viewer-task-stepper-pending","ap-ent-tranches","ap-sign-preview","ap-sign-otp-modal","ap-approve-completes-modal","ap-task-approve-partial","ck-ent-tranches","mx-owner-cert-signed","mx-viewer-dash","mx-viewer-reports","mx-viewer-queue","mx-viewer-maker","mx-viewer-valqueue","mx-viewer-valjob","mx-viewer-checker","mx-viewer-approver","mx-viewer-task","mx-viewer-task-pending","mx-viewer-ent","mx-viewer-detail","external-portal","external-portal-detail","sdash-checker-district","sdash-maker-district","sdash-approver-district","sdash-province","sdash-central","sdash-central-expanded","sdash-admin","sdash-admin-apilog","admin-dash","admin-ent","admin-rep","admin-set-param","admin-param-item-modal","admin-set-enttype","admin-enttype-doc-modal","admin-apilog","modal-clearcache","modal-keys","modal-help"];
 /* Screen index, part 3 of 3: picker (overlay UI) for rcms-role-screens.html. Classic script; relies on window.__rcms (injected by build.mjs).
    NOT a standalone file: build.mjs composes ONE closure from screens/_lib.js (helpers, G, R) + every screens/<slug>.states.js
    (build-order.json "states") + this file, and defines SCREEN_ORDER (from screens/_order.json) just before it.
