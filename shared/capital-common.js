@@ -265,14 +265,14 @@
      (pending) or is final (complete); a later "returned" event marks the open row Revision Required (with its reason), an
      "Approved and digitally signed" event marks it COMPLETED; "Verified by the Checker" marks it APPROVED (V34: pills show the DB status code).
      System rows (u:'System') are ignored. Rows are never edited in place (rework lists read h.st==='returned'). */
-  Object.assign(D.en, { hstPending: 'Pending Review', hstApproved: 'Approved', hstReturned: 'Returned', hstComplete: 'Completed',
+  Object.assign(D.en, { histRefNo: 'Ref no', hstPending: 'Pending review', hstApproved: 'Approved', hstReturned: 'Returned', hstComplete: 'Completed',
     rvSubmitted: 'Capital payment submitted', rvReason: 'Reason: ',
     auditTrail: 'Capital & History', hlTabPay: 'Capital', hlTabLog: 'History', hlBy: 'By', hlNote: 'Note', hlRoundC: 'Round',
     hlSubmitted: 'Submitted', hlVerified: 'Verified', hlSigned: 'Approved', hlReturned: 'Returned', hlRejected: 'Rejected',
     valDocHead: 'Valuation document',
     kIncPending: 'INCREASE_PENDING - Pending Increase Payment',
     rvPlanLocked: "Payment plan can't be changed when editing a submitted request" });
-  Object.assign(D.lo, { hstPending: 'ລໍຖ້າພິຈາລະນາ', hstApproved: 'ອະນຸມັດແລ້ວ', hstReturned: 'ສົ່ງກັບໃຫ້ແກ້ໄຂ', hstComplete: 'ດຳເນີນການສຳເລັດແລ້ວ',
+  Object.assign(D.lo, { histRefNo: 'ເລກອ້າງອີງ', hstPending: 'ລໍຖ້າພິຈາລະນາ', hstApproved: 'ອະນຸມັດແລ້ວ', hstReturned: 'ສົ່ງກັບໃຫ້ແກ້ໄຂ', hstComplete: 'ດຳເນີນການສຳເລັດແລ້ວ',
     rvSubmitted: 'ຍື່ນແຈ້ງຊຳລະທຶນ', rvReason: 'ເຫດຜົນ: ',
     auditTrail: 'ທຶນ ແລະ ປະຫວັດ', hlTabPay: 'ທຶນ', hlTabLog: 'ປະຫວັດ', hlBy: 'ໂດຍ', hlNote: 'ໝາຍເຫດ', hlRoundC: 'ຮອບ',
     hlSubmitted: 'ຍື່ນແລ້ວ', hlVerified: 'ກວດສອບແລ້ວ', hlSigned: 'ອະນຸມັດແລ້ວ', hlReturned: 'ສົ່ງກັບແກ້ໄຂ', hlRejected: 'ປະຕິເສດ',
@@ -367,6 +367,12 @@
   // replaces upstream historySection + wraps from: review-2026-11-08-z-capital-flow (draft rows, F8), zzzzzzzzzzzz-moic-1611 (DEC-139 notes),
   // zzzzzzzzzzzzzzzzzzzzzzzzz-ereceipt (DEC-204 / DEC-223 Owner "e-Receipt" Action column). Owner Capital Details + staff enterprise page.
   // Capital tab: 1 row = 1 request (rvPayRows), newest first; data-histrow keeps the index into e.hist. History tab: rvHistLog.
+  // 21/12 DEC-392: seeded rows have no stored ref -> a stable display ref in the real format CAP-YYYYMM-NNNNNN (from the row date, the enterprise no. and the row index)
+  function rvMockRef(e, h, idx) {
+    var p = String(h.d || '').split('/'), ym = p.length === 3 ? p[2] + p[1] : '202608';
+    var n = (Number(String(e.id).replace(/\D/g, '').slice(-4)) || 0) * 10 + (idx || 0);
+    return 'CAP-' + ym + '-' + ('000000' + n).slice(-6);
+  }
   historySection = function (e) {
     var owner = S.role === 'owner', ownerSide = owner || S.role === 'newuser', tab = S.histTab === 'log' ? 'log' : 'pay';
     var erCol = owner && tab === 'pay';   // DEC-204: e-Receipt button on every approved row, Owner only
@@ -381,7 +387,7 @@
       // 21/12 DEC-380 (11:21): Document Tracking moved out of this table to the Capital Details header (X.docTrackBtn); the Action column keeps e-Receipt on Completed rows
       var erQ = r.st === 'complete' ? '<button class="btn ghost sm er-btn" data-erq="' + idx + '" data-erent="' + e.id + '">' + luSvg('receipt') + t('erBtn') + '</button>' : '', dTrk = '';
       var er = erQ || dTrk ? '<span class="er-acts">' + erQ + dTrk + '</span>' : '<span class="er-dash">–</span>';   // DEC-338: Print downloads a file once the API is ready. 04/12 DEC-366: the file is the document tracking slip (ໃບຕິດຕາມເອກະສານ), label renamed to match
-      return '<tr data-histrow="' + e.id + '|' + idx + '"' + (curRet ? ' class="rv-retrow" data-rvretrow="1"' : '') + '><td style="padding-left:16px" class="num">' + h.d + '</td><td>' +
+      return '<tr data-histrow="' + e.id + '|' + idx + '"' + (curRet ? ' class="rv-retrow" data-rvretrow="1"' : '') + '><td style="padding-left:16px" class="num">' + h.d + '</td><td class="num">' + esc(r.ref || h.ref || rvMockRef(e, h, idx)) + '</td><td>' +   // 21/12 14:48 DEC-392: Ref no column (as the real screen)
         ((owner || S.role === 'maker') && window.__rcmsRv.assetRetIcon ? window.__rcmsRv.assetRetIcon(r) : '') + rvActText(r, chrono) +
         (r.ev || []).map(function (ev) { return '<div class="rv-hev">' + esc(L(ev.a)) + ' · ' + esc(ev.u) + ' · <span class="num">' + ev.d + '</span></div>' +
           (ev.internal && !owner ? '<div class="rv-ell" title="' + esc(t('ckFwCmtLbl') + ': ' + ev.internal) + '" style="font-size:10px;color:var(--muted);margin-top:2px"><i style="font-style:normal;color:var(--m)">' + t('ckFwCmtLbl') + ':</i> ' + esc(ev.internal) + '</div>' : '');   // DEC-262: Checker's forward comment (staff only)
@@ -394,16 +400,16 @@
     var drafts = tab === 'pay' && (owner || S.role === 'maker') ? rvVisDrafts(e).slice().reverse().map(function (d) {   // F8: DRAFT rows on top (they count in no figure)
       var types = []; d.pays.forEach(function (p) { if (types.indexOf(p.type) < 0) types.push(p.type); });
       return '<tr class="cf-draftrow" data-cfdraftrow="' + e.id + '|' + esc(d.id) + '">' +
-        '<td style="padding-left:16px" class="num">' + esc(d.savedAt) + '</td><td>' + rvDraftActText(e, d) /* DEC-180 (17/11): no tranche chip in the Activity column */ + ' </td>' +
+        '<td style="padding-left:16px" class="num">' + esc(d.savedAt) + '</td><td class="num">-</td><td>' + rvDraftActText(e, d) /* DEC-180 (17/11): no tranche chip in the Activity column */ + ' </td>' +
         '<td>' + modeLbl(types.join(',')) + '</td><td class="r num">' + fmt(payTotal(d.pays)) + '</td>' +
         '<td>' + rvDbPill('DRAFT') + '</td>' + byCell(esc(d.by), '<span class="er-dash">–</span>') + '</tr>';
     }).join('') : '';
-    if (!rows.length && !drafts) hist = '<tr><td colspan="' + (erCol ? 7 : 6) + '" style="padding:24px;text-align:center;color:var(--muted)">' + t('noHistory') + '</td></tr>';
+    if (!rows.length && !drafts) hist = '<tr><td colspan="' + (erCol ? 8 : 7) + '" style="padding:24px;text-align:center;color:var(--muted)">' + t('noHistory') + '</td></tr>';
     var tabs = '<div style="padding:0 16px 12px"><div class="fseg rv-histtab">' +
       '<button type="button" class="' + (tab === 'pay' ? 'on' : '') + '" data-histtab="pay">' + t('hlTabPay') + '</button>' +
       '<button type="button" class="' + (tab === 'log' ? 'on' : '') + '" data-histtab="log">' + t('hlTabLog') + '</button></div></div>';
     var body = tab === 'log' ? rvHistLog(e, ownerSide) :
-      '<table><thead><tr><th style="padding-left:16px">' + t('cDate') + '</th><th>' + t('cAct') + '</th>' +
+      '<table><thead><tr><th style="padding-left:16px">' + t('cDate') + '</th><th>' + t('histRefNo') + '</th><th>' + t('cAct') + '</th>' +
       '<th>' + t('payMethod') + '</th><th class="r">' + t('cAmt') + ' (LAK)</th><th>' + t('cStatus') + '</th>' +
       (erCol ? '<th>' + t('cBy') + '</th><th style="padding-right:16px">' + t('erAct') + '</th>' : '<th style="padding-right:16px">' + t('cBy') + '</th>') +
       '</tr></thead><tbody>' + drafts + hist + '</tbody></table>' + hpg.bar;   // 08/11: no status legend under the table
@@ -1145,7 +1151,7 @@
   /* =================== V34: statuses follow the DB, separate Checker / Approver actions, ONETIME =================== */
   Object.assign(D.en, {
     kPending: 'PENDING - Pending Payment', kOverdue: 'OVERDUE - Overdue', kPartial: 'PARTIAL - Partially Paid', kCompleted: 'COMPLETED - Completed',
-    rvLblDRAFT: 'Draft', rvLblPENDING: 'Pending Review', rvLblAPPRAISAL_PENDING: 'Pending Appraisal', rvLblAPPRAISAL_COMPLETED: 'Appraised Completed',
+    rvLblDRAFT: 'Draft', rvLblPENDING: 'Pending review', rvLblAPPRAISAL_PENDING: 'Pending Appraisal', rvLblAPPRAISAL_COMPLETED: 'Appraised Completed',
     rvLblAPPROVED: 'Approved', rvLblRETURNED: 'Returned', rvLblCOMPLETED: 'Completed', rvLblREJECTED: 'Rejected',
     rvDbPENDING: 'PENDING - waiting for the Checker', rvDbAPPROVED: 'APPROVED - verified by the Checker, waiting for the Approver',
     rvDbCOMPLETED: 'COMPLETED - approved by the Approver', rvDbRETURNED: 'RETURNED - sent back for correction', rvDbREJECTED: 'REJECTED - request closed',

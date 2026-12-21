@@ -279,3 +279,15 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
 ### BE
 1. API ข้อมูลส่วนทุน: ส่งยอดคงค้างแยกประเภท (cash / asset / labour) ของส่วนทุนที่เลือก ให้ FE แสดงในกล่องและใช้ตรวจ (ตรงกับกติกาตรวจฝั่ง BE)
 
+---
+
+## DEC-392 · Capital & History ให้ตรงกับเว็บจริง (ปรับ 21/12 14:48)
+
+**ที่มา:** ผู้ใช้ 21/12 14:48 · ส่งภาพตาราง Capital & History ของเว็บจริง (Date | Ref no | Activity | Capital type | Amount (LAK) | Status | Submit by | Action) · "ฝากปรับตัว mock ให้เหมือนกับเว็บจริงหน่อยสิ"
+
+### FE (mockup ปรับตามเว็บจริง)
+1. แท็บ Capital: เพิ่มคอลัมน์ **Ref no** ระหว่าง Date กับ Activity = เลขคำขอ `CAP-YYYYMM-NNNNNN` (แถว Draft = `-`) · ทุก role
+2. คอลัมน์ครบตามเว็บจริง: Date · Ref no · Activity · Capital type · Amount (LAK) · Status · Submit by · Action (Action เฉพาะ Owner เหมือนเดิม)
+3. ป้ายสถานะ "Pending Review" → **"Pending review"** (ตัวพิมพ์ตามเว็บจริง)
+4. mockup: แถวข้อมูลตัวอย่างที่ไม่มีเลขคำขอจะสร้างเลขแสดงผลรูปแบบเดียวกัน (ไม่มีผลกับ logic)
+
