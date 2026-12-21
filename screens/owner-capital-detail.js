@@ -125,8 +125,8 @@
       (w ? kv(t('wrReason'), esc(w.reason || '-')) + kv(t('wrColReqBy'), esc(w.byName || '-') + ' (Maker) <span class="num">' + esc(w.at || '') + '</span>') : '') + '</div>' +
       '<div class="acts" style="margin-top:16px">' + acts + '<button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';
   };
-  Object.assign(D.en, { invView: 'View', invDetT: 'Invoice', invCertNo: 'Certificate no.' });
-  Object.assign(D.lo, { invView: 'ເບິ່ງ', invDetT: 'ໃບແຈ້ງໜີ້', invCertNo: 'ເລກໃບຢັ້ງຢືນ' });
+  Object.assign(D.en, { invRcpt: 'Receipt', invView: 'View', invDetT: 'Invoice', invCertNo: 'Certificate no.' });
+  Object.assign(D.lo, { invRcpt: 'ໃບຮັບເງິນ', invView: 'ເບິ່ງ', invDetT: 'ໃບແຈ້ງໜີ້', invCertNo: 'ເລກໃບຢັ້ງຢືນ' });
   var _vModalInv = vModal;
   vModal = function () {
     var m = S.modal;
@@ -163,7 +163,7 @@
       var act = wopen || subFee ? ''
         : iv.status === 'PENDING' && iv.kind !== 'certfee' ? (W && iv.kind === 'penalty' ? W.makerAct(iv) : '') + btn('', 'data-pproof', 'upload', t('ppBtn'))   // 17/12 DEC-377: a rejected certificate slip is uploaded again from Request certificate
         : iv.status === 'PENDING' ? ''   // DEC-327 (01/12): each penalty invoice is paid on its own (own Upload proof button), not bundled with the submission fee
-        : iv.status === 'PAID' ? btn(' ghost', 'data-viewrec', 'receipt', t('viewReceipt')) : '';   // DEC-329 / 08/12 DEC-369: the certificate-fee row opens the same Payment receipt modal as the other paid rows
+        : iv.status === 'PAID' ? btn(' ghost', 'data-viewrec', 'download', t('invRcpt')) : '';   // DEC-329 / 08/12 DEC-369: the certificate-fee row opens the same Payment receipt modal as the other paid rows
       // 21/12 17:12 DEC-395: no View button - the whole row opens the detail; the Action column keeps only the actions
       var pill = W && iv.kind === 'penalty' ? W.pill(iv) : subRej ? '<span class="pill p-bad">' + t('invSubRej') + '</span>' : rvInvPill(iv);
       return '<tr' + (iv.kind === 'penalty' ? ' data-rvpen="' + (iv.status === 'PENDING' ? 'u' : 'p') + '"' : '') + ' class="inv-row" data-invview="' + iv.id + '" tabindex="0"' + '><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + X.invTypePill(iv) + '</td><td>' + L(iv.title) + sub + '</td>' +

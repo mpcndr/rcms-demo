@@ -348,3 +348,7 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
 2. **คอลัมน์ Action = ปุ่มทำงานอย่างเดียว** (Upload proof of payment · Waive (Maker) · View receipt) · **ไม่มีปุ่ม View** · กดปุ่มไม่เปิด detail
 3. Modal รายละเอียด: อ่านอย่างเดียว · Close
 
+### ปรับ 21/12 17:34
+**ที่มา:** ผู้ใช้ 17:34 · "view receipt เปลี่ยนเป็น icon download แล้วก็ receipt ตัวหนังสือเท่านั้น"
+- ปุ่มแถวที่จ่ายแล้วใน My Invoices & Receipts: **ไอคอน download + "Receipt"** (LO: ໃບຮັບເງິນ) แทน "View receipt" · กดแล้วเปิด modal ใบเสร็จเหมือนเดิม
+
