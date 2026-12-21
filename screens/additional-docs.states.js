@@ -13,7 +13,7 @@
   }
   R('maker-adddocs-card', G.maker, 'ใหม่ 21/12 · Maker · หน้าวิสาหกิจ COMPLETED: การ์ด section "Additional documents" ใต้ Capital & History · ช่องอัปโหลดแบบเดียวกับเอกสาร cash / asset / labour (Additional documents · 1/5 · Attach + chip ไฟล์) · กด Attach = บันทึกทันที ไม่มีขั้นอนุมัติ · ✕ ลบไฟล์ (DEC-381)', 'maker', 'detail', function (S) { S.sel = E1005; adScroll(); });
   R('maker-adddocs-empty', G.maker, 'ใหม่ 21/12 · Maker · ยังไม่มีเอกสารเพิ่มเติม: ช่อง 0/5 + Attach (DEC-381)', 'maker', 'detail', function (S) { S.sel = E1005; window.__rcmsRv.adList(ent(S, E1005)).length = 0; adScroll(); });
-  R('maker-adddocs-full', G.maker, 'ใหม่ 21/12 · Maker · แนบครบ 5 ไฟล์: ปุ่ม Attach หาย + "Limit reached (5/5)" (DEC-381)', 'maker', 'detail', function (S) { S.sel = E1005; adFiles(S, 4); adScroll(); });
+  R('maker-adddocs-full', G.maker, 'ใหม่ 21/12 · Maker · แนบครบ 5 ไฟล์: ปุ่ม Attach หาย (ไม่มีข้อความ Limit reached) (DEC-381)', 'maker', 'detail', function (S) { S.sel = E1005; adFiles(S, 4); adScroll(); });
   R('checker-adddocs', G.checker, 'ใหม่ 21/12 · Checker · การ์ด Additional documents: เห็นไฟล์ คลิก chip = ดาวน์โหลด · ไม่มี Attach / ✕ · ไม่มี Approve / Reject (DEC-381)', 'checker', 'detail', function (S) { S.sel = E1005; adFiles(S, 1); adScroll(); });
   R('approver-adddocs', G.approver, 'ใหม่ 21/12 · Approver · การ์ด Additional documents ดาวน์โหลดได้อย่างเดียว (DEC-381)', 'approver', 'detail', function (S) { S.sel = E1005; adFiles(S, 1); adScroll(); });
   R('owner-adddocs-none', G.owner, 'ใหม่ 21/12 · Owner · Capital Details COMPLETED: ไม่มีการ์ด Additional documents (เจ้าหน้าที่เห็นเท่านั้น) (DEC-381)', 'owner', 'mycap', function (S) { asOwner(S, E1005); });

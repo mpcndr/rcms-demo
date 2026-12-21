@@ -34,7 +34,7 @@ Mockup: `owner-doctrack-top`, `owner-doctrack-pending`, `maker-doctrack-none`
 | 1 | หัว **Additional documents** | Label | – | |
 | 2 | บรรทัดรอง | Text | – | `Documents added after the capital is paid in full. Staff only, the Owner does not see them. · PDF, JPG, PNG - up to 5 files per document - 15 MB per file` |
 | 3 | ช่อง **Additional documents** | Upload slot (`.upslot`) | O | ตัวนับ `n/5` · ปุ่ม **Attach** (Maker เท่านั้น) · ไฟล์แสดงเป็น chip: ✓ ชื่อไฟล์ · ขนาด · ✕ (✕ เฉพาะ Maker) · hover chip = `Uploaded by {user} · {วันเวลา}` |
-| 4 | Attach (Maker) | Button | – | เลือกไฟล์แล้ว**บันทึกทันที** ไม่มีปุ่ม Save / Submit ไม่มีขั้นอนุมัติ · toast `Document uploaded` · PDF / JPG / PNG, ไฟล์ละ ≤ 15 MB, รวม ≤ 5 ไฟล์ (BR-012) · ครบ 5 = ปุ่ม Attach หาย + `Limit reached (5/5)` |
+| 4 | Attach (Maker) | Button | – | เลือกไฟล์แล้ว**บันทึกทันที** ไม่มีปุ่ม Save / Submit ไม่มีขั้นอนุมัติ · toast `Document uploaded` · PDF / JPG / PNG, ไฟล์ละ ≤ 15 MB, รวม ≤ 5 ไฟล์ (BR-012) · ครบ 5 = ปุ่ม Attach หาย (ไม่มีข้อความ Limit reached, 11:29) |
 | 5 | ✕ บน chip (Maker) | Icon button | – | ลบไฟล์ · toast `Document removed` |
 | 6 | คลิก chip (ทุก role) | Link | – | ดาวน์โหลดไฟล์นั้น |
 | – | ว่าง | Text | – | Maker = ช่อง `0/5` + Attach · Checker / Approver = `No additional documents yet` |

@@ -3,7 +3,7 @@
    21/12 11:25: no modal and no table. The card IS the upload section, built like a document box of the Declare form (cash / asset / labour, Capital payment
    notification form): title, rule line, one upload slot "Additional documents" (n/5, Attach) and the files as chips under it.
    Shown to staff only (Maker, Checker, Approver; Super Admin = Approver read-only) once the enterprise has at least one tranche paid in full. The Owner never sees it.
-   Maker: Attach adds a file at once (no Save step, NO approval: nobody approves), x on a chip removes it. Up to 5 files (BR-012), PDF / JPG / PNG, 15 MB each.
+   Maker: Attach adds a file at once (no Save step, NO approval: nobody approves), x on a chip removes it. Up to 5 files (BR-012), PDF / JPG / PNG, 15 MB each; a full slot has no Attach button and no "Limit reached" line (11:29).
    Checker / Approver: the same card without Attach and without x; a chip click downloads the file (every role).
    Record: e.addDocs = [{ name, size, by, at }].
    window.__rcmsRv: adCard, adList.
@@ -56,8 +56,7 @@
     var slot = '<div class="uplist"><div class="upslot ad-slot"><div class="uphead"><span class="uplbl">' + t('adSlotLbl') + '</span>' +
       '<span class="upcnt num">' + files.length + '/' + MAX + '</span>' +
       (up && !full ? '<button type="button" class="upbtn" data-adattach="' + e.id + '">' + luSvg('upload') + t('upAttach') + '</button>' : '') + '</div>' +
-      (files.length ? '<div class="upfiles">' + chips + '</div>' : (up ? '' : '<div class="hint ad-none">' + t('adNone') + '</div>')) +
-      (up && full ? '<div class="hint nd-full">' + t('rvLimitReached').replace('{n}', files.length).replace('{max}', MAX) + '</div>' : '') + '</div></div>';
+      (files.length ? '<div class="upfiles">' + chips + '</div>' : (up ? '' : '<div class="hint ad-none">' + t('adNone') + '</div>')) + '</div></div>';   // 21/12 11:29: no "Limit reached (5/5)" line (a full slot only loses its Attach button)
     return '<div class="card rv-petcard ad-card" id="rv-addocs" style="margin-top:16px"><div class="c" style="padding:16px"><div class="fsec"><div class="fsh"><span class="n">' + t('adTitle') + '</span></div>' +
       '<div class="fsub" style="margin:4px 0 16px">' + t('adSub') + ' · ' + t('adRule') + '</div>' + slot + '</div></div></div>';
   };
