@@ -160,7 +160,7 @@
         (e.status === 'OVERDUE' ? note('ค่าปรับตามกฎล่าสุด (DEC-071, 10/11): นับแยกรายส่วนทุน (ทุนจดทะเบียน + การเพิ่มทุนแต่ละครั้ง) · วันที่ 1-60 หลังครบกำหนด = ผ่อนผัน ไม่มีค่าปรับ (แจ้งเตือนเท่านั้น) · วันที่ 61-120 ใบแจ้งหนี้ช่วง 1 = 500,000 LAK ทุกประเภท · วันที่ 121-180 ช่วง 2 = บุคคล 1M / ห้างหุ้นส่วนและบริษัทจำกัด 5M · สูงสุด 2 ใบต่อส่วนทุน · เกินวันที่ 180 ไม่ออกใบใหม่ ระงับการใช้ใบรับรองจนกว่าจะชำระ (มาตรา 17) · สถานะยังเป็น Overdue (Suspended เป็นสถานะการจดทะเบียนจาก eBRS แยกต่างหาก) · เปลี่ยนทุนหลังครบกำหนดไม่เริ่มนับใหม่') : '') +
         ((e.rvRet || e.rvRej) ? note('Return: หน้า Capital Details ไม่มีแบนเนอร์และไม่มีปุ่มแก้ไข (10/11: ข้อมูล Returned / Rejected ย้ายไปอยู่ในกระดิ่งแจ้งเตือนของ Owner) · กดแถว Revision Required ในประวัติเพื่อเข้าหน้าแก้ไข (comment อยู่บนสุด) · Return = แก้ไขคำขอเดิมแล้วส่งใหม่ (ฟอร์มดึงข้อมูลเดิมมาให้ เลขคำขอเดิม รอบที่ 2) · Reject = ปิดคำขอ ยื่นใหม่เป็นคำขอใหม่ฟอร์มว่าง · Owner เห็นเฉพาะเหตุผลภายนอก · วันครบกำหนดและค่าปรับยังนับต่อ (ตามคุณหยก 06/11)') : '') +
         penBanner(e, pens) +
-        stageChip(e, capSummary(e, head(payBtn(e)), notes.concat(penBlockNote(e)), { noDue: true })) +
+        stageChip(e, capSummary(e, head([X.docTrackBtn ? X.docTrackBtn(e) : '', payBtn(e)].filter(Boolean).join(' ')),   /* 21/12 DEC-380: Document Tracking next to Declare */ notes.concat(penBlockNote(e)), { noDue: true })) +
         X.shHolding(e) + X.tr.listCard(e) + regCard + historySection(e) +   // 01/12: shareholder amounts from eBRS (screens/request-view.js), above the tranches card as on vDetail
         X.invCard(e, false);
     }

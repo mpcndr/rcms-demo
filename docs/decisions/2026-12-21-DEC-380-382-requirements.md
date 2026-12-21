@@ -6,21 +6,21 @@
 
 | DEC | เรื่อง | สรุป | แทน |
 |---|---|---|---|
-| DEC-380 | Document Tracking อยู่แถวบนสุดแถวเดียว | ปุ่ม **Document Tracking** (ใบติดตามเอกสาร) ในตาราง Capital & History แท็บ Capital แสดง**เฉพาะแถวบนสุด = คำขอที่ submit ล่าสุด** (ทุกสถานะ ไม่ต้องรอ Completed) · **เห็นแค่ Owner** · ปุ่ม e-Receipt ยังอยู่ทุกแถว Completed เหมือนเดิม | DEC-366 ส่วนที่ปุ่มอยู่ทุกแถว Completed |
+| DEC-380 | Document Tracking ย้ายไปหัว Capital Details | **11:21:** ปุ่ม **Document Tracking** (ใบติดตามเอกสาร) เป็น**ปุ่ม outline มีไอคอน download** อยู่หัวการ์ด Capital Details **ที่เดียวกับปุ่ม Declare** (และ Request certificate) · ดาวน์โหลดใบของ**คำขอที่ submit ล่าสุด** (ทุกสถานะ) · **เห็นแค่ Owner** · ตาราง Capital & History ไม่มีปุ่มนี้แล้ว (e-Receipt ยังอยู่ทุกแถว Completed) | DEC-366 (ปุ่มในตาราง Capital & History) |
 | DEC-381 | การ์ด **Additional documents** (เอกสารเพิ่มเติม) | อยู่**ใต้ Capital & History** บนหน้าวิสาหกิจของเจ้าหน้าที่ · แสดงเมื่อมีทุนที่ชำระครบอย่างน้อย 1 ทุน · **Maker อัปโหลดได้คนเดียว** · ผูกกับคำขอ (Capital no. ของคำขอที่ Completed = คำขอที่มี Document Tracking) · **ไม่มีขั้นอนุมัติ ไม่มีใคร approve** (21/12 11:12) อัปโหลดแล้วบันทึกทันที · Maker / Checker / Approver ดูและดาวน์โหลดได้ · Owner ไม่เห็น | BRD M03-06 / BR-036 (Maker ยื่น → Checker อนุมัติ) |
 | DEC-382 | Maker: ใช้การ์ด My Invoices & Receipts แทนการ์ด Penalties | หน้าวิสาหกิจของ Maker **ไม่มีการ์ด Penalties** แล้ว · ใช้การ์ด **My Invoices & Receipts** ตัวเดียวกับ Owner (คอลัมน์ ปุ่ม และลำดับแถวเดียวกัน) วางล่างสุดของหน้าเหมือน Owner · ปุ่ม Waive ของ Maker (DEC-354) ย้ายมาอยู่คอลัมน์ Action ของแถวค่าปรับที่ยังไม่ชำระ | การ์ด Penalties ของ Maker (DEC-099, DEC-354) |
 
 ## FE (หน้าบ้าน)
 
-### DEC-380 · Capital & History › แท็บ Capital (Owner)
+### DEC-380 · Owner › Capital Details › หัวการ์ด
 
 | No | Field | Object type | รายละเอียด |
 |---|---|---|---|
-| 1 | Action › **Document Tracking** | Button (ghost, ไอคอน printer) | แสดง**เฉพาะแถวแรก**ของตาราง (เรียงใหม่สุดก่อน = คำขอที่ submit ล่าสุด) ไม่ว่าสถานะใด (Pending review, Approved, Completed, Returned, Rejected) · แถว Draft ไม่นับ · หน้าอื่นของ pager ไม่มีปุ่มนี้ · กดแล้วดาวน์โหลด / พิมพ์ใบติดตามเอกสารของคำขอนั้นจาก API (mockup = toast "เร็วๆ นี้") |
-| 2 | Action › e-Receipt | Button | เหมือนเดิม (ทุกแถว Completed) |
-| – | แถวที่ไม่มีปุ่มใดเลย | Text | `–` |
+| 1 | **Document Tracking** | Button (outline / ghost) + ไอคอน download | อยู่ซ้ายของปุ่ม Declare capital payment online (หรือซ้ายของ Request certificate เมื่อไม่มีปุ่ม Declare) · แสดงเมื่อวิสาหกิจมีคำขอที่ submit แล้วอย่างน้อย 1 คำขอ (Draft ไม่นับ) · ทุกสถานะของคำขอล่าสุด (Pending review, Approved, Completed, Returned, Rejected) · กดแล้วดาวน์โหลดใบติดตามเอกสารของคำขอที่ submit ล่าสุดจาก API (mockup = toast "เร็วๆ นี้") |
+| 2 | Declare / Request certificate | Button (primary) | เหมือนเดิม |
 
-- คอลัมน์ Action มีเฉพาะ Owner (DEC-204) · Maker / Checker / Approver / Super Admin ไม่มีคอลัมน์นี้ จึงไม่มี Document Tracking
+- ตาราง Capital & History › คอลัมน์ Action (Owner) เหลือ e-Receipt ทุกแถว Completed · แถวอื่น `–`
+- Maker / Checker / Approver / Super Admin ไม่มีปุ่มนี้
 
 Mockup: `owner-doctrack-top`, `owner-doctrack-pending`, `maker-doctrack-none`
 
@@ -43,7 +43,7 @@ Mockup: `owner-doctrack-top`, `owner-doctrack-pending`, `maker-doctrack-none`
 | 1 | บรรทัดนำ | Text | – | `The documents are added to the selected request. They do not change the capital, the approval or the certificate.` |
 | 2 | Enterprise | Read-only | – | ชื่อ + TIN |
 | 3 | Capital no. | Select | M | คำขอที่ Completed ของวิสาหกิจนี้ (`{Capital no.} · {วันที่} · {ยอด} LAK`) ค่าเริ่มต้น = คำขอล่าสุด |
-| 4 | Documents | File upload (drop zone) | M | สูงสุด 5 ไฟล์ · PDF / JPG / PNG · ไฟล์ละ 15 MB (BR-012) · แนบแล้วขึ้นบรรทัด `{ชื่อไฟล์} · {ขนาด}` + ✕ แดง · ครบ 5 ไฟล์ช่องลากวางหายไป |
+| 4 | Supporting documents | Upload slot **แบบเดียวกับเอกสารของ cash / asset / labour ในฟอร์ม Declare** | M | หัวกลุ่ม Supporting documents + บรรทัดกฎ `PDF, JPG, PNG · up to 5 files per document · 15 MB per file` · ช่อง **Additional documents \*** มีตัวนับ `n/5` + ปุ่ม **Attach** · แนบแล้วเป็น chip (✓ ชื่อไฟล์ · ขนาด · ✕) · ครบ 5 ไฟล์ปุ่ม Attach หายและขึ้น `Limit reached (5/5)` (BR-012) |
 | 5 | Note | Textarea | O | |
 | 6 | Upload | Button (primary) | – | ไม่มีไฟล์ = ข้อความแดง `Attach at least one document` ไม่บันทึก · มีไฟล์ = บันทึกทันที + toast `Documents uploaded` / `Added to Additional documents` + แถวใหม่บนสุด |
 | 7 | Close | Button (ghost) | – | ปิดไม่บันทึก |
@@ -66,7 +66,7 @@ Mockup: `maker-invoices-card`, `maker-invoices-overdue`
 ## BE (หลังบ้าน)
 
 ### DEC-380
-1. API ใบติดตามเอกสาร: รับ Capital no. ของคำขอ ส่งไฟล์ใบติดตามเอกสารของคำขอนั้น · FE เรียกเฉพาะคำขอล่าสุดของวิสาหกิจ · อนุญาตเฉพาะ Owner ของวิสาหกิจ
+1. API ใบติดตามเอกสาร: ส่งไฟล์ใบติดตามเอกสารของคำขอที่ submit ล่าสุดของวิสาหกิจ (หรือรับ Capital no.) · อนุญาตเฉพาะ Owner ของวิสาหกิจ · ไม่มีคำขอ = FE ไม่แสดงปุ่ม
 
 ### DEC-381
 1. ตารางเอกสารเพิ่มเติม ผูกกับวิสาหกิจ + คำขอ (capital ref): id, ref, ไฟล์ (หลายไฟล์), note, ผู้อัปโหลด, เวลา · ไม่มี status

@@ -18,14 +18,14 @@
     adTitle: 'Additional documents', adSub: 'Documents added after the capital is paid in full. Staff only, the Owner does not see them.', adUpBtn: 'Upload documents', adEmpty: 'No additional documents yet',
     adColAt: 'Uploaded at', adColRef: 'Capital no.', adColFiles: 'Documents', adColNote: 'Note', adColBy: 'Uploaded by', adColAct: 'Action', adDl: 'Download', adView: 'View',
     adUpTitle: 'Upload additional documents', adUpLead: 'The documents are added to the selected request. They do not change the capital, the approval or the certificate.',
-    adRefLbl: 'Capital no.', adFilesLbl: 'Documents', adFilesHint: 'PDF, JPG, PNG - up to 5 files - 15 MB per file', adNoteLbl: 'Note', adUpOk: 'Upload',
+    adRefLbl: 'Capital no.', adFilesLbl: 'Supporting documents', adSlotLbl: 'Additional documents', adFilesHint: 'PDF, JPG, PNG · up to 5 files per document · 15 MB per file', adNoteLbl: 'Note', adUpOk: 'Upload',
     adErrFile: 'Attach at least one document', adDone: 'Documents uploaded', adDoneSub: 'Added to Additional documents', adDlDone: 'Downloaded', adViewTitle: 'Additional documents', adFilesN: '{n} files', adFile1: '1 file'
   });
   Object.assign(D.lo, {
     adTitle: 'ເອກະສານເພີ່ມເຕີມ', adSub: 'ເອກະສານທີ່ເພີ່ມຫຼັງຊຳລະທຶນຄົບ. ສະເພາະເຈົ້າໜ້າທີ່ ເຈົ້າຂອງບໍ່ເຫັນ.', adUpBtn: 'ອັບໂຫຼດເອກະສານ', adEmpty: 'ຍັງບໍ່ມີເອກະສານເພີ່ມເຕີມ',
     adColAt: 'ອັບໂຫຼດເມື່ອ', adColRef: 'ເລກທີທຶນ', adColFiles: 'ເອກະສານ', adColNote: 'ໝາຍເຫດ', adColBy: 'ອັບໂຫຼດໂດຍ', adColAct: 'ການດຳເນີນການ', adDl: 'ດາວໂຫຼດ', adView: 'ເບິ່ງ',
     adUpTitle: 'ອັບໂຫຼດເອກະສານເພີ່ມເຕີມ', adUpLead: 'ເອກະສານຈະຖືກເພີ່ມເຂົ້າຄຳຂໍທີ່ເລືອກ. ບໍ່ປ່ຽນແປງທຶນ, ຜົນອະນຸມັດ ຫຼື ໃບຢັ້ງຢືນ.',
-    adRefLbl: 'ເລກທີທຶນ', adFilesLbl: 'ເອກະສານ', adFilesHint: 'PDF, JPG, PNG - ສູງສຸດ 5 ໄຟລ໌ - ໄຟລ໌ລະ 15 MB', adNoteLbl: 'ໝາຍເຫດ', adUpOk: 'ອັບໂຫຼດ',
+    adRefLbl: 'ເລກທີທຶນ', adFilesLbl: 'ເອກະສານປະກອບ', adSlotLbl: 'ເອກະສານເພີ່ມເຕີມ', adFilesHint: 'PDF, JPG, PNG · ສູງສຸດ 5 ໄຟລ໌ຕໍ່ເອກະສານ · ໄຟລ໌ລະ 15 MB', adNoteLbl: 'ໝາຍເຫດ', adUpOk: 'ອັບໂຫຼດ',
     adErrFile: 'ກະລຸນາແນບເອກະສານຢ່າງໜ້ອຍ 1 ໄຟລ໌', adDone: 'ອັບໂຫຼດເອກະສານແລ້ວ', adDoneSub: 'ເພີ່ມເຂົ້າ ເອກະສານເພີ່ມເຕີມ ແລ້ວ', adDlDone: 'ດາວໂຫຼດແລ້ວ', adViewTitle: 'ເອກະສານເພີ່ມເຕີມ', adFilesN: '{n} ໄຟລ໌', adFile1: '1 ໄຟລ໌'
   });
   var SAMPLE = ['bank-confirmation-letter.pdf', 'board-resolution.pdf', 'shareholder-id-copy.jpg', 'transfer-statement-page2.pdf', 'other-document.png'];
@@ -94,10 +94,16 @@
       return '<div class="veil" id="veil"><div class="modal ad-up"><h3>' + t('adUpTitle') + '</h3><p>' + t('adUpLead') + '</p>' +
         '<div class="kv"><div><span class="k">' + t('cEnt') + '</span><span class="v">' + esc(lang === 'lo' ? e.name : (e.nameEn || e.name)) + '<div class="fs-sub num">' + e.id + '</div></span></div></div>' +
         '<div class="field" style="margin-top:14px"><label for="adRef">' + t('adRefLbl') + ' *</label><select id="adRef" data-adref="1">' + opts + '</select></div>' +
-        '<div class="field" style="margin-top:12px"><label>' + t('adFilesLbl') + ' * <span class="num" style="color:var(--muted);font-weight:400">' + files.length + '/' + MAX + '</span></label>' +
-        (files.length < MAX ? '<div class="drop" data-addrop="1" role="button" tabindex="0"><span class="dropIcon">' + luSvg('upload') + '</span><b>' + t('suDropT') + '</b><span class="hint">' + t('adFilesHint') + '</span></div>' : '') +
-        files.map(function (f, i) { return '<div class="cs-file"><span>' + esc(f) + ' · 284 KB</span><button type="button" class="cs-frm" data-adrm="' + i + '" aria-label="' + esc(t('cancel') + ' ' + f) + '">' + luSvg('x') + '</button></div>'; }).join('') +
-        (m.err ? '<div class="hint err">' + t('adErrFile') + '</div>' : '') + '</div>' +
+        // 21/12 (11:21): the same upload slot as the cash / asset / labour documents of the Declare form (.uplist / .upslot: label, n/5, Attach, file chips)
+        '<div class="field" style="margin-top:12px"><label>' + t('adFilesLbl') + '</label><div class="hint uprule">' + t('adFilesHint') + '</div>' +
+        '<div class="uplist"><div class="upslot ad-slot"><div class="uphead"><span class="uplbl">' + t('adSlotLbl') + ' *</span><span class="upcnt num">' + files.length + '/' + MAX + '</span>' +
+        (files.length < MAX ? '<button type="button" class="upbtn" data-addrop="1">' + luSvg('upload') + t('upAttach') + '</button>' : '') + '</div>' +
+        (files.length ? '<div class="upfiles">' + files.map(function (f, i) {
+          return '<span class="upchip" title="' + esc(f) + '">' + luSvg('circleCheck') + '<span class="nm">' + esc(f) + '</span><small>' + (typeof fileSizeMock === 'function' ? fileSizeMock(f) : '284 KB') + '</small>' +
+            '<span class="frm" data-adrm="' + i + '" title="' + esc(t('cancel')) + '">✕</span></span>';
+        }).join('') + '</div>' : '') +
+        (files.length >= MAX ? '<div class="hint nd-full">' + t('rvLimitReached').replace('{n}', files.length).replace('{max}', MAX) + '</div>' : '') +
+        (m.err ? '<div class="hint err">' + t('adErrFile') + '</div>' : '') + '</div></div></div>' +
         '<div class="field" style="margin-top:12px"><label for="adNote">' + t('adNoteLbl') + '</label><textarea id="adNote" rows="3" placeholder="' + esc(t('adNoteLbl')) + '">' + esc(m.note || '') + '</textarea></div>' +
         '<div class="acts" style="margin-top:16px"><button class="btn" data-adok="1">' + luSvg('upload') + t('adUpOk') + '</button><button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';   // .acts is row-reverse: first = right
     }

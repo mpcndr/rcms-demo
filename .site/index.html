@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261221-1116-nogit">
-<meta name="rcms-build-label" content="2026-12-21 11:16 · nogit">
+<meta name="rcms-build" content="20261221-1124-nogit">
+<meta name="rcms-build-label" content="2026-12-21 11:24 · nogit">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261221-1116-nogit","label":"2026-12-21 11:16 · nogit","short":"21/12 11:16 · nogit"};</script>
+<script>window.__RCMS_BUILD={"id":"20261221-1124-nogit","label":"2026-12-21 11:24 · nogit","short":"21/12 11:24 · nogit"};</script>
 <script>
 (function(){
 'use strict';
@@ -4487,15 +4487,13 @@ function rvValPill(lbl) { return '<span class="pill ' + lbl[1] + '">' + t(lbl[0]
     var byCell = function (who, act) { return erCol ? '<td>' + who + '</td><td style="padding-right:16px">' + act + '</td>' : '<td style="padding-right:16px">' + who + '</td>'; };
     var rows = rvSortBy(rvPayRows(e), function (r) { return [parseD(r.h.d), r.idx]; });   // newest first (the chronological rvPayRows stays for the logic elsewhere)
     var hpg = paginate('hist', rows, e.id), chrono = rvPayRows(e);
-    var topIdx = rows.length ? rows[0].idx : -1;   // 21/12 DEC-380: the latest submitted request (rows are newest first; drafts are not in rows)
     var hist = hpg.items.map(function (r) {
       var h = r.h, idx = r.idx;
       var closed = r.st === 'returned' || r.st === 'rejected';
       var curRet = rvCurRetIdx(e) === r.idx && (owner || S.role === 'maker');
       var ext = !ownerSide && h.a ? String(L(h.a)).split(' - ').slice(1).join(' - ') : '';   // DEC-139: staff see the external reason above the internal note
-      // 21/12 DEC-380: Document Tracking (ໃບຕິດຕາມເອກະສານ) only on the top row = the latest submitted request (any status), Owner only (erCol); e-Receipt stays on every Completed row
-      var erQ = r.st === 'complete' ? '<button class="btn ghost sm er-btn" data-erq="' + idx + '" data-erent="' + e.id + '">' + luSvg('receipt') + t('erBtn') + '</button>' : '';
-      var dTrk = topIdx === idx ? '<button class="btn ghost sm er-btn" data-soon="' + t('erPrint') + '" data-doctrack="' + idx + '">' + luSvg('printer') + t('erPrint') + '</button>' : '';
+      // 21/12 DEC-380 (11:21): Document Tracking moved out of this table to the Capital Details header (X.docTrackBtn); the Action column keeps e-Receipt on Completed rows
+      var erQ = r.st === 'complete' ? '<button class="btn ghost sm er-btn" data-erq="' + idx + '" data-erent="' + e.id + '">' + luSvg('receipt') + t('erBtn') + '</button>' : '', dTrk = '';
       var er = erQ || dTrk ? '<span class="er-acts">' + erQ + dTrk + '</span>' : '<span class="er-dash">–</span>';   // DEC-338: Print downloads a file once the API is ready. 04/12 DEC-366: the file is the document tracking slip (ໃບຕິດຕາມເອກະສານ), label renamed to match
       return '<tr data-histrow="' + e.id + '|' + idx + '"' + (curRet ? ' class="rv-retrow" data-rvretrow="1"' : '') + '><td style="padding-left:16px" class="num">' + h.d + '</td><td>' +
         ((owner || S.role === 'maker') && window.__rcmsRv.assetRetIcon ? window.__rcmsRv.assetRetIcon(r) : '') + rvActText(r, chrono) +
@@ -4525,6 +4523,15 @@ function rvValPill(lbl) { return '<span class="pill ' + lbl[1] + '">' + t(lbl[0]
       '</tr></thead><tbody>' + drafts + hist + '</tbody></table>' + hpg.bar;   // 08/11: no status legend under the table
     return '<div class="card" id="rv-hist"><div class="h"><h3>' + t('auditTrail') + '</h3><span class="hs">' + t('auditNote') + '</span></div>' +
       '<div class="c" style="padding:12px 0 0"><div style="padding:0 16px 10px">' + rvDbNote('แท็บ Capital: 1 แถว = 1 คำขอ = rcms_wf_capital · pill = rcms_wf_capital.status (PENDING รอ Checker / APPROVED รอ Approver / COMPLETED / RETURNED / REJECTED) · ระหว่างที่ทรัพย์สินยังอยู่ระหว่างประเมิน pill จะแสดง rcms_wf_capital_detail.status แทน (APPRAISAL_PENDING, ถ้ามีหลายรายการแสดง n/m) ส่วนคำขอเองยังเป็น PENDING · รายการย่อยในคำขอ (เงินสด/ทรัพย์สินแต่ละชิ้น) = rcms_wf_capital_detail.status (PENDING / APPRAISAL_PENDING / APPRAISAL_COMPLETED / APPROVED / RETURNED / COMPLETED / REJECTED) · แท็บ Approval History = rcms_wf_log · ยอดที่อนุมัติแล้วบันทึกที่ rcms_ms_capital_detail (ไม่มี status)') + '</div>' + tabs + body + '</div></div>';
+  };
+  /* 21/12 DEC-380 (11:21): Document Tracking (ໃບຕິດຕາມເອກະສານ) = outline button with a download icon in the Capital Details header, next to Declare (Owner only).
+     It downloads the tracking slip of the latest submitted request (any status); no button while the enterprise has no submitted request. */
+  window.__rcmsRv.docTrackBtn = function (e) {
+    if (S.role !== 'owner' || !e) return '';
+    var rows = rvPayRows(e);
+    if (!rows.length) return '';
+    var last = rvSortBy(rows, function (r) { return [parseD(r.h.d), r.idx]; })[0];
+    return '<button class="btn ghost" data-doctrack="' + e.id + '|' + last.idx + '" data-soon="' + t('erPrint') + '">' + luSvg('download') + t('erPrint') + '</button>';
   };
   // "Approval History" tab: the action events of e.hist (no System rows), newest first like the Capital tab.
   // 09/11: return / reject events read "Returned for revision by <role>" / "Rejected by <role>" (render only; the stored h.a text keeps its prefix).
@@ -9741,7 +9748,7 @@ vModal = function () {
         (e.status === 'OVERDUE' ? note('ค่าปรับตามกฎล่าสุด (DEC-071, 10/11): นับแยกรายส่วนทุน (ทุนจดทะเบียน + การเพิ่มทุนแต่ละครั้ง) · วันที่ 1-60 หลังครบกำหนด = ผ่อนผัน ไม่มีค่าปรับ (แจ้งเตือนเท่านั้น) · วันที่ 61-120 ใบแจ้งหนี้ช่วง 1 = 500,000 LAK ทุกประเภท · วันที่ 121-180 ช่วง 2 = บุคคล 1M / ห้างหุ้นส่วนและบริษัทจำกัด 5M · สูงสุด 2 ใบต่อส่วนทุน · เกินวันที่ 180 ไม่ออกใบใหม่ ระงับการใช้ใบรับรองจนกว่าจะชำระ (มาตรา 17) · สถานะยังเป็น Overdue (Suspended เป็นสถานะการจดทะเบียนจาก eBRS แยกต่างหาก) · เปลี่ยนทุนหลังครบกำหนดไม่เริ่มนับใหม่') : '') +
         ((e.rvRet || e.rvRej) ? note('Return: หน้า Capital Details ไม่มีแบนเนอร์และไม่มีปุ่มแก้ไข (10/11: ข้อมูล Returned / Rejected ย้ายไปอยู่ในกระดิ่งแจ้งเตือนของ Owner) · กดแถว Revision Required ในประวัติเพื่อเข้าหน้าแก้ไข (comment อยู่บนสุด) · Return = แก้ไขคำขอเดิมแล้วส่งใหม่ (ฟอร์มดึงข้อมูลเดิมมาให้ เลขคำขอเดิม รอบที่ 2) · Reject = ปิดคำขอ ยื่นใหม่เป็นคำขอใหม่ฟอร์มว่าง · Owner เห็นเฉพาะเหตุผลภายนอก · วันครบกำหนดและค่าปรับยังนับต่อ (ตามคุณหยก 06/11)') : '') +
         penBanner(e, pens) +
-        stageChip(e, capSummary(e, head(payBtn(e)), notes.concat(penBlockNote(e)), { noDue: true })) +
+        stageChip(e, capSummary(e, head([X.docTrackBtn ? X.docTrackBtn(e) : '', payBtn(e)].filter(Boolean).join(' ')),   /* 21/12 DEC-380: Document Tracking next to Declare */ notes.concat(penBlockNote(e)), { noDue: true })) +
         X.shHolding(e) + X.tr.listCard(e) + regCard + historySection(e) +   // 01/12: shareholder amounts from eBRS (screens/request-view.js), above the tranches card as on vDetail
         X.invCard(e, false);
     }
@@ -11064,14 +11071,14 @@ docRow = function (f, opt) {
     adTitle: 'Additional documents', adSub: 'Documents added after the capital is paid in full. Staff only, the Owner does not see them.', adUpBtn: 'Upload documents', adEmpty: 'No additional documents yet',
     adColAt: 'Uploaded at', adColRef: 'Capital no.', adColFiles: 'Documents', adColNote: 'Note', adColBy: 'Uploaded by', adColAct: 'Action', adDl: 'Download', adView: 'View',
     adUpTitle: 'Upload additional documents', adUpLead: 'The documents are added to the selected request. They do not change the capital, the approval or the certificate.',
-    adRefLbl: 'Capital no.', adFilesLbl: 'Documents', adFilesHint: 'PDF, JPG, PNG - up to 5 files - 15 MB per file', adNoteLbl: 'Note', adUpOk: 'Upload',
+    adRefLbl: 'Capital no.', adFilesLbl: 'Supporting documents', adSlotLbl: 'Additional documents', adFilesHint: 'PDF, JPG, PNG · up to 5 files per document · 15 MB per file', adNoteLbl: 'Note', adUpOk: 'Upload',
     adErrFile: 'Attach at least one document', adDone: 'Documents uploaded', adDoneSub: 'Added to Additional documents', adDlDone: 'Downloaded', adViewTitle: 'Additional documents', adFilesN: '{n} files', adFile1: '1 file'
   });
   Object.assign(D.lo, {
     adTitle: 'ເອກະສານເພີ່ມເຕີມ', adSub: 'ເອກະສານທີ່ເພີ່ມຫຼັງຊຳລະທຶນຄົບ. ສະເພາະເຈົ້າໜ້າທີ່ ເຈົ້າຂອງບໍ່ເຫັນ.', adUpBtn: 'ອັບໂຫຼດເອກະສານ', adEmpty: 'ຍັງບໍ່ມີເອກະສານເພີ່ມເຕີມ',
     adColAt: 'ອັບໂຫຼດເມື່ອ', adColRef: 'ເລກທີທຶນ', adColFiles: 'ເອກະສານ', adColNote: 'ໝາຍເຫດ', adColBy: 'ອັບໂຫຼດໂດຍ', adColAct: 'ການດຳເນີນການ', adDl: 'ດາວໂຫຼດ', adView: 'ເບິ່ງ',
     adUpTitle: 'ອັບໂຫຼດເອກະສານເພີ່ມເຕີມ', adUpLead: 'ເອກະສານຈະຖືກເພີ່ມເຂົ້າຄຳຂໍທີ່ເລືອກ. ບໍ່ປ່ຽນແປງທຶນ, ຜົນອະນຸມັດ ຫຼື ໃບຢັ້ງຢືນ.',
-    adRefLbl: 'ເລກທີທຶນ', adFilesLbl: 'ເອກະສານ', adFilesHint: 'PDF, JPG, PNG - ສູງສຸດ 5 ໄຟລ໌ - ໄຟລ໌ລະ 15 MB', adNoteLbl: 'ໝາຍເຫດ', adUpOk: 'ອັບໂຫຼດ',
+    adRefLbl: 'ເລກທີທຶນ', adFilesLbl: 'ເອກະສານປະກອບ', adSlotLbl: 'ເອກະສານເພີ່ມເຕີມ', adFilesHint: 'PDF, JPG, PNG · ສູງສຸດ 5 ໄຟລ໌ຕໍ່ເອກະສານ · ໄຟລ໌ລະ 15 MB', adNoteLbl: 'ໝາຍເຫດ', adUpOk: 'ອັບໂຫຼດ',
     adErrFile: 'ກະລຸນາແນບເອກະສານຢ່າງໜ້ອຍ 1 ໄຟລ໌', adDone: 'ອັບໂຫຼດເອກະສານແລ້ວ', adDoneSub: 'ເພີ່ມເຂົ້າ ເອກະສານເພີ່ມເຕີມ ແລ້ວ', adDlDone: 'ດາວໂຫຼດແລ້ວ', adViewTitle: 'ເອກະສານເພີ່ມເຕີມ', adFilesN: '{n} ໄຟລ໌', adFile1: '1 ໄຟລ໌'
   });
   var SAMPLE = ['bank-confirmation-letter.pdf', 'board-resolution.pdf', 'shareholder-id-copy.jpg', 'transfer-statement-page2.pdf', 'other-document.png'];
@@ -11140,10 +11147,16 @@ docRow = function (f, opt) {
       return '<div class="veil" id="veil"><div class="modal ad-up"><h3>' + t('adUpTitle') + '</h3><p>' + t('adUpLead') + '</p>' +
         '<div class="kv"><div><span class="k">' + t('cEnt') + '</span><span class="v">' + esc(lang === 'lo' ? e.name : (e.nameEn || e.name)) + '<div class="fs-sub num">' + e.id + '</div></span></div></div>' +
         '<div class="field" style="margin-top:14px"><label for="adRef">' + t('adRefLbl') + ' *</label><select id="adRef" data-adref="1">' + opts + '</select></div>' +
-        '<div class="field" style="margin-top:12px"><label>' + t('adFilesLbl') + ' * <span class="num" style="color:var(--muted);font-weight:400">' + files.length + '/' + MAX + '</span></label>' +
-        (files.length < MAX ? '<div class="drop" data-addrop="1" role="button" tabindex="0"><span class="dropIcon">' + luSvg('upload') + '</span><b>' + t('suDropT') + '</b><span class="hint">' + t('adFilesHint') + '</span></div>' : '') +
-        files.map(function (f, i) { return '<div class="cs-file"><span>' + esc(f) + ' · 284 KB</span><button type="button" class="cs-frm" data-adrm="' + i + '" aria-label="' + esc(t('cancel') + ' ' + f) + '">' + luSvg('x') + '</button></div>'; }).join('') +
-        (m.err ? '<div class="hint err">' + t('adErrFile') + '</div>' : '') + '</div>' +
+        // 21/12 (11:21): the same upload slot as the cash / asset / labour documents of the Declare form (.uplist / .upslot: label, n/5, Attach, file chips)
+        '<div class="field" style="margin-top:12px"><label>' + t('adFilesLbl') + '</label><div class="hint uprule">' + t('adFilesHint') + '</div>' +
+        '<div class="uplist"><div class="upslot ad-slot"><div class="uphead"><span class="uplbl">' + t('adSlotLbl') + ' *</span><span class="upcnt num">' + files.length + '/' + MAX + '</span>' +
+        (files.length < MAX ? '<button type="button" class="upbtn" data-addrop="1">' + luSvg('upload') + t('upAttach') + '</button>' : '') + '</div>' +
+        (files.length ? '<div class="upfiles">' + files.map(function (f, i) {
+          return '<span class="upchip" title="' + esc(f) + '">' + luSvg('circleCheck') + '<span class="nm">' + esc(f) + '</span><small>' + (typeof fileSizeMock === 'function' ? fileSizeMock(f) : '284 KB') + '</small>' +
+            '<span class="frm" data-adrm="' + i + '" title="' + esc(t('cancel')) + '">✕</span></span>';
+        }).join('') + '</div>' : '') +
+        (files.length >= MAX ? '<div class="hint nd-full">' + t('rvLimitReached').replace('{n}', files.length).replace('{max}', MAX) + '</div>' : '') +
+        (m.err ? '<div class="hint err">' + t('adErrFile') + '</div>' : '') + '</div></div></div>' +
         '<div class="field" style="margin-top:12px"><label for="adNote">' + t('adNoteLbl') + '</label><textarea id="adNote" rows="3" placeholder="' + esc(t('adNoteLbl')) + '">' + esc(m.note || '') + '</textarea></div>' +
         '<div class="acts" style="margin-top:16px"><button class="btn" data-adok="1">' + luSvg('upload') + t('adUpOk') + '</button><button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';   // .acts is row-reverse: first = right
     }
@@ -17468,7 +17481,6 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 .ad-fn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
 .ad-files{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .ad-files .fs-slip{display:flex;align-items:center;gap:10px;margin:0}
-.modal.ad-up .drop .hint{display:block;margin-top:4px}
 
 
 /* top-centre badge + notes popover (overlay chrome, not product UI) */
@@ -18558,15 +18570,15 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 /* ---- screens/additional-docs.states.js ---- */
 // Screen states of "additional-docs" (21/12 DEC-380 - 382) for the screen index (picker). Loaded by build.mjs inside the screens.js closure: helpers and R() come from screens/_lib.js;
 // the picker order is screens/_order.json (not the order of this file).
-  /* 21/12 DEC-380: Document Tracking only on the top row of Capital & History (= the latest submitted request, any status), Owner only */
-  R('owner-doctrack-top', G.owner, 'ใหม่ 21/12 · Owner · Capital & History หลายแถว (ELN-2025-1011 ชำระครบ 3 คำขอ): ปุ่ม Document Tracking อยู่แถวบนสุดแถวเดียว (คำขอที่ submit ล่าสุด) · e-Receipt ยังอยู่ทุกแถว Completed (DEC-380)', 'owner', 'mycap', function (S) { asOwner(S, 'ELN-2025-1011'); scrollHist(); });
-  R('owner-doctrack-pending', G.owner, 'ใหม่ 21/12 · Owner · คำขอล่าสุดยังรอ Checker (ELN-2025-1002): แถวบนสุดมีปุ่ม Document Tracking แม้ยังไม่ Completed (ไม่มี e-Receipt) (DEC-380)', 'owner', 'mycap', function (S) { asOwner(S, E1002); scrollHist(); });
-  R('maker-doctrack-none', G.maker, 'ใหม่ 21/12 · Maker · หน้าวิสาหกิจ: Capital & History ไม่มีคอลัมน์ Action (ไม่มี Document Tracking / e-Receipt) เห็นแค่ Owner (DEC-380)', 'maker', 'detail', function (S) { S.sel = 'ELN-2025-1011'; scrollHist(); });
+  /* 21/12 DEC-380 (11:21): Document Tracking = outline button with a download icon in the Capital Details header next to Declare / Request certificate (latest submitted request), Owner only */
+  R('owner-doctrack-top', G.owner, 'ใหม่ 21/12 · Owner · ELN-2025-1011 ชำระครบ: ปุ่ม Document Tracking (outline + ไอคอน download) อยู่หัว Capital Details ที่เดียวกับปุ่ม Declare / Request certificate · ดาวน์โหลดใบติดตามเอกสารของคำขอที่ submit ล่าสุด · ตาราง Capital & History ไม่มีปุ่มนี้แล้ว (e-Receipt ยังอยู่) (DEC-380)', 'owner', 'mycap', function (S) { asOwner(S, 'ELN-2025-1011'); });
+  R('owner-doctrack-pending', G.owner, 'ใหม่ 21/12 · Owner · คำขอล่าสุดยังรอ Checker (ELN-2025-1002): หัว Capital Details มี Document Tracking ข้างปุ่ม Declare (สถานะใดก็มี) (DEC-380)', 'owner', 'mycap', function (S) { asOwner(S, E1002); });
+  R('maker-doctrack-none', G.maker, 'ใหม่ 21/12 · Maker · หน้าวิสาหกิจ: ไม่มีปุ่ม Document Tracking (เห็นแค่ Owner) (DEC-380)', 'maker', 'detail', function (S) { S.sel = 'ELN-2025-1011'; });
   /* 21/12 DEC-381: Additional documents card under Capital & History. Maker uploads (no approval step), Maker / Checker / Approver view + download; the Owner does not see it */
   function adScroll() { setTimeout(function () { var el = document.getElementById('rv-addocs'); if (el && el.scrollIntoView) el.scrollIntoView(); }, 60); }
   R('maker-adddocs-card', G.maker, 'ใหม่ 21/12 · Maker · หน้าวิสาหกิจ COMPLETED: การ์ด Additional documents ใต้ Capital & History · ปุ่ม Upload documents · แถว: Uploaded at / Capital no. / Documents / Note / Uploaded by / Download · ไม่มีขั้นอนุมัติ (DEC-381)', 'maker', 'detail', function (S) { S.sel = E1005; adScroll(); });
-  R('maker-adddocs-upload', G.maker, 'ใหม่ 21/12 · Maker · กด Upload documents = modal: Capital no. (คำขอที่ Completed ของวิสาหกิจ) + Documents (สูงสุด 5 ไฟล์) + Note (ไม่บังคับ) · Close / Upload (DEC-381)', 'maker', 'detail', function (S) { S.sel = E1005; S.modal = { type: 'adup', ent: E1005, files: [], note: '' }; });
-  R('maker-adddocs-upload-files', G.maker, 'ใหม่ 21/12 · Maker · แนบแล้ว 2 ไฟล์ (บรรทัดชื่อไฟล์ · ขนาด + ✕ แดง) + Note · กด Upload = บันทึกทันที ไม่ต้องรอใครอนุมัติ (DEC-381)', 'maker', 'detail', function (S) { S.sel = E1005; S.modal = { type: 'adup', ent: E1005, files: ['bank-confirmation-letter.pdf', 'board-resolution.pdf'], note: 'Original letter from the bank' }; });
+  R('maker-adddocs-upload', G.maker, 'ใหม่ 21/12 · Maker · กด Upload documents = modal: Capital no. (คำขอที่ Completed ของวิสาหกิจ) + Supporting documents แบบช่องอัปโหลดของ cash / asset / labour (Additional documents * · 0/5 · Attach) + Note (ไม่บังคับ) · Close / Upload (DEC-381)', 'maker', 'detail', function (S) { S.sel = E1005; S.modal = { type: 'adup', ent: E1005, files: [], note: '' }; });
+  R('maker-adddocs-upload-files', G.maker, 'ใหม่ 21/12 · Maker · แนบแล้ว 2 ไฟล์ (chip ชื่อไฟล์ · ขนาด + ✕ แบบเดียวกับฟอร์ม Declare) + Note · กด Upload = บันทึกทันที ไม่ต้องรอใครอนุมัติ (DEC-381)', 'maker', 'detail', function (S) { S.sel = E1005; S.modal = { type: 'adup', ent: E1005, files: ['bank-confirmation-letter.pdf', 'board-resolution.pdf'], note: 'Original letter from the bank' }; });
   R('maker-adddocs-upload-err', G.maker, 'ใหม่ 21/12 · Maker · กด Upload โดยไม่แนบไฟล์ = ข้อความแดง "Attach at least one document" ไม่บันทึก (DEC-381)', 'maker', 'detail', function (S) { S.sel = E1005; S.modal = { type: 'adup', ent: E1005, files: [], note: '', err: true }; });
   R('maker-adddocs-added', G.maker, 'ใหม่ 21/12 · Maker · อัปโหลดแล้ว: แถวใหม่ขึ้นบนสุดของการ์ด Additional documents ทันที (toast "Documents uploaded") (DEC-381)', 'maker', 'detail', function (S) {
     S.sel = E1005; var e = ent(S, E1005); window.__rcmsRv.adList(e);
@@ -19089,7 +19101,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
    t = DEC title from the docs, s = screen ids the docs name for that DEC. The picker adds the DEC numbers written in each screen label. */
   var DEC_INDEX = {"DEC-382":{"t":"Maker: ใช้การ์ด My Invoices & Receipts แทนการ์ด Penalties","s":["maker-invoices-card","maker-invoices-overdue"]},
     "DEC-381":{"t":"การ์ด Additional documents (เอกสารเพิ่มเติม)","s":["maker-adddocs-card","maker-adddocs-upload","maker-adddocs-upload-files","maker-adddocs-upload-err","maker-adddocs-added","checker-adddocs","approver-adddocs","adddocs-view","owner-adddocs-none"]},
-    "DEC-380":{"t":"Document Tracking อยู่แถวบนสุดแถวเดียว","s":["owner-doctrack-top","owner-doctrack-pending","maker-doctrack-none"]},
+    "DEC-380":{"t":"Document Tracking ย้ายไปหัว Capital Details","s":["owner-doctrack-top","owner-doctrack-pending","maker-doctrack-none"]},
     "DEC-379":{"t":"Outstanding ไม่นับยอดที่อยู่ระหว่างพิจารณา","s":["cap-out-review","cap-out-after-reject","maker-detail-pending","owner-list"]},
     "DEC-378":{"t":"Maker ขอใบยืนยันทุน (Request certificate) แทน Owner","s":["maker-cert-request","maker-cert-completed","maker-cert-disabled","maker-cert-upload","maker-cert-waiting","maker-cert-rejected","maker-cert-modal","approver-cert-print","checker-cert-no-print"]},
     "DEC-377":{"t":"ใบยืนยันทุน (Capital certificate): จ่ายค่าธรรมเนียมด้วยสลิป แทน QR","s":["maker-cert-request","maker-cert-completed","maker-cert-disabled","maker-cert-upload","maker-cert-waiting","maker-cert-rejected","maker-cert-modal","owner-cert-upload","owner-cert-waiting","owner-cert-modal","owner-cert-rejected","checker-cert-slips","checker-cert-slip-review","owner-cert-qr","checker-cert-slips-done","owner-cert-upload-file","checker-cert-slip-reject-err","checker-cert-slip-reject-reason","checker-cert-slip-rejected","owner-cert-rejected-inv","owner-cert-history","owner-cert-incr-t1","owner-cert-incr-t1-upload","owner-cert-incr-t1-modal","owner-cert-incr-t2-done","owner-cert-incr-t2-upload","owner-cert-incr-t2-modal"]},

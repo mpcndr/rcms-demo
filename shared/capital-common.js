@@ -373,15 +373,13 @@
     var byCell = function (who, act) { return erCol ? '<td>' + who + '</td><td style="padding-right:16px">' + act + '</td>' : '<td style="padding-right:16px">' + who + '</td>'; };
     var rows = rvSortBy(rvPayRows(e), function (r) { return [parseD(r.h.d), r.idx]; });   // newest first (the chronological rvPayRows stays for the logic elsewhere)
     var hpg = paginate('hist', rows, e.id), chrono = rvPayRows(e);
-    var topIdx = rows.length ? rows[0].idx : -1;   // 21/12 DEC-380: the latest submitted request (rows are newest first; drafts are not in rows)
     var hist = hpg.items.map(function (r) {
       var h = r.h, idx = r.idx;
       var closed = r.st === 'returned' || r.st === 'rejected';
       var curRet = rvCurRetIdx(e) === r.idx && (owner || S.role === 'maker');
       var ext = !ownerSide && h.a ? String(L(h.a)).split(' - ').slice(1).join(' - ') : '';   // DEC-139: staff see the external reason above the internal note
-      // 21/12 DEC-380: Document Tracking (ໃບຕິດຕາມເອກະສານ) only on the top row = the latest submitted request (any status), Owner only (erCol); e-Receipt stays on every Completed row
-      var erQ = r.st === 'complete' ? '<button class="btn ghost sm er-btn" data-erq="' + idx + '" data-erent="' + e.id + '">' + luSvg('receipt') + t('erBtn') + '</button>' : '';
-      var dTrk = topIdx === idx ? '<button class="btn ghost sm er-btn" data-soon="' + t('erPrint') + '" data-doctrack="' + idx + '">' + luSvg('printer') + t('erPrint') + '</button>' : '';
+      // 21/12 DEC-380 (11:21): Document Tracking moved out of this table to the Capital Details header (X.docTrackBtn); the Action column keeps e-Receipt on Completed rows
+      var erQ = r.st === 'complete' ? '<button class="btn ghost sm er-btn" data-erq="' + idx + '" data-erent="' + e.id + '">' + luSvg('receipt') + t('erBtn') + '</button>' : '', dTrk = '';
       var er = erQ || dTrk ? '<span class="er-acts">' + erQ + dTrk + '</span>' : '<span class="er-dash">–</span>';   // DEC-338: Print downloads a file once the API is ready. 04/12 DEC-366: the file is the document tracking slip (ໃບຕິດຕາມເອກະສານ), label renamed to match
       return '<tr data-histrow="' + e.id + '|' + idx + '"' + (curRet ? ' class="rv-retrow" data-rvretrow="1"' : '') + '><td style="padding-left:16px" class="num">' + h.d + '</td><td>' +
         ((owner || S.role === 'maker') && window.__rcmsRv.assetRetIcon ? window.__rcmsRv.assetRetIcon(r) : '') + rvActText(r, chrono) +
@@ -411,6 +409,15 @@
       '</tr></thead><tbody>' + drafts + hist + '</tbody></table>' + hpg.bar;   // 08/11: no status legend under the table
     return '<div class="card" id="rv-hist"><div class="h"><h3>' + t('auditTrail') + '</h3><span class="hs">' + t('auditNote') + '</span></div>' +
       '<div class="c" style="padding:12px 0 0"><div style="padding:0 16px 10px">' + rvDbNote('แท็บ Capital: 1 แถว = 1 คำขอ = rcms_wf_capital · pill = rcms_wf_capital.status (PENDING รอ Checker / APPROVED รอ Approver / COMPLETED / RETURNED / REJECTED) · ระหว่างที่ทรัพย์สินยังอยู่ระหว่างประเมิน pill จะแสดง rcms_wf_capital_detail.status แทน (APPRAISAL_PENDING, ถ้ามีหลายรายการแสดง n/m) ส่วนคำขอเองยังเป็น PENDING · รายการย่อยในคำขอ (เงินสด/ทรัพย์สินแต่ละชิ้น) = rcms_wf_capital_detail.status (PENDING / APPRAISAL_PENDING / APPRAISAL_COMPLETED / APPROVED / RETURNED / COMPLETED / REJECTED) · แท็บ Approval History = rcms_wf_log · ยอดที่อนุมัติแล้วบันทึกที่ rcms_ms_capital_detail (ไม่มี status)') + '</div>' + tabs + body + '</div></div>';
+  };
+  /* 21/12 DEC-380 (11:21): Document Tracking (ໃບຕິດຕາມເອກະສານ) = outline button with a download icon in the Capital Details header, next to Declare (Owner only).
+     It downloads the tracking slip of the latest submitted request (any status); no button while the enterprise has no submitted request. */
+  window.__rcmsRv.docTrackBtn = function (e) {
+    if (S.role !== 'owner' || !e) return '';
+    var rows = rvPayRows(e);
+    if (!rows.length) return '';
+    var last = rvSortBy(rows, function (r) { return [parseD(r.h.d), r.idx]; })[0];
+    return '<button class="btn ghost" data-doctrack="' + e.id + '|' + last.idx + '" data-soon="' + t('erPrint') + '">' + luSvg('download') + t('erPrint') + '</button>';
   };
   // "Approval History" tab: the action events of e.hist (no System rows), newest first like the Capital tab.
   // 09/11: return / reject events read "Returned for revision by <role>" / "Rejected by <role>" (render only; the stored h.a text keeps its prefix).
