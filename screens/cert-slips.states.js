@@ -109,4 +109,7 @@
     if (s.id === 'owner-fee-inv-detail' || s.id === 'owner-fee-ret-edit') s.fresh = '21/12';
     if (s.id === 'owner-fee-reupload' || s.id === 'maker-fee-rej-modal') s.retired = 'ตัดออก 21/12 14:11 (DEC-388): Submission fee ไม่มีปุ่ม Upload proof of payment แล้ว · กดแถวดูรายละเอียด + View request · แก้ไขและส่งคำขอใหม่แทน';
   });
+/* 21/12 14:29 DEC-389: Reject reason in the Submission fee modals */
+  R('owner-fee-ret-fee', G.owner, 'ใหม่ 21/12 14:29 · Owner · แก้คำขอที่ค่าธรรมเนียมถูก Reject แล้วกด Submit (ฟอร์มผ่าน) = modal Submission fee แนบสลิป มีแถว Reject reason / Rejected by / Rejected at ของสลิปเดิม (DEC-389)', 'owner', 'declare', function (S) { feeRej(S); S.sel = E1005; S.entOpen = false; S.form = window.__rcmsRv.resubForm(ent(S, E1005)); S.modal = { type: 'sbfup', submit: true }; });
+  SCREENS.forEach(function (s) { if (s.id === 'owner-fee-ret-fee') s.fresh = '21/12'; if (s.id === 'owner-fee-inv-detail') s.label = s.label.replace('Uploaded at)', 'Uploaded at, Reject reason, Rejected by, Rejected at (DEC-389))'); });
 

@@ -230,3 +230,19 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
 ### คำถามเปิด
 11. คำขอที่ถูก Return ปกติ (ไม่เกี่ยวกับค่าธรรมเนียม) ตอนยื่นใหม่ต้องจ่ายค่าธรรมเนียมอีกไหม? mockup ตอนนี้: ไม่ต้อง (ขอเฉพาะคำขอที่ถูกตีกลับเพราะสลิปค่าธรรมเนียม)
 
+---
+
+## DEC-389 · Modal Submission fee มี Reject reason (ปรับ 21/12 14:29)
+
+**ที่มา:** ผู้ใช้ 21/12 14:29 · "Submission fee modal อะอยากให้มันมี reject reason ด้วยอะได้ไหม"
+
+### FE
+1. **Modal รายละเอียด (กดแถว Submission fee ใน My Invoices & Receipts):** เพิ่มแถวต่อจาก Uploaded at
+   - **Reject reason** (ตัวแดง) · **Rejected by** · **Rejected at**
+   - แสดงเมื่อสลิปของใบแจ้งหนี้นี้เคยถูก Reject (หลังแนบสลิปใหม่แล้วยังเห็นเหตุผลครั้งล่าสุด)
+2. **Modal แนบสลิป Submission fee ตอนส่งคำขอใหม่** (คำขอที่ถูกตีกลับเพราะสลิปค่าธรรมเนียม): แถวเดียวกันต่อจาก Submission fee
+3. ข้อมูลมาจากบันทึก Reject ล่าสุดของใบแจ้งหนี้ (เหตุผลที่ Checker ใส่ · ผู้ Reject · เวลา)
+
+### BE
+1. API รายละเอียด submission fee / API เช็กค่าธรรมเนียมตอนยื่นใหม่: ส่ง `rejectReason`, `rejectedBy`, `rejectedAt` ของการ Reject ครั้งล่าสุด
+

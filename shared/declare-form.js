@@ -144,7 +144,7 @@
   // 24/11 DEC-253: submission fee row above Submit (amount = a setting with no admin UI in the mockup since DEC-303, X.subFee in screens/admin-settings.js, default 0 = no pay step)
   Object.assign(D.en, {
     sbfLbl: 'Submission fee', sbfPay: 'Pay by QR', sbfPaid: 'Paid', sbfNeed: 'Press Submit to pay this fee by QR; the request is sent once it is paid.', sbfTitle: 'Submission fee',
-    sbfRejHead: 'Submission fee slip rejected · {ref} · by Checker on {date}', sbfRetTitle: 'Submission fee slip rejected', sbfDetTitle: 'Submission fee', sbfDetSlip: 'Payment slip', sbfDetAt: 'Uploaded at', sbfDetRcp: 'Receipt no.', sbfHistRet: 'Returned for correction - submission fee slip rejected', sbfRejNext: 'Edit the request if needed and submit it again. The submission fee slip is asked for again as the last step.', sbfReUp: 'Upload new slip', sbfViewReq: 'View request', sbfReSent: 'Payment slip sent', sbfReSentS: 'The Checker verifies the new slip.',
+    sbfRejHead: 'Submission fee slip rejected · {ref} · by Checker on {date}', sbfRetTitle: 'Submission fee slip rejected', sbfDetTitle: 'Submission fee', sbfDetSlip: 'Payment slip', sbfDetAt: 'Uploaded at', sbfDetRcp: 'Receipt no.', sbfDetRej: 'Reject reason', sbfDetRjBy: 'Rejected by', sbfDetRjAt: 'Rejected at', sbfHistRet: 'Returned for correction - submission fee slip rejected', sbfRejNext: 'Edit the request if needed and submit it again. The submission fee slip is asked for again as the last step.', sbfReUp: 'Upload new slip', sbfViewReq: 'View request', sbfReSent: 'Payment slip sent', sbfReSentS: 'The Checker verifies the new slip.',
     sbfSent: 'Request sent', sbfSentS: 'The Checker verifies the submission fee slip first, then checks the request.',
     sbfInv: 'Submission fee', sbfBack: 'Back', sbfOk: 'Submission fee paid', sbfOkS: 'You can now submit the request.', sbfBlocked: 'Pay the submission fee first',
     sbfUpLead: 'This request has a submission fee. Pay it, then upload the payment slip to submit the request.', sbfUpSlip: 'Upload payment slip', sbfUpNote: 'Note',
@@ -152,7 +152,7 @@
   });
   Object.assign(D.lo, {
     sbfLbl: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ', sbfPay: 'ຈ່າຍດ້ວຍ QR', sbfPaid: 'ຈ່າຍແລ້ວ', sbfNeed: 'ກົດສົ່ງແລ້ວຈະມີ QR ໃຫ້ຈ່າຍຄ່າທຳນຽມນີ້; ຈ່າຍແລ້ວຄຳຮ້ອງຈະຖືກສົ່ງ.', sbfTitle: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ',
-    sbfRejHead: 'ສະລິບຄ່າທຳນຽມຍື່ນຄຳຮ້ອງຖືກປະຕິເສດ · {ref} · ໂດຍ Checker ວັນທີ {date}', sbfRetTitle: 'ສະລິບຄ່າທຳນຽມຍື່ນຄຳຮ້ອງຖືກປະຕິເສດ', sbfDetTitle: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ', sbfDetSlip: 'ສະລິບການຊຳລະ', sbfDetAt: 'ອັບໂຫຼດເມື່ອ', sbfDetRcp: 'ເລກໃບຮັບເງິນ', sbfHistRet: 'ຕີກັບໃຫ້ແກ້ໄຂ - ສະລິບຄ່າທຳນຽມຍື່ນຄຳຮ້ອງຖືກປະຕິເສດ', sbfRejNext: 'ແກ້ໄຂຄຳຮ້ອງຖ້າຈຳເປັນ ແລ້ວຍື່ນໃໝ່. ລະບົບຈະຂໍສະລິບຄ່າທຳນຽມອີກຄັ້ງເປັນຂັ້ນຕອນສຸດທ້າຍ.', sbfReUp: 'ອັບໂຫຼດສະລິບໃໝ່', sbfViewReq: 'ເບິ່ງຄຳຮ້ອງ', sbfReSent: 'ສົ່ງສະລິບແລ້ວ', sbfReSentS: 'Checker ຈະກວດສອບສະລິບໃໝ່.',
+    sbfRejHead: 'ສະລິບຄ່າທຳນຽມຍື່ນຄຳຮ້ອງຖືກປະຕິເສດ · {ref} · ໂດຍ Checker ວັນທີ {date}', sbfRetTitle: 'ສະລິບຄ່າທຳນຽມຍື່ນຄຳຮ້ອງຖືກປະຕິເສດ', sbfDetTitle: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ', sbfDetSlip: 'ສະລິບການຊຳລະ', sbfDetAt: 'ອັບໂຫຼດເມື່ອ', sbfDetRcp: 'ເລກໃບຮັບເງິນ', sbfDetRej: 'ເຫດຜົນທີ່ປະຕິເສດ', sbfDetRjBy: 'ປະຕິເສດໂດຍ', sbfDetRjAt: 'ປະຕິເສດເມື່ອ', sbfHistRet: 'ຕີກັບໃຫ້ແກ້ໄຂ - ສະລິບຄ່າທຳນຽມຍື່ນຄຳຮ້ອງຖືກປະຕິເສດ', sbfRejNext: 'ແກ້ໄຂຄຳຮ້ອງຖ້າຈຳເປັນ ແລ້ວຍື່ນໃໝ່. ລະບົບຈະຂໍສະລິບຄ່າທຳນຽມອີກຄັ້ງເປັນຂັ້ນຕອນສຸດທ້າຍ.', sbfReUp: 'ອັບໂຫຼດສະລິບໃໝ່', sbfViewReq: 'ເບິ່ງຄຳຮ້ອງ', sbfReSent: 'ສົ່ງສະລິບແລ້ວ', sbfReSentS: 'Checker ຈະກວດສອບສະລິບໃໝ່.',
     sbfSent: 'ສົ່ງຄຳຮ້ອງແລ້ວ', sbfSentS: 'ເຈົ້າໜ້າທີ່ກວດສອບສະລິບຄ່າທຳນຽມຍື່ນຄຳຮ້ອງກ່ອນ ແລ້ວຈຶ່ງກວດຄຳຮ້ອງ.',
     sbfInv: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ', sbfBack: 'ກັບຄືນ', sbfOk: 'ຈ່າຍຄ່າທຳນຽມຍື່ນຄຳຮ້ອງແລ້ວ', sbfOkS: 'ຕອນນີ້ສາມາດສົ່ງຄຳຮ້ອງໄດ້.', sbfBlocked: 'ກະລຸນາຈ່າຍຄ່າທຳນຽມຍື່ນຄຳຮ້ອງກ່ອນ',
     sbfUpLead: 'ຄຳຮ້ອງນີ້ມີຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ. ຊຳລະແລ້ວອັບໂຫຼດສະລິບການຊຳລະ ເພື່ອສົ່ງຄຳຮ້ອງ.', sbfUpSlip: 'ອັບໂຫຼດສະລິບການຊຳລະ', sbfUpNote: 'ໝາຍເຫດ',
@@ -845,7 +845,7 @@
       var ue = reIv ? (S.ents.concat(typeof ownerEnts === 'function' ? ownerEnts() : []).filter(function (x) { return x.id === reIv.ent; })[0]) : curEnt(), row = function (k, v, cls) { return '<div><span class="k">' + k + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span></div>'; };
       return '<div class="veil" id="veil"><div class="modal cs-up">' +
         '<h3>' + t('sbfTitle') + '</h3><p>' + t('sbfUpLead') + '</p>' + (reIv && reIv.cs ? '<div class="rv-banner cs-rej" role="alert"><span class="ni">' + luSvg('triangleAlert') + '</span><div class="nt"><b class="rv-bh1">' + t('sbfRejHead').replace('{ref}', '<span class="num">' + esc(reIv.task || reIv.id) + '</span>').replace('{date}', '<span class="num">' + esc(sbfRejLast(reIv).at || '') + '</span>') + '</b><div class="rv-bsub"><b>' + t('rvReason') + '</b>' + esc(reIv.cs.reason || '') + '</div></div></div>' : '') +
-        '<div class="kv">' + row(t('cEnt'), esc(ue ? (lang === 'lo' ? ue.name : ue.nameEn || ue.name) : '')) + row(t('sbfLbl'), fmt(reIv ? reIv.amt : sbfAmt()) + ' LAK', 'num') + (reIv && reIv.task ? row(t('csReq'), esc(reIv.task), 'num') : '') + '</div>' +
+        '<div class="kv">' + row(t('cEnt'), esc(ue ? (lang === 'lo' ? ue.name : ue.nameEn || ue.name) : '')) + row(t('sbfLbl'), fmt(reIv ? reIv.amt : sbfAmt()) + ' LAK', 'num') + (!reIv && feeRetIv() ? sbfRejRows(feeRetIv(), row) : '') + (reIv && reIv.task ? row(t('csReq'), esc(reIv.task), 'num') : '') + '</div>' +
         '<div class="field" style="margin-top:16px"><label>' + t('sbfUpSlip') + '</label>' +
         '<div class="drop" data-sbfdrop="1" role="button" tabindex="0"><span class="dropIcon">' + luSvg('upload') + '</span><b>' + t('suDropT') + '</b></div>' +
         (m.file ? '<div class="cs-file"><span>' + esc(m.file) + ' · 284 KB</span><button type="button" class="cs-frm" data-sbfrm="1" aria-label="' + esc(t('cancel')) + '">' + luSvg('x') + '</button></div>' : '') +
@@ -861,7 +861,7 @@
         return '<div class="veil" id="veil"><div class="modal fs-modal"><h3>' + t('sbfDetTitle') + ' <span class="num">' + esc(dv.id) + '</span></h3>' +
           '<div class="kv">' + dr(t('pwInv'), esc(dv.id), 'num') + (dv.task ? dr(t('invSubReq'), esc(dv.task), 'num') : '') + dr(t('invTyHead'), t('invTySub')) +
           dr(t('pwAmt'), fmt(dv.amt) + ' LAK', 'num') + dr(t('cStatus'), dpill) + dr(t('sbfDetSlip'), esc((dv.cs && dv.cs.file) || dv.proofFile || '-'), 'num') +
-          dr(t('sbfDetAt'), esc((dv.cs && dv.cs.at) || '-'), 'num') + (dv.receipt ? dr(t('sbfDetRcp'), esc(dv.receipt), 'num') : '') + '</div>' +
+          dr(t('sbfDetAt'), esc((dv.cs && dv.cs.at) || '-'), 'num') + (dv.receipt ? dr(t('sbfDetRcp'), esc(dv.receipt), 'num') : '') + sbfRejRows(dv, dr) + '</div>' +
           '<div class="acts" style="margin-top:16px">' + (dv.task ? '<button class="btn" data-sbfview="' + esc(dv.id) + '">' + luSvg('fileText') + t('sbfViewReq') + '</button>' : '') +
           '<button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';   // .acts is row-reverse: Close / View request
       }
@@ -1099,6 +1099,13 @@
     if (idx < 0) return false;
     S.modal = null; S.sel = e.id; S.tx = { ent: e.id, idx: idx, back: S.view }; go('tx'); return true;
   };
+  /* 21/12 14:29 DEC-389: Reject reason / Rejected by / Rejected at rows in the Submission fee modals (My Invoices detail, the slip modal of a resubmission) */
+  function sbfRejRows(iv, row) {
+    var last = iv && iv.cs ? sbfRejLast(iv) : null;
+    if (!last || !last.at) return '';
+    var why = iv.cs.st === 'REJECTED' ? iv.cs.reason : last.reason;   // a new slip clears cs.reason; the reject line keeps it
+    return row(t('sbfDetRej'), '<span style="color:var(--bad,#C53030)">' + esc(why || '-') + '</span>') + row(t('sbfDetRjBy'), esc(last.name || '-'), 'num') + row(t('sbfDetRjAt'), esc(last.at), 'num');
+  }
   X.sbfReqBanner = function (e, ref) {   // 21/12 DEC-387: the reason of a returned submission fee = a banner on the request page (as a returned request), with Upload proof of payment
     var iv = e && ref ? S.invs.filter(function (x) { return x.kind === 'sysfee' && x.task === ref && x.cs && x.cs.st === 'REJECTED'; }).pop() : null;
     if (!iv) return '';
