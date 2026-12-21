@@ -301,3 +301,18 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
 1. หน้าวิสาหกิจของ Maker: ลำดับการ์ดด้านล่าง = Capital & History → **My Invoices & Receipts** → **Additional documents** (เดิม Additional documents อยู่ก่อน My Invoices)
 2. Checker / Approver (ไม่มีการ์ด My Invoices): Additional documents อยู่ใต้ Capital & History เหมือนเดิม
 
+---
+
+## DEC-394 · Modal Upload proof of payment (ค่าปรับ) หน้าตาเดียวกับ Request certificate (ปรับ 21/12 16:41)
+
+**ที่มา:** ผู้ใช้ 21/12 16:41 · "Upload proof of payment แก้ modal ให้เหมือนกับเพื่อนหน่อยสิ เหมือน req cert ก็ได้นะ"
+
+### FE (Owner และ Maker · ปุ่ม Upload proof of payment ในแถว Penalty ของ My Invoices & Receipts)
+1. รูปแบบเดียวกับ modal แนบสลิปของ Request certificate / Submission fee:
+   - หัว **Upload proof of payment** + คำอธิบาย "Pay this penalty, then upload the payment slip. The Checker verifies it."
+   - ตารางข้อมูล: Enterprise · Invoice · Tranche · Tier · Amount
+   - **Upload payment slip:** กล่องลากวาง + ชิปไฟล์ (ชื่อ · ขนาด) มีปุ่ม x ลบ
+   - **Note** (ไม่บังคับ)
+   - ปุ่ม **Close / Submit** (เดิม Cancel / Confirm)
+2. กด Submit โดยไม่มีไฟล์ = ข้อความ error ใต้ช่องแนบ "Upload the payment slip" (เดิมปุ่มถูกปิดไว้) · มีไฟล์ = ส่งหลักฐาน (Proof sent) เหมือนเดิม
+

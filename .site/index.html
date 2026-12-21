@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261221-1524-nogit">
-<meta name="rcms-build-label" content="2026-12-21 15:24 · nogit">
+<meta name="rcms-build" content="20261221-1644-nogit">
+<meta name="rcms-build-label" content="2026-12-21 16:44 · nogit">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261221-1524-nogit","label":"2026-12-21 15:24 · nogit","short":"21/12 15:24 · nogit"};</script>
+<script>window.__RCMS_BUILD={"id":"20261221-1644-nogit","label":"2026-12-21 16:44 · nogit","short":"21/12 16:44 · nogit"};</script>
 <script>
 (function(){
 'use strict';
@@ -8271,7 +8271,7 @@ vModal = function () {
     pwProp: 'Proposal', pwPropTip: 'Proposal: reason required, full waive only — awaiting confirmation', pwPropTxt: 'Proposal: reason required, full waive only — awaiting confirmation',
     pwTranche: 'Tranche', pwTier: 'Tier', pwAmt: 'Amount', pwInv: 'Invoice', pwDone: 'Penalty waived', pwDoneS: 'The penalty is no longer outstanding',
     ppWalkin: 'Walk-in: if the owner does not pay by QR themselves, upload the proof of payment.', ppBtn: 'Upload proof of payment',
-    ppTitle: 'Upload proof of payment', ppNote: 'Note (optional)', ppNotePh: 'e.g. paid in cash at the counter', ppRemove: 'Remove',
+    ppTitle: 'Upload proof of payment', ppLead: 'Pay this penalty, then upload the payment slip. The Checker verifies it.', ppSlip: 'Upload payment slip', ppErr: 'Upload the payment slip', ppOk: 'Submit', ppNoteL: 'Note', ppNote: 'Note (optional)', ppNotePh: 'e.g. paid in cash at the counter', ppRemove: 'Remove',
     ppSent: 'Proof sent · pending check', ppSentTip: 'Waiting for the Checker, then the Approver (DEC-123, status names are a proposal)', ppDone: 'Proof uploaded — pending check', ppDoneS: 'It goes to the Checker, then the Approver',
     ppFile: 'Proof: {f}'
   });
@@ -8282,7 +8282,7 @@ vModal = function () {
     pwProp: 'ຂໍ້ສະເໜີ', pwPropTip: 'ຂໍ້ສະເໜີ: ບັງຄັບເຫດຜົນ, ຍົກເວັ້ນເຕັມຈຳນວນເທົ່ານັ້ນ — ລໍຖ້າການຢືນຢັນ', pwPropTxt: 'ຂໍ້ສະເໜີ: ບັງຄັບເຫດຜົນ, ຍົກເວັ້ນເຕັມຈຳນວນເທົ່ານັ້ນ — ລໍຖ້າການຢືນຢັນ',
     pwTranche: 'ສ່ວນທຶນ', pwTier: 'ຊ່ວງ', pwAmt: 'ຈຳນວນເງິນ', pwInv: 'ໃບແຈ້ງໜີ້', pwDone: 'ຍົກເວັ້ນຄ່າປັບໄໝແລ້ວ', pwDoneS: 'ຄ່າປັບໄໝນີ້ບໍ່ຄ້າງຊຳລະແລ້ວ',
     ppWalkin: 'ລູກຄ້າມາເຄົາເຕີ: ຖ້າເຈົ້າຂອງບໍ່ຊຳລະດ້ວຍ QR ເອງ ໃຫ້ອັບໂຫຼດຫຼັກຖານການຊຳລະ.', ppBtn: 'ອັບໂຫຼດຫຼັກຖານການຊຳລະ',
-    ppTitle: 'ອັບໂຫຼດຫຼັກຖານການຊຳລະ', ppNote: 'ໝາຍເຫດ (ບໍ່ບັງຄັບ)', ppNotePh: 'ເຊັ່ນ ຊຳລະເງິນສົດທີ່ເຄົາເຕີ', ppRemove: 'ລຶບອອກ',
+    ppTitle: 'ອັບໂຫຼດຫຼັກຖານການຊຳລະ', ppLead: 'ຊຳລະຄ່າປັບໄໝນີ້ ແລ້ວອັບໂຫຼດສະລິບການຊຳລະ. Checker ຈະກວດສອບ.', ppSlip: 'ອັບໂຫຼດສະລິບການຊຳລະ', ppErr: 'ກະລຸນາອັບໂຫຼດສະລິບການຊຳລະ', ppOk: 'ສົ່ງ', ppNoteL: 'ໝາຍເຫດ', ppNote: 'ໝາຍເຫດ (ບໍ່ບັງຄັບ)', ppNotePh: 'ເຊັ່ນ ຊຳລະເງິນສົດທີ່ເຄົາເຕີ', ppRemove: 'ລຶບອອກ',
     ppSent: 'ສົ່ງຫຼັກຖານແລ້ວ · ລໍຖ້າກວດສອບ', ppSentTip: 'ລໍຖ້າ Checker ແລ້ວຕໍ່ດ້ວຍ Approver (DEC-123, ຊື່ສະຖານະເປັນຂໍ້ສະເໜີ)', ppDone: 'ອັບໂຫຼດຫຼັກຖານແລ້ວ — ລໍຖ້າກວດສອບ', ppDoneS: 'ສົ່ງຕໍ່ໃຫ້ Checker ແລ້ວ Approver',
     ppFile: 'ຫຼັກຖານ: {f}'
   });
@@ -8325,12 +8325,18 @@ vModal = function () {
         '<div class="pw-propt">' + t('pwPropTxt') + '</div>' +
         '<div class="acts" style="margin-top:14px"><button class="btn danger" id="pwOk" data-pwok="1"' + (ok ? '' : ' disabled') + '>' + t('confirm') + '</button><button class="btn ghost" data-close>' + t('cancel') + '</button></div></div></div>';
     }
-    return '<div class="veil" id="veil"><div class="modal"><h3>' + t('ppTitle') + '</h3>' + summary(iv, e) +
-      (m.file ? '<div class="pw-file-row">' + luSvg('upload') + '<b>' + m.file + '</b><span class="sz">' + BANK_SIZE + '</span><button class="btn ghost sm" data-pprm="1">' + t('ppRemove') + '</button></div>'
-        : '<div class="drop" data-ppdrop="1"><span class="dropIcon">' + luSvg('upload') + '</span><b>' + t('dropT') + '</b></div>') +
-      '<div class="field" style="margin-top:12px"><label>' + t('ppNote') + '</label><textarea id="ppNote" rows="2" placeholder="' + esc(t('ppNotePh')) + '">' + esc(m.note || '') + '</textarea></div>' +
-      '<div class="pw-propt">' + t('ppSentTip') + '</div>' +
-      '<div class="acts" style="margin-top:14px"><button class="btn" data-ppok="1"' + (m.file ? '' : ' disabled') + '>' + t('confirm') + '</button><button class="btn ghost" data-close>' + t('cancel') + '</button></div></div></div>';
+    /* 21/12 16:41 DEC-394: same look as Request certificate / Submission fee (cs-up): lead, key-value rows, Upload payment slip (drop zone + file chip with x),
+       Note, Close / Submit; Submit without a file = the inline error (no disabled button) */
+    var row = function (k, v, cls) { return '<div><span class="k">' + k + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span></div>'; };
+    return '<div class="veil" id="veil"><div class="modal cs-up"><h3>' + t('ppTitle') + '</h3><p>' + t('ppLead') + '</p>' +
+      '<div class="kv">' + row(t('cEnt'), esc(e ? (lang === 'lo' ? e.name : e.nameEn || e.name) : '')) + row(t('pwInv'), esc(iv.id), 'num') +
+      (e ? row(t('pwTranche'), esc(trLbl(e, iv))) : '') + row(t('pwTier'), tierLbl(iv)) + row(t('pwAmt'), fmt(iv.amt) + ' LAK', 'num') + '</div>' +
+      '<div class="field" style="margin-top:16px"><label>' + t('ppSlip') + '</label>' +
+      '<div class="drop" data-ppdrop="1" role="button" tabindex="0"><span class="dropIcon">' + luSvg('upload') + '</span><b>' + t('dropT') + '</b></div>' +
+      (m.file ? '<div class="cs-file"><span>' + esc(m.file) + ' · ' + BANK_SIZE + '</span><button type="button" class="cs-frm" data-pprm="1" aria-label="' + esc(t('ppRemove')) + '">' + luSvg('x') + '</button></div>' : '') +
+      (m.err ? '<div class="hint err">' + t('ppErr') + '</div>' : '') + '</div>' +
+      '<div class="field" style="margin-top:12px"><label for="ppNote">' + t('ppNoteL') + '</label><textarea id="ppNote" rows="3" placeholder="' + esc(t('ppNotePh')) + '">' + esc(m.note || '') + '</textarea></div>' +
+      '<div class="acts" style="margin-top:16px"><button class="btn" data-ppok="1">' + t('ppOk') + '</button><button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';   // .acts is row-reverse: Close / Submit
   };
 
   var _bindPw = bind;
@@ -8354,11 +8360,12 @@ vModal = function () {
     }
     if (m.type === 'pproof') {
       var nt = $1('#ppNote'); if (nt) nt.oninput = function () { m.note = nt.value; };
-      var dr = $1('[data-ppdrop]'); if (dr) dr.onclick = function () { m.file = BANK_FILE; render(); };
+      var dr = $1('[data-ppdrop]'); if (dr) dr.onclick = function () { m.file = BANK_FILE; m.err = false; render(); };
       var rm = $1('[data-pprm]'); if (rm) rm.onclick = function () { m.file = ''; render(); };
       var go2 = $1('[data-ppok]');
       if (go2) go2.onclick = function () {
-        var iv = invOf(m.inv); if (!iv || !m.file) return;
+        var iv = invOf(m.inv); if (!iv) return;
+        if (!m.file) { m.err = true; render(); return; }   // DEC-394: inline error as Request certificate
         if (iv.kind === 'sysfee' && window.__rcmsRv.sbfReupload) { window.__rcmsRv.sbfReupload(iv, m.file, (m.note || '').trim()); S.modal = null; toast(t('sbfReSent'), t('sbfReSentS'), true); render(); return; }   // 21/12 DEC-386
         iv.status = 'PROOF_SENT'; iv.proofFile = m.file; iv.proofAt = TODAY; iv.proofNote = (m.note || '').trim();
         if (window.__rcmsPen) window.__rcmsPen.create(iv, S.role === 'owner' ? 'owner' : 'maker', m.file, iv.proofNote);   // 16/11 DEC-123: review record for the Checker -> Approver (zzzzzzzzzzz-penalty-review)
@@ -19287,7 +19294,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 /* ---- screens/dec-index.states.js ---- */
 /* 17/12: DEC list of the screen picker (screens.js), GENERATED by `node headless/dec-index.cjs` from docs/decisions/*.md. Do not edit by hand.
    t = DEC title from the docs, s = screen ids the docs name for that DEC. The picker adds the DEC numbers written in each screen label. */
-  var DEC_INDEX = {"DEC-392":{"t":"Capital & History: คอลัมน์ Ref no + Pending review ตามเว็บจริง","s":["owner-mycap-completed","maker-cert-request"]},"DEC-391":{"t":"ฟอร์มแจ้งชำระ: กล่องแยกประเภทใช้ยอดของส่วนทุนนี้ + กรอกอัตโนมัติ Pay once ครบทุกประเภท","s":["owner-fee-ret-edit","owner-declare-fee-slip"]},"DEC-390":{"t":"Payment slip กดเปิดได้ · รูปเปิดในแท็บใหม่","s":["owner-fee-inv-detail","checker-fee-sub-review"]},"DEC-389":{"t":"Modal Submission fee มี Reject reason / Rejected by / Rejected at","s":["owner-fee-inv-detail","owner-fee-ret-fee"]},"DEC-388":{"t":"Submission fee: Reject กลับมา = ตีกลับคำขอแบบ Return (แก้ไขได้ทั้งหมด, ส่งใหม่ขอสลิปเป็นขั้นสุดท้าย) · My Invoices กดแถวดูรายละเอียด + View request · แบนเนอร์ไม่มีปุ่ม","s":["checker-fee-sub-rejected","owner-fee-inv-detail","owner-fee-ret-edit","owner-fee-ret-request","owner-fee-rejected"]},"DEC-387":{"t":"Submission fee: Reject เปลี่ยนเป็น Return · Reason อยู่บนแบนเนอร์หน้าคำขอ (ไม่อยู่ใน modal)","s":["checker-fee-sub-rejected","owner-fee-ret-request","maker-fee-ret-request","owner-fee-rej-invoices"]},"DEC-386":{"t":"My Invoices: แถว Submission fee ที่สลิปถูกปฏิเสธ + modal แบบ Penalties + Ref no + View request","s":["owner-fee-rej-invoices","maker-fee-rej-invoices","maker-fee-rej-modal","owner-fee-reupload"]},"DEC-385":{"t":"Reject สลิป Submission fee = แบนเนอร์แบบคำขอถูก Return + Upload new slip","s":["checker-fee-sub-rejected","owner-fee-rejected","owner-fee-reupload","maker-fee-rejected"]},"DEC-384":{"t":"Approve fee: แท็บเดิม Certificate fee slips + คอลัมน์ Type (Request certificate / Submission fee) · อนุมัติค่าธรรมเนียมยื่นคำขอแล้วคำขอไป To verify","s":["checker-cert-slips","checker-fee-sub-review","checker-fee-sub-approved"]},"DEC-383":{"t":"Submission fee: อัปโหลดสลิปใน modal หลังกด Submit","s":["owner-declare-fee-slip","owner-declare-fee-slip-file","owner-declare-fee-slip-err","maker-declare-fee-slip"]},
+  var DEC_INDEX = {"DEC-394":{"t":"Modal Upload proof of payment (ค่าปรับ) หน้าตาแบบ Request certificate","s":["owner-pen-proof-modal","maker-pen-proof-modal"]},"DEC-392":{"t":"Capital & History: คอลัมน์ Ref no + Pending review ตามเว็บจริง","s":["owner-mycap-completed","maker-cert-request"]},"DEC-391":{"t":"ฟอร์มแจ้งชำระ: กล่องแยกประเภทใช้ยอดของส่วนทุนนี้ + กรอกอัตโนมัติ Pay once ครบทุกประเภท","s":["owner-fee-ret-edit","owner-declare-fee-slip"]},"DEC-390":{"t":"Payment slip กดเปิดได้ · รูปเปิดในแท็บใหม่","s":["owner-fee-inv-detail","checker-fee-sub-review"]},"DEC-389":{"t":"Modal Submission fee มี Reject reason / Rejected by / Rejected at","s":["owner-fee-inv-detail","owner-fee-ret-fee"]},"DEC-388":{"t":"Submission fee: Reject กลับมา = ตีกลับคำขอแบบ Return (แก้ไขได้ทั้งหมด, ส่งใหม่ขอสลิปเป็นขั้นสุดท้าย) · My Invoices กดแถวดูรายละเอียด + View request · แบนเนอร์ไม่มีปุ่ม","s":["checker-fee-sub-rejected","owner-fee-inv-detail","owner-fee-ret-edit","owner-fee-ret-request","owner-fee-rejected"]},"DEC-387":{"t":"Submission fee: Reject เปลี่ยนเป็น Return · Reason อยู่บนแบนเนอร์หน้าคำขอ (ไม่อยู่ใน modal)","s":["checker-fee-sub-rejected","owner-fee-ret-request","maker-fee-ret-request","owner-fee-rej-invoices"]},"DEC-386":{"t":"My Invoices: แถว Submission fee ที่สลิปถูกปฏิเสธ + modal แบบ Penalties + Ref no + View request","s":["owner-fee-rej-invoices","maker-fee-rej-invoices","maker-fee-rej-modal","owner-fee-reupload"]},"DEC-385":{"t":"Reject สลิป Submission fee = แบนเนอร์แบบคำขอถูก Return + Upload new slip","s":["checker-fee-sub-rejected","owner-fee-rejected","owner-fee-reupload","maker-fee-rejected"]},"DEC-384":{"t":"Approve fee: แท็บเดิม Certificate fee slips + คอลัมน์ Type (Request certificate / Submission fee) · อนุมัติค่าธรรมเนียมยื่นคำขอแล้วคำขอไป To verify","s":["checker-cert-slips","checker-fee-sub-review","checker-fee-sub-approved"]},"DEC-383":{"t":"Submission fee: อัปโหลดสลิปใน modal หลังกด Submit","s":["owner-declare-fee-slip","owner-declare-fee-slip-file","owner-declare-fee-slip-err","maker-declare-fee-slip"]},
     "DEC-382":{"t":"Maker: ใช้การ์ด My Invoices & Receipts แทนการ์ด Penalties","s":["maker-invoices-card","maker-invoices-overdue"]},
     "DEC-381":{"t":"การ์ด Additional documents (เอกสารเพิ่มเติม)","s":["maker-adddocs-card","maker-adddocs-empty","maker-adddocs-full","checker-adddocs","approver-adddocs","owner-adddocs-none"]},
     "DEC-380":{"t":"Document Tracking ย้ายไปหัว Capital Details","s":["owner-doctrack-top","owner-doctrack-pending","owner-doctrack-increase","maker-doctrack-none"]},
