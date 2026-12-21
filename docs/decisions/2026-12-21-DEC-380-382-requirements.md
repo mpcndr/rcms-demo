@@ -1,4 +1,4 @@
-# DEC-380 – 382 และ requirement หน้าบ้าน / หลังบ้าน (21/12/2026)
+# DEC-380 – 383 และ requirement หน้าบ้าน / หลังบ้าน (21/12/2026)
 
 ยึด mockup + DEC ล่าสุด · Screen id เปิดใน mockup ได้ด้วย `#<id>@en`
 
@@ -9,6 +9,7 @@
 | DEC-380 | Document Tracking ย้ายไปหัว Capital Details | **11:21:** ปุ่ม **Document Tracking** (ใบติดตามเอกสาร) เป็น**ปุ่ม outline มีไอคอน download** อยู่หัวการ์ด Capital Details **ที่เดียวกับปุ่ม Declare** (และ Request certificate) · ดาวน์โหลดใบของ**คำขอที่ submit ล่าสุด** (ทุกสถานะ) · **เห็นแค่ Owner** · ตาราง Capital & History ไม่มีปุ่มนี้แล้ว (e-Receipt ยังอยู่ทุกแถว Completed) | DEC-366 (ปุ่มในตาราง Capital & History) |
 | DEC-381 | การ์ด section **Additional documents** (เอกสารเพิ่มเติม) | การ์ด section **ใต้ Capital & History** บนหน้าวิสาหกิจของเจ้าหน้าที่ · แสดงเมื่อมีทุนที่ชำระครบอย่างน้อย 1 ทุน · **11:25: ไม่มี modal ไม่มีตาราง** การ์ดคือช่องอัปโหลด**แบบเดียวกับเอกสาร cash / asset / labour** ในฟอร์ม Declare (Additional documents · n/5 · Attach + chip ไฟล์) · **Maker แนบ / ลบได้คนเดียว** กด Attach แล้วบันทึกทันที · **ไม่มีขั้นอนุมัติ ไม่มีใคร approve** (11:12) · Checker / Approver คลิก chip เพื่อดาวน์โหลด · Owner ไม่เห็น | BRD M03-06 / BR-036 (Maker ยื่น → Checker อนุมัติ) |
 | DEC-382 | Maker: ใช้การ์ด My Invoices & Receipts แทนการ์ด Penalties | หน้าวิสาหกิจของ Maker **ไม่มีการ์ด Penalties** แล้ว · ใช้การ์ด **My Invoices & Receipts** ตัวเดียวกับ Owner (คอลัมน์ ปุ่ม และลำดับแถวเดียวกัน) วางล่างสุดของหน้าเหมือน Owner · ปุ่ม Waive ของ Maker (DEC-354) ย้ายมาอยู่คอลัมน์ Action ของแถวค่าปรับที่ยังไม่ชำระ | การ์ด Penalties ของ Maker (DEC-099, DEC-354) |
+| DEC-383 | Submission fee: อัปโหลดสลิปใน modal หลังกด Submit | **11:36:** ไม่มีแถว Submission fee เหนือปุ่ม Submit แล้ว · กด **Submit** (ฟอร์มผ่านการตรวจ) → **หลังบ้านเช็กว่าต้องจ่ายค่าธรรมเนียมไหม** · ไม่ต้องจ่าย = ส่งคำขอเลย · ต้องจ่าย = **modal Submission fee อัปโหลดสลิปแบบเดียวกับ Request certificate** (DEC-377): Enterprise, ยอดค่าธรรมเนียม, Upload payment slip (1 ไฟล์), Note → Submit = ส่งคำขอพร้อมสลิป · ใช้ทั้ง Owner และ Maker · ไม่มี QR | DEC-253 (แถวเหนือ Submit + QR) |
 
 ## FE (หน้าบ้าน)
 
@@ -53,6 +54,29 @@ Mockup: `maker-adddocs-card`, `maker-adddocs-empty`, `maker-adddocs-full`, `chec
 
 Mockup: `maker-invoices-card`, `maker-invoices-overdue`
 
+### DEC-383 · ฟอร์ม Declare (Owner + Maker) › กด Submit
+
+1. ไม่มีแถว **Submission fee** เหนือปุ่ม Submit แล้ว (ทุกกรณี)
+2. กด Submit → ตรวจฟอร์มก่อนเหมือนเดิม (ฟอร์มไม่ผ่าน = error เดิม ไม่ถามเรื่องค่าธรรมเนียม)
+3. ฟอร์มผ่าน → เรียก BE ถามว่าคำขอนี้ต้องจ่ายค่าธรรมเนียมยื่นคำขอไหม (ยอดเท่าไร) · ไม่ต้องจ่าย / ยอด 0 = ส่งคำขอทันที · ต้องจ่าย = เปิด modal ด้านล่าง
+4. ไม่ใช้กับการส่งใหม่หลังถูกตีกลับ (Resubmit) และการแก้ทรัพย์สินที่บริษัทประเมินตีกลับ (ไม่ใช่คำขอใหม่) เหมือน DEC-253
+
+**Modal Submission fee** (หน้าตาเดียวกับ modal Upload payment slip ของ Request certificate)
+
+| No | Field | Object type | M/O | รายละเอียด |
+|---|---|---|---|---|
+| 1 | หัว **Submission fee** | Label | – | ไม่มี ✕ มุมขวาบน |
+| 2 | บรรทัดนำ | Text | – | `This request has a submission fee. Pay it, then upload the payment slip to submit the request.` |
+| 3 | Enterprise · Submission fee | Read-only rows | – | ชื่อวิสาหกิจ (ภาษาหน้าจอ) · `{ยอด} LAK` จาก BE |
+| 4 | Upload payment slip | File upload (drop zone) | M | 1 ไฟล์ · PDF / JPG / PNG · ≤ 15 MB · แนบแล้วขึ้น `{ชื่อไฟล์} · {ขนาด}` + ✕ แดง |
+| 5 | Note | Textarea | O | |
+| 6 | Submit | Button (primary) | – | ไม่มีสลิป = ข้อความแดง `Upload the payment slip` ไม่ส่ง · มีสลิป = ปิด modal แล้วส่งคำขอพร้อมสลิป (toast เดิมของการส่งคำขอ) |
+| 7 | Close | Button (ghost) | – | ปิด modal กลับฟอร์มเดิม ไม่ส่งคำขอ (ข้อมูลในฟอร์มยังอยู่) |
+
+- หลังส่ง: My Invoices & Receipts มีใบ **Submission fee** สถานะ **Proof sent · pending check** (mockup)
+
+Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-fee-slip-err`, `maker-declare-fee-slip` · ตัดออก (ขีดฆ่าใน picker): `owner-declare-fee-pay`, `owner-declare-fee-qr`, `owner-declare-fee-paid`, `maker-declare-fee-pay`
+
 ## BE (หลังบ้าน)
 
 ### DEC-380
@@ -68,6 +92,11 @@ Mockup: `maker-invoices-card`, `maker-invoices-overdue`
 1. API ใบแจ้งหนี้ของวิสาหกิจ (ชุดเดียวกับ My Invoices & Receipts ของ Owner) เปิดให้ Maker เรียกได้
 2. API Upload proof of payment / Waive request ของ Maker ใช้ตัวเดิม
 
+### DEC-383
+1. API เช็กค่าธรรมเนียมก่อนส่งคำขอ: รับวิสาหกิจ / ส่วนทุน ตอบว่าต้องจ่ายไหม + ยอด (จาก Parameter ค่าธรรมเนียม) · ใช้ทั้ง Owner และ Maker
+2. API ส่งคำขอรับสลิป (ไฟล์ + note) ไปพร้อมคำขอเมื่อต้องจ่าย · ต้องจ่ายแต่ไม่มีสลิป = ปฏิเสธ
+3. สร้างใบแจ้งหนี้ Submission fee ผูกกับคำขอ สถานะรอตรวจสลิป
+
 ## ❓ คำถามเปิด
 
 | No | ประเด็น | ถามใคร | สถานะ |
@@ -76,3 +105,5 @@ Mockup: `maker-invoices-card`, `maker-invoices-overdue`
 | 2 | BRD ข้อ 5.4 บอกว่าออกใบติดตามเอกสาร "ให้ผู้ยื่น" ทุกครั้งที่ Submit แต่ DEC-380 ให้ Owner เห็นอย่างเดียว · Maker ที่ยื่นแทนที่เคาน์เตอร์จะพิมพ์ให้ผู้ประกอบการได้อย่างไร | BA | ⏳ |
 | 3 | ชื่อการ์ดของ Maker ใช้ "My Invoices & Receipts" เหมือน Owner หรือตัดคำว่า My | BA | ⏳ |
 | 4 | Additional documents: ต้องผูกกับคำขอ (Capital no.) ไหม ตอนนี้ผูกกับวิสาหกิจ · เพดาน 5 ไฟล์ต่อวิสาหกิจพอไหม · Maker ลบไฟล์ที่ Maker คนอื่นอัปโหลดได้ไหม | BA | ⏳ |
+| 5 | DEC-383: ใครตรวจสลิปค่าธรรมเนียมยื่นคำขอ (Checker ตอนตรวจคำขอ หรือแท็บแยกแบบ Certificate fee slips) · สลิปไม่ถูกต้องให้ Return คำขอหรือ Reject สลิปอย่างเดียว · ถูก Return แล้วส่งใหม่ต้องจ่ายอีกไหม | BA | ⏳ |
+| 6 | DEC-383: เงินเข้าบัญชี MOIC หรือ APB (BRD ข้อ 5.4 กับ BR-033 ไม่ตรงกัน) | BA | ⏳ |

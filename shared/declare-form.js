@@ -144,11 +144,15 @@
   // 24/11 DEC-253: submission fee row above Submit (amount = a setting with no admin UI in the mockup since DEC-303, X.subFee in screens/admin-settings.js, default 0 = no pay step)
   Object.assign(D.en, {
     sbfLbl: 'Submission fee', sbfPay: 'Pay by QR', sbfPaid: 'Paid', sbfNeed: 'Press Submit to pay this fee by QR; the request is sent once it is paid.', sbfTitle: 'Submission fee',
-    sbfInv: 'Submission fee', sbfBack: 'Back', sbfOk: 'Submission fee paid', sbfOkS: 'You can now submit the request.', sbfBlocked: 'Pay the submission fee first'
+    sbfInv: 'Submission fee', sbfBack: 'Back', sbfOk: 'Submission fee paid', sbfOkS: 'You can now submit the request.', sbfBlocked: 'Pay the submission fee first',
+    sbfUpLead: 'This request has a submission fee. Pay it, then upload the payment slip to submit the request.', sbfUpSlip: 'Upload payment slip', sbfUpNote: 'Note',
+    sbfUpErr: 'Upload the payment slip', sbfUpOk: 'Submit', sbfUpDone: 'Payment slip sent with the request'
   });
   Object.assign(D.lo, {
     sbfLbl: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ', sbfPay: 'ຈ່າຍດ້ວຍ QR', sbfPaid: 'ຈ່າຍແລ້ວ', sbfNeed: 'ກົດສົ່ງແລ້ວຈະມີ QR ໃຫ້ຈ່າຍຄ່າທຳນຽມນີ້; ຈ່າຍແລ້ວຄຳຮ້ອງຈະຖືກສົ່ງ.', sbfTitle: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ',
-    sbfInv: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ', sbfBack: 'ກັບຄືນ', sbfOk: 'ຈ່າຍຄ່າທຳນຽມຍື່ນຄຳຮ້ອງແລ້ວ', sbfOkS: 'ຕອນນີ້ສາມາດສົ່ງຄຳຮ້ອງໄດ້.', sbfBlocked: 'ກະລຸນາຈ່າຍຄ່າທຳນຽມຍື່ນຄຳຮ້ອງກ່ອນ'
+    sbfInv: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ', sbfBack: 'ກັບຄືນ', sbfOk: 'ຈ່າຍຄ່າທຳນຽມຍື່ນຄຳຮ້ອງແລ້ວ', sbfOkS: 'ຕອນນີ້ສາມາດສົ່ງຄຳຮ້ອງໄດ້.', sbfBlocked: 'ກະລຸນາຈ່າຍຄ່າທຳນຽມຍື່ນຄຳຮ້ອງກ່ອນ',
+    sbfUpLead: 'ຄຳຮ້ອງນີ້ມີຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ. ຊຳລະແລ້ວອັບໂຫຼດສະລິບການຊຳລະ ເພື່ອສົ່ງຄຳຮ້ອງ.', sbfUpSlip: 'ອັບໂຫຼດສະລິບການຊຳລະ', sbfUpNote: 'ໝາຍເຫດ',
+    sbfUpErr: 'ກະລຸນາອັບໂຫຼດສະລິບການຊຳລະ', sbfUpOk: 'ສົ່ງ', sbfUpDone: 'ສົ່ງສະລິບການຊຳລະພ້ອມຄຳຮ້ອງແລ້ວ'
   });
 
   /* Sign-up (Owner), not Declare: the same 3 documents for every enterprise type (10/11 customer sheet, zzzzz-docs-2026-11-10.js). Kept at this load position:
@@ -714,13 +718,8 @@
   function sbfOn(f) { return !!f && !f.rvResub && !f.rvPartial; }
   function sbfPaid(f) { return !!(f.sbf && f.sbf.paid && f.sbf.amt === sbfAmt()); }
   function sbfBlocked(f) { return sbfOn(f) && sbfAmt() > 0 && !sbfPaid(f); }
-  function sbfRow(f) {
-    if (!sbfOn(f)) return '';
-    var amt = sbfAmt(), paid = sbfPaid(f);
-    return '<div class="sbf-row" data-rvstate="submission-fee" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:8px">' +
-      '<span class="k" style="color:var(--muted)">' + t('sbfLbl') + '</span><b class="num">' + fmt(amt) + ' LAK</b>' +
-      (amt > 0 ? (paid ? '<span class="pill p-ok">' + t('sbfPaid') + '</span>' : '<span class="hint" style="margin:0;display:inline-flex;align-items:center;gap:6px">' + luSvg('qrCode') + t('sbfNeed') + '</span>') : '') + '</div>';
-  }
+  // 21/12 DEC-383: no fee row above Submit any more. Submit asks the backend whether a fee is due (mockup: X.subFee() > 0); if so the slip-upload modal opens (type 'sbfup')
+  function sbfRow(f) { return ''; }
   function sbfNextInv() {
     var n = 0; S.invs.forEach(function (x) { var m = /^INV-SUB-2026-(\d+)$/.exec(x.id); if (m) n = Math.max(n, Number(m[1])); });
     return 'INV-SUB-2026-' + ('000' + (n + 1)).slice(-4);
@@ -836,13 +835,17 @@
         '<div class="acts" style="margin-top:14px"><button class="btn danger" data-rvrejok="1">' + t(ck ? 'mxRejReqBtn' : 'rvRejectBtn') + '</button>' +
         '<button class="btn ghost" data-close>' + t('cancel') + '</button></div></div></div>';
     }
-    if (m && m.type === 'sbfqr') {   // DEC-253: pay the submission fee by in-system QR (placeholder APB QR, click = simulate paid; same look as the e-receipt modal)
-      var qr = fakeQR('APB-SUB-FEE').replace('width:180px;height:180px', 'width:160px;height:160px');
-      return '<div class="veil" id="veil"><div class="modal er-modal" style="text-align:center"><h3>' + t('sbfTitle') + '</h3>' +
-        '<div class="num" style="font-size:24px;font-weight:600;margin:6px 0 12px">' + fmt(sbfAmt()) + ' <span style="font-size:12px;color:var(--muted);font-weight:400">LAK</span></div>' +
-        '<button type="button" class="rf-qr" data-sbfsim="1" aria-label="' + esc(t('erScan')) + '">' + qr + '<span class="rf-qrtag">' + t('erQrTag') + '</span></button>' +
-        '<div class="rf-scan">' + t('erScan') + '</div><div class="rf-wait">' + t('erWait') + '</div><div class="rf-demo">' + t('erDemo') + '</div>' +
-        '<div class="acts" style="margin-top:16px;justify-content:center"><button class="btn ghost" data-close>' + t('sbfBack') + '</button></div></div></div>';
+    if (m && (m.type === 'sbfup' || m.type === 'sbfqr')) {   // 21/12 DEC-383: submission fee = upload the payment slip, same modal as Request certificate (DEC-377); replaces the QR (DEC-253)
+      var ue = curEnt(), row = function (k, v, cls) { return '<div><span class="k">' + k + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span></div>'; };
+      return '<div class="veil" id="veil"><div class="modal cs-up">' +
+        '<h3>' + t('sbfTitle') + '</h3><p>' + t('sbfUpLead') + '</p>' +
+        '<div class="kv">' + row(t('cEnt'), esc(ue ? (lang === 'lo' ? ue.name : ue.nameEn || ue.name) : '')) + row(t('sbfLbl'), fmt(sbfAmt()) + ' LAK', 'num') + '</div>' +
+        '<div class="field" style="margin-top:16px"><label>' + t('sbfUpSlip') + '</label>' +
+        '<div class="drop" data-sbfdrop="1" role="button" tabindex="0"><span class="dropIcon">' + luSvg('upload') + '</span><b>' + t('suDropT') + '</b></div>' +
+        (m.file ? '<div class="cs-file"><span>' + esc(m.file) + ' · 284 KB</span><button type="button" class="cs-frm" data-sbfrm="1" aria-label="' + esc(t('cancel')) + '">' + luSvg('x') + '</button></div>' : '') +
+        (m.err ? '<div class="hint err">' + t('sbfUpErr') + '</div>' : '') + '</div>' +
+        '<div class="field" style="margin-top:12px"><label for="sbfNote">' + t('sbfUpNote') + '</label><textarea id="sbfNote" rows="3" placeholder="' + esc(t('sbfUpNote')) + '">' + esc(m.note || '') + '</textarea></div>' +
+        '<div class="acts" style="margin-top:16px"><button class="btn" data-sbfok="1">' + t('sbfUpOk') + '</button><button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';   // .acts is row-reverse: Close / Submit
     }
     if (m && m.type === 'rsSwitchTr') {
       return '<div class="veil" id="veil"><div class="modal" style="max-width:420px"><h3 style="display:flex;align-items:center;gap:8px"><span style="color:var(--accent-ink,#B7791F);display:inline-flex">' + luSvg('triangleAlert') + '</span>' + t('rsSwTitle') + '</h3>' +
@@ -935,16 +938,20 @@
     all('[data-ptrm]').forEach(function (b) {
       b.onclick = function (ev) { ev.stopPropagation(); if (f && f.petition) f.petition.splice(Number(b.dataset.ptrm), 1); render(); };
     });
-    // DEC-253 submission fee: Submit opens the QR modal (X.preSubmit); a click on the QR = paid (invoice PAID into My Invoices), then the submit goes on
-    all('[data-sbfsim]').forEach(function (b) {
+    // 21/12 DEC-383: Submit (valid form, fee due) opens the slip modal; Submit in the modal = the slip goes with the request (fee invoice PROOF_SENT in My Invoices), then the submit goes on
+    function sbfKeep() { var n = document.getElementById('sbfNote'); if (n && S.modal) S.modal.note = n.value; }
+    all('[data-sbfdrop]').forEach(function (b) { b.onclick = function () { sbfKeep(); S.modal.file = 'submission-fee-slip.pdf'; S.modal.err = false; render(); }; });   // mock: a click attaches a sample slip
+    all('[data-sbfrm]').forEach(function (b) { b.onclick = function () { sbfKeep(); S.modal.file = ''; render(); }; });
+    all('[data-sbfok]').forEach(function (b) {
       b.onclick = function () {
-        var g = S.form, e = curEnt(); if (!g || !e) return;
+        sbfKeep();
+        var m = S.modal, g = S.form, e = curEnt(); if (!g || !e) return;
+        if (!m.file) { m.err = true; render(); return; }
         var id = sbfNextInv(), amt = sbfAmt();
-        S.invs.push({ id: id, ent: e.id, kind: 'sysfee', title: { lo: D.lo.sbfInv, en: D.en.sbfInv }, amt: amt, due: '04/08/2026', status: 'PAID', paidAt: '04/08/2026', receipt: 'RCP-2026-07' + id.slice(-2), channel: 'qr' });
-        g.sbf = { paid: true, amt: amt, inv: id };
-        var goOn = S.modal && S.modal.submit; S.modal = null; render();
-        if (!goOn) return toast(t('sbfOk'), t('sbfOkS'), true);
-        var sb = document.getElementById('submitDeclare'); if (sb && sb.onclick) sb.onclick();   // 01/12: paid from Submit -> the request is sent
+        S.invs.push({ id: id, ent: e.id, kind: 'sysfee', title: { lo: D.lo.sbfInv, en: D.en.sbfInv }, amt: amt, due: '04/08/2026', status: 'PROOF_SENT', proofAt: '04/08/2026', proofFile: m.file, proofNote: m.note || '' });
+        g.sbf = { paid: true, amt: amt, inv: id, slip: m.file, note: m.note || '' };
+        S.modal = null; render();
+        var sb = document.getElementById('submitDeclare'); if (sb && sb.onclick) sb.onclick();   // the request is sent with the slip
       };
     });
     // O2.4: picking another tranche asks "Switch tranche?" only when the form has unsaved input
@@ -1029,7 +1036,7 @@
     }
     var mn = X.min30(e, f);
     if (mn != null && payTotal(f.pays) < mn) { f.tried = true; render(); return false; }   // safety net; normally caught by X.totalLines
-    if (r !== false && sbfBlocked(f)) { S.modal = { type: 'sbfqr', submit: true }; render(); return false; }   // 01/12 DEC-253: a valid form with an unpaid fee -> Submit shows the QR first
+    if (r !== false && sbfBlocked(f)) { S.modal = { type: 'sbfup', submit: true }; render(); return false; }   // 21/12 DEC-383: a valid form + the backend says a fee is due -> Submit opens the slip-upload modal (was the QR, DEC-253)
     return r;
   };
   // after a submit: the signed form goes to the task and its history row, the Maker's owner contact is kept, then the draft / appraisal log (X.draftPost), the instalment number + cards (20/11 D2)
