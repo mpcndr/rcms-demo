@@ -367,3 +367,16 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
 2. กด Submit โดยไม่ใส่เหตุผล = ข้อความ "Enter the reason" ใต้ช่อง (เดิมปุ่มถูกปิดไว้) · ใส่แล้ว = ส่งคำขอ Waive ให้ Checker เหมือนเดิม
 3. ข้อความ "Full amount is waived" / "Proposal: reason required…" / ขั้นตอน รวมเป็นคำอธิบายบรรทัดเดียวใต้หัว
 
+---
+
+## DEC-397 · ปุ่ม Receipt ดาวน์โหลดเลย (ปรับ 21/12 17:44)
+
+**ที่มา:** ผู้ใช้ 21/12 17:44 · "download receipt ให้มันโหลดได้เลยไม่ต้องเปิด modal"
+
+### FE (Owner และ Maker · My Invoices & Receipts)
+1. ปุ่ม **Receipt** (ไอคอน download) ในแถวที่จ่ายแล้ว = **ดาวน์โหลดไฟล์ใบเสร็จ (PDF) ทันที** ไม่เปิด modal · ชื่อไฟล์ `receipt-{เลขใบเสร็จ}.pdf` · toast "Receipt downloaded"
+2. ดูรายละเอียดใบแจ้งหนี้ยังกดแถวได้ (DEC-395)
+
+### BE
+1. API ดาวน์โหลดใบเสร็จ (PDF) ตามเลขใบแจ้งหนี้ / ใบเสร็จ · `Content-Disposition: attachment; filename=receipt-{no}.pdf` · ตรวจสิทธิ์ (Owner ของวิสาหกิจ / Maker)
+
