@@ -92,6 +92,8 @@
 "checker-cert-slip-reject-err",
 "checker-cert-slip-reject-reason",
 "checker-cert-slips-done",
+"checker-fee-sub-review",
+"checker-fee-sub-approved",
 "checker-cert-slip-rejected",
 "owner-pen-proof-rejected",
 "owner-ereceipt-doc",

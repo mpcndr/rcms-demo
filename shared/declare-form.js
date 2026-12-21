@@ -144,12 +144,14 @@
   // 24/11 DEC-253: submission fee row above Submit (amount = a setting with no admin UI in the mockup since DEC-303, X.subFee in screens/admin-settings.js, default 0 = no pay step)
   Object.assign(D.en, {
     sbfLbl: 'Submission fee', sbfPay: 'Pay by QR', sbfPaid: 'Paid', sbfNeed: 'Press Submit to pay this fee by QR; the request is sent once it is paid.', sbfTitle: 'Submission fee',
+    sbfSent: 'Request sent', sbfSentS: 'The Checker verifies the submission fee slip first, then checks the request.',
     sbfInv: 'Submission fee', sbfBack: 'Back', sbfOk: 'Submission fee paid', sbfOkS: 'You can now submit the request.', sbfBlocked: 'Pay the submission fee first',
     sbfUpLead: 'This request has a submission fee. Pay it, then upload the payment slip to submit the request.', sbfUpSlip: 'Upload payment slip', sbfUpNote: 'Note',
     sbfUpErr: 'Upload the payment slip', sbfUpOk: 'Submit', sbfUpDone: 'Payment slip sent with the request'
   });
   Object.assign(D.lo, {
     sbfLbl: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ', sbfPay: 'ຈ່າຍດ້ວຍ QR', sbfPaid: 'ຈ່າຍແລ້ວ', sbfNeed: 'ກົດສົ່ງແລ້ວຈະມີ QR ໃຫ້ຈ່າຍຄ່າທຳນຽມນີ້; ຈ່າຍແລ້ວຄຳຮ້ອງຈະຖືກສົ່ງ.', sbfTitle: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ',
+    sbfSent: 'ສົ່ງຄຳຮ້ອງແລ້ວ', sbfSentS: 'ເຈົ້າໜ້າທີ່ກວດສອບສະລິບຄ່າທຳນຽມຍື່ນຄຳຮ້ອງກ່ອນ ແລ້ວຈຶ່ງກວດຄຳຮ້ອງ.',
     sbfInv: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ', sbfBack: 'ກັບຄືນ', sbfOk: 'ຈ່າຍຄ່າທຳນຽມຍື່ນຄຳຮ້ອງແລ້ວ', sbfOkS: 'ຕອນນີ້ສາມາດສົ່ງຄຳຮ້ອງໄດ້.', sbfBlocked: 'ກະລຸນາຈ່າຍຄ່າທຳນຽມຍື່ນຄຳຮ້ອງກ່ອນ',
     sbfUpLead: 'ຄຳຮ້ອງນີ້ມີຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ. ຊຳລະແລ້ວອັບໂຫຼດສະລິບການຊຳລະ ເພື່ອສົ່ງຄຳຮ້ອງ.', sbfUpSlip: 'ອັບໂຫຼດສະລິບການຊຳລະ', sbfUpNote: 'ໝາຍເຫດ',
     sbfUpErr: 'ກະລຸນາອັບໂຫຼດສະລິບການຊຳລະ', sbfUpOk: 'ສົ່ງ', sbfUpDone: 'ສົ່ງສະລິບການຊຳລະພ້ອມຄຳຮ້ອງແລ້ວ'
@@ -948,7 +950,9 @@
         var m = S.modal, g = S.form, e = curEnt(); if (!g || !e) return;
         if (!m.file) { m.err = true; render(); return; }
         var id = sbfNextInv(), amt = sbfAmt();
-        S.invs.push({ id: id, ent: e.id, kind: 'sysfee', title: { lo: D.lo.sbfInv, en: D.en.sbfInv }, amt: amt, due: '04/08/2026', status: 'PROOF_SENT', proofAt: '04/08/2026', proofFile: m.file, proofNote: m.note || '' });
+        var at = '04/08/2026 09:47';   // 21/12 DEC-384: the slip record (iv.cs) puts the fee in the Checker's Approve fee tab (screens/cert-slips.js)
+        S.invs.push({ id: id, ent: e.id, kind: 'sysfee', title: { lo: D.lo.sbfInv, en: D.en.sbfInv }, amt: amt, iss: '04/08/2026', due: '04/08/2026', status: 'PROOF_SENT', proofAt: '04/08/2026', proofFile: m.file, proofNote: m.note || '', tr: g.tr,
+          cs: { st: 'PENDING', by: S.role === 'maker' ? 'maker' : 'owner', name: who().n, file: m.file, note: m.note || '', at: at, reason: '', trail: [{ act: 'up', at: at, name: who().n }] } });
         g.sbf = { paid: true, amt: amt, inv: id, slip: m.file, note: m.note || '' };
         S.modal = null; render();
         var sb = document.getElementById('submitDeclare'); if (sb && sb.onclick) sb.onclick();   // the request is sent with the slip
@@ -1041,6 +1045,10 @@
   /* 21/12 DEC-383 (11:53): the submission fee is the LAST step before the request is sent. The submit handler (#submitDeclare, shared/capital-common.js) calls X.sbfGate
      only after every check passed (signed form, items, shareholders, amounts / tranche, the "pay in full?" confirm). Fee due and no slip yet -> open the slip modal and stop;
      Submit in the modal attaches the slip and runs the submit handler again (all checks again, then this gate passes). */
+  X.sbfLink = function (tk) {   // 21/12 DEC-384: after the submit, the fee invoice points at its request (tk.ref)
+    if (!tk || !tk.sbfInv) return;
+    S.invs.forEach(function (iv) { if (iv.id === tk.sbfInv) { iv.task = tk.ref; iv.tr = iv.tr || tk.tr; } });
+  };
   X.sbfGate = function (f) {
     if (!sbfBlocked(f)) return false;
     S.modal = { type: 'sbfup', submit: true }; render();

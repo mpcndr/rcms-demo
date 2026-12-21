@@ -1078,7 +1078,8 @@
       var assetPays = pays.filter(function (p) { return p.type === 'asset' && rvFirmType(p) !== 'moic'; }), toVal = assetPays.length > 0;   // 11/11 DEC-089: only In / Out-network assets go to an appraiser
       S.tasks.push({ ref: newRef, rvNew: ++rvSeq, rvRound: rnd, ptype: ptype, capAtSubmit: e.cap, tr: ins.cx ? ins.cx.tr : undefined,   // 09/11 increase capital: cap when submitted
          rvMin: ins.min, rvDecl: v, ent: e, amt: v, mode: types.join(','), pays: pays, ch: isOwner ? 'online' : 'counter',
-        by: subWho, at: '09:47', stage: toVal ? 'appraisal' : 'checker', files: files,
+        by: subWho, at: '09:47', stage: f.sbf && f.sbf.paid && f.sbf.inv ? 'feewait' : toVal ? 'appraisal' : 'checker', files: files,   // 21/12 DEC-384: a request sent with a submission fee slip waits in Approve fee (stage feewait) until the Checker approves the slip
+        sbfInv: f.sbf && f.sbf.paid ? f.sbf.inv : undefined, sbfNext: toVal ? 'appraisal' : 'checker',
         trail: [{ who: subWho + ' (' + (isOwner ? t('channelOnline').split(' (')[0] : t('channelCounter').split(' (')[0]) + ')',
           act: rt ? { lo: 'ແກ້ໄຂແລ້ວຍື່ນໃໝ່', en: 'Resubmitted after correction' }
             : { lo: 'ຍື່ນຄຳຮ້ອງແຈ້ງຊຳລະທຶນ', en: 'Submitted a capital payment declaration' }, at: '04/08/2026 09:47' }] });
@@ -1110,7 +1111,9 @@
           : toVal ? { lo: D.lo.rvHistVal, en: D.en.rvHistVal } : { lo: 'ບັນທຶກການຊຳລະທຶນ (ລໍກວດສອບ)', en: 'Capital payment recorded (pending verification)' },
         m: types.join(','), v: v, u: subWho, f: files.length, ch: isOwner ? '' : 'chCounter', st: 'pending', rvRound: rnd, rvResub: rt ? true : undefined, pt: ptype, ref: newRef, tr: ins.cx ? ins.cx.tr : undefined, pays: JSON.parse(JSON.stringify(pays)) });
       e.rvRet = null; e.rvRej = null;
+      if (window.__rcmsRv.sbfLink) window.__rcmsRv.sbfLink(S.tasks[S.tasks.length - 1]);   // 21/12 DEC-384: the fee invoice knows its request
       if (window.__rcmsRv.postSubmit) window.__rcmsRv.postSubmit(e, f, S.tasks[S.tasks.length - 1]);   // 08/11 F8/F9: remove the draft, log the firm assignment
+      if (S.tasks[S.tasks.length - 1].stage === 'feewait') toast(t('sbfSent'), t('sbfSentS'), true); else
       toast(toVal ? t('rvSentVal') : t('sentCheck'), toVal ? t('rvSentValS') : t('sentCheckS'), true); go(isOwner ? 'mycap' : 'detail');
     };
     // valuation firm (08/11): the firm's result = APPRAISAL_COMPLETED (rvJobDone); approving an out-of-network firm opens the job

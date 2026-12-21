@@ -107,3 +107,28 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
 | 4 | Additional documents: ต้องผูกกับคำขอ (Capital no.) ไหม ตอนนี้ผูกกับวิสาหกิจ · เพดาน 5 ไฟล์ต่อวิสาหกิจพอไหม · Maker ลบไฟล์ที่ Maker คนอื่นอัปโหลดได้ไหม | BA | ⏳ |
 | 5 | DEC-383: ใครตรวจสลิปค่าธรรมเนียมยื่นคำขอ (Checker ตอนตรวจคำขอ หรือแท็บแยกแบบ Certificate fee slips) · สลิปไม่ถูกต้องให้ Return คำขอหรือ Reject สลิปอย่างเดียว · ถูก Return แล้วส่งใหม่ต้องจ่ายอีกไหม | BA | ⏳ |
 | 6 | DEC-383: เงินเข้าบัญชี MOIC หรือ APB (BRD ข้อ 5.4 กับ BR-033 ไม่ตรงกัน) | BA | ⏳ |
+
+---
+
+## DEC-384 · Approve fee (ปรับ 21/12 13:11)
+
+**ที่มา:** ผู้ใช้ 21/12 13:11 · "Certificate fee slips เปลี่ยนเป็น approve fee ละก็เพิ่ม type ให้หน่อยสิแยกว่าเป็น request cert หรือ submission fee … ถ้าทำการ approve ก็จะไปตกที่ To verify เลย"
+
+### FE
+1. Checker workspace: แท็บ **Certificate fee slips → Approve fee** (การ์ดชื่อเดียวกัน) · ตัวเลขบนแท็บ = สลิปที่รอตรวจทั้งสองประเภท
+2. ตารางเพิ่มคอลัมน์ **Type** (หลัง Enterprise): `Request certificate` | `Submission fee` · คอลัมน์อื่นเหมือนเดิม (Invoice no., Amount (LAK), Uploaded at, Status) · Pending | Done เหมือนเดิม
+3. Modal ตรวจสลิป: หัวตามประเภท (Certificate fee slip / Submission fee slip) · เพิ่มแถว **Type** · Submission fee มีแถว **Request no.** (คำขอที่ส่งมาพร้อมสลิป) · Approve / Reject (ต้องมีเหตุผล) เหมือนเดิม
+4. **Submission fee:** คำขอแจ้งชำระทุนที่ส่งพร้อมสลิปถูก **พักไว้** (ไม่อยู่ใน To verify) จนกว่า Checker จะ Approve ค่าธรรมเนียม · Approve = ใบแจ้งหนี้ PAID + ใบเสร็จ และคำขอ **ไปอยู่ To verify ทันที** (ถ้าคำขอมีทรัพย์สินที่ต้องประเมิน = ไปบริษัทประเมินก่อนตามเดิม) · History ของคำขอมีบรรทัด "Submission fee approved"
+5. Owner / Maker หลังส่ง: toast "Request sent – The Checker verifies the submission fee slip first, then checks the request."
+6. Request certificate: flow เดิม (DEC-377) ไม่เปลี่ยน
+
+### BE
+1. สถานะคำขอใหม่ เช่น `WAITING_FEE` (ส่งแล้ว รอตรวจสลิปค่าธรรมเนียม) · ไม่นับใน To verify
+2. API รายการ Approve fee: รวมสลิป certificate fee + submission fee · field `type` (`CERT_FEE` | `SUBMISSION_FEE`), `requestRef` (submission fee)
+3. Approve submission fee: invoice → PAID + receipt, คำขอ `WAITING_FEE` → สถานะถัดไป (รอ Checker หรือรอประเมิน) ใน transaction เดียว + log
+4. Reject: invoice กลับ PENDING + เหตุผล · คำขอยังพักไว้ (ดูคำถาม 7)
+
+### คำถามเปิด
+7. Reject สลิปค่าธรรมเนียมยื่นคำขอ: ผู้ยื่นแนบสลิปใหม่ที่ไหน (ใน Capital Details / modal เดิม) หรือคำขอถูก Return ทั้งคำขอ? mockup ตอนนี้: คำขอยังพักไว้ + บันทึกใน History
+8. คำขอที่ต้องประเมินทรัพย์สิน: ควรส่งงานให้บริษัทประเมินหลังอนุมัติค่าธรรมเนียมหรือส่งทันที? mockup ตอนนี้สร้างงานประเมินตอนส่งคำขอ
+
