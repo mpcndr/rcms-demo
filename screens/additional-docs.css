@@ -6,3 +6,11 @@
 /* 21/12 DEC-390: payment slip link in the Submission fee detail modal = file name + small download icon */
 .slip-lnk{display:inline-flex;align-items:center;gap:6px;color:var(--accent,#1F3A8A);text-decoration:underline;font-size:13px}
 .slip-lnk svg{width:14px;height:14px;flex:none}
+
+/* 21/12 DEC-395: My Invoices & Receipts - row actions on one line, View = compact eye button (always last) */
+#rv-myinv .pw-acts{flex-wrap:nowrap;justify-content:flex-end;white-space:nowrap}
+.inv-view{padding-left:8px!important;padding-right:8px!important;gap:0!important}
+.inv-view svg{margin:0!important}
+#rv-myinv th,#rv-myinv td{padding-left:10px;padding-right:10px}
+#rv-myinv .rv-chip{white-space:normal}
+#rv-myinv .pw-acts{gap:6px}

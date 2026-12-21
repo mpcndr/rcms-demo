@@ -113,9 +113,7 @@
     var e = rvEntOf(iv.ent) || ownerEnt(), W = window.__rcmsWr, w = iv.wr;
     var kv = function (k, v, cls) { return '<div><span class="k">' + k + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span></div>'; };
     var pen = iv.kind === 'penalty', pill = W && pen && S.role === 'maker' ? W.pill(iv) : rvInvPill(iv);
-    var acts = X.invActsOf[iv.id] || '';
-    var up = (acts.match(/<button[^>]*data-pproof[\s\S]*?<\/button>/) || [''])[0];   // the primary (Upload proof of payment) sits rightmost: .acts is row-reverse
-    if (up) acts = up + acts.replace(up, '');
+    var acts = '';   // 17:08: read-only detail - the actions stay in the row
     return '<div class="veil" id="veil"><div class="modal fs-modal"><h3>' + t('invDetT') + ' <span class="num">' + esc(iv.id) + '</span></h3>' +
       '<div class="kv">' + kv(t('pwInv'), esc(iv.id), 'num') + kv(t('invTyHead'), X.invTypePill(iv)) + kv(t('cItem'), L(iv.title)) +
       (pen && e ? kv(t('pwTranche'), esc(window.__rcmsPw.trLbl(e, iv))) + kv(t('pwTier'), window.__rcmsPw.tierLbl(iv)) : '') +
@@ -125,7 +123,7 @@
       (iv.proofFile ? kv(t('sbfDetSlip'), '<a href="#" class="num slip-lnk" data-slipopen="' + esc(iv.proofFile) + '" title="' + esc(t('fileTipOpen')) + '">' + luSvg('download') + esc(iv.proofFile) + '</a>') + (iv.proofAt ? kv(t('sbfDetAt'), esc(iv.proofAt), 'num') : '') : '') +
       (iv.receipt ? kv(t('sbfDetRcp'), esc(iv.receipt), 'num') : '') +
       (w ? kv(t('wrReason'), esc(w.reason || '-')) + kv(t('wrColReqBy'), esc(w.byName || '-') + ' (Maker) <span class="num">' + esc(w.at || '') + '</span>') : '') + '</div>' +
-      '<div class="acts" style="margin-top:16px">' + acts.replace(/btn sm pw-btn/g, 'btn pw-btn').replace(/btn ghost sm/g, 'btn ghost') + '<button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';
+      '<div class="acts" style="margin-top:16px">' + acts + '<button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';
   };
   Object.assign(D.en, { invView: 'View', invDetT: 'Invoice', invCertNo: 'Certificate no.' });
   Object.assign(D.lo, { invView: 'ເບິ່ງ', invDetT: 'ໃບແຈ້ງໜີ້', invCertNo: 'ເລກໃບຢັ້ງຢືນ' });
@@ -165,8 +163,7 @@
         : iv.status === 'PENDING' && iv.kind !== 'certfee' ? (W && iv.kind === 'penalty' ? W.makerAct(iv) : '') + btn('', 'data-pproof', 'upload', t('ppBtn'))   // 17/12 DEC-377: a rejected certificate slip is uploaded again from Request certificate
         : iv.status === 'PENDING' ? ''   // DEC-327 (01/12): each penalty invoice is paid on its own (own Upload proof button), not bundled with the submission fee
         : iv.status === 'PAID' ? btn(' ghost', 'data-viewrec', 'receipt', t('viewReceipt')) : '';   // DEC-329 / 08/12 DEC-369: the certificate-fee row opens the same Payment receipt modal as the other paid rows
-      X.invActsOf[iv.id] = act;   // 21/12 17:02 DEC-395: the actions live in the detail modal footer
-      act = btn(' ghost', 'data-invview', 'eye', t('invView'));   // every row: one View button (no row click)
+      act = act + '<button class="btn ghost sm pw-btn inv-view" data-invview="' + iv.id + '" title="' + esc(t('invView')) + '" aria-label="' + esc(t('invView')) + '">' + luSvg('eye') + '</button>';   // icon-only View   // 21/12 17:08 DEC-395: the row keeps its actions; View (always last, same place on every row) opens the read-only detail
       var pill = W && iv.kind === 'penalty' ? W.pill(iv) : subRej ? '<span class="pill p-bad">' + t('invSubRej') + '</span>' : rvInvPill(iv);
       return '<tr' + (iv.kind === 'penalty' ? ' data-rvpen="' + (iv.status === 'PENDING' ? 'u' : 'p') + '"' : '') + '' + '><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + X.invTypePill(iv) + '</td><td>' + L(iv.title) + sub + '</td>' +
         '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + (iv.kind === 'certfee' || (iv.kind === 'sysfee' && iv.cs) ? '-' : iv.due) + '</td><td class="r">' + pill + X.ppRejHint(iv) + '</td><td class="r" style="padding-right:16px"><div class="pw-acts">' + act + '</div></td></tr>';

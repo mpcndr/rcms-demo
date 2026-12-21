@@ -336,3 +336,9 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
    - **Submission fee:** modal รายละเอียดเดิม (Ref no, สลิป, Reject reason) · **View request** · Close
 4. กดปุ่มใน modal = เปิด modal ของงานนั้น (Upload proof of payment แบบ DEC-394 / Request waive / Payment receipt)
 
+### ปรับ 21/12 17:08 (แทนข้อ 1 และ 3 ข้างบน)
+**ที่มา:** ผู้ใช้ 17:08 · ปุ่มงานไปปนกับ Close ใน modal ดูแปลก → "ถ้าให้ action เหมือนเดิม แต่ก็ view ได้ไหม"
+1. **คอลัมน์ Action:** ปุ่มงานกลับมาอยู่ในแถวเหมือนเดิม (Upload proof of payment · Waive (Maker) · View receipt) + **ปุ่ม View แบบไอคอนตา** (tooltip "View") อยู่**ท้ายสุดของทุกแถว** ตำแหน่งเดียวกันทุกแถว · ปุ่มเรียงบรรทัดเดียว · กดแถวไม่ได้
+2. **Modal รายละเอียด = อ่านอย่างเดียว:** ข้อมูลตามข้อ 2 · ปุ่ม **Close** อย่างเดียว (Submission fee ยังมี View request + Close)
+3. ตารางปรับระยะห่างคอลัมน์ให้พอดีการ์ด (จอ 1280 px ขึ้นไปไม่ล้น)
+
