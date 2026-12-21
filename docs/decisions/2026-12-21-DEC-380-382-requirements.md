@@ -181,3 +181,26 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
 1. API My Invoices: คืนค่าธรรมเนียมยื่นคำขอที่เคยถูกปฏิเสธ พร้อม `requestRef`, `rejectReason`, `rejectedAt`, สถานะสลิป
 2. API อัปโหลดหลักฐานการชำระ: รองรับ invoice ประเภท Submission fee (ใช้ endpoint เดียวกับ Penalty ได้) → เข้ารายการ Approve fee
 
+---
+
+## DEC-387 · Submission fee: Reject → Return · Reason อยู่บนแบนเนอร์ของคำขอ (ปรับ 21/12 13:48)
+
+**ที่มา:** ผู้ใช้ 21/12 13:48 · "Reject ของ Submission fee เปลี่ยนเป็น Return ให้ด้วยนะ / ตอน Reason ของ submission fee อะ อยากให้มันโชว์เป็น banner ของงานเลยไม่ใช่ของ modal"
+
+*แทนคำว่า Reject / rejected ใน DEC-384 – 386 สำหรับค่าธรรมเนียมยื่นคำขอ (ค่าธรรมเนียมใบยืนยัน DEC-377 ยังเป็น Reject เหมือนเดิม)*
+
+### FE
+1. **Checker · Approve fee (Type = Submission fee):** ปุ่ม **Return** (แทน Reject) · ช่อง "Reason (required to return)" · ไม่ใส่เหตุผล = "Enter the reason before returning" · ป้ายสถานะ **Returned** (สีเหลือง) · แท็บ Done แสดง Return reason / Returned by / Returned at · toast "Slip returned - the request waits for a new slip"
+2. **หน้าคำขอ (Payment request) = ที่แสดง Reason:** แบนเนอร์เหลืองบนสุดแบบคำขอที่ถูก Return
+   - หัว: **Submission fee returned for correction**
+   - บรรทัดรอง: เลขใบแจ้งหนี้ · ผู้ Return · เวลา
+   - Reason · ขั้นต่อไป "Upload a new payment slip. The request goes to verification after the Checker approves it."
+   - ปุ่ม **Upload proof of payment** (Owner / Maker) → modal Penalties
+3. **Modal Upload proof of payment:** ไม่มีกล่องเหตุผลแล้ว เหลือ Invoice · Ref no · Type · Amount + ปุ่ม View request (ไปดูเหตุผลที่หน้าคำขอ)
+4. **My Invoices & Receipts:** ป้าย **Returned** (สีเหลือง) · ไม่มีเหตุผลใต้ Item (เหลือ Ref no)
+5. แบนเนอร์บนหน้าวิสาหกิจ (DEC-385): หัวเปลี่ยนเป็น "Submission fee returned for correction · {เลขคำขอ} · by Checker on {วันที่}"
+
+### BE
+1. สถานะสลิป submission fee: `RETURNED` (แทน REJECTED) · action `RETURN` + reason บังคับ
+2. API หน้าคำขอ: ส่งข้อมูลค่าธรรมเนียมที่ถูก Return (invoice id, reason, by, at) ให้ FE แสดงแบนเนอร์
+

@@ -58,13 +58,10 @@
   /* B + D: modals */
   function summary(iv, e) {
     if (iv.kind === 'sysfee') {   // 21/12 DEC-386: rejected submission fee slip -> Invoice, Ref no (the held request), Type, Amount + the reject reason + View request
-      var last = ((iv.cs && iv.cs.trail) || []).filter(function (x) { return x.act === 'reject'; }).pop() || {};
       return '<div class="pw-sum"><span class="k">' + t('pwInv') + '</span><b class="num">' + iv.id + '</b>' +
         (iv.task ? '<span class="k">' + t('invSubReq') + '</span><b class="num">' + esc(iv.task) + '</b>' : '') +
         '<span class="k">' + t('invTyHead') + '</span><span>' + t('invTySub') + '</span><span class="k">' + t('pwAmt') + '</span><b class="num">' + fmt(iv.amt) + ' LAK</b></div>' +
-        (iv.cs && iv.cs.st === 'REJECTED' ? '<div class="rv-banner cs-rej" role="alert" style="margin:0 0 12px"><span class="ni">' + luSvg('triangleAlert') + '</span><div class="nt"><b class="rv-bh1">' +
-          t('sbfRejHead').replace('{ref}', '<span class="num">' + esc(iv.task || iv.id) + '</span>').replace('{date}', '<span class="num">' + esc(last.at || '') + '</span>') + '</b>' +
-          '<div class="rv-bsub"><b>' + t('rvReason') + '</b>' + esc(iv.cs.reason || '') + '</div></div></div>' : '') +
+        /* 21/12 DEC-387: no reason box here - the return reason is the banner of the request page (View request) */
         (iv.task ? '<div style="margin:0 0 12px"><button type="button" class="btn ghost sm" data-sbfview="' + esc(iv.id) + '">' + luSvg('fileText') + t('sbfViewReq') + '</button></div>' : '');
     }
     return '<div class="pw-sum"><span class="k">' + t('pwInv') + '</span><b class="num">' + iv.id + '</b>' +

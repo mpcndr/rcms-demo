@@ -206,7 +206,8 @@
     var pc = payCard(pays);   // 08/11: no totals bar on this page
     var inner = X.reqStepper(e, row) + '<div class="vstack">' +
       (retAsset ? '<div class="rv-banner warn" data-rvstate="assetret"><span class="ni">' + luSvg('triangleAlert') + '</span><div class="nt"><b class="rv-bh1">' + t('cfAssetRetBanner') + '</b></div></div>' : '') +
-      (row.st === 'returned' || row.st === 'rejected' ? realBanner(e, row, row.st === 'returned' && !!q.cur) : '') + entBrief(e) + caseCard +
+      (row.st === 'returned' || row.st === 'rejected' ? realBanner(e, row, row.st === 'returned' && !!q.cur) : '') + (X.sbfReqBanner ? X.sbfReqBanner(e, q.ref) : '') +   // 21/12 DEC-387: returned submission fee
+      entBrief(e) + caseCard +
       (ov > 0 ? '<div class="rv-info">' + luSvg('info') + '<span>' + rvFill(t('cfOverInfo'), { n: '<b class="num">' + fmt(ov) + '</b>' }) + '</span></div>' : '') +   // DEC-028
       (o213 ? box213(o213) : '') + pc + reqHolding(e, pays, tx.idx) +
       X.histCard(e, { ref: q.ref, pays: pays, by: q.by, at: q.date, counter: q.counter, st: q.st, pt: q.pt, tk: tk, h: h }) + '</div>';   // DEC-299: per-request History (collapsed)

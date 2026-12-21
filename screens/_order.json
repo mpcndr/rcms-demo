@@ -101,6 +101,8 @@
 "owner-fee-rej-invoices",
 "maker-fee-rej-invoices",
 "maker-fee-rej-modal",
+"owner-fee-ret-request",
+"maker-fee-ret-request",
 "checker-cert-slip-rejected",
 "owner-pen-proof-rejected",
 "owner-ereceipt-doc",
