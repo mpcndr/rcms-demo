@@ -508,7 +508,8 @@
     return sub('<b>' + t('rvReason') + '</b>' + esc(L(r.reason) || '')) +
       (S.role !== 'owner' && r.internal ? '<div class="rv-bmut">' + t('rvIntNote') + esc(r.internal) + '</div>' : '');
   }
-  function rvStatusBanner(e) {
+  function rvStatusBanner(e) { return (window.__rcmsRv.sbfRejBanner ? window.__rcmsRv.sbfRejBanner(e) : '') + rvStatusBanner0(e); }   // 21/12 DEC-385: + rejected submission fee slip
+  function rvStatusBanner0(e) {
     var r = e.rvRet, j = e.rvRej;
     // 08/12: no Fix on any role's banner; every role that opens the enterprise page gets "View returned item" on the returned-request banner, which opens the Payment request page (Edit there, with the claim, for Owner / Maker)
     var fr = !r && !j && S.role === 'maker' ? rvFirmRet(e) : null;   // 23/11 DEC-252: asset returned by the valuation firm -> banner with the firm's reason (Maker only; other roles see it on the asset item of the request)

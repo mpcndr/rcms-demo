@@ -126,9 +126,35 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
 1. สถานะคำขอใหม่ เช่น `WAITING_FEE` (ส่งแล้ว รอตรวจสลิปค่าธรรมเนียม) · ไม่นับใน To verify
 2. API รายการ Approve fee: รวมสลิป certificate fee + submission fee · field `type` (`CERT_FEE` | `SUBMISSION_FEE`), `requestRef` (submission fee)
 3. Approve submission fee: invoice → PAID + receipt, คำขอ `WAITING_FEE` → สถานะถัดไป (รอ Checker หรือรอประเมิน) ใน transaction เดียว + log
-4. Reject: invoice กลับ PENDING + เหตุผล · คำขอยังพักไว้ (ดูคำถาม 7)
+4. Reject: invoice กลับ PENDING + เหตุผล · คำขอยังพักไว้ · ผู้ยื่นแนบสลิปใหม่ได้ (DEC-385)
 
 ### คำถามเปิด
-7. Reject สลิปค่าธรรมเนียมยื่นคำขอ: ผู้ยื่นแนบสลิปใหม่ที่ไหน (ใน Capital Details / modal เดิม) หรือคำขอถูก Return ทั้งคำขอ? mockup ตอนนี้: คำขอยังพักไว้ + บันทึกใน History
+7. ~~Reject สลิปค่าธรรมเนียมยื่นคำขอ: ผู้ยื่นแนบสลิปใหม่ที่ไหน~~ → ตอบแล้ว DEC-385
 8. คำขอที่ต้องประเมินทรัพย์สิน: ควรส่งงานให้บริษัทประเมินหลังอนุมัติค่าธรรมเนียมหรือส่งทันที? mockup ตอนนี้สร้างงานประเมินตอนส่งคำขอ
+
+---
+
+## DEC-385 · Reject สลิปค่าธรรมเนียมยื่นคำขอ = แจ้งแบบคำขอถูก Return (ปรับ 21/12 13:19)
+
+**ที่มา:** ผู้ใช้ 21/12 13:19 · "ถ้าทำการ reject fee จะต้องขึ้น error บอกเหมือนตอนงานโดน return เลย"
+
+### FE
+1. Checker กด Reject สลิป Submission fee (ต้องมีเหตุผล) → แสดงแบนเนอร์บนหน้าวิสาหกิจ **แบบเดียวกับคำขอที่ถูก Return** (rv-banner สีเหลือง ไอคอนเตือน):
+   - หัว: `Submission fee slip rejected · {เลขคำขอ} · by Checker on {วันที่เวลา}`
+   - `Reason:` เหตุผลจาก Checker (หน้า Maker / เจ้าหน้าที่ ป้ายเป็น External note (shown to Owner) เหมือนแบนเนอร์ Return)
+   - ขั้นต่อไป: `Upload a new payment slip. The request goes to verification after the Checker approves it.`
+   - ปุ่ม **Upload new slip** (Owner และ Maker เท่านั้น)
+2. ที่แสดง: Owner = Capital Details (บนสุด) · Maker / เจ้าหน้าที่ = หน้าวิสาหกิจ (ตำแหน่งเดียวกับแบนเนอร์ Return)
+3. Upload new slip → modal Submission fee เดิม + แบนเนอร์แดงเหตุผล + แถว Request no. · แนบ 1 ไฟล์ (ไม่แนบ = error เดิม) + Note · Submit → ใบแจ้งหนี้**เดิม**กลับเป็น Pending ในแท็บ Approve fee ของ Checker · แบนเนอร์หาย · toast "Payment slip sent"
+4. คำขอยังพักไว้ (ไม่อยู่ใน To verify) จนกว่าสลิปจะผ่าน · ไม่ต้องกรอกฟอร์มคำขอใหม่
+5. My Invoices & Receipts / ข้อความ "unpaid invoice(s)" ไม่นับค่าธรรมเนียมยื่นคำขอที่ยังไม่อนุมัติ (เหมือนค่าธรรมเนียมใบยืนยัน DEC-377)
+
+### BE
+1. Reject submission fee: invoice `PENDING` + reject reason + log · คำขอคง `WAITING_FEE` · ส่ง notification ให้ผู้ยื่น
+2. API อัปโหลดสลิปใหม่ให้ invoice เดิม (ไฟล์ 1 ไฟล์ + note) → `PROOF_SENT` กลับเข้ารายการ Approve fee · เก็บประวัติสลิปเดิมไว้
+3. API ข้อมูลหน้าวิสาหกิจ: ส่งสถานะ "สลิปค่าธรรมเนียมถูกปฏิเสธ" (เลขคำขอ, เหตุผล, ผู้ปฏิเสธ, เวลา, invoice id) ให้ FE แสดงแบนเนอร์
+
+### คำถามเปิด
+9. ควรมีกระดิ่งแจ้งเตือนของ Owner ด้วยไหม (คำขอที่ถูก Return ของ Owner แจ้งทางกระดิ่ง)? mockup ตอนนี้แสดงแบนเนอร์บน Capital Details อย่างเดียว
+10. ถ้าผู้ยื่นไม่แนบสลิปใหม่ คำขอจะค้างนานแค่ไหน (หมดอายุ / ยกเลิกเอง)?
 

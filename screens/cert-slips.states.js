@@ -71,4 +71,18 @@
     S.tasks.forEach(function (x) { if (x.ref === 'CAP-202608-000990') { x.stage = 'checker'; (x.trail = x.trail || []).push({ who: 'FE0000004', act: { en: 'Submission fee approved', lo: 'ອະນຸມັດຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ' }, at: '04/08/2026 11:05' }); } });
   });
   SCREENS.forEach(function (s) { if (/^checker-fee-sub-/.test(s.id) || s.id === 'checker-cert-slips') s.fresh = '21/12'; });
+/* 21/12 DEC-385: the Checker rejected the submission fee slip -> the returned-request banner on the enterprise page (Owner Capital Details / Maker enterprise page) + Upload new slip */
+  function feeRej(S) {
+    ownCert(S); var e = ent(S, E1005), why = 'The slip amount does not match the submission fee (50,000 LAK).';
+    S.tasks.push({ ref: 'CAP-202608-000995', ent: e, amt: 150000000, ptype: 'INSTALLMENT', mode: 'cash', by: '990000001005', at: '09:47', stage: 'feewait', sbfNext: 'checker', sbfInv: 'INV-SUB-2026-0095', ch: 'online', pays: [], files: [],
+      trail: [{ who: '990000001005 (Online)', act: { en: 'Submitted a capital payment declaration', lo: 'ຍື່ນຄຳຮ້ອງແຈ້ງຊຳລະທຶນ' }, at: '04/08/2026 09:47' }, { who: 'FE0000004', act: { en: 'Submission fee slip rejected', lo: 'ປະຕິເສດສະລິບຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ' }, at: '04/08/2026 11:05' }] });
+    S.invs.push({ id: 'INV-SUB-2026-0095', ent: E1005, kind: 'sysfee', title: { en: 'Submission fee', lo: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ' }, amt: 50000, iss: '04/08/2026', due: '04/08/2026', status: 'PENDING', proofAt: '04/08/2026', task: 'CAP-202608-000995',
+      cs: { st: 'REJECTED', by: 'owner', name: '990000001005', file: 'submission-fee-slip.pdf', note: '', at: '04/08/2026 09:47', reason: why,
+        trail: [{ act: 'up', at: '04/08/2026 09:47', name: '990000001005' }, { act: 'reject', at: '04/08/2026 11:05', name: 'FE0000004', reason: why }] } });
+  }
+  R('owner-fee-rejected', G.owner, 'ใหม่ 21/12 · Owner · Checker ปฏิเสธสลิปค่าธรรมเนียมยื่นคำขอ: แบนเนอร์เหลืองบน Capital Details แบบเดียวกับคำขอที่ถูก Return (Submission fee slip rejected · เลขคำขอ · วันที่ · Reason · ขั้นต่อไป) + ปุ่ม Upload new slip · คำขอยังพักไว้ (DEC-385)', 'owner', 'mycap', function (S) { feeRej(S); });
+  R('owner-fee-reupload', G.owner, 'ใหม่ 21/12 · Owner · กด Upload new slip = modal Submission fee เดิม มีแบนเนอร์แดงเหตุผล + Request no. · แนบสลิปใหม่แล้ว Submit = ใบแจ้งหนี้เดิมกลับไป Pending ในแท็บ Approve fee ของ Checker แบนเนอร์หาย (DEC-385)', 'owner', 'mycap', function (S) { feeRej(S); S.modal = { type: 'sbfup', re: 'INV-SUB-2026-0095' }; });
+  R('maker-fee-rejected', G.maker, 'ใหม่ 21/12 · Maker · หน้าวิสาหกิจ: แบนเนอร์ Submission fee slip rejected แบบเดียวกับคำขอที่ถูก Return + ปุ่ม Upload new slip (DEC-385)', 'maker', 'detail', function (S) { feeRej(S); });
+  R('checker-fee-sub-rejected', G.checker, 'ใหม่ 21/12 · Checker · ใส่เหตุผลแล้วกด Reject สลิป Submission fee = ผู้ยื่นเห็นแบนเนอร์แบบคำขอถูก Return และแนบสลิปใหม่ได้ · คำขอยังไม่เข้า To verify (DEC-385)', 'checker', 'dash', function (S) { S.dashTab = 'certslips'; S.csErr = false; S.csReason = 'The slip amount does not match the submission fee (50,000 LAK).'; S.modal = { type: 'csreview', id: 'INV-SUB-2026-0090' }; });
+  SCREENS.forEach(function (s) { if (/^(owner-fee-|maker-fee-rejected|checker-fee-sub-rejected)/.test(s.id)) s.fresh = '21/12'; });
 
