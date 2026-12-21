@@ -342,3 +342,9 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
 2. **Modal รายละเอียด = อ่านอย่างเดียว:** ข้อมูลตามข้อ 2 · ปุ่ม **Close** อย่างเดียว (Submission fee ยังมี View request + Close)
 3. ตารางปรับระยะห่างคอลัมน์ให้พอดีการ์ด (จอ 1280 px ขึ้นไปไม่ล้น)
 
+### ปรับ 21/12 17:12 (แทน 17:08 ข้อ 1) · สรุปสุดท้าย
+**ที่มา:** ผู้ใช้ 17:12 · "กด row ได้ไปแล้วก็ดู detail ได้ จะทำ action ก็กดตรง col action เอาจบ"
+1. **กดแถว (ส่วนใดก็ได้นอกปุ่ม) = เปิด modal รายละเอียด** ทุกแถวทุกประเภท (cursor แบบมือ + hover) · Submission fee เปิด modal ของมัน (Ref no, สลิป, Reject reason, View request)
+2. **คอลัมน์ Action = ปุ่มทำงานอย่างเดียว** (Upload proof of payment · Waive (Maker) · View receipt) · **ไม่มีปุ่ม View** · กดปุ่มไม่เปิด detail
+3. Modal รายละเอียด: อ่านอย่างเดียว · Close
+

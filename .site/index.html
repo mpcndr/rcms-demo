@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261221-1711-nogit">
-<meta name="rcms-build-label" content="2026-12-21 17:11 · nogit">
+<meta name="rcms-build" content="20261221-1716-nogit">
+<meta name="rcms-build-label" content="2026-12-21 17:16 · nogit">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261221-1711-nogit","label":"2026-12-21 17:11 · nogit","short":"21/12 17:11 · nogit"};</script>
+<script>window.__RCMS_BUILD={"id":"20261221-1716-nogit","label":"2026-12-21 17:16 · nogit","short":"21/12 17:16 · nogit"};</script>
 <script>
 (function(){
 'use strict';
@@ -9886,6 +9886,7 @@ vModal = function () {
     _bindInv();
     document.querySelectorAll('[data-invview]').forEach(function (b) {
       b.onclick = function (ev) {
+        if (ev.target.closest && ev.target.closest('button, a')) return;   // the action buttons do their own thing
         ev.stopPropagation(); var iv = S.invs.filter(function (x) { return x.id === b.dataset.invview; })[0]; if (!iv) return;
         S.modal = iv.kind === 'sysfee' && iv.cs ? { type: 'sbfinv', inv: iv.id } : { type: 'invdet', inv: iv.id }; render();
       };
@@ -9911,9 +9912,9 @@ vModal = function () {
         : iv.status === 'PENDING' && iv.kind !== 'certfee' ? (W && iv.kind === 'penalty' ? W.makerAct(iv) : '') + btn('', 'data-pproof', 'upload', t('ppBtn'))   // 17/12 DEC-377: a rejected certificate slip is uploaded again from Request certificate
         : iv.status === 'PENDING' ? ''   // DEC-327 (01/12): each penalty invoice is paid on its own (own Upload proof button), not bundled with the submission fee
         : iv.status === 'PAID' ? btn(' ghost', 'data-viewrec', 'receipt', t('viewReceipt')) : '';   // DEC-329 / 08/12 DEC-369: the certificate-fee row opens the same Payment receipt modal as the other paid rows
-      act = act + '<button class="btn ghost sm pw-btn inv-view" data-invview="' + iv.id + '" title="' + esc(t('invView')) + '" aria-label="' + esc(t('invView')) + '">' + luSvg('eye') + '</button>';   // icon-only View   // 21/12 17:08 DEC-395: the row keeps its actions; View (always last, same place on every row) opens the read-only detail
+      // 21/12 17:12 DEC-395: no View button - the whole row opens the detail; the Action column keeps only the actions
       var pill = W && iv.kind === 'penalty' ? W.pill(iv) : subRej ? '<span class="pill p-bad">' + t('invSubRej') + '</span>' : rvInvPill(iv);
-      return '<tr' + (iv.kind === 'penalty' ? ' data-rvpen="' + (iv.status === 'PENDING' ? 'u' : 'p') + '"' : '') + '' + '><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + X.invTypePill(iv) + '</td><td>' + L(iv.title) + sub + '</td>' +
+      return '<tr' + (iv.kind === 'penalty' ? ' data-rvpen="' + (iv.status === 'PENDING' ? 'u' : 'p') + '"' : '') + ' class="inv-row" data-invview="' + iv.id + '" tabindex="0"' + '><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + X.invTypePill(iv) + '</td><td>' + L(iv.title) + sub + '</td>' +
         '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + (iv.kind === 'certfee' || (iv.kind === 'sysfee' && iv.cs) ? '-' : iv.due) + '</td><td class="r">' + pill + X.ppRejHint(iv) + '</td><td class="r" style="padding-right:16px"><div class="pw-acts">' + act + '</div></td></tr>';
     }).join('');
   };
@@ -17651,6 +17652,9 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 #rv-myinv th,#rv-myinv td{padding-left:10px;padding-right:10px}
 #rv-myinv .rv-chip{white-space:normal}
 #rv-myinv .pw-acts{gap:6px}
+/* 17:12: the whole row opens the invoice detail */
+#rv-myinv tr.inv-row{cursor:pointer}
+#rv-myinv tr.inv-row:hover td{background:var(--hover,#F5F7FA)}
 
 
 /* top-centre badge + notes popover (overlay chrome, not product UI) */

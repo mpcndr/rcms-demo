@@ -138,6 +138,7 @@
     _bindInv();
     document.querySelectorAll('[data-invview]').forEach(function (b) {
       b.onclick = function (ev) {
+        if (ev.target.closest && ev.target.closest('button, a')) return;   // the action buttons do their own thing
         ev.stopPropagation(); var iv = S.invs.filter(function (x) { return x.id === b.dataset.invview; })[0]; if (!iv) return;
         S.modal = iv.kind === 'sysfee' && iv.cs ? { type: 'sbfinv', inv: iv.id } : { type: 'invdet', inv: iv.id }; render();
       };
@@ -163,9 +164,9 @@
         : iv.status === 'PENDING' && iv.kind !== 'certfee' ? (W && iv.kind === 'penalty' ? W.makerAct(iv) : '') + btn('', 'data-pproof', 'upload', t('ppBtn'))   // 17/12 DEC-377: a rejected certificate slip is uploaded again from Request certificate
         : iv.status === 'PENDING' ? ''   // DEC-327 (01/12): each penalty invoice is paid on its own (own Upload proof button), not bundled with the submission fee
         : iv.status === 'PAID' ? btn(' ghost', 'data-viewrec', 'receipt', t('viewReceipt')) : '';   // DEC-329 / 08/12 DEC-369: the certificate-fee row opens the same Payment receipt modal as the other paid rows
-      act = act + '<button class="btn ghost sm pw-btn inv-view" data-invview="' + iv.id + '" title="' + esc(t('invView')) + '" aria-label="' + esc(t('invView')) + '">' + luSvg('eye') + '</button>';   // icon-only View   // 21/12 17:08 DEC-395: the row keeps its actions; View (always last, same place on every row) opens the read-only detail
+      // 21/12 17:12 DEC-395: no View button - the whole row opens the detail; the Action column keeps only the actions
       var pill = W && iv.kind === 'penalty' ? W.pill(iv) : subRej ? '<span class="pill p-bad">' + t('invSubRej') + '</span>' : rvInvPill(iv);
-      return '<tr' + (iv.kind === 'penalty' ? ' data-rvpen="' + (iv.status === 'PENDING' ? 'u' : 'p') + '"' : '') + '' + '><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + X.invTypePill(iv) + '</td><td>' + L(iv.title) + sub + '</td>' +
+      return '<tr' + (iv.kind === 'penalty' ? ' data-rvpen="' + (iv.status === 'PENDING' ? 'u' : 'p') + '"' : '') + ' class="inv-row" data-invview="' + iv.id + '" tabindex="0"' + '><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + X.invTypePill(iv) + '</td><td>' + L(iv.title) + sub + '</td>' +
         '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + (iv.kind === 'certfee' || (iv.kind === 'sysfee' && iv.cs) ? '-' : iv.due) + '</td><td class="r">' + pill + X.ppRejHint(iv) + '</td><td class="r" style="padding-right:16px"><div class="pw-acts">' + act + '</div></td></tr>';
     }).join('');
   };

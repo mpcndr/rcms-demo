@@ -14,3 +14,6 @@
 #rv-myinv th,#rv-myinv td{padding-left:10px;padding-right:10px}
 #rv-myinv .rv-chip{white-space:normal}
 #rv-myinv .pw-acts{gap:6px}
+/* 17:12: the whole row opens the invoice detail */
+#rv-myinv tr.inv-row{cursor:pointer}
+#rv-myinv tr.inv-row:hover td{background:var(--hover,#F5F7FA)}
