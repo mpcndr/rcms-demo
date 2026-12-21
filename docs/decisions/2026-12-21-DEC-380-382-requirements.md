@@ -6,7 +6,7 @@
 
 | DEC | เรื่อง | สรุป | แทน |
 |---|---|---|---|
-| DEC-380 | Document Tracking ย้ายไปหัว Capital Details | **11:21:** ปุ่ม **Document Tracking** (ใบติดตามเอกสาร) เป็น**ปุ่ม outline มีไอคอน download** อยู่หัวการ์ด Capital Details **ที่เดียวกับปุ่ม Declare** (และ Request certificate) · ดาวน์โหลดใบของ**คำขอที่ submit ล่าสุด** (ทุกสถานะ) · **เห็นแค่ Owner** · ตาราง Capital & History ไม่มีปุ่มนี้แล้ว (e-Receipt ยังอยู่ทุกแถว Completed) | DEC-366 (ปุ่มในตาราง Capital & History) |
+| DEC-380 | Document Tracking ย้ายไปหัว Capital Details | **11:21:** ปุ่ม **Document Tracking** (ใบติดตามเอกสาร) เป็น**ปุ่ม outline มีไอคอน download** อยู่หัวการ์ด Capital Details **ที่เดียวกับปุ่ม Declare** (และ Request certificate) · **11:46: แสดงเฉพาะตอนทุนครบ 100%** (ทุกส่วนทุนชำระครบ) ยังไม่ครบ = ไม่มีปุ่ม · ครบแล้วมี**เพิ่มทุน** = ปุ่มหายไปจนกว่าจะครบ 100% อีกครั้ง · ดาวน์โหลดใบของคำขอที่ submit ล่าสุด · **เห็นแค่ Owner** · ตาราง Capital & History ไม่มีปุ่มนี้แล้ว (e-Receipt ยังอยู่ทุกแถว Completed) | DEC-366 (ปุ่มในตาราง Capital & History) |
 | DEC-381 | การ์ด section **Additional documents** (เอกสารเพิ่มเติม) | การ์ด section **ใต้ Capital & History** บนหน้าวิสาหกิจของเจ้าหน้าที่ · แสดงเมื่อมีทุนที่ชำระครบอย่างน้อย 1 ทุน · **11:25: ไม่มี modal ไม่มีตาราง** การ์ดคือช่องอัปโหลด**แบบเดียวกับเอกสาร cash / asset / labour** ในฟอร์ม Declare (Additional documents · n/5 · Attach + chip ไฟล์) · **Maker แนบ / ลบได้คนเดียว** กด Attach แล้วบันทึกทันที · **ไม่มีขั้นอนุมัติ ไม่มีใคร approve** (11:12) · Checker / Approver คลิก chip เพื่อดาวน์โหลด · Owner ไม่เห็น | BRD M03-06 / BR-036 (Maker ยื่น → Checker อนุมัติ) |
 | DEC-382 | Maker: ใช้การ์ด My Invoices & Receipts แทนการ์ด Penalties | หน้าวิสาหกิจของ Maker **ไม่มีการ์ด Penalties** แล้ว · ใช้การ์ด **My Invoices & Receipts** ตัวเดียวกับ Owner (คอลัมน์ ปุ่ม และลำดับแถวเดียวกัน) วางล่างสุดของหน้าเหมือน Owner · ปุ่ม Waive ของ Maker (DEC-354) ย้ายมาอยู่คอลัมน์ Action ของแถวค่าปรับที่ยังไม่ชำระ | การ์ด Penalties ของ Maker (DEC-099, DEC-354) |
 | DEC-383 | Submission fee: อัปโหลดสลิปใน modal หลังกด Submit | **11:36:** ไม่มีแถว Submission fee เหนือปุ่ม Submit แล้ว · กด **Submit** (ฟอร์มผ่านการตรวจ) → **หลังบ้านเช็กว่าต้องจ่ายค่าธรรมเนียมไหม** · ไม่ต้องจ่าย = ส่งคำขอเลย · ต้องจ่าย = **modal Submission fee อัปโหลดสลิปแบบเดียวกับ Request certificate** (DEC-377): Enterprise, ยอดค่าธรรมเนียม, Upload payment slip (1 ไฟล์), Note → Submit = ส่งคำขอพร้อมสลิป · ใช้ทั้ง Owner และ Maker · ไม่มี QR | DEC-253 (แถวเหนือ Submit + QR) |
@@ -17,13 +17,13 @@
 
 | No | Field | Object type | รายละเอียด |
 |---|---|---|---|
-| 1 | **Document Tracking** | Button (outline / ghost) + ไอคอน download | อยู่ซ้ายของปุ่ม Declare capital payment online (หรือซ้ายของ Request certificate เมื่อไม่มีปุ่ม Declare) · แสดงเมื่อวิสาหกิจมีคำขอที่ submit แล้วอย่างน้อย 1 คำขอ (Draft ไม่นับ) · ทุกสถานะของคำขอล่าสุด (Pending review, Approved, Completed, Returned, Rejected) · กดแล้วดาวน์โหลดใบติดตามเอกสารของคำขอที่ submit ล่าสุดจาก API (mockup = toast "เร็วๆ นี้") |
+| 1 | **Document Tracking** | Button (outline / ghost) + ไอคอน download | อยู่ซ้ายของปุ่ม Request certificate · **แสดงเฉพาะเมื่อทุนครบ 100%** = ทุกส่วนทุน (ทุนจดทะเบียน + เพิ่มทุนทุกครั้ง) ชำระครบ (Confirmed = Total) · ยังไม่ครบ = ไม่มีปุ่ม · มีเพิ่มทุนเข้ามาใหม่ที่ยังไม่ชำระ = ปุ่มหายไป จนกว่าทุนใหม่ชำระครบ · กดแล้วดาวน์โหลดใบติดตามเอกสารของคำขอที่ submit ล่าสุดจาก API (mockup = toast "เร็วๆ นี้") |
 | 2 | Declare / Request certificate | Button (primary) | เหมือนเดิม |
 
 - ตาราง Capital & History › คอลัมน์ Action (Owner) เหลือ e-Receipt ทุกแถว Completed · แถวอื่น `–`
 - Maker / Checker / Approver / Super Admin ไม่มีปุ่มนี้
 
-Mockup: `owner-doctrack-top`, `owner-doctrack-pending`, `maker-doctrack-none`
+Mockup: `owner-doctrack-top` (ครบ 100% มีปุ่ม), `owner-doctrack-pending` (ยังไม่ครบ ไม่มีปุ่ม), `owner-doctrack-increase` (มีเพิ่มทุน ปุ่มหาย), `maker-doctrack-none`
 
 ### DEC-381 · หน้าวิสาหกิจ (เจ้าหน้าที่) › การ์ด section Additional documents
 
@@ -80,7 +80,7 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
 ## BE (หลังบ้าน)
 
 ### DEC-380
-1. API ใบติดตามเอกสาร: ส่งไฟล์ใบติดตามเอกสารของคำขอที่ submit ล่าสุดของวิสาหกิจ (หรือรับ Capital no.) · อนุญาตเฉพาะ Owner ของวิสาหกิจ · ไม่มีคำขอ = FE ไม่แสดงปุ่ม
+1. API ใบติดตามเอกสาร: ส่งไฟล์ใบติดตามเอกสารของคำขอที่ submit ล่าสุดของวิสาหกิจ (หรือรับ Capital no.) · อนุญาตเฉพาะ Owner ของวิสาหกิจ · ใช้ได้เฉพาะเมื่อทุนครบ 100% (ทุกส่วนทุน) · FE ใช้สถานะทุน / ยอด Confirmed = Total ตัดสินว่าแสดงปุ่ม
 
 ### DEC-381
 1. ไฟล์เอกสารเพิ่มเติมผูกกับวิสาหกิจ: id, ชื่อไฟล์, ขนาด, ผู้อัปโหลด, เวลา · ไม่มี status
@@ -102,7 +102,7 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
 | No | ประเด็น | ถามใคร | สถานะ |
 |---|---|---|:-:|
 | 1 | BRD M03-06 / BR-036 / AC-19 ยังเขียนว่า Maker ยื่น → Checker อนุมัติ ต้องแก้ให้ตรง DEC-381 (ไม่มีการอนุมัติ) | BA | ⏳ |
-| 2 | BRD ข้อ 5.4 บอกว่าออกใบติดตามเอกสาร "ให้ผู้ยื่น" ทุกครั้งที่ Submit แต่ DEC-380 ให้ Owner เห็นอย่างเดียว · Maker ที่ยื่นแทนที่เคาน์เตอร์จะพิมพ์ให้ผู้ประกอบการได้อย่างไร | BA | ⏳ |
+| 2 | BRD ข้อ 5.4 บอกว่าออกใบติดตามเอกสาร "ให้ผู้ยื่น" **ทุกครั้งที่ Submit** แต่ DEC-380 ให้ Owner เห็นอย่างเดียวและเฉพาะตอนทุนครบ 100% · ต้องแก้ BRD ข้อ 5.4 ให้ตรง · Maker ที่ยื่นแทนที่เคาน์เตอร์จะพิมพ์ให้ผู้ประกอบการได้อย่างไร | BA | ⏳ |
 | 3 | ชื่อการ์ดของ Maker ใช้ "My Invoices & Receipts" เหมือน Owner หรือตัดคำว่า My | BA | ⏳ |
 | 4 | Additional documents: ต้องผูกกับคำขอ (Capital no.) ไหม ตอนนี้ผูกกับวิสาหกิจ · เพดาน 5 ไฟล์ต่อวิสาหกิจพอไหม · Maker ลบไฟล์ที่ Maker คนอื่นอัปโหลดได้ไหม | BA | ⏳ |
 | 5 | DEC-383: ใครตรวจสลิปค่าธรรมเนียมยื่นคำขอ (Checker ตอนตรวจคำขอ หรือแท็บแยกแบบ Certificate fee slips) · สลิปไม่ถูกต้องให้ Return คำขอหรือ Reject สลิปอย่างเดียว · ถูก Return แล้วส่งใหม่ต้องจ่ายอีกไหม | BA | ⏳ |

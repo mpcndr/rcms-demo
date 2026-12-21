@@ -410,10 +410,14 @@
     return '<div class="card" id="rv-hist"><div class="h"><h3>' + t('auditTrail') + '</h3><span class="hs">' + t('auditNote') + '</span></div>' +
       '<div class="c" style="padding:12px 0 0"><div style="padding:0 16px 10px">' + rvDbNote('แท็บ Capital: 1 แถว = 1 คำขอ = rcms_wf_capital · pill = rcms_wf_capital.status (PENDING รอ Checker / APPROVED รอ Approver / COMPLETED / RETURNED / REJECTED) · ระหว่างที่ทรัพย์สินยังอยู่ระหว่างประเมิน pill จะแสดง rcms_wf_capital_detail.status แทน (APPRAISAL_PENDING, ถ้ามีหลายรายการแสดง n/m) ส่วนคำขอเองยังเป็น PENDING · รายการย่อยในคำขอ (เงินสด/ทรัพย์สินแต่ละชิ้น) = rcms_wf_capital_detail.status (PENDING / APPRAISAL_PENDING / APPRAISAL_COMPLETED / APPROVED / RETURNED / COMPLETED / REJECTED) · แท็บ Approval History = rcms_wf_log · ยอดที่อนุมัติแล้วบันทึกที่ rcms_ms_capital_detail (ไม่มี status)') + '</div>' + tabs + body + '</div></div>';
   };
-  /* 21/12 DEC-380 (11:21): Document Tracking (ໃບຕິດຕາມເອກະສານ) = outline button with a download icon in the Capital Details header, next to Declare (Owner only).
-     It downloads the tracking slip of the latest submitted request (any status); no button while the enterprise has no submitted request. */
+  /* 21/12 DEC-380 (11:21): Document Tracking (ໃບຕິດຕາມເອກະສານ) = outline button with a download icon in the Capital Details header, next to Declare / Request certificate (Owner only).
+     11:46: shown ONLY while the capital is paid 100% (every tranche paid in full); not before, and it goes away again when a capital increase adds an unpaid tranche.
+     It downloads the tracking slip of the latest submitted request. */
   window.__rcmsRv.docTrackBtn = function (e) {
     if (S.role !== 'owner' || !e) return '';
+    var trs = window.__rcmsRv.tr ? window.__rcmsRv.tr.calc(e) : [];
+    var full = e.cap > 0 && e.paid >= e.cap && trs.every(function (r) { return r.paid >= r.cap; });
+    if (!full) return '';
     var rows = rvPayRows(e);
     if (!rows.length) return '';
     var last = rvSortBy(rows, function (r) { return [parseD(r.h.d), r.idx]; })[0];

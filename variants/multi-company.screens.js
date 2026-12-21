@@ -48,7 +48,7 @@
   // 03/12: a chip may carry a 3rd item: 'new' = flow of today (green badge), 'old' = no longer part of the flow (struck through, disabled; the screen is kept). A group with a 4th item 'new' is highlighted.
   window.RCMS_CASES = [
     ['flow ใหม่ 21/12: Document Tracking · Additional documents · Invoices ของ Maker · Submission fee (DEC-380 – 383)', 'fileText', [
-      ['owner-doctrack-top', 'Document Tracking ข้าง Request certificate (Owner)', 'new'], ['owner-doctrack-pending', 'Document Tracking ข้าง Declare · คำขอรอ Checker', 'new'], ['maker-doctrack-none', 'Maker ไม่มี Document Tracking', 'new'],
+      ['owner-doctrack-top', 'Document Tracking · ทุนครบ 100% (Owner)', 'new'], ['owner-doctrack-pending', 'ยังไม่ครบ 100% = ไม่มี Document Tracking', 'new'], ['owner-doctrack-increase', 'มีเพิ่มทุน = Document Tracking หายไป', 'new'], ['maker-doctrack-none', 'Maker ไม่มี Document Tracking', 'new'],
       ['maker-adddocs-card', 'Additional documents · Maker แนบ / ลบ (ใต้ Capital & History)', 'new'], ['maker-adddocs-empty', 'Additional documents · ยังไม่มีไฟล์', 'new'], ['maker-adddocs-full', 'Additional documents · ครบ 5 ไฟล์', 'new'],
       ['checker-adddocs', 'Additional documents · Checker ดาวน์โหลด', 'new'], ['approver-adddocs', 'Additional documents · Approver ดาวน์โหลด', 'new'], ['owner-adddocs-none', 'Owner ไม่เห็น Additional documents', 'new'],
       ['maker-invoices-card', 'Maker · My Invoices & Receipts (Waive + Upload proof)', 'new'], ['maker-invoices-overdue', 'Maker · My Invoices & Receipts (OVERDUE)', 'new'],

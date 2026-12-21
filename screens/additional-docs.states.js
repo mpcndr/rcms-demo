@@ -1,9 +1,11 @@
 // Screen states of "additional-docs" (21/12 DEC-380 - 382) for the screen index (picker). Loaded by build.mjs inside the screens.js closure: helpers and R() come from screens/_lib.js;
 // the picker order is screens/_order.json (not the order of this file).
-  /* 21/12 DEC-380 (11:21): Document Tracking = outline button with a download icon in the Capital Details header next to Declare / Request certificate (latest submitted request), Owner only */
-  R('owner-doctrack-top', G.owner, 'ใหม่ 21/12 · Owner · ELN-2025-1011 ชำระครบ: ปุ่ม Document Tracking (outline + ไอคอน download) อยู่หัว Capital Details ที่เดียวกับปุ่ม Declare / Request certificate · ดาวน์โหลดใบติดตามเอกสารของคำขอที่ submit ล่าสุด · ตาราง Capital & History ไม่มีปุ่มนี้แล้ว (e-Receipt ยังอยู่) (DEC-380)', 'owner', 'mycap', function (S) { asOwner(S, 'ELN-2025-1011'); });
-  R('owner-doctrack-pending', G.owner, 'ใหม่ 21/12 · Owner · คำขอล่าสุดยังรอ Checker (ELN-2025-1002): หัว Capital Details มี Document Tracking ข้างปุ่ม Declare (สถานะใดก็มี) (DEC-380)', 'owner', 'mycap', function (S) { asOwner(S, E1002); });
-  R('maker-doctrack-none', G.maker, 'ใหม่ 21/12 · Maker · หน้าวิสาหกิจ: ไม่มีปุ่ม Document Tracking (เห็นแค่ Owner) (DEC-380)', 'maker', 'detail', function (S) { S.sel = 'ELN-2025-1011'; });
+  /* 21/12 DEC-380 (11:21 / 11:46): Document Tracking = outline button with a download icon in the Capital Details header next to Declare / Request certificate, Owner only,
+     ONLY while the capital is paid 100%: hidden before, and hidden again once a capital increase adds an unpaid tranche */
+  R('owner-doctrack-top', G.owner, 'ใหม่ 21/12 · Owner · ELN-2025-1011 ชำระครบ 100%: ปุ่ม Document Tracking (outline + ไอคอน download) อยู่หัว Capital Details ข้าง Request certificate · ดาวน์โหลดใบติดตามเอกสารของคำขอที่ submit ล่าสุด · ตาราง Capital & History ไม่มีปุ่มนี้ (DEC-380)', 'owner', 'mycap', function (S) { asOwner(S, 'ELN-2025-1011'); });
+  R('owner-doctrack-pending', G.owner, 'ใหม่ 21/12 · Owner · ทุนยังไม่ครบ 100% (ELN-2025-1002 คำขอรอ Checker): ไม่มีปุ่ม Document Tracking (DEC-380)', 'owner', 'mycap', function (S) { asOwner(S, E1002); });
+  R('owner-doctrack-increase', G.owner, 'ใหม่ 21/12 · Owner · ทุนแรกครบ 100% แล้วมีเพิ่มทุน (ELN-2025-1005 ทุนที่ 2 ยังไม่ชำระ): ปุ่ม Document Tracking หายไป เหลือ Declare + Request certificate (DEC-380)', 'owner', 'mycap', function (S) { ownCert(S); });
+  R('maker-doctrack-none', G.maker, 'ใหม่ 21/12 · Maker · หน้าวิสาหกิจ ชำระครบ: ไม่มีปุ่ม Document Tracking (เห็นแค่ Owner) (DEC-380)', 'maker', 'detail', function (S) { S.sel = 'ELN-2025-1011'; });
   /* 21/12 DEC-381 (11:25): Additional documents = section card under Capital & History, the upload slot of the Declare form (no modal, no table, no approval).
      Maker attaches / removes; Checker / Approver download only; the Owner does not see it */
   function adScroll() { setTimeout(function () { var el = document.getElementById('rv-addocs'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' }); }, 60); }
