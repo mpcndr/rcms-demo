@@ -80,7 +80,7 @@
     e.hist.push({ d: '04/08/2026', a: { en: 'Capital payment recorded (pending verification)', lo: 'ບັນທຶກການຊຳລະທຶນ (ລໍກວດສອບ)' }, m: 'cash', v: 150000000, u: '990000001005', f: 1, ch: '', st: 'pending', rvRound: 1, pt: 'INSTALLMENT', ref: 'CAP-202608-000995',
       pays: hp ? JSON.parse(JSON.stringify(hp.pays)) : undefined });
     S.invs.push({ id: 'INV-SUB-2026-0095', ent: E1005, kind: 'sysfee', title: { en: 'Submission fee', lo: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ' }, amt: 50000, iss: '04/08/2026', due: '04/08/2026', status: 'PENDING', proofAt: '04/08/2026', task: 'CAP-202608-000995',
-      cs: { st: 'REJECTED', by: 'owner', name: '990000001005', file: 'submission-fee-slip.pdf', note: '', at: '04/08/2026 09:47', reason: why,
+      cs: { st: 'REJECTED', by: 'owner', name: '990000001005', file: 'submission-fee-slip.jpg', note: '', at: '04/08/2026 09:47', reason: why,
         trail: [{ act: 'up', at: '04/08/2026 09:47', name: '990000001005' }, { act: 'reject', at: '04/08/2026 11:05', name: 'FE0000004', reason: why }] } });
     /* 21/12 DEC-388: the reject returns the request (Returned for correction row, e.rvRet, out of the queues), as the Checker's Reject does */
     var tk = S.tasks.filter(function (x) { return x.ref === 'CAP-202608-000995'; })[0], iv = S.invs.filter(function (x) { return x.id === 'INV-SUB-2026-0095'; })[0];

@@ -95,8 +95,8 @@
       S.tasks.push(tk);
       var se = tk.ent, sat = '04/08/2026 10:20', sby = tk.by || '990000000016';
       S.invs.push({ id: 'INV-SUB-2026-0090', ent: se.id, kind: 'sysfee', title: { en: 'Submission fee', lo: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ' }, amt: (X.subFee && X.subFee()) || 50000, iss: '04/08/2026', due: '04/08/2026',
-        status: 'PROOF_SENT', proofAt: '04/08/2026', proofFile: 'submission-fee-slip.pdf', tr: tk.tr, task: tk.ref,
-        cs: { st: 'PENDING', by: 'owner', name: sby, file: 'submission-fee-slip.pdf', note: 'Paid by BCEL One', at: sat, reason: '', trail: [{ act: 'up', at: sat, name: sby }] } });
+        status: 'PROOF_SENT', proofAt: '04/08/2026', proofFile: 'submission-fee-slip.jpg', tr: tk.tr, task: tk.ref,
+        cs: { st: 'PENDING', by: 'owner', name: sby, file: 'submission-fee-slip.jpg', note: 'Paid by BCEL One', at: sat, reason: '', trail: [{ act: 'up', at: sat, name: sby }] } });
     }
     put('ELN-2025-1001', 'REJECTED', 'slip-bcel.png', 'Paid at the BCEL counter', '03/08/2026 10:05', 'INV-CRT-2026-0099', '990000001001', 'FE0000004');
   }
@@ -153,7 +153,7 @@
       ? '<button class="btn" data-csdo="approve">' + t('ppvApprove') + '</button><button class="btn danger" data-csdo="reject">' + t('ppvReject') + '</button><button class="btn ghost" data-close>' + t('ppvClose') + '</button>'
       : '<button class="btn ghost" data-close>' + t('ppvClose') + '</button>';
     return '<div class="veil" id="veil"><div class="modal fs-modal"><h3>' + t(isSub(iv) ? 'csSubRevTitle' : 'csRevTitle') + ' <span class="num">' + iv.id + '</span> ' + stPill(iv) + '</h3>' +
-      '<div class="fs-slip"><span class="fs-ico">' + luSvg('receipt') + '</span><div><b>' + t('csFile') + '</b><div class="fs-sub num">' + esc(cs.file || 'payment-slip.pdf') + ' · 284 KB</div></div></div>' +
+      '<div class="fs-slip" data-slipopen="' + esc(cs.file || 'payment-slip.pdf') + '" role="button" title="' + esc(t('fileTipOpen')) + '" style="cursor:pointer"><span class="fs-ico">' + luSvg('receipt') + '</span><div><b>' + t('csFile') + '</b><div class="fs-sub num">' + esc(cs.file || 'payment-slip.pdf') + ' · 284 KB</div></div></div>' +
       // 17/12: rows as the real review screen: Enterprise, Invoice no., Tranche, Amount, Issued, Due, Uploaded by, Uploaded at, Uploader note, History
       '<div class="kv">' + kv(t('csType'), tyPill(iv)) + (isSub(iv) && iv.task ? kv(t('csReq'), esc(iv.task), 'num') : '') + kv(t('ppvColEnt'), esc(entName(e)) + '<div class="fs-sub num">' + iv.ent + '</div>') + kv(t('ppvColInv'), iv.id, 'num') + kv(t('ppvColTr'), esc(trLbl(e, iv))) +
       kv(t('ppvColAmt'), fmt(iv.amt) + ' LAK', 'num') + kv(t('ppvIssued'), iv.iss || '-', 'num') + kv(t('ppvDue'), '-', 'num') +   // 17/12: a certificate fee has no deadline

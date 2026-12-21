@@ -860,7 +860,7 @@
         var dpill = dv.status === 'PAID' ? '<span class="pill p-ok">' + t('ivPaid') + '</span>' : dv.cs && dv.cs.st === 'REJECTED' ? '<span class="pill p-bad">' + t('invSubRej') + '</span>' : rvInvPill(dv);
         return '<div class="veil" id="veil"><div class="modal fs-modal"><h3>' + t('sbfDetTitle') + ' <span class="num">' + esc(dv.id) + '</span></h3>' +
           '<div class="kv">' + dr(t('pwInv'), esc(dv.id), 'num') + (dv.task ? dr(t('invSubReq'), esc(dv.task), 'num') : '') + dr(t('invTyHead'), t('invTySub')) +
-          dr(t('pwAmt'), fmt(dv.amt) + ' LAK', 'num') + dr(t('cStatus'), dpill) + dr(t('sbfDetSlip'), esc((dv.cs && dv.cs.file) || dv.proofFile || '-'), 'num') +
+          dr(t('pwAmt'), fmt(dv.amt) + ' LAK', 'num') + dr(t('cStatus'), dpill) + dr(t('sbfDetSlip'), ((dv.cs && dv.cs.file) || dv.proofFile) ? '<a href="#" class="num" data-slipopen="' + esc((dv.cs && dv.cs.file) || dv.proofFile) + '" title="' + esc(t('fileTipOpen')) + '" style="color:var(--accent,#1F3A8A);text-decoration:underline">' + luSvg('fileText') + ' ' + esc((dv.cs && dv.cs.file) || dv.proofFile) + '</a>' : '-')   // 21/12 14:31 DEC-390: the slip opens (image / PDF in a new tab) +
           dr(t('sbfDetAt'), esc((dv.cs && dv.cs.at) || '-'), 'num') + (dv.receipt ? dr(t('sbfDetRcp'), esc(dv.receipt), 'num') : '') + sbfRejRows(dv, dr) + '</div>' +
           '<div class="acts" style="margin-top:16px">' + (dv.task ? '<button class="btn" data-sbfview="' + esc(dv.id) + '">' + luSvg('fileText') + t('sbfViewReq') + '</button>' : '') +
           '<button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';   // .acts is row-reverse: Close / View request
@@ -959,9 +959,10 @@
     });
     // 21/12 DEC-383: Submit (valid form, fee due) opens the slip modal; Submit in the modal = the slip goes with the request (fee invoice PROOF_SENT in My Invoices), then the submit goes on
     function sbfKeep() { var n = document.getElementById('sbfNote'); if (n && S.modal) S.modal.note = n.value; }
-    all('[data-sbfdrop]').forEach(function (b) { b.onclick = function () { sbfKeep(); S.modal.file = 'submission-fee-slip.pdf'; S.modal.err = false; render(); }; });   // mock: a click attaches a sample slip
+    all('[data-sbfdrop]').forEach(function (b) { b.onclick = function () { sbfKeep(); S.modal.file = 'submission-fee-slip.jpg'; S.modal.err = false; render(); }; });   // mock: a click attaches a sample slip (21/12 DEC-390: an image)
     all('[data-sbfrm]').forEach(function (b) { b.onclick = function () { sbfKeep(); S.modal.file = ''; render(); }; });
     all('[data-sbfre]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.modal = { type: 'pproof', inv: b.dataset.sbfre, file: '', note: '' }; render(); }; });   // 21/12 DEC-385 / DEC-386: the same Upload proof of payment modal as a penalty
+    all('[data-slipopen]').forEach(function (a) { a.onclick = function (ev) { ev.preventDefault(); ev.stopPropagation(); X.slipOpen(a.dataset.slipopen); }; });   // DEC-390
     all('[data-sbfinv]').forEach(function (r) { r.onclick = function (ev) { if (ev.target.closest('button')) return; S.modal = { type: 'sbfinv', inv: r.dataset.sbfinv }; render(); }; });   // DEC-388
     all('[data-sbfview]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); var iv = S.invs.filter(function (x) { return x.id === b.dataset.sbfview; })[0]; if (iv && !X.sbfOpenReq(iv)) toast(t('sbfViewReq'), iv.task, false); }; });
     all('[data-sbfok]').forEach(function (b) {
@@ -1106,6 +1107,27 @@
     var why = iv.cs.st === 'REJECTED' ? iv.cs.reason : last.reason;   // a new slip clears cs.reason; the reject line keeps it
     return row(t('sbfDetRej'), '<span style="color:var(--bad,#C53030)">' + esc(why || '-') + '</span>') + row(t('sbfDetRjBy'), esc(last.name || '-'), 'num') + row(t('sbfDetRjAt'), esc(last.at), 'num');
   }
+  /* 21/12 14:31 DEC-390: open a payment slip in a NEW TAB - an image (jpg / png) as the picture itself, a PDF as the PDF (documents-viewers rvFileOpen); others download.
+     Mock: the real uploaded File when the session has one (window.__rvRealFiles), otherwise a drawn sample slip. Synchronous window.open, so popup blockers allow it. */
+  X.slipOpen = function (name) {
+    name = String(name || 'payment-slip.pdf');
+    var real = (window.__rvRealFiles || {})[name];
+    if (!/\.(jpe?g|png)$/i.test(name)) { if (typeof rvFileOpen === 'function') rvFileOpen(name); return; }
+    if (real) { window.open(URL.createObjectURL(real), '_blank'); return; }
+    var cv = document.createElement('canvas'); cv.width = 720; cv.height = 1000;
+    var cx = cv.getContext('2d');
+    cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, 720, 1000);
+    cx.fillStyle = '#1F3A8A'; cx.fillRect(0, 0, 720, 120);
+    cx.fillStyle = '#ffffff'; cx.font = 'bold 34px sans-serif'; cx.fillText('BCEL One · Transfer slip', 40, 75);
+    cx.fillStyle = '#1b1f24'; cx.font = '24px sans-serif';
+    [['Status', 'Successful'], ['Date', '04/08/2026 09:40'], ['From', '010-12-00-48251005'], ['To', 'MOIC fee account'], ['Amount', '50,000 LAK'], ['Reference', 'TRX-20260804-0995'], ['File', name]].forEach(function (r, i) {
+      cx.fillStyle = '#6b7280'; cx.fillText(r[0], 40, 210 + i * 80); cx.fillStyle = '#1b1f24'; cx.fillText(r[1], 300, 210 + i * 80);
+    });
+    cx.fillStyle = '#9aa1ab'; cx.font = '18px sans-serif'; cx.fillText('RCMS mockup - sample slip image', 40, 960);
+    var src = cv.toDataURL(/\.png$/i.test(name) ? 'image/png' : 'image/jpeg', 0.9);
+    var html = '<!DOCTYPE html><title>' + esc(name) + '</title><body style="margin:0;background:#0e0e0e;display:flex;align-items:center;justify-content:center;min-height:100vh"><img src="' + src + '" alt="' + esc(name) + '" style="max-width:100%;max-height:100vh"></body>';
+    window.open(URL.createObjectURL(new Blob([html], { type: 'text/html' })), '_blank');
+  };
   X.sbfReqBanner = function (e, ref) {   // 21/12 DEC-387: the reason of a returned submission fee = a banner on the request page (as a returned request), with Upload proof of payment
     var iv = e && ref ? S.invs.filter(function (x) { return x.kind === 'sysfee' && x.task === ref && x.cs && x.cs.st === 'REJECTED'; }).pop() : null;
     if (!iv) return '';

@@ -246,3 +246,21 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
 ### BE
 1. API รายละเอียด submission fee / API เช็กค่าธรรมเนียมตอนยื่นใหม่: ส่ง `rejectReason`, `rejectedBy`, `rejectedAt` ของการ Reject ครั้งล่าสุด
 
+---
+
+## DEC-390 · เปิดดูสลิปการชำระได้ (ปรับ 21/12 14:31)
+
+**ที่มา:** ผู้ใช้ 21/12 14:31 · "Payment slip ยังอยากให้ดูใบได้ด้วยอะ ถ้าเป็นรูปก็เปิดรูปใน tab ใหม่ได้ไหมนะ?"
+
+### FE
+1. **Modal รายละเอียด Submission fee (My Invoices & Receipts):** แถว Payment slip = ลิงก์ชื่อไฟล์ (ไอคอนเอกสาร, tooltip "Open in new tab")
+2. **Checker · Approve fee · modal ตรวจสลิป:** กล่อง Payment slip ด้านบนกดได้ (ทั้งค่าธรรมเนียมยื่นคำขอและค่าธรรมเนียมใบยืนยัน)
+3. กดแล้ว:
+   - **รูป (jpg / jpeg / png):** เปิดรูปใน **แท็บใหม่** (ทั้งภาพ พื้นหลังเข้ม)
+   - **PDF:** เปิด PDF ในแท็บใหม่ (เหมือนไฟล์แนบอื่นของระบบ)
+   - ประเภทอื่น: ดาวน์โหลด
+4. *ข้อแตกต่างกับกฎเดิม (16/11):* ไฟล์แนบรูปที่อื่นในระบบเปิดเป็น preview modal · สลิปการชำระเปิดในแท็บใหม่ตามคำขอนี้
+
+### BE
+1. API ดาวน์โหลด / preview ไฟล์สลิป (ตาม file id) ที่เปิดในเบราว์เซอร์ได้โดยตรง (`Content-Disposition: inline`, content-type ถูกต้อง) · ตรวจสิทธิ์: ผู้ยื่น (Owner / Maker) และ Checker / Approver
+
