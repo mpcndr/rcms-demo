@@ -47,7 +47,7 @@
   // The owner capital-status groups (window.__rcmsRv.caseGroups) are inserted after the 2nd group at runtime.
   // 03/12: a chip may carry a 3rd item: 'new' = flow of today (green badge), 'old' = no longer part of the flow (struck through, disabled; the screen is kept). A group with a 4th item 'new' is highlighted.
   window.RCMS_CASES = [
-    ['flow ใหม่ 21/12: Document Tracking · Additional documents · Invoices ของ Maker · Submission fee · Approve fee (DEC-380 – 385)', 'fileText', [
+    ['flow ใหม่ 21/12: Document Tracking · Additional documents · Invoices ของ Maker · Submission fee · Approve fee (DEC-380 – 386)', 'fileText', [
       ['owner-doctrack-top', 'Document Tracking · ทุนครบ 100% (Owner)', 'new'], ['owner-doctrack-pending', 'ยังไม่ครบ 100% = ไม่มี Document Tracking', 'new'], ['owner-doctrack-increase', 'มีเพิ่มทุน = Document Tracking หายไป', 'new'], ['maker-doctrack-none', 'Maker ไม่มี Document Tracking', 'new'],
       ['maker-adddocs-card', 'Additional documents · Maker แนบ / ลบ (ใต้ Capital & History)', 'new'], ['maker-adddocs-empty', 'Additional documents · ยังไม่มีไฟล์', 'new'], ['maker-adddocs-full', 'Additional documents · ครบ 5 ไฟล์', 'new'],
       ['checker-adddocs', 'Additional documents · Checker ดาวน์โหลด', 'new'], ['approver-adddocs', 'Additional documents · Approver ดาวน์โหลด', 'new'], ['owner-adddocs-none', 'Owner ไม่เห็น Additional documents', 'new'],
@@ -55,7 +55,8 @@
       ['owner-declare-fee-slip', 'Submission fee · กด Submit แล้วขึ้น modal แนบสลิป', 'new'], ['owner-declare-fee-slip-file', 'Submission fee · แนบสลิป + Note', 'new'], ['owner-declare-fee-slip-err', 'Submission fee · ไม่แนบสลิป = error', 'new'],
       ['maker-declare-fee-slip', 'Submission fee · Maker ที่เคาน์เตอร์', 'new'],
       ['checker-cert-slips', 'Checker · แท็บ Approve fee + คอลัมน์ Type', 'new'], ['checker-fee-sub-review', 'Approve fee · สลิป Submission fee (Approve / Reject)', 'new'], ['checker-fee-sub-approved', 'Approve fee อนุมัติแล้ว = คำขอไปอยู่ To verify', 'new'],
-      ['checker-fee-sub-rejected', 'Approve fee · Reject สลิป Submission fee', 'new'], ['owner-fee-rejected', 'Owner · สลิปค่าธรรมเนียมถูกปฏิเสธ = แบนเนอร์แบบ Return', 'new'], ['owner-fee-reupload', 'Owner · Upload new slip', 'new'], ['maker-fee-rejected', 'Maker · สลิปค่าธรรมเนียมถูกปฏิเสธ', 'new']], 'new'],
+      ['checker-fee-sub-rejected', 'Approve fee · Reject สลิป Submission fee', 'new'], ['owner-fee-rejected', 'Owner · สลิปค่าธรรมเนียมถูกปฏิเสธ = แบนเนอร์แบบ Return', 'new'], ['owner-fee-reupload', 'Owner · Upload new slip', 'new'], ['maker-fee-rejected', 'Maker · สลิปค่าธรรมเนียมถูกปฏิเสธ', 'new'],
+      ['owner-fee-rej-invoices', 'My Invoices · แถว Submission fee ที่สลิปถูกปฏิเสธ', 'new'], ['maker-fee-rej-modal', 'Upload proof of payment (แบบ Penalties) + View request', 'new']], 'new'],
     ['flow ใหม่ 04/12: History ของคำขอ + Valuation firm + Login (DEC-362 – 364)', 'history', [['owner-tx-history', 'History: แก้ไข / Add / Remove + Checker / ประเมิน (TIN 0020251010)', 'new'], ['owner-tx-multi-items', 'History: คำขอ 5 รายการ + Show more (TIN 0020251010)', 'new'],
       ['owner-tx', 'History: Approver approve บรรทัดเดียวทั้งคำขอ', 'new'], ['owner-declare-docs', 'Valuation firm เป็น dropdown', 'new'], ['login-cred', 'Login ตัด Verify + ตัวเลขสถิติ', 'new'], ['owner-cert-modal', 'Modal Capital certificate แบบใบรับเงิน (Close / Download)', 'new'], ['owner-mycap-completed', 'Document Tracking (ย้ายไปหัว Capital Details 21/12, DEC-380)']], 'new'],
     ['flow ใหม่ 04/12: Report / ISIC / Waive result (DEC-358 – 361)', 'fileText', [['mx-viewer-reports', 'Report: ช่วงเดือนสูงสุด 3 เดือน + Province (i)', 'new'], ['maker-detail-pending', 'ISIC บรรทัดเดียว + View all', 'new'],

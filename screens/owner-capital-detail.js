@@ -16,14 +16,14 @@
   X.CERT_FEE = 100000;
   /* DEC-329 (01/12): My Invoices "Type" pill by category */
   X.invTypePill = function (iv) {
-    var m = iv.kind === 'penalty' ? ['invTyPen', 'p-bad'] : iv.kind === 'certfee' ? ['invTyCert', 'p-rev'] : /^INV-ERC-/.test(iv.id) ? ['invTyErc', 'p-pend'] : ['invTySvc', 'p-idle'];
+    var m = iv.kind === 'penalty' ? ['invTyPen', 'p-bad'] : iv.kind === 'certfee' ? ['invTyCert', 'p-rev'] : iv.kind === 'sysfee' && iv.cs ? ['invTySub', 'p-proof'] : /^INV-ERC-/.test(iv.id) ? ['invTyErc', 'p-pend'] : ['invTySvc', 'p-idle'];
     return '<span class="pill ' + m[1] + '">' + t(m[0]) + '</span>';
   };
   /* 17/12 DEC-377: the card is "My Invoices & Receipts" (it also lists the approved certificate-fee receipts; pending / rejected slips are not listed) */
   Object.assign(D.en, { myInvoices: 'My Invoices & Receipts' });
   Object.assign(D.lo, { myInvoices: 'ໃບແຈ້ງໜີ້ ແລະ ໃບຮັບເງິນຂອງຂ້ອຍ' });
-  Object.assign(D.en, { invTyHead: 'Type', invTyPen: 'Penalty', invTyCert: 'Certificate', invTyErc: 'e-Receipt', invTySvc: 'Service fee' });
-  Object.assign(D.lo, { invTyHead: 'ປະເພດ', invTyPen: 'ຄ່າປັບ', invTyCert: 'ໃບຢັ້ງຢືນ', invTyErc: 'ໃບຮັບເງິນເອເລັກໂຕຣນິກ', invTySvc: 'ຄ່າທຳນຽມ' });
+  Object.assign(D.en, { invTyHead: 'Type', invTyPen: 'Penalty', invTyCert: 'Certificate', invTyErc: 'e-Receipt', invTySvc: 'Service fee', invTySub: 'Submission fee', invSubRej: 'Slip rejected', invSubReq: 'Ref no' });
+  Object.assign(D.lo, { invTyHead: 'ປະເພດ', invTyPen: 'ຄ່າປັບ', invTyCert: 'ໃບຢັ້ງຢືນ', invTyErc: 'ໃບຮັບເງິນເອເລັກໂຕຣນິກ', invTySvc: 'ຄ່າທຳນຽມ', invTySub: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ', invSubRej: 'ສະລິບຖືກປະຕິເສດ', invSubReq: 'ເລກອ້າງອີງ' });
   Object.assign(D.en, {
     ocReq: 'Request certificate', ocBlock: 'Certificate cannot be requested while the capital is overdue or a penalty is unpaid', ocQrTitle: 'Certificate fee',
     ocModalTitle: 'Capital certificate', ocUpSub: 'Upload payment slip', ocUpLead: 'Pay the one-time certificate issuance fee to download this certificate.', ocFeeLbl: 'Certificate issuance fee', ocTrCov: 'Covered tranches', ocSend: 'Send', ocUpNote: 'Note', ocUpErr: 'Upload the payment slip',
@@ -101,7 +101,7 @@
      mk (Maker): the same columns and buttons as the Owner (Upload proof of payment / View receipt), plus the Maker's Waive button (DEC-354) on an unpaid penalty
      and its waive pill; a row with an open waive request has no buttons; a penalty row opens the waive info modal (data-wrinfo, shared/waive-request.js). */
   X.myInvList = function (e) {
-    return S.invs.filter(function (x) { return x.ent === e.id && !((x.kind === 'certfee' || x.kind === 'sysfee') && x.cs && x.status !== 'PAID'); }).sort(function (a, b) {   // P11: unpaid first
+    return S.invs.filter(function (x) { return x.ent === e.id && !((x.kind === 'certfee' || x.kind === 'sysfee') && x.cs && x.status !== 'PAID' && !(x.kind === 'sysfee' && (x.cs.trail || []).some(function (r) { return r.act === 'reject'; })))   /* 21/12 DEC-386: a rejected submission fee slip is listed (Upload proof of payment) */; }).sort(function (a, b) {   // P11: unpaid first
       var ua = a.status === 'PENDING' ? 0 : 1, ub = b.status === 'PENDING' ? 0 : 1;
       return ua - ub || parseD(a.due) - parseD(b.due) || (a.id < b.id ? -1 : 1);
     });
@@ -113,6 +113,9 @@
     return pg.items.map(function (iv) {
       var sub = iv.kind === 'penalty' && iv.tier
         ? '<div class="rv-chips"><span class="rv-chip t' + iv.tier + '">' + t(iv.tier === 1 ? 'rvTier1' : 'rvTier2') + '</span>' + (X.tr ? X.tr.chip(e, iv.tr) : '') + '</div>' : '';
+      var subRej = iv.kind === 'sysfee' && iv.cs && iv.cs.st === 'REJECTED' && iv.status === 'PENDING';   // 21/12 DEC-386
+      if (iv.kind === 'sysfee' && iv.task) sub = '<div style="font-size:11px;color:var(--muted);margin-top:2px">' + t('invSubReq') + ' <span class="num">' + esc(iv.task) + '</span></div>' +
+        (subRej ? '<div class="hint" style="margin-top:4px;white-space:normal;color:var(--bad,#C53030)">' + t('rvReason') + ' ' + esc(iv.cs.reason || '') + '</div>' : '');
       if (iv.kind === 'certfee' && iv.certNo) sub = '<div style="font-size:10px;color:var(--muted);margin-top:2px" class="num">' + esc(iv.certNo) + '</div>';   // DEC-329
       // 16/11 (user review): Status column = pill only; buttons in a separate Action column.
       // 19/11 DEC-211: no pay-by-QR. PENDING (fee or penalty) -> Upload proof of payment only (same flow as the Maker) · PAID -> View receipt · WAIVED / PROOF_SENT -> none
@@ -122,9 +125,9 @@
         : iv.status === 'PENDING' && iv.kind !== 'certfee' ? (W && iv.kind === 'penalty' ? W.makerAct(iv) : '') + btn('', 'data-pproof', 'upload', t('ppBtn'))   // 17/12 DEC-377: a rejected certificate slip is uploaded again from Request certificate
         : iv.status === 'PENDING' ? ''   // DEC-327 (01/12): each penalty invoice is paid on its own (own Upload proof button), not bundled with the submission fee
         : iv.status === 'PAID' ? btn(' ghost', 'data-viewrec', 'receipt', t('viewReceipt')) : '';   // DEC-329 / 08/12 DEC-369: the certificate-fee row opens the same Payment receipt modal as the other paid rows
-      var pill = W && iv.kind === 'penalty' ? W.pill(iv) : rvInvPill(iv);
+      var pill = W && iv.kind === 'penalty' ? W.pill(iv) : subRej ? '<span class="pill p-bad">' + t('invSubRej') + '</span>' : rvInvPill(iv);
       return '<tr' + (iv.kind === 'penalty' ? ' data-rvpen="' + (iv.status === 'PENDING' ? 'u' : 'p') + '"' : '') + (W && iv.kind === 'penalty' ? ' class="pw-row" data-wrinfo="' + iv.id + '"' : '') + '><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + X.invTypePill(iv) + '</td><td>' + L(iv.title) + sub + '</td>' +
-        '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + (iv.kind === 'certfee' ? '-' : iv.due) + '</td><td class="r">' + pill + X.ppRejHint(iv) + '</td><td class="r" style="padding-right:16px"><div class="pw-acts">' + act + '</div></td></tr>';
+        '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + (iv.kind === 'certfee' || (iv.kind === 'sysfee' && iv.cs) ? '-' : iv.due) + '</td><td class="r">' + pill + X.ppRejHint(iv) + '</td><td class="r" style="padding-right:16px"><div class="pw-acts">' + act + '</div></td></tr>';
     }).join('');
   };
   X.invCard = function (e, mk) {

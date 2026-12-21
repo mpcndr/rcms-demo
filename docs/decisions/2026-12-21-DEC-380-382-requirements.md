@@ -145,7 +145,7 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
    - ขั้นต่อไป: `Upload a new payment slip. The request goes to verification after the Checker approves it.`
    - ปุ่ม **Upload new slip** (Owner และ Maker เท่านั้น)
 2. ที่แสดง: Owner = Capital Details (บนสุด) · Maker / เจ้าหน้าที่ = หน้าวิสาหกิจ (ตำแหน่งเดียวกับแบนเนอร์ Return)
-3. Upload new slip → modal Submission fee เดิม + แบนเนอร์แดงเหตุผล + แถว Request no. · แนบ 1 ไฟล์ (ไม่แนบ = error เดิม) + Note · Submit → ใบแจ้งหนี้**เดิม**กลับเป็น Pending ในแท็บ Approve fee ของ Checker · แบนเนอร์หาย · toast "Payment slip sent"
+3. Upload new slip → (13:35 DEC-386: modal Upload proof of payment แบบ Penalties) · แนบ 1 ไฟล์ (ไม่แนบ = error เดิม) + Note · Submit → ใบแจ้งหนี้**เดิม**กลับเป็น Pending ในแท็บ Approve fee ของ Checker · แบนเนอร์หาย · toast "Payment slip sent"
 4. คำขอยังพักไว้ (ไม่อยู่ใน To verify) จนกว่าสลิปจะผ่าน · ไม่ต้องกรอกฟอร์มคำขอใหม่
 5. My Invoices & Receipts / ข้อความ "unpaid invoice(s)" ไม่นับค่าธรรมเนียมยื่นคำขอที่ยังไม่อนุมัติ (เหมือนค่าธรรมเนียมใบยืนยัน DEC-377)
 
@@ -157,4 +157,27 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
 ### คำถามเปิด
 9. ควรมีกระดิ่งแจ้งเตือนของ Owner ด้วยไหม (คำขอที่ถูก Return ของ Owner แจ้งทางกระดิ่ง)? mockup ตอนนี้แสดงแบนเนอร์บน Capital Details อย่างเดียว
 10. ถ้าผู้ยื่นไม่แนบสลิปใหม่ คำขอจะค้างนานแค่ไหน (หมดอายุ / ยกเลิกเอง)?
+
+---
+
+## DEC-386 · My Invoices & Receipts: ค่าธรรมเนียมยื่นคำขอที่ถูกปฏิเสธ (ปรับ 21/12 13:35)
+
+**ที่มา:** ผู้ใช้ 21/12 13:35 · "My Invoices & Receipts ถ้า fee โดน return จะขึ้นในนี้ด้วย กดแล้วให้ขึ้น modal เหมือนตอนทำ Penalties ด้วยนะ จากนั้นให้เพิ่มปุ่ม เพื่อเข้าไปงานนั้นที่โดน return ได้ไหม แล้วก็ฝากเพิ่ม Ref no ให้หน่อยนะ"
+
+### FE (Owner และ Maker · การ์ด My Invoices & Receipts ใบเดียวกัน)
+1. สลิปค่าธรรมเนียมยื่นคำขอที่ถูก Reject = **แถวใหม่** ใน My Invoices & Receipts (อยู่ต่อไปหลังแนบสลิปใหม่ เป็น Proof sent เหมือนแถว Penalty)
+   - Reference: เลขใบแจ้งหนี้ (`INV-SUB-…`) · Type: ป้าย **Submission fee** (สีฟ้า)
+   - Item: Submission fee + บรรทัด **Ref no `CAP-…`** (เลขคำขอที่ถูกพักไว้) + เหตุผลสีแดง
+   - Deadline: `-` · Status: ป้ายแดง **Slip rejected** (หลังแนบใหม่ = Proof sent)
+   - Action: **Upload proof of payment**
+2. กด Upload proof of payment (หรือ Upload new slip บนแบนเนอร์) → **modal เดียวกับ Penalties** (Upload proof of payment):
+   - กล่องสรุป: Invoice · **Ref no** (เลขคำขอ) · Type · Amount
+   - แบนเนอร์แดง: Submission fee slip rejected · เลขคำขอ · วันที่ + Reason
+   - ปุ่ม **View request** → หน้า Payment request ของคำขอนั้น (Case detail, Capital being paid, History)
+   - แนบไฟล์ + Note (ไม่บังคับ) · Cancel / Confirm (ไม่มีไฟล์ = Confirm กดไม่ได้ เหมือน Penalties)
+   - Confirm → ใบแจ้งหนี้เดิม Proof sent · กลับเข้า Approve fee ของ Checker เป็น Pending · แบนเนอร์หาย · คำขอยังพักไว้
+
+### BE
+1. API My Invoices: คืนค่าธรรมเนียมยื่นคำขอที่เคยถูกปฏิเสธ พร้อม `requestRef`, `rejectReason`, `rejectedAt`, สถานะสลิป
+2. API อัปโหลดหลักฐานการชำระ: รองรับ invoice ประเภท Submission fee (ใช้ endpoint เดียวกับ Penalty ได้) → เข้ารายการ Approve fee
 
