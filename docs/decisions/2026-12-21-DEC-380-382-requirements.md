@@ -316,3 +316,23 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
    - ปุ่ม **Close / Submit** (เดิม Cancel / Confirm)
 2. กด Submit โดยไม่มีไฟล์ = ข้อความ error ใต้ช่องแนบ "Upload the payment slip" (เดิมปุ่มถูกปิดไว้) · มีไฟล์ = ส่งหลักฐาน (Proof sent) เหมือนเดิม
 
+---
+
+## DEC-395 · My Invoices & Receipts: ปุ่ม View ทุกแถว · การทำงานย้ายเข้า modal (ปรับ 21/12 17:02)
+
+**ที่มา:** ผู้ใช้ 21/12 16:54 – 17:02 · กดแถวได้แค่บางประเภทดูเหมือน bug / กดแถวได้แล้วยังมีปุ่มในแถวก็แปลก → เลือกแนวทาง "ทุกแถวมีปุ่ม View ปุ่มเดียว กดแถวไม่ได้ ปุ่มทำงานอยู่ท้าย modal"
+
+*แทน DEC-388 ข้อ 4 (กดแถว Submission fee) และการกดแถว Penalty ของ Maker (เดิมเปิด modal ข้อมูลค่าปรับ)*
+
+### FE (Owner และ Maker · การ์ดเดียวกัน)
+1. คอลัมน์ Action: **ทุกแถวมีปุ่ม View** (outline, ไอคอนตา) ปุ่มเดียว · **กดแถวไม่ได้** · ไม่มีปุ่มอื่นในแถว
+2. กด View → modal รายละเอียดใบแจ้งหนี้ (โครงเดียวกันทุกประเภท):
+   - Invoice · Type · Item · (Penalty: Tranche · Tier) · (Certificate fee: Certificate no.) · Amount · Issued · Deadline · Status
+   - ถ้ามี: Payment slip (ลิงก์เปิดไฟล์) · Uploaded at · Receipt no. · คำขอ Waive (เหตุผล · ผู้ขอ)
+3. ปุ่มท้าย modal ตามสถานะ (ปุ่มหลักอยู่ขวาสุด):
+   - Penalty ยังไม่จ่าย: **Upload proof of payment** (+ **Waive** สำหรับ Maker เมื่อยังไม่มีคำขอที่เปิดอยู่) · Close
+   - จ่ายแล้ว: **View receipt** · Close
+   - ส่งหลักฐานแล้ว / Waived / คำขอ Waive เปิดอยู่: Close
+   - **Submission fee:** modal รายละเอียดเดิม (Ref no, สลิป, Reject reason) · **View request** · Close
+4. กดปุ่มใน modal = เปิด modal ของงานนั้น (Upload proof of payment แบบ DEC-394 / Request waive / Payment receipt)
+
