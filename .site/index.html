@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   GENERATED FILE - RCMS role screens - 1 account : many enterprises (DEC-126)
-  generated from nidss/rcms-demo-app @ 2f6d51e on 2026-12-02, by tools/demo-mockup/build.mjs (variant: multi-company).
+  generated from nidss/rcms-demo-app @ 2f6d51e on 2026-12-21, by tools/demo-mockup/build.mjs (variant: multi-company).
   Source of truth is upstream (Repo/FE/rcms-demo-app/src/index.html) + tools/demo-mockup/screens.js|css + variants/multi-company.*
   WARNING: re-running `node tools/demo-mockup/build.mjs` OVERWRITES this file, so new designs added by hand
   here would be lost. Copy your edited version to another name before rebuilding.
@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261218-1515-8d05158+pr45">
-<meta name="rcms-build-label" content="2026-12-18 15:15 · 8d05158+pr45">
+<meta name="rcms-build" content="20261221-1444-nogit">
+<meta name="rcms-build-label" content="2026-12-21 14:44 · nogit">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261218-1515-8d05158+pr45","label":"2026-12-18 15:15 · 8d05158+pr45","short":"02/12 17:20 · 8d05158+"};</script>
+<script>window.__RCMS_BUILD={"id":"20261221-1444-nogit","label":"2026-12-21 14:44 · nogit","short":"21/12 14:44 · nogit"};</script>
 <script>
 (function(){
 'use strict';
@@ -4492,8 +4492,9 @@ function rvValPill(lbl) { return '<span class="pill ' + lbl[1] + '">' + t(lbl[0]
       var closed = r.st === 'returned' || r.st === 'rejected';
       var curRet = rvCurRetIdx(e) === r.idx && (owner || S.role === 'maker');
       var ext = !ownerSide && h.a ? String(L(h.a)).split(' - ').slice(1).join(' - ') : '';   // DEC-139: staff see the external reason above the internal note
-      var er = r.st === 'complete' ? '<span class="er-acts"><button class="btn ghost sm er-btn" data-erq="' + idx + '" data-erent="' + e.id + '">' + luSvg('receipt') + t('erBtn') + '</button>' +
-        '<button class="btn ghost sm er-btn" data-soon="' + t('erPrint') + '">' + luSvg('printer') + t('erPrint') + '</button></span>' : '<span class="er-dash">–</span>';   // DEC-338: Print downloads a file once the API is ready. 04/12 DEC-366: the file is the document tracking slip (ໃບຕິດຕາມເອກະສານ), label renamed to match
+      // 21/12 DEC-380 (11:21): Document Tracking moved out of this table to the Capital Details header (X.docTrackBtn); the Action column keeps e-Receipt on Completed rows
+      var erQ = r.st === 'complete' ? '<button class="btn ghost sm er-btn" data-erq="' + idx + '" data-erent="' + e.id + '">' + luSvg('receipt') + t('erBtn') + '</button>' : '', dTrk = '';
+      var er = erQ || dTrk ? '<span class="er-acts">' + erQ + dTrk + '</span>' : '<span class="er-dash">–</span>';   // DEC-338: Print downloads a file once the API is ready. 04/12 DEC-366: the file is the document tracking slip (ໃບຕິດຕາມເອກະສານ), label renamed to match
       return '<tr data-histrow="' + e.id + '|' + idx + '"' + (curRet ? ' class="rv-retrow" data-rvretrow="1"' : '') + '><td style="padding-left:16px" class="num">' + h.d + '</td><td>' +
         ((owner || S.role === 'maker') && window.__rcmsRv.assetRetIcon ? window.__rcmsRv.assetRetIcon(r) : '') + rvActText(r, chrono) +
         (r.ev || []).map(function (ev) { return '<div class="rv-hev">' + esc(L(ev.a)) + ' · ' + esc(ev.u) + ' · <span class="num">' + ev.d + '</span></div>' +
@@ -4522,6 +4523,19 @@ function rvValPill(lbl) { return '<span class="pill ' + lbl[1] + '">' + t(lbl[0]
       '</tr></thead><tbody>' + drafts + hist + '</tbody></table>' + hpg.bar;   // 08/11: no status legend under the table
     return '<div class="card" id="rv-hist"><div class="h"><h3>' + t('auditTrail') + '</h3><span class="hs">' + t('auditNote') + '</span></div>' +
       '<div class="c" style="padding:12px 0 0"><div style="padding:0 16px 10px">' + rvDbNote('แท็บ Capital: 1 แถว = 1 คำขอ = rcms_wf_capital · pill = rcms_wf_capital.status (PENDING รอ Checker / APPROVED รอ Approver / COMPLETED / RETURNED / REJECTED) · ระหว่างที่ทรัพย์สินยังอยู่ระหว่างประเมิน pill จะแสดง rcms_wf_capital_detail.status แทน (APPRAISAL_PENDING, ถ้ามีหลายรายการแสดง n/m) ส่วนคำขอเองยังเป็น PENDING · รายการย่อยในคำขอ (เงินสด/ทรัพย์สินแต่ละชิ้น) = rcms_wf_capital_detail.status (PENDING / APPRAISAL_PENDING / APPRAISAL_COMPLETED / APPROVED / RETURNED / COMPLETED / REJECTED) · แท็บ Approval History = rcms_wf_log · ยอดที่อนุมัติแล้วบันทึกที่ rcms_ms_capital_detail (ไม่มี status)') + '</div>' + tabs + body + '</div></div>';
+  };
+  /* 21/12 DEC-380 (11:21): Document Tracking (ໃບຕິດຕາມເອກະສານ) = outline button with a download icon in the Capital Details header, next to Declare / Request certificate (Owner only).
+     11:46: shown ONLY while the capital is paid 100% (every tranche paid in full); not before, and it goes away again when a capital increase adds an unpaid tranche.
+     It downloads the tracking slip of the latest submitted request. */
+  window.__rcmsRv.docTrackBtn = function (e) {
+    if (S.role !== 'owner' || !e) return '';
+    var trs = window.__rcmsRv.tr ? window.__rcmsRv.tr.calc(e) : [];
+    var full = e.cap > 0 && e.paid >= e.cap && trs.every(function (r) { return r.paid >= r.cap; });
+    if (!full) return '';
+    var rows = rvPayRows(e);
+    if (!rows.length) return '';
+    var last = rvSortBy(rows, function (r) { return [parseD(r.h.d), r.idx]; })[0];
+    return '<button class="btn ghost" data-doctrack="' + e.id + '|' + last.idx + '" data-soon="' + t('erPrint') + '">' + luSvg('download') + t('erPrint') + '</button>';
   };
   // "Approval History" tab: the action events of e.hist (no System rows), newest first like the Capital tab.
   // 09/11: return / reject events read "Returned for revision by <role>" / "Rejected by <role>" (render only; the stored h.a text keeps its prefix).
@@ -4608,7 +4622,8 @@ function rvValPill(lbl) { return '<span class="pill ' + lbl[1] + '">' + t(lbl[0]
     return sub('<b>' + t('rvReason') + '</b>' + esc(L(r.reason) || '')) +
       (S.role !== 'owner' && r.internal ? '<div class="rv-bmut">' + t('rvIntNote') + esc(r.internal) + '</div>' : '');
   }
-  function rvStatusBanner(e) {
+  function rvStatusBanner(e) { var fb = window.__rcmsRv.sbfRejBanner ? window.__rcmsRv.sbfRejBanner(e) : ''; return fb || rvStatusBanner0(e); }   // 21/12 DEC-388: a fee-rejected return shows the fee banner (reason, no action) instead of the plain returned banner   // 21/12 DEC-385: + rejected submission fee slip
+  function rvStatusBanner0(e) {
     var r = e.rvRet, j = e.rvRej;
     // 08/12: no Fix on any role's banner; every role that opens the enterprise page gets "View returned item" on the returned-request banner, which opens the Payment request page (Edit there, with the claim, for Owner / Maker)
     var fr = !r && !j && S.role === 'maker' ? rvFirmRet(e) : null;   // 23/11 DEC-252: asset returned by the valuation firm -> banner with the firm's reason (Maker only; other roles see it on the asset item of the request)
@@ -4633,7 +4648,7 @@ function rvValPill(lbl) { return '<span class="pill ' + lbl[1] + '">' + t(lbl[0]
   // Pinned comment on the edit page: right under the page title, above the enterprise card.
   function rvResubBlock(e) {
     var r = e.rvRet; if (!r) return '';
-    return '<div class="rv-banner warn rv-resub" data-rvstate="resub"><span class="ni">' + luSvg('triangleAlert') + '</span><div class="nt"><b class="rv-bh1">' + t('rvRetTitle') + '</b>' +
+    return '<div class="rv-banner warn rv-resub" data-rvstate="resub"><span class="ni">' + luSvg('triangleAlert') + '</span><div class="nt"><b class="rv-bh1">' + t(r.sbfInv ? 'sbfRetTitle' : 'rvRetTitle') + '</b>' +   // 21/12 DEC-388: the edit page of a fee-returned request names the fee
       '<div class="rv-bmeta">' + rvRetFill('rvRetMeta', r) + (Number(r.round) > 1 ? ' <span class="rv-chip">' + t('rvRound').replace('{n}', r.round) + '</span>' : '') + '</div>' +
       '<div class="rv-bsub"><b>' + t('rvReason') + '</b>' + esc(L(r.reason) || '') + '</div>' +
       (S.role !== 'owner' && r.internal ? '<div class="rv-bmut">' + t('rvIntNote') + esc(r.internal) + '</div>' : '') + '</div></div>';
@@ -5166,6 +5181,7 @@ function rvValPill(lbl) { return '<span class="pill ' + lbl[1] + '">' + t(lbl[0]
       // V34c: full amount in Split mode = one-time payment (the BE guards the same rule). Real split (total < remaining) = INSTALLMENT.
       var ptype = ins.cx ? ((ins.split && v < remain) ? 'INSTALLMENT' : ins.cx.rule.mode === 'CHOOSE' ? 'ONETIME' : 'INSTALLMENT') : (ins.split && v < remain) ? 'INSTALLMENT' : ((e.paid === 0 || rvIncSplit(e, ins.pend)) && ins.pend === 0 ? 'ONETIME' : 'INSTALLMENT');   // 09/11 increase capital: full remaining in one go = ONETIME
       if (ins.split && v === remain && !(f.rvResub && e.rvRet) && !(f.rvOnceOk && f.rvOnceAmt === v)) { S.modal = { type: 'rvOnce', amt: v }; return render(); }
+      if (window.__rcmsRv.sbfGate && window.__rcmsRv.sbfGate(f)) return;   // 21/12 DEC-383: the submission fee slip is the last step, after every check above
       if (ptype === 'ONETIME') f.payMode = 'full';
       f.sending = true; sp.disabled = true;
       var types = []; f.pays.forEach(function (p) { if (types.indexOf(p.type) < 0) types.push(p.type); });
@@ -5177,7 +5193,8 @@ function rvValPill(lbl) { return '<span class="pill ' + lbl[1] + '">' + t(lbl[0]
       var assetPays = pays.filter(function (p) { return p.type === 'asset' && rvFirmType(p) !== 'moic'; }), toVal = assetPays.length > 0;   // 11/11 DEC-089: only In / Out-network assets go to an appraiser
       S.tasks.push({ ref: newRef, rvNew: ++rvSeq, rvRound: rnd, ptype: ptype, capAtSubmit: e.cap, tr: ins.cx ? ins.cx.tr : undefined,   // 09/11 increase capital: cap when submitted
          rvMin: ins.min, rvDecl: v, ent: e, amt: v, mode: types.join(','), pays: pays, ch: isOwner ? 'online' : 'counter',
-        by: subWho, at: '09:47', stage: toVal ? 'appraisal' : 'checker', files: files,
+        by: subWho, at: '09:47', stage: f.sbf && f.sbf.paid && f.sbf.inv ? 'feewait' : toVal ? 'appraisal' : 'checker', files: files,   // 21/12 DEC-384: a request sent with a submission fee slip waits in Approve fee (stage feewait) until the Checker approves the slip
+        sbfInv: f.sbf && f.sbf.paid ? f.sbf.inv : undefined, sbfNext: toVal ? 'appraisal' : 'checker',
         trail: [{ who: subWho + ' (' + (isOwner ? t('channelOnline').split(' (')[0] : t('channelCounter').split(' (')[0]) + ')',
           act: rt ? { lo: 'ແກ້ໄຂແລ້ວຍື່ນໃໝ່', en: 'Resubmitted after correction' }
             : { lo: 'ຍື່ນຄຳຮ້ອງແຈ້ງຊຳລະທຶນ', en: 'Submitted a capital payment declaration' }, at: '04/08/2026 09:47' }] });
@@ -5209,7 +5226,9 @@ function rvValPill(lbl) { return '<span class="pill ' + lbl[1] + '">' + t(lbl[0]
           : toVal ? { lo: D.lo.rvHistVal, en: D.en.rvHistVal } : { lo: 'ບັນທຶກການຊຳລະທຶນ (ລໍກວດສອບ)', en: 'Capital payment recorded (pending verification)' },
         m: types.join(','), v: v, u: subWho, f: files.length, ch: isOwner ? '' : 'chCounter', st: 'pending', rvRound: rnd, rvResub: rt ? true : undefined, pt: ptype, ref: newRef, tr: ins.cx ? ins.cx.tr : undefined, pays: JSON.parse(JSON.stringify(pays)) });
       e.rvRet = null; e.rvRej = null;
+      if (window.__rcmsRv.sbfLink) window.__rcmsRv.sbfLink(S.tasks[S.tasks.length - 1]);   // 21/12 DEC-384: the fee invoice knows its request
       if (window.__rcmsRv.postSubmit) window.__rcmsRv.postSubmit(e, f, S.tasks[S.tasks.length - 1]);   // 08/11 F8/F9: remove the draft, log the firm assignment
+      if (S.tasks[S.tasks.length - 1].stage === 'feewait') toast(t('sbfSent'), t('sbfSentS'), true); else
       toast(toVal ? t('rvSentVal') : t('sentCheck'), toVal ? t('rvSentValS') : t('sentCheckS'), true); go(isOwner ? 'mycap' : 'detail');
     };
     // valuation firm (08/11): the firm's result = APPRAISAL_COMPLETED (rvJobDone); approving an out-of-network firm opens the job
@@ -6330,13 +6349,13 @@ metric = function(tone,label,val,sub,delta){
   Object.assign(D.lo, { moicOpt: 'MOIC (Checker)', moicHint: 'MOIC Checker ກວດສອບມູນຄ່າທີ່ແຈ້ງ — ບໍ່ຕ້ອງແນບເອກະສານປະເມີນ.', moicApprLbl: 'ຜູ້ປະເມີນ', moicApprVal: 'MOIC (Checker)' });
   // 17/11 DEC-164/165 registered capital per type
   Object.assign(D.en, {
-    cbtLine: 'Registered capital by type (eBRS):', cbtNone: 'not registered, cannot be paid', cbtNoOpt: ' (no registered capital)',
+    cbtLine: 'Registered capital by type (eBRS):', cbtLineOut: 'Capital to pay by type (this tranche):', cbtNone: 'not registered, cannot be paid', cbtNoOpt: ' (no registered capital)',
     cbtOver: '{type}: {amt} LAK entered, over the registered {type} capital of {cap} LAK', cbtOverTotal: 'Total {amt} LAK is over the outstanding capital of {rem} LAK',
     cbtBlocked: 'Fix the items above before submitting. To pay a different amount per type, change the registered capital in eBRS and wait for the sync.',
     cbtTitle: 'Submit is blocked: an amount is over the registered capital'
   });
   Object.assign(D.lo, {
-    cbtLine: 'Registered capital by type (eBRS):', cbtNone: 'not registered, cannot be paid', cbtNoOpt: ' (no registered capital)',
+    cbtLine: 'Registered capital by type (eBRS):', cbtLineOut: 'ທຶນທີ່ຕ້ອງຊຳລະແຍກຕາມປະເພດ (ສ່ວນທຶນນີ້):', cbtNone: 'not registered, cannot be paid', cbtNoOpt: ' (no registered capital)',
     cbtOver: '{type}: {amt} ກີບ · ເກີນທຶນຈົດທະບຽນ ({cap} ກີບ)', cbtOverTotal: 'Total {amt} LAK is over the outstanding capital of {rem} LAK',
     cbtBlocked: 'Fix the items above before submitting. To pay a different amount per type, change the registered capital in eBRS and wait for the sync.',
     cbtTitle: 'Submit is blocked: an amount is over the registered capital'
@@ -6432,11 +6451,19 @@ metric = function(tone,label,val,sub,delta){
   // 24/11 DEC-253: submission fee row above Submit (amount = a setting with no admin UI in the mockup since DEC-303, X.subFee in screens/admin-settings.js, default 0 = no pay step)
   Object.assign(D.en, {
     sbfLbl: 'Submission fee', sbfPay: 'Pay by QR', sbfPaid: 'Paid', sbfNeed: 'Press Submit to pay this fee by QR; the request is sent once it is paid.', sbfTitle: 'Submission fee',
-    sbfInv: 'Submission fee', sbfBack: 'Back', sbfOk: 'Submission fee paid', sbfOkS: 'You can now submit the request.', sbfBlocked: 'Pay the submission fee first'
+    sbfRejHead: 'Submission fee slip rejected · {ref} · by Checker on {date}', sbfRetTitle: 'Submission fee slip rejected', sbfDetTitle: 'Submission fee', sbfDetSlip: 'Payment slip', sbfDetAt: 'Uploaded at', sbfDetRcp: 'Receipt no.', sbfDetRej: 'Reject reason', sbfDetRjBy: 'Rejected by', sbfDetRjAt: 'Rejected at', sbfHistRet: 'Returned for correction - submission fee slip rejected', sbfRejNext: 'Edit the request if needed and submit it again. The submission fee slip is asked for again as the last step.', sbfReUp: 'Upload new slip', sbfViewReq: 'View request', sbfReSent: 'Payment slip sent', sbfReSentS: 'The Checker verifies the new slip.',
+    sbfSent: 'Request sent', sbfSentS: 'The Checker verifies the submission fee slip first, then checks the request.',
+    sbfInv: 'Submission fee', sbfBack: 'Back', sbfOk: 'Submission fee paid', sbfOkS: 'You can now submit the request.', sbfBlocked: 'Pay the submission fee first',
+    sbfUpLead: 'This request has a submission fee. Pay it, then upload the payment slip to submit the request.', sbfUpSlip: 'Upload payment slip', sbfUpNote: 'Note',
+    sbfUpErr: 'Upload the payment slip', sbfUpOk: 'Submit', sbfUpDone: 'Payment slip sent with the request'
   });
   Object.assign(D.lo, {
     sbfLbl: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ', sbfPay: 'ຈ່າຍດ້ວຍ QR', sbfPaid: 'ຈ່າຍແລ້ວ', sbfNeed: 'ກົດສົ່ງແລ້ວຈະມີ QR ໃຫ້ຈ່າຍຄ່າທຳນຽມນີ້; ຈ່າຍແລ້ວຄຳຮ້ອງຈະຖືກສົ່ງ.', sbfTitle: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ',
-    sbfInv: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ', sbfBack: 'ກັບຄືນ', sbfOk: 'ຈ່າຍຄ່າທຳນຽມຍື່ນຄຳຮ້ອງແລ້ວ', sbfOkS: 'ຕອນນີ້ສາມາດສົ່ງຄຳຮ້ອງໄດ້.', sbfBlocked: 'ກະລຸນາຈ່າຍຄ່າທຳນຽມຍື່ນຄຳຮ້ອງກ່ອນ'
+    sbfRejHead: 'ສະລິບຄ່າທຳນຽມຍື່ນຄຳຮ້ອງຖືກປະຕິເສດ · {ref} · ໂດຍ Checker ວັນທີ {date}', sbfRetTitle: 'ສະລິບຄ່າທຳນຽມຍື່ນຄຳຮ້ອງຖືກປະຕິເສດ', sbfDetTitle: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ', sbfDetSlip: 'ສະລິບການຊຳລະ', sbfDetAt: 'ອັບໂຫຼດເມື່ອ', sbfDetRcp: 'ເລກໃບຮັບເງິນ', sbfDetRej: 'ເຫດຜົນທີ່ປະຕິເສດ', sbfDetRjBy: 'ປະຕິເສດໂດຍ', sbfDetRjAt: 'ປະຕິເສດເມື່ອ', sbfHistRet: 'ຕີກັບໃຫ້ແກ້ໄຂ - ສະລິບຄ່າທຳນຽມຍື່ນຄຳຮ້ອງຖືກປະຕິເສດ', sbfRejNext: 'ແກ້ໄຂຄຳຮ້ອງຖ້າຈຳເປັນ ແລ້ວຍື່ນໃໝ່. ລະບົບຈະຂໍສະລິບຄ່າທຳນຽມອີກຄັ້ງເປັນຂັ້ນຕອນສຸດທ້າຍ.', sbfReUp: 'ອັບໂຫຼດສະລິບໃໝ່', sbfViewReq: 'ເບິ່ງຄຳຮ້ອງ', sbfReSent: 'ສົ່ງສະລິບແລ້ວ', sbfReSentS: 'Checker ຈະກວດສອບສະລິບໃໝ່.',
+    sbfSent: 'ສົ່ງຄຳຮ້ອງແລ້ວ', sbfSentS: 'ເຈົ້າໜ້າທີ່ກວດສອບສະລິບຄ່າທຳນຽມຍື່ນຄຳຮ້ອງກ່ອນ ແລ້ວຈຶ່ງກວດຄຳຮ້ອງ.',
+    sbfInv: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ', sbfBack: 'ກັບຄືນ', sbfOk: 'ຈ່າຍຄ່າທຳນຽມຍື່ນຄຳຮ້ອງແລ້ວ', sbfOkS: 'ຕອນນີ້ສາມາດສົ່ງຄຳຮ້ອງໄດ້.', sbfBlocked: 'ກະລຸນາຈ່າຍຄ່າທຳນຽມຍື່ນຄຳຮ້ອງກ່ອນ',
+    sbfUpLead: 'ຄຳຮ້ອງນີ້ມີຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ. ຊຳລະແລ້ວອັບໂຫຼດສະລິບການຊຳລະ ເພື່ອສົ່ງຄຳຮ້ອງ.', sbfUpSlip: 'ອັບໂຫຼດສະລິບການຊຳລະ', sbfUpNote: 'ໝາຍເຫດ',
+    sbfUpErr: 'ກະລຸນາອັບໂຫຼດສະລິບການຊຳລະ', sbfUpOk: 'ສົ່ງ', sbfUpDone: 'ສົ່ງສະລິບການຊຳລະພ້ອມຄຳຮ້ອງແລ້ວ'
   });
 
   /* Sign-up (Owner), not Declare: the same 3 documents for every enterprise type (10/11 customer sheet, zzzzz-docs-2026-11-10.js). Kept at this load position:
@@ -6998,17 +7025,13 @@ metric = function(tone,label,val,sub,delta){
      0 -> "Submission fee 0 LAK", Submit as before. > 0 -> (01/12) Submit opens the QR modal once the form is valid (same APB QR look as the e-receipt / registration fee);
      a click on the QR = paid (f.sbf.paid), then the submit goes on by itself;
      the paid fee is pushed into S.invs as a PAID sysfee invoice (My Invoices lists it by its title). Not on a resubmit / partial edit (no new request). */
-  function sbfAmt() { return X.subFee ? X.subFee() : 0; }
-  function sbfOn(f) { return !!f && !f.rvResub && !f.rvPartial; }
+  function sbfAmt() { var r = feeRetIv(); return r ? r.amt : X.subFee ? X.subFee() : 0; }
+  function feeRetIv() { var e = curEnt(), r = e && e.rvRet; return r && r.sbfInv ? S.invs.filter(function (x) { return x.id === r.sbfInv; })[0] || null : null; }   // 21/12 DEC-388
+  function sbfOn(f) { return !!f && !f.rvPartial && (!f.rvResub || !!feeRetIv()); }   // DEC-388: a request returned for its fee slip asks for the slip again
   function sbfPaid(f) { return !!(f.sbf && f.sbf.paid && f.sbf.amt === sbfAmt()); }
   function sbfBlocked(f) { return sbfOn(f) && sbfAmt() > 0 && !sbfPaid(f); }
-  function sbfRow(f) {
-    if (!sbfOn(f)) return '';
-    var amt = sbfAmt(), paid = sbfPaid(f);
-    return '<div class="sbf-row" data-rvstate="submission-fee" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:8px">' +
-      '<span class="k" style="color:var(--muted)">' + t('sbfLbl') + '</span><b class="num">' + fmt(amt) + ' LAK</b>' +
-      (amt > 0 ? (paid ? '<span class="pill p-ok">' + t('sbfPaid') + '</span>' : '<span class="hint" style="margin:0;display:inline-flex;align-items:center;gap:6px">' + luSvg('qrCode') + t('sbfNeed') + '</span>') : '') + '</div>';
-  }
+  // 21/12 DEC-383: no fee row above Submit any more. Submit asks the backend whether a fee is due (mockup: X.subFee() > 0); if so the slip-upload modal opens (type 'sbfup')
+  function sbfRow(f) { return ''; }
   function sbfNextInv() {
     var n = 0; S.invs.forEach(function (x) { var m = /^INV-SUB-2026-(\d+)$/.exec(x.id); if (m) n = Math.max(n, Number(m[1])); });
     return 'INV-SUB-2026-' + ('000' + (n + 1)).slice(-4);
@@ -7061,8 +7084,10 @@ metric = function(tone,label,val,sub,delta){
     }
     var cbt = '', tail = '', errList = '';
     if (!part) {
-      var cb = capBy(e), tl = f.tried ? X.totalLines(e, f) : [], bl = f.tried ? X.errLines(e, f) : [];   // DEC-185 (3) + DEC-184 (4): Submit is never disabled; the error boxes show only after a Submit click
-      cbt = '<div class="rv-info" data-cbt="line" style="margin:-8px 0 16px">' + luSvg('info') + '<span>' + t('cbtLine') + ' ' +   // DEC-164: registered capital by type
+      var cb = capBy(e), tl = f.tried ? X.totalLines(e, f) : [], bl = f.tried ? X.errLines(e, f) : [];
+      var nbT = X.needByType(e, f), cbLbl = 'cbtLine';   // 21/12 14:39 DEC-391: the box shows the per-type amounts the check uses (this tranche's outstanding), not the whole eBRS split, once they differ
+      if (nbT && !nbT.d2 && TYPES.some(function (k) { return (nbT.need[k] || 0) !== (cb[k] || 0); })) { cb = nbT.need; cbLbl = 'cbtLineOut'; }   // DEC-185 (3) + DEC-184 (4): Submit is never disabled; the error boxes show only after a Submit click
+      cbt = '<div class="rv-info" data-cbt="line" style="margin:-8px 0 16px">' + luSvg('info') + '<span>' + t(cbLbl) + ' ' +   // DEC-164: registered capital by type
         TYPES.map(function (k) { return cb[k] > 0 ? ptLabel(k) + ' <b class="num">' + fmt(cb[k]) + '</b>' : ptLabel(k) + ' – ' + t('cbtNone'); }).join(' · ') + ' LAK</span></div>';
       tail = (tot >= remain ? '<div class="hint" style="margin:' + (n ? '16px' : '0') + ' 0 0">' + t('rvCovered') + '</div>' : '') +   // 08/11: Add capital item is always available
         (tl.length ? '<div class="hint err" data-cbt="total" id="declTotalErr" style="margin:0 0 12px">' + lines(tl) + '</div>' : '') + shSummary(e, f);
@@ -7124,13 +7149,31 @@ metric = function(tone,label,val,sub,delta){
         '<div class="acts" style="margin-top:14px"><button class="btn danger" data-rvrejok="1">' + t(ck ? 'mxRejReqBtn' : 'rvRejectBtn') + '</button>' +
         '<button class="btn ghost" data-close>' + t('cancel') + '</button></div></div></div>';
     }
-    if (m && m.type === 'sbfqr') {   // DEC-253: pay the submission fee by in-system QR (placeholder APB QR, click = simulate paid; same look as the e-receipt modal)
-      var qr = fakeQR('APB-SUB-FEE').replace('width:180px;height:180px', 'width:160px;height:160px');
-      return '<div class="veil" id="veil"><div class="modal er-modal" style="text-align:center"><h3>' + t('sbfTitle') + '</h3>' +
-        '<div class="num" style="font-size:24px;font-weight:600;margin:6px 0 12px">' + fmt(sbfAmt()) + ' <span style="font-size:12px;color:var(--muted);font-weight:400">LAK</span></div>' +
-        '<button type="button" class="rf-qr" data-sbfsim="1" aria-label="' + esc(t('erScan')) + '">' + qr + '<span class="rf-qrtag">' + t('erQrTag') + '</span></button>' +
-        '<div class="rf-scan">' + t('erScan') + '</div><div class="rf-wait">' + t('erWait') + '</div><div class="rf-demo">' + t('erDemo') + '</div>' +
-        '<div class="acts" style="margin-top:16px;justify-content:center"><button class="btn ghost" data-close>' + t('sbfBack') + '</button></div></div></div>';
+    if (m && (m.type === 'sbfup' || m.type === 'sbfqr')) {   // 21/12 DEC-383: submission fee = upload the payment slip, same modal as Request certificate (DEC-377); replaces the QR (DEC-253)
+      var reIv = m.re ? S.invs.filter(function (x) { return x.id === m.re; })[0] : null;   // 21/12 DEC-385: re-upload after a rejected slip
+      var ue = reIv ? (S.ents.concat(typeof ownerEnts === 'function' ? ownerEnts() : []).filter(function (x) { return x.id === reIv.ent; })[0]) : curEnt(), row = function (k, v, cls) { return '<div><span class="k">' + k + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span></div>'; };
+      return '<div class="veil" id="veil"><div class="modal cs-up">' +
+        '<h3>' + t('sbfTitle') + '</h3><p>' + t('sbfUpLead') + '</p>' + (reIv && reIv.cs ? '<div class="rv-banner cs-rej" role="alert"><span class="ni">' + luSvg('triangleAlert') + '</span><div class="nt"><b class="rv-bh1">' + t('sbfRejHead').replace('{ref}', '<span class="num">' + esc(reIv.task || reIv.id) + '</span>').replace('{date}', '<span class="num">' + esc(sbfRejLast(reIv).at || '') + '</span>') + '</b><div class="rv-bsub"><b>' + t('rvReason') + '</b>' + esc(reIv.cs.reason || '') + '</div></div></div>' : '') +
+        '<div class="kv">' + row(t('cEnt'), esc(ue ? (lang === 'lo' ? ue.name : ue.nameEn || ue.name) : '')) + row(t('sbfLbl'), fmt(reIv ? reIv.amt : sbfAmt()) + ' LAK', 'num') + (!reIv && feeRetIv() ? sbfRejRows(feeRetIv(), row) : '') + (reIv && reIv.task ? row(t('csReq'), esc(reIv.task), 'num') : '') + '</div>' +
+        '<div class="field" style="margin-top:16px"><label>' + t('sbfUpSlip') + '</label>' +
+        '<div class="drop" data-sbfdrop="1" role="button" tabindex="0"><span class="dropIcon">' + luSvg('upload') + '</span><b>' + t('suDropT') + '</b></div>' +
+        (m.file ? '<div class="cs-file"><span>' + esc(m.file) + ' · 284 KB</span><button type="button" class="cs-frm" data-sbfrm="1" aria-label="' + esc(t('cancel')) + '">' + luSvg('x') + '</button></div>' : '') +
+        (m.err ? '<div class="hint err">' + t('sbfUpErr') + '</div>' : '') + '</div>' +
+        '<div class="field" style="margin-top:12px"><label for="sbfNote">' + t('sbfUpNote') + '</label><textarea id="sbfNote" rows="3" placeholder="' + esc(t('sbfUpNote')) + '">' + esc(m.note || '') + '</textarea></div>' +
+        '<div class="acts" style="margin-top:16px"><button class="btn" data-sbfok="1">' + t('sbfUpOk') + '</button><button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';   // .acts is row-reverse: Close / Submit
+    }
+    if (m && m.type === 'sbfinv') {   // 21/12 DEC-388: row click in My Invoices & Receipts = submission fee detail; Close + View request
+      var dv = S.invs.filter(function (x) { return x.id === m.inv; })[0];
+      if (dv) {
+        var dr = function (k, v, cls) { return '<div><span class="k">' + k + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span></div>'; };
+        var dpill = dv.status === 'PAID' ? '<span class="pill p-ok">' + t('ivPaid') + '</span>' : dv.cs && dv.cs.st === 'REJECTED' ? '<span class="pill p-bad">' + t('invSubRej') + '</span>' : rvInvPill(dv);
+        return '<div class="veil" id="veil"><div class="modal fs-modal"><h3>' + t('sbfDetTitle') + ' <span class="num">' + esc(dv.id) + '</span></h3>' +
+          '<div class="kv">' + dr(t('pwInv'), esc(dv.id), 'num') + (dv.task ? dr(t('invSubReq'), esc(dv.task), 'num') : '') + dr(t('invTyHead'), t('invTySub')) +
+          dr(t('pwAmt'), fmt(dv.amt) + ' LAK', 'num') + dr(t('cStatus'), dpill) + dr(t('sbfDetSlip'), ((dv.cs && dv.cs.file) || dv.proofFile) ? '<a href="#" class="num slip-lnk" data-slipopen="' + esc((dv.cs && dv.cs.file) || dv.proofFile) + '" title="' + esc(t('fileTipOpen')) + '">' + luSvg('download') + esc((dv.cs && dv.cs.file) || dv.proofFile) + '</a>' : '-') +   /* 21/12 14:31 DEC-390: the slip opens (image / PDF in a new tab) */
+          dr(t('sbfDetAt'), esc((dv.cs && dv.cs.at) || '-'), 'num') + (dv.receipt ? dr(t('sbfDetRcp'), esc(dv.receipt), 'num') : '') + sbfRejRows(dv, dr) + '</div>' +
+          '<div class="acts" style="margin-top:16px">' + (dv.task ? '<button class="btn" data-sbfview="' + esc(dv.id) + '">' + luSvg('fileText') + t('sbfViewReq') + '</button>' : '') +
+          '<button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';   // .acts is row-reverse: Close / View request
+      }
     }
     if (m && m.type === 'rsSwitchTr') {
       return '<div class="veil" id="veil"><div class="modal" style="max-width:420px"><h3 style="display:flex;align-items:center;gap:8px"><span style="color:var(--accent-ink,#B7791F);display:inline-flex">' + luSvg('triangleAlert') + '</span>' + t('rsSwTitle') + '</h3>' +
@@ -7223,16 +7266,35 @@ metric = function(tone,label,val,sub,delta){
     all('[data-ptrm]').forEach(function (b) {
       b.onclick = function (ev) { ev.stopPropagation(); if (f && f.petition) f.petition.splice(Number(b.dataset.ptrm), 1); render(); };
     });
-    // DEC-253 submission fee: Submit opens the QR modal (X.preSubmit); a click on the QR = paid (invoice PAID into My Invoices), then the submit goes on
-    all('[data-sbfsim]').forEach(function (b) {
+    // 21/12 DEC-383: Submit (valid form, fee due) opens the slip modal; Submit in the modal = the slip goes with the request (fee invoice PROOF_SENT in My Invoices), then the submit goes on
+    function sbfKeep() { var n = document.getElementById('sbfNote'); if (n && S.modal) S.modal.note = n.value; }
+    all('[data-sbfdrop]').forEach(function (b) { b.onclick = function () { sbfKeep(); S.modal.file = 'submission-fee-slip.jpg'; S.modal.err = false; render(); }; });   // mock: a click attaches a sample slip (21/12 DEC-390: an image)
+    all('[data-sbfrm]').forEach(function (b) { b.onclick = function () { sbfKeep(); S.modal.file = ''; render(); }; });
+    all('[data-sbfre]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.modal = { type: 'pproof', inv: b.dataset.sbfre, file: '', note: '' }; render(); }; });   // 21/12 DEC-385 / DEC-386: the same Upload proof of payment modal as a penalty
+    all('[data-slipopen]').forEach(function (a) { a.onclick = function (ev) { ev.preventDefault(); ev.stopPropagation(); X.slipOpen(a.dataset.slipopen); }; });   // DEC-390
+    all('[data-sbfinv]').forEach(function (r) { r.onclick = function (ev) { if (ev.target.closest('button')) return; S.modal = { type: 'sbfinv', inv: r.dataset.sbfinv }; render(); }; });   // DEC-388
+    all('[data-sbfview]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); var iv = S.invs.filter(function (x) { return x.id === b.dataset.sbfview; })[0]; if (iv && !X.sbfOpenReq(iv)) toast(t('sbfViewReq'), iv.task, false); }; });
+    all('[data-sbfok]').forEach(function (b) {
       b.onclick = function () {
+        sbfKeep();
+        var m = S.modal;
+        if (m.re) {   // 21/12 DEC-385: new slip for the rejected one (same invoice) -> back to the Checker's Approve fee, the request stays held
+          if (!m.file) { m.err = true; render(); return; }
+          var riv = S.invs.filter(function (x) { return x.id === m.re; })[0]; if (!riv) return;
+          X.sbfReupload(riv, m.file, m.note);
+          S.modal = null; render(); toast(t('sbfReSent'), t('sbfReSentS'), true); return;
+        }
         var g = S.form, e = curEnt(); if (!g || !e) return;
+        if (!m.file) { m.err = true; render(); return; }
+        var reIv = feeRetIv();   // 21/12 DEC-388: resubmission after a rejected fee slip -> the same invoice gets the new slip
+        if (reIv) { X.sbfReupload(reIv, m.file, m.note || ''); g.sbf = { paid: true, amt: reIv.amt, inv: reIv.id, slip: m.file, note: m.note || '' }; S.modal = null; render(); var sb0 = document.getElementById('submitDeclare'); if (sb0 && sb0.onclick) sb0.onclick(); return; }
         var id = sbfNextInv(), amt = sbfAmt();
-        S.invs.push({ id: id, ent: e.id, kind: 'sysfee', title: { lo: D.lo.sbfInv, en: D.en.sbfInv }, amt: amt, due: '04/08/2026', status: 'PAID', paidAt: '04/08/2026', receipt: 'RCP-2026-07' + id.slice(-2), channel: 'qr' });
-        g.sbf = { paid: true, amt: amt, inv: id };
-        var goOn = S.modal && S.modal.submit; S.modal = null; render();
-        if (!goOn) return toast(t('sbfOk'), t('sbfOkS'), true);
-        var sb = document.getElementById('submitDeclare'); if (sb && sb.onclick) sb.onclick();   // 01/12: paid from Submit -> the request is sent
+        var at = '04/08/2026 09:47';   // 21/12 DEC-384: the slip record (iv.cs) puts the fee in the Checker's Approve fee tab (screens/cert-slips.js)
+        S.invs.push({ id: id, ent: e.id, kind: 'sysfee', title: { lo: D.lo.sbfInv, en: D.en.sbfInv }, amt: amt, iss: '04/08/2026', due: '04/08/2026', status: 'PROOF_SENT', proofAt: '04/08/2026', proofFile: m.file, proofNote: m.note || '', tr: g.tr,
+          cs: { st: 'PENDING', by: S.role === 'maker' ? 'maker' : 'owner', name: who().n, file: m.file, note: m.note || '', at: at, reason: '', trail: [{ act: 'up', at: at, name: who().n }] } });
+        g.sbf = { paid: true, amt: amt, inv: id, slip: m.file, note: m.note || '' };
+        S.modal = null; render();
+        var sb = document.getElementById('submitDeclare'); if (sb && sb.onclick) sb.onclick();   // the request is sent with the slip
       };
     });
     // O2.4: picking another tranche asks "Switch tranche?" only when the form has unsaved input
@@ -7317,8 +7379,95 @@ metric = function(tone,label,val,sub,delta){
     }
     var mn = X.min30(e, f);
     if (mn != null && payTotal(f.pays) < mn) { f.tried = true; render(); return false; }   // safety net; normally caught by X.totalLines
-    if (r !== false && sbfBlocked(f)) { S.modal = { type: 'sbfqr', submit: true }; render(); return false; }   // 01/12 DEC-253: a valid form with an unpaid fee -> Submit shows the QR first
     return r;
+  };
+  /* 21/12 DEC-383 (11:53): the submission fee is the LAST step before the request is sent. The submit handler (#submitDeclare, shared/capital-common.js) calls X.sbfGate
+     only after every check passed (signed form, items, shareholders, amounts / tranche, the "pay in full?" confirm). Fee due and no slip yet -> open the slip modal and stop;
+     Submit in the modal attaches the slip and runs the submit handler again (all checks again, then this gate passes). */
+  /* 21/12 DEC-385: a rejected submission fee slip = the returned-request banner (rv-banner warn): head, Reason, next step, [Upload new slip] (Owner / Maker).
+     Shown on the Maker / staff enterprise page (X.statusBanner, shared/capital-common.js) and the Owner's Capital Details (screens/owner-capital-detail.js). */
+  function sbfRejOf(e) { return e ? S.invs.filter(function (iv) { return iv.kind === 'sysfee' && iv.ent === e.id && iv.cs && iv.cs.st === 'REJECTED'; }).pop() : null; }
+  function sbfRejLast(iv) { return (iv.cs.trail || []).filter(function (x) { return x.act === 'reject'; }).pop() || {}; }
+  X.sbfRejBanner = function (e) {
+    var iv = sbfRejOf(e); if (!iv) return '';
+    var last = sbfRejLast(iv), canUp = false;   // 21/12 DEC-388: no action on the banner
+    return '<div class="rv-banner warn" data-rvstate="feerej"><span class="ni">' + luSvg('triangleAlert') + '</span><div class="nt"><b class="rv-bh1">' +
+      t('sbfRejHead').replace('{ref}', '<span class="num">' + esc(iv.task || iv.id) + '</span>').replace('{date}', '<span class="num">' + esc(last.at || '') + '</span>') + '</b>' +
+      '<div class="rv-bsub"><b>' + t('rvReason') + '</b>' + esc(iv.cs.reason || '') + '</div><div class="rv-bsub">' + t('sbfRejNext') + '</div></div>' +
+      (canUp ? '<div class="acts"><button class="btn ghost" data-sbfre="' + esc(iv.id) + '">' + t('sbfReUp') + '</button></div>' : '') + '</div>';
+  };
+  X.sbfReupload = function (riv, file, note) {   // 21/12 DEC-386: new slip for a rejected submission fee (same invoice) -> Pending in Approve fee again; the request stays held
+    var rat = '04/08/2026 11:20';
+    riv.status = 'PROOF_SENT'; riv.proofFile = file; riv.proofNote = note || ''; riv.proofAt = '04/08/2026';
+    riv.cs.st = 'PENDING'; riv.cs.file = file; riv.cs.note = note || ''; riv.cs.at = rat; riv.cs.name = who().n; riv.cs.reason = '';
+    (riv.cs.trail = riv.cs.trail || []).push({ act: 'up', at: rat, name: who().n });
+  };
+  X.sbfOpenReq = function (iv) {   // 21/12 DEC-386: View request = the Payment request page of the held request (its Capital & History row, matched by ref)
+    var e = X.ent ? X.ent(iv.ent) : null; if (!e || !iv.task) return false;
+    var idx = e.rvRet && e.rvRet.ref === iv.task && X.curRetIdx ? X.curRetIdx(e) : -1;   // DEC-388: a returned request opens its returned View page
+    if (idx < 0) (e.hist || []).forEach(function (h, i) { if (h.ref === iv.task) idx = i; });
+    if (idx < 0) return false;
+    S.modal = null; S.sel = e.id; S.tx = { ent: e.id, idx: idx, back: S.view }; go('tx'); return true;
+  };
+  /* 21/12 14:29 DEC-389: Reject reason / Rejected by / Rejected at rows in the Submission fee modals (My Invoices detail, the slip modal of a resubmission) */
+  function sbfRejRows(iv, row) {
+    var last = iv && iv.cs ? sbfRejLast(iv) : null;
+    if (!last || !last.at) return '';
+    var why = iv.cs.st === 'REJECTED' ? iv.cs.reason : last.reason;   // a new slip clears cs.reason; the reject line keeps it
+    return row(t('sbfDetRej'), esc(why || '-'))   /* 14:39: plain text, not red */ + row(t('sbfDetRjBy'), esc(last.name || '-'), 'num') + row(t('sbfDetRjAt'), esc(last.at), 'num');
+  }
+  /* 21/12 14:31 DEC-390: open a payment slip in a NEW TAB - an image (jpg / png) as the picture itself, a PDF as the PDF (documents-viewers rvFileOpen); others download.
+     Mock: the real uploaded File when the session has one (window.__rvRealFiles), otherwise a drawn sample slip. Synchronous window.open, so popup blockers allow it. */
+  X.slipOpen = function (name) {
+    name = String(name || 'payment-slip.pdf');
+    var real = (window.__rvRealFiles || {})[name];
+    if (!/\.(jpe?g|png)$/i.test(name)) { if (typeof rvFileOpen === 'function') rvFileOpen(name); return; }
+    if (real) { window.open(URL.createObjectURL(real), '_blank'); return; }
+    var cv = document.createElement('canvas'); cv.width = 720; cv.height = 1000;
+    var cx = cv.getContext('2d');
+    cx.fillStyle = '#ffffff'; cx.fillRect(0, 0, 720, 1000);
+    cx.fillStyle = '#1F3A8A'; cx.fillRect(0, 0, 720, 120);
+    cx.fillStyle = '#ffffff'; cx.font = 'bold 34px sans-serif'; cx.fillText('BCEL One · Transfer slip', 40, 75);
+    cx.fillStyle = '#1b1f24'; cx.font = '24px sans-serif';
+    [['Status', 'Successful'], ['Date', '04/08/2026 09:40'], ['From', '010-12-00-48251005'], ['To', 'MOIC fee account'], ['Amount', '50,000 LAK'], ['Reference', 'TRX-20260804-0995'], ['File', name]].forEach(function (r, i) {
+      cx.fillStyle = '#6b7280'; cx.fillText(r[0], 40, 210 + i * 80); cx.fillStyle = '#1b1f24'; cx.fillText(r[1], 300, 210 + i * 80);
+    });
+    cx.fillStyle = '#9aa1ab'; cx.font = '18px sans-serif'; cx.fillText('RCMS mockup - sample slip image', 40, 960);
+    var src = cv.toDataURL(/\.png$/i.test(name) ? 'image/png' : 'image/jpeg', 0.9);
+    var html = '<!DOCTYPE html><title>' + esc(name) + '</title><body style="margin:0;background:#0e0e0e;display:flex;align-items:center;justify-content:center;min-height:100vh"><img src="' + src + '" alt="' + esc(name) + '" style="max-width:100%;max-height:100vh"></body>';
+    window.open(URL.createObjectURL(new Blob([html], { type: 'text/html' })), '_blank');
+  };
+  X.sbfReqBanner = function (e, ref) {   // 21/12 DEC-387: the reason of a returned submission fee = a banner on the request page (as a returned request), with Upload proof of payment
+    var iv = e && ref ? S.invs.filter(function (x) { return x.kind === 'sysfee' && x.task === ref && x.cs && x.cs.st === 'REJECTED'; }).pop() : null;
+    if (!iv) return '';
+    var last = sbfRejLast(iv), canUp = false;   // 21/12 DEC-388: no action on the banner
+    return '<div class="rv-banner warn" data-rvstate="feeret"><span class="ni">' + luSvg('triangleAlert') + '</span><div class="nt"><b class="rv-bh1">' + t('sbfRetTitle') + '</b>' +
+      '<div class="rv-bmeta"><span class="num">' + esc(iv.id) + '</span> · ' + esc(last.name || 'Checker') + ' · <span class="num">' + esc(last.at || '') + '</span></div>' +
+      '<div class="rv-bsub"><b>' + t('rvReason') + '</b>' + esc(iv.cs.reason || '') + '</div><div class="rv-bsub">' + t('sbfRejNext') + '</div></div>' +
+      (canUp ? '<div class="acts"><button class="btn ghost" data-sbfre="' + esc(iv.id) + '">' + luSvg('upload') + t('ppBtn') + '</button></div>' : '') + '</div>';
+  };
+  /* 21/12 DEC-388: a rejected submission fee slip returns the held request to the submitter, the same way as a Checker Return:
+     e.rvRet (+ sbfInv), a "Returned for correction" history row, the task leaves the queues. The submitter edits anything and submits again (same checks, fee slip last). */
+  X.sbfRetReq = function (iv, tk) {
+    var e = tk ? tk.ent : (X.ent ? X.ent(iv.ent) : null); if (!e) return;
+    var reason = iv.cs.reason || '', ref = tk ? tk.ref : iv.task, pays = tk ? copy(tk.pays || []) : [];
+    pays.forEach(function (p) { delete p.appraised; delete p.declared; delete p.ret; p.open = true; p.touched = false; p.err = ''; });
+    e.rvRet = { ref: ref, pays: pays.length ? pays : undefined, reason: { lo: reason, en: reason }, internal: '', by: who().n, sub: tk ? tk.by : '', stage: 'checker', at: '04/08/2026',
+      round: tk && tk.rvRound || 1, ch: tk ? tk.ch : 'online', split: tk ? e.paid === 0 && (tk.rvDecl != null ? tk.rvDecl : tk.amt) < e.cap : false, ptype: tk ? tk.ptype : 'INSTALLMENT', sbfInv: iv.id };
+    e.rvRej = null;
+    e.hist.push({ d: '04/08/2026', a: { lo: D.lo.sbfHistRet + ' - ' + reason, en: D.en.sbfHistRet + ' - ' + reason }, m: tk ? tk.mode : '', v: 0, u: who().n, f: '-', ch: '', st: 'returned', rvBy: 'checker', ref: ref });
+    if (tk) { var i = S.tasks.indexOf(tk); if (i >= 0) S.tasks.splice(i, 1); }
+    if (X.restoreInsts) X.restoreInsts(e, { lo: 'ຖືກຕີກັບໃຫ້ແກ້ໄຂ 04/08/2026', en: 'Returned for correction on 04/08/2026' });
+    if (X.notify) X.notify('ret', e, ref, reason);
+  };
+  X.sbfLink = function (tk) {   // 21/12 DEC-384: after the submit, the fee invoice points at its request (tk.ref)
+    if (!tk || !tk.sbfInv) return;
+    S.invs.forEach(function (iv) { if (iv.id === tk.sbfInv) { iv.task = tk.ref; iv.tr = iv.tr || tk.tr; } });
+  };
+  X.sbfGate = function (f) {
+    if (!sbfBlocked(f)) return false;
+    S.modal = { type: 'sbfup', submit: true }; render();
+    return true;
   };
   // after a submit: the signed form goes to the task and its history row, the Maker's owner contact is kept, then the draft / appraisal log (X.draftPost), the instalment number + cards (20/11 D2)
   X.postSubmit = function (e, f, tk) {
@@ -8145,6 +8294,13 @@ vModal = function () {
 
   /* B + D: modals */
   function summary(iv, e) {
+    if (iv.kind === 'sysfee') {   // 21/12 DEC-386: rejected submission fee slip -> Invoice, Ref no (the held request), Type, Amount + the reject reason + View request
+      return '<div class="pw-sum"><span class="k">' + t('pwInv') + '</span><b class="num">' + iv.id + '</b>' +
+        (iv.task ? '<span class="k">' + t('invSubReq') + '</span><b class="num">' + esc(iv.task) + '</b>' : '') +
+        '<span class="k">' + t('invTyHead') + '</span><span>' + t('invTySub') + '</span><span class="k">' + t('pwAmt') + '</span><b class="num">' + fmt(iv.amt) + ' LAK</b></div>' +
+        /* 21/12 DEC-387: no reason box here - the return reason is the banner of the request page (View request) */
+        (iv.task ? '<div style="margin:0 0 12px"><button type="button" class="btn ghost sm" data-sbfview="' + esc(iv.id) + '">' + luSvg('fileText') + t('sbfViewReq') + '</button></div>' : '');
+    }
     return '<div class="pw-sum"><span class="k">' + t('pwInv') + '</span><b class="num">' + iv.id + '</b>' +
       (e ? '<span class="k">' + t('pwTranche') + '</span><span>' + esc(trLbl(e, iv)) + '</span>' : '') +
       '<span class="k">' + t('pwTier') + '</span><span>' + tierLbl(iv) + '</span><span class="k">' + t('pwAmt') + '</span><b class="num">' + fmt(iv.amt) + ' LAK</b></div>';
@@ -8197,6 +8353,7 @@ vModal = function () {
       var go2 = $1('[data-ppok]');
       if (go2) go2.onclick = function () {
         var iv = invOf(m.inv); if (!iv || !m.file) return;
+        if (iv.kind === 'sysfee' && window.__rcmsRv.sbfReupload) { window.__rcmsRv.sbfReupload(iv, m.file, (m.note || '').trim()); S.modal = null; toast(t('sbfReSent'), t('sbfReSentS'), true); render(); return; }   // 21/12 DEC-386
         iv.status = 'PROOF_SENT'; iv.proofFile = m.file; iv.proofAt = TODAY; iv.proofNote = (m.note || '').trim();
         if (window.__rcmsPen) window.__rcmsPen.create(iv, S.role === 'owner' ? 'owner' : 'maker', m.file, iv.proofNote);   // 16/11 DEC-123: review record for the Checker -> Approver (zzzzzzzzzzz-penalty-review)
         S.modal = null; toast(t('ppDone'), t('ppDoneS'), true); render();
@@ -9594,14 +9751,14 @@ vModal = function () {
   X.CERT_FEE = 100000;
   /* DEC-329 (01/12): My Invoices "Type" pill by category */
   X.invTypePill = function (iv) {
-    var m = iv.kind === 'penalty' ? ['invTyPen', 'p-bad'] : iv.kind === 'certfee' ? ['invTyCert', 'p-rev'] : /^INV-ERC-/.test(iv.id) ? ['invTyErc', 'p-pend'] : ['invTySvc', 'p-idle'];
+    var m = iv.kind === 'penalty' ? ['invTyPen', 'p-bad'] : iv.kind === 'certfee' ? ['invTyCert', 'p-rev'] : iv.kind === 'sysfee' && iv.cs ? ['invTySub', 'p-proof'] : /^INV-ERC-/.test(iv.id) ? ['invTyErc', 'p-pend'] : ['invTySvc', 'p-idle'];
     return '<span class="pill ' + m[1] + '">' + t(m[0]) + '</span>';
   };
   /* 17/12 DEC-377: the card is "My Invoices & Receipts" (it also lists the approved certificate-fee receipts; pending / rejected slips are not listed) */
   Object.assign(D.en, { myInvoices: 'My Invoices & Receipts' });
   Object.assign(D.lo, { myInvoices: 'ໃບແຈ້ງໜີ້ ແລະ ໃບຮັບເງິນຂອງຂ້ອຍ' });
-  Object.assign(D.en, { invTyHead: 'Type', invTyPen: 'Penalty', invTyCert: 'Certificate', invTyErc: 'e-Receipt', invTySvc: 'Service fee' });
-  Object.assign(D.lo, { invTyHead: 'ປະເພດ', invTyPen: 'ຄ່າປັບ', invTyCert: 'ໃບຢັ້ງຢືນ', invTyErc: 'ໃບຮັບເງິນເອເລັກໂຕຣນິກ', invTySvc: 'ຄ່າທຳນຽມ' });
+  Object.assign(D.en, { invTyHead: 'Type', invTyPen: 'Penalty', invTyCert: 'Certificate', invTyErc: 'e-Receipt', invTySvc: 'Service fee', invTySub: 'Submission fee', invSubRej: 'Rejected', invSubReq: 'Ref no' });
+  Object.assign(D.lo, { invTyHead: 'ປະເພດ', invTyPen: 'ຄ່າປັບ', invTyCert: 'ໃບຢັ້ງຢືນ', invTyErc: 'ໃບຮັບເງິນເອເລັກໂຕຣນິກ', invTySvc: 'ຄ່າທຳນຽມ', invTySub: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ', invSubRej: 'ຖືກປະຕິເສດ', invSubReq: 'ເລກອ້າງອີງ' });
   Object.assign(D.en, {
     ocReq: 'Request certificate', ocBlock: 'Certificate cannot be requested while the capital is overdue or a penalty is unpaid', ocQrTitle: 'Certificate fee',
     ocModalTitle: 'Capital certificate', ocUpSub: 'Upload payment slip', ocUpLead: 'Pay the one-time certificate issuance fee to download this certificate.', ocFeeLbl: 'Certificate issuance fee', ocTrCov: 'Covered tranches', ocSend: 'Send', ocUpNote: 'Note', ocUpErr: 'Upload the payment slip',
@@ -9674,6 +9831,47 @@ vModal = function () {
   function invCard(rows) {
     return '<div class="card" id="rv-myinv" style="margin:16px 0"><div class="h"><h3>' + t('myInvoices') + '</h3></div><div class="c" style="padding:12px 0 0">' + rows + '</div></div>';
   }
+  /* 21/12 DEC-382: My Invoices & Receipts = ONE card for the Owner (Capital Details) and the Maker (enterprise page, in place of the Maker's Penalties card).
+     X.myInvList(e) = the rows (a certificate fee only once PAID, DEC-377; unpaid first), X.invRows(e, list, mk) = table rows, X.invCard(e, mk) = the card.
+     mk (Maker): the same columns and buttons as the Owner (Upload proof of payment / View receipt), plus the Maker's Waive button (DEC-354) on an unpaid penalty
+     and its waive pill; a row with an open waive request has no buttons; a penalty row opens the waive info modal (data-wrinfo, shared/waive-request.js). */
+  X.myInvList = function (e) {
+    return S.invs.filter(function (x) { return x.ent === e.id && !((x.kind === 'certfee' || x.kind === 'sysfee') && x.cs && x.status !== 'PAID' && !(x.kind === 'sysfee' && (x.cs.trail || []).some(function (r) { return r.act === 'reject'; })))   /* 21/12 DEC-386: a rejected submission fee slip is listed (Upload proof of payment) */; }).sort(function (a, b) {   // P11: unpaid first
+      var ua = a.status === 'PENDING' ? 0 : 1, ub = b.status === 'PENDING' ? 0 : 1;
+      return ua - ub || parseD(a.due) - parseD(b.due) || (a.id < b.id ? -1 : 1);
+    });
+  };
+  X.invRows = function (e, list, mk) {
+    var W = mk ? window.__rcmsWr : null;
+    var pg = paginate(mk ? 'mkInv' : 'ownInv', list, mk ? e.id : undefined);
+    X.invPgBar = pg.bar;
+    return pg.items.map(function (iv) {
+      var sub = iv.kind === 'penalty' && iv.tier
+        ? '<div class="rv-chips"><span class="rv-chip t' + iv.tier + '">' + t(iv.tier === 1 ? 'rvTier1' : 'rvTier2') + '</span>' + (X.tr ? X.tr.chip(e, iv.tr) : '') + '</div>' : '';
+      var subRej = iv.kind === 'sysfee' && iv.cs && iv.cs.st === 'REJECTED' && iv.status === 'PENDING';   // 21/12 DEC-386
+      if (iv.kind === 'sysfee' && iv.task) sub = '<div style="font-size:11px;color:var(--muted);margin-top:2px">' + t('invSubReq') + ' <span class="num">' + esc(iv.task) + '</span></div>' +
+        '';   // 21/12 DEC-387: the reason is on the request page banner (View request), not in the row
+      if (iv.kind === 'certfee' && iv.certNo) sub = '<div style="font-size:10px;color:var(--muted);margin-top:2px" class="num">' + esc(iv.certNo) + '</div>';   // DEC-329
+      // 16/11 (user review): Status column = pill only; buttons in a separate Action column.
+      // 19/11 DEC-211: no pay-by-QR. PENDING (fee or penalty) -> Upload proof of payment only (same flow as the Maker) · PAID -> View receipt · WAIVED / PROOF_SENT -> none
+      var btn = function (cls, attr, icon, label) { return '<button class="btn sm pw-btn' + cls + '" ' + attr + '="' + iv.id + '">' + luSvg(icon) + label + '</button>'; };
+      var wopen = W && iv.kind === 'penalty' && iv.wr && iv.status === 'PENDING' && (iv.wr.st === 'REQUESTED' || iv.wr.st === 'CHECKED');   // 03/12 DEC-354: no buttons while a waive request is open
+      var subFee = iv.kind === 'sysfee' && iv.cs;   // 21/12 DEC-388: no action for a submission fee; the row opens its detail
+      var act = wopen || subFee ? ''
+        : iv.status === 'PENDING' && iv.kind !== 'certfee' ? (W && iv.kind === 'penalty' ? W.makerAct(iv) : '') + btn('', 'data-pproof', 'upload', t('ppBtn'))   // 17/12 DEC-377: a rejected certificate slip is uploaded again from Request certificate
+        : iv.status === 'PENDING' ? ''   // DEC-327 (01/12): each penalty invoice is paid on its own (own Upload proof button), not bundled with the submission fee
+        : iv.status === 'PAID' ? btn(' ghost', 'data-viewrec', 'receipt', t('viewReceipt')) : '';   // DEC-329 / 08/12 DEC-369: the certificate-fee row opens the same Payment receipt modal as the other paid rows
+      var pill = W && iv.kind === 'penalty' ? W.pill(iv) : subRej ? '<span class="pill p-bad">' + t('invSubRej') + '</span>' : rvInvPill(iv);
+      return '<tr' + (iv.kind === 'penalty' ? ' data-rvpen="' + (iv.status === 'PENDING' ? 'u' : 'p') + '"' : '') + (W && iv.kind === 'penalty' ? ' class="pw-row" data-wrinfo="' + iv.id + '"' : subFee ? ' class="pw-row" data-sbfinv="' + iv.id + '" style="cursor:pointer"' : '') + '><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + X.invTypePill(iv) + '</td><td>' + L(iv.title) + sub + '</td>' +
+        '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + (iv.kind === 'certfee' || (iv.kind === 'sysfee' && iv.cs) ? '-' : iv.due) + '</td><td class="r">' + pill + X.ppRejHint(iv) + '</td><td class="r" style="padding-right:16px"><div class="pw-acts">' + act + '</div></td></tr>';
+    }).join('');
+  };
+  X.invCard = function (e, mk) {
+    var rows = X.invRows(e, X.myInvList(e), mk);
+    return invCard(rows ? '<table><thead><tr><th style="padding-left:16px">' + t('cRef') + '</th><th>' + t('invTyHead') + '</th><th>' + t('cItem') + '</th>' +
+      '<th class="r">' + t('cAmt') + ' (LAK)</th><th>' + t('cDue') + '</th><th class="r">' + t('cStatus') + '</th><th class="r" style="padding-right:16px">' + t('pwAction') + '</th></tr></thead><tbody>' + rows + '</tbody></table>' + X.invPgBar
+      : '<div class="empty">' + t('noInvoice') + '</div>');
+  };
   // replaces base vOwnerDash (review-2026-11-06 A5) + wraps from: zzzzzzzzz-no-capital (empty page), zzzzzzzzzzzzzzzzzz-real-sync (action button, its capSummary wrap),
   // moic-1611 + approve-sign-split (certificates card, screens/enterprise-detail.js), no-qr (Action column rewrite, matched nothing since DEC-211), ereceipt (document view)
   vOwnerDash = function () {
@@ -9691,24 +9889,7 @@ vModal = function () {
         '<div class="c"><div class="empty">' + t('ncTranche') + '</div></div></div>' +
         regCard + historySection(e) + invCard('<div class="empty">' + t('noInvoice') + '</div>');
     } else {
-      // 17/12 DEC-377: a certificate fee is listed once the Checker approved the slip (no pending / rejected slip rows)
-      var myInv = S.invs.filter(function (x) { return x.ent === e.id && !(x.kind === 'certfee' && x.cs && x.status !== 'PAID'); }).sort(function (a, b) {   // P11: unpaid first
-        var ua = a.status === 'PENDING' ? 0 : 1, ub = b.status === 'PENDING' ? 0 : 1;
-        return ua - ub || parseD(a.due) - parseD(b.due) || (a.id < b.id ? -1 : 1);
-      });
-      var invPg = paginate('ownInv', myInv), invRows = invPg.items.map(function (iv) {
-        var sub = iv.kind === 'penalty' && iv.tier
-          ? '<div class="rv-chips"><span class="rv-chip t' + iv.tier + '">' + t(iv.tier === 1 ? 'rvTier1' : 'rvTier2') + '</span>' + (X.tr ? X.tr.chip(e, iv.tr) : '') + '</div>' : '';
-        if (iv.kind === 'certfee' && iv.certNo) sub = '<div style="font-size:10px;color:var(--muted);margin-top:2px" class="num">' + esc(iv.certNo) + '</div>';   // DEC-329
-        // 16/11 (user review): Status column = pill only; buttons in a separate Action column.
-        // 19/11 DEC-211: no pay-by-QR. PENDING (fee or penalty) -> Upload proof of payment only (same flow as the Maker) · PAID -> View receipt · WAIVED / PROOF_SENT -> none
-        var btn = function (cls, attr, icon, label) { return '<button class="btn sm pw-btn' + cls + '" ' + attr + '="' + iv.id + '">' + luSvg(icon) + label + '</button>'; };
-        var act = iv.status === 'PENDING' && iv.kind !== 'certfee' ? btn('', 'data-pproof', 'upload', t('ppBtn'))   // 17/12 DEC-377: a rejected certificate slip is uploaded again from Request certificate
-          : iv.status === 'PENDING' ? ''   // DEC-327 (01/12): each penalty invoice is paid on its own (own Upload proof button), not bundled with the submission fee
-          : iv.status === 'PAID' ? btn(' ghost', 'data-viewrec', 'receipt', t('viewReceipt')) : '';   // DEC-329 / 08/12 DEC-369: the certificate-fee row opens the same Payment receipt modal as the other paid rows (was a new tab, button e-Receipt)
-        return '<tr' + (iv.kind === 'penalty' ? ' data-rvpen="' + (iv.status === 'PENDING' ? 'u' : 'p') + '"' : '') + '><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + X.invTypePill(iv) + '</td><td>' + L(iv.title) + sub + '</td>' +
-          '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + (iv.kind === 'certfee' ? '-' : iv.due) + '</td><td class="r">' + rvInvPill(iv) + X.ppRejHint(iv) + '</td><td class="r" style="padding-right:16px"><div class="pw-acts">' + act + '</div></td></tr>';
-      }).join('');
+      var myInv = X.myInvList(e);
       var pens = myInv.filter(function (iv) { return iv.kind === 'penalty'; });
       // the banner carries status + penalties, so the in-card note only counts the other unpaid invoices
       var unpaid = myInv.filter(function (iv) { return iv.status === 'PENDING' && iv.kind !== 'penalty'; });
@@ -9717,12 +9898,11 @@ vModal = function () {
       inner = X.caseStrip(e) +
         (e.status === 'OVERDUE' ? note('ค่าปรับตามกฎล่าสุด (DEC-071, 10/11): นับแยกรายส่วนทุน (ทุนจดทะเบียน + การเพิ่มทุนแต่ละครั้ง) · วันที่ 1-60 หลังครบกำหนด = ผ่อนผัน ไม่มีค่าปรับ (แจ้งเตือนเท่านั้น) · วันที่ 61-120 ใบแจ้งหนี้ช่วง 1 = 500,000 LAK ทุกประเภท · วันที่ 121-180 ช่วง 2 = บุคคล 1M / ห้างหุ้นส่วนและบริษัทจำกัด 5M · สูงสุด 2 ใบต่อส่วนทุน · เกินวันที่ 180 ไม่ออกใบใหม่ ระงับการใช้ใบรับรองจนกว่าจะชำระ (มาตรา 17) · สถานะยังเป็น Overdue (Suspended เป็นสถานะการจดทะเบียนจาก eBRS แยกต่างหาก) · เปลี่ยนทุนหลังครบกำหนดไม่เริ่มนับใหม่') : '') +
         ((e.rvRet || e.rvRej) ? note('Return: หน้า Capital Details ไม่มีแบนเนอร์และไม่มีปุ่มแก้ไข (10/11: ข้อมูล Returned / Rejected ย้ายไปอยู่ในกระดิ่งแจ้งเตือนของ Owner) · กดแถว Revision Required ในประวัติเพื่อเข้าหน้าแก้ไข (comment อยู่บนสุด) · Return = แก้ไขคำขอเดิมแล้วส่งใหม่ (ฟอร์มดึงข้อมูลเดิมมาให้ เลขคำขอเดิม รอบที่ 2) · Reject = ปิดคำขอ ยื่นใหม่เป็นคำขอใหม่ฟอร์มว่าง · Owner เห็นเฉพาะเหตุผลภายนอก · วันครบกำหนดและค่าปรับยังนับต่อ (ตามคุณหยก 06/11)') : '') +
-        penBanner(e, pens) +
-        stageChip(e, capSummary(e, head(payBtn(e)), notes.concat(penBlockNote(e)), { noDue: true })) +
+        (X.sbfRejBanner ? X.sbfRejBanner(e) : '') + penBanner(e, pens) +   // 21/12 DEC-385: rejected submission fee slip, same banner as a returned request
+
+        stageChip(e, capSummary(e, head([X.docTrackBtn ? X.docTrackBtn(e) : '', payBtn(e)].filter(Boolean).join(' ')),   /* 21/12 DEC-380: Document Tracking next to Declare */ notes.concat(penBlockNote(e)), { noDue: true })) +
         X.shHolding(e) + X.tr.listCard(e) + regCard + historySection(e) +   // 01/12: shareholder amounts from eBRS (screens/request-view.js), above the tranches card as on vDetail
-        invCard((invRows ? '<table><thead><tr><th style="padding-left:16px">' + t('cRef') + '</th><th>' + t('invTyHead') + '</th><th>' + t('cItem') + '</th>' +
-          '<th class="r">' + t('cAmt') + ' (LAK)</th><th>' + t('cDue') + '</th><th class="r">' + t('cStatus') + '</th><th class="r" style="padding-right:16px">' + t('pwAction') + '</th></tr></thead><tbody>' + invRows + '</tbody></table>' + invPg.bar
-          : '<div class="empty">' + t('noInvoice') + '</div>'));
+        X.invCard(e, false);
     }
     return shell(t('capDetails'), ownerEnts().length > 1 ? [t('bizTitle'), 'dash'] : '', inner, '', e.name + ' · <span class="num">' + e.id + '</span>');
   };
@@ -9901,7 +10081,7 @@ vModal = function () {
       '<table><thead><tr><th style="padding-left:16px">' + t('cRef') + '</th><th>' + t('rvTierCol') + '</th><th>' + t('trCol') + '</th><th class="r">' + t('cAmt') + ' (LAK)</th><th>' + t('cDue') + '</th><th class="r">' + t('cStatus') + '</th><th class="r" style="padding-right:16px">' + t('pwAction') + '</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
   }
   function penSection(e) {
-    if (S.role === 'maker') return makerPenCard(e);
+    if (S.role === 'maker') return X.invCard ? '' : makerPenCard(e);   // 21/12 DEC-382: no Penalties card for the Maker; it gets the Owner's My Invoices & Receipts card at the bottom of the page (see vDetail)
     // 17/11 DEC-157: Checker / Approver get the waive card of the review page; DEC-215 (19/11): only the Checker waives, the Approver's card is read-only
     if ((S.role === 'checker' || S.role === 'approver') && !S.ro) return window.__rcmsPw.penCard(e, S.role === 'approver', true);
     return roPenCard(e);
@@ -9915,8 +10095,8 @@ vModal = function () {
     return [{ tone: 'bad', text: (X.tr ? X.tr.overHead(e) : '') + ' ' + t('rvCert') + (d > 180 ? '<br>' + t('rvOver120') : '') }]
       .concat(X.penLocked(e) && e.cap - e.paid > 0 ? [{ tone: 'bad', text: t('mkPenBlock') }] : []);   // DEC-259: why the declare button is locked
   }
-  Object.assign(D.en, { mkPenBlock: 'Unpaid penalty — every penalty invoice must be paid (upload the proof in Penalties) before a capital payment can be declared' });
-  Object.assign(D.lo, { mkPenBlock: 'ມີຄ່າປັບຄ້າງຊຳລະ — ຕ້ອງຊຳລະໃບແຈ້ງໜີ້ຄ່າປັບທຸກໃບ (ອັບໂຫຼດຫຼັກຖານໃນ ຄ່າປັບ) ກ່ອນແຈ້ງຊຳລະທຶນ' });
+  Object.assign(D.en, { mkPenBlock: 'Unpaid penalty — every penalty invoice must be paid (upload the proof in My Invoices & Receipts) before a capital payment can be declared' });
+  Object.assign(D.lo, { mkPenBlock: 'ມີຄ່າປັບຄ້າງຊຳລະ — ຕ້ອງຊຳລະໃບແຈ້ງໜີ້ຄ່າປັບທຸກໃບ (ອັບໂຫຼດຫຼັກຖານໃນ ໃບແຈ້ງໜີ້ ແລະ ໃບຮັບເງິນ) ກ່ອນແຈ້ງຊຳລະທຶນ' });
   // replaces base vDetail (shared/capital-common.js 06/11) + wraps from: zzzzzzzzzz-penalty-waive (Maker proof button), zzzzzzzzzzzz-moic-1611 (certificates),
   // zzzzzzzzzzzzzzzz-review-1711 (Checker / Approver waive card, external crumb), zzzzzzzzzzzzzzzzzzz-approve-sign-split (certificates card),
   // dec215-216 (Approver penalties read-only), dec208-shareholders (holding card). No other file wraps it (23/11 stage B6: the Maker's rejected-proof hint = window.__rcmsRv.ppRejHint, screens/penalty-proofs.js).
@@ -9934,7 +10114,7 @@ vModal = function () {
     var acts = S.role === 'maker' ? (cert ? (payBtn ? payBtn + ' ' + cert : cert) : payBtn)
       : (e.status === 'COMPLETED' && S.role !== 'checker' ? '<button class="btn ghost" data-soon="' + t('printData') + '">' + luSvg('printer') + t('printData') + '</button>' : '') + payBtn;
     var inner = X.statusBanner(e) + capSummary(e, acts, S.role === 'maker' ? makerNotes(e) : []) +
-      regDetailCard(e).replace('<div class="card" style="margin-bottom:14px">', '<div class="card" style="margin-bottom:16px">') + penSection(e) + X.shHolding(e) + (X.tr ? X.tr.listCard(e) : '') + historySection(e);   // DEC-290: shareholders card directly above the read-only Capital tranches card (was the certificates card)
+      regDetailCard(e).replace('<div class="card" style="margin-bottom:14px">', '<div class="card" style="margin-bottom:16px">') + penSection(e) + X.shHolding(e) + (X.tr ? X.tr.listCard(e) : '') + historySection(e) + (X.adCard ? X.adCard(e) : '') + (S.role === 'maker' && X.invCard ? X.invCard(e, true) : '');   // 21/12 DEC-381: Additional documents card under Capital & History (staff only, screens/additional-docs.js)   // DEC-290: shareholders card directly above the read-only Capital tranches card (was the certificates card)
     // 17/11: the external (read-only) portal goes back to the portal
     return shell(e.name, [t('ent'), S.role === 'external' ? 'portal' : 'ent'], inner, '', e.nameEn ? e.nameEn + ' · <span class="num">' + e.id + '</span>' : '<span class="num">' + e.id + '</span>');
   };
@@ -10150,7 +10330,8 @@ vModal = function () {
     var pc = payCard(pays);   // 08/11: no totals bar on this page
     var inner = X.reqStepper(e, row) + '<div class="vstack">' +
       (retAsset ? '<div class="rv-banner warn" data-rvstate="assetret"><span class="ni">' + luSvg('triangleAlert') + '</span><div class="nt"><b class="rv-bh1">' + t('cfAssetRetBanner') + '</b></div></div>' : '') +
-      (row.st === 'returned' || row.st === 'rejected' ? realBanner(e, row, row.st === 'returned' && !!q.cur) : '') + entBrief(e) + caseCard +
+      ((X.sbfReqBanner && X.sbfReqBanner(e, q.ref)) || (row.st === 'returned' || row.st === 'rejected' ? realBanner(e, row, row.st === 'returned' && !!q.cur) : '')) +   // 21/12 DEC-388: fee rejected = its own banner (reason, no action)   // 21/12 DEC-387: returned submission fee
+      entBrief(e) + caseCard +
       (ov > 0 ? '<div class="rv-info">' + luSvg('info') + '<span>' + rvFill(t('cfOverInfo'), { n: '<b class="num">' + fmt(ov) + '</b>' }) + '</span></div>' : '') +   // DEC-028
       (o213 ? box213(o213) : '') + pc + reqHolding(e, pays, tx.idx) +
       X.histCard(e, { ref: q.ref, pays: pays, by: q.by, at: q.date, counter: q.counter, st: q.st, pt: q.pt, tk: tk, h: h }) + '</div>';   // DEC-299: per-request History (collapsed)
@@ -10843,6 +11024,313 @@ docRow = function (f, opt) {
     });
   };
 })();
+
+/* ---- end screens/penalty-proofs.js ---- */
+/* ---- mockup layer: screens/cert-slips.js ---- */
+/* screens/cert-slips.js - 17/12 DEC-377: capital certificate by payment slip (no QR, no 15-minute download window). Screen states: screens/cert-slips.states.js.
+   Owner (Capital Details, button "Request certificate" built by X.ownerCertAct in screens/owner-capital-detail.js; modals in screens/owner-invoices.js):
+     Request certificate -> modal "Upload payment slip" (slip + note) -> [Request certificate] = certificate-fee invoice INV-CRT-… (kind certfee, status PROOF_SENT) + slip record iv.cs
+     -> waiting for the Checker -> Checker approves -> Request certificate opens the certificate modal (Close / Download) -> Download saves the file and closes the modal;
+     one request = one download, the next click starts again with the upload. A rejected slip: the next click opens the upload again with the reason (same invoice).
+   Checker: tab "Certificate fee slips" after Penalty proofs in the workspace (S.dashTab 'certslips', screens/checker-dashboard.js), card "Certificate fee slips", chips Pending | Done,
+     columns Enterprise | Invoice no. | Amount (LAK) | Uploaded at | Status. Row click = review modal: slip, invoice data, Owner note; pending: reason + Approve / Reject (reason required).
+     Approve = invoice PAID + receipt + certificate no. + History row (e.certLog); Reject = invoice back to PENDING, the Owner sees the reason in the upload modal and uploads again.
+   My Invoices lists a certificate-fee invoice only once it is PAID (17/12: a pending or rejected slip is not an invoice line for the Owner).
+   Record: iv.cs = { st: 'PENDING'|'APPROVED'|'REJECTED', file, note, at, reason, by, name, dl, trail: [{ act: up|approve|reject, at, name, reason }] }; invoice iss / due (+30 days) / tr (latest fully paid tranche) on the certfee invoice; e.certReq = id of the open request (cleared after the download).
+   window.__rcmsRv: csCard, csPending, csReqOf, csSubmit, csDownloaded.
+   @vars: S, D
+   @patches: vModal, bind
+*/
+(function () {
+  'use strict';
+  var TODAY = '04/08/2026', TIME = '11:05';
+  var X = window.__rcmsRv = window.__rcmsRv || {};
+  Object.assign(D.en, {
+    csMenu: 'Approve fee', csTitle: 'Approve fee', csEmpty: 'No slips in this list',   // 21/12 DEC-384: was Certificate fee slips
+    csType: 'Type', csTyCert: 'Request certificate', csTySub: 'Submission fee', csSubRevTitle: 'Submission fee slip', csReq: 'Request no.', csUpNote: 'Uploader note',
+    csSubApproved: 'Fee approved - the request is now in To verify', csSubRejected: 'Slip rejected - the request is returned to the submitter', csReasonPhS: 'Tell the submitter why the slip is rejected',
+    csReturn: 'Return', csStReturned: 'Returned', csRetReason: 'Return reason', csRtBy: 'Returned by', csRtAt: 'Returned at', csReasonLblR: 'Reason (required to return)', csReasonPhR: 'Tell the submitter why the slip is returned', csReasonErrR: 'Enter the reason before returning',   // 21/12 DEC-387
+    csRevTitle: 'Certificate fee slip', csFile: 'Payment slip', csNote: 'Owner note', csReasonLbl: 'Reason (required to reject)', csReasonPh: 'Tell the Owner why the slip is rejected',
+    csReasonErr: 'Enter the reason before rejecting', csApproved: 'Slip approved - the Owner can download the certificate', csRejected: 'Slip rejected - the Owner can upload again',
+    csStPending: 'Pending', csStApproved: 'Approved', csStRejected: 'Rejected', csActUp: 'Uploaded slip', csRejReason: 'Reject reason', csApBy: 'Approved by', csApAt: 'Approved at', csRjBy: 'Rejected by', csRjAt: 'Rejected at'
+  });
+  Object.assign(D.lo, {
+    csMenu: 'ອະນຸມັດຄ່າທຳນຽມ', csTitle: 'ອະນຸມັດຄ່າທຳນຽມ', csEmpty: 'ບໍ່ມີສະລິບໃນລາຍການນີ້',
+    csType: 'ປະເພດ', csTyCert: 'ຂໍໃບຢັ້ງຢືນ', csTySub: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ', csSubRevTitle: 'ສະລິບຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ', csReq: 'ເລກຄຳຮ້ອງ', csUpNote: 'ໝາຍເຫດຂອງຜູ້ອັບໂຫຼດ',
+    csSubApproved: 'ອະນຸມັດຄ່າທຳນຽມແລ້ວ - ຄຳຮ້ອງເຂົ້າລາຍການລໍຖ້າກວດສອບ', csSubRejected: 'ປະຕິເສດສະລິບແລ້ວ - ຄຳຮ້ອງຖືກສົ່ງກັບໃຫ້ຜູ້ຍື່ນ', csReasonPhS: 'ບອກຜູ້ຍື່ນວ່າເປັນຫຍັງຈຶ່ງປະຕິເສດສະລິບ',
+    csReturn: 'ສົ່ງກັບ', csStReturned: 'ສົ່ງກັບແລ້ວ', csRetReason: 'ເຫດຜົນທີ່ສົ່ງກັບ', csRtBy: 'ສົ່ງກັບໂດຍ', csRtAt: 'ສົ່ງກັບເມື່ອ', csReasonLblR: 'ເຫດຜົນ (ຈຳເປັນເມື່ອສົ່ງກັບ)', csReasonPhR: 'ບອກຜູ້ຍື່ນວ່າເປັນຫຍັງຈຶ່ງສົ່ງສະລິບກັບ', csReasonErrR: 'ກະລຸນາໃສ່ເຫດຜົນກ່ອນສົ່ງກັບ',
+    csRevTitle: 'ສະລິບຄ່າທຳນຽມໃບຢັ້ງຢືນ', csFile: 'ສະລິບການຊຳລະ', csNote: 'ໝາຍເຫດຂອງເຈົ້າຂອງ', csReasonLbl: 'ເຫດຜົນ (ຈຳເປັນເມື່ອປະຕິເສດ)', csReasonPh: 'ບອກເຈົ້າຂອງວ່າເປັນຫຍັງຈຶ່ງປະຕິເສດສະລິບ',
+    csReasonErr: 'ກະລຸນາໃສ່ເຫດຜົນກ່ອນປະຕິເສດ', csApproved: 'ອະນຸມັດສະລິບແລ້ວ - ເຈົ້າຂອງດາວໂຫຼດໃບຢັ້ງຢືນໄດ້', csRejected: 'ປະຕິເສດສະລິບແລ້ວ - ເຈົ້າຂອງອັບໂຫຼດໃໝ່ໄດ້',
+    csStPending: 'ລໍຖ້າ', csStApproved: 'ອະນຸມັດແລ້ວ', csStRejected: 'ປະຕິເສດ', csActUp: 'ອັບໂຫຼດສະລິບ', csRejReason: 'ເຫດຜົນທີ່ປະຕິເສດ', csApBy: 'ອະນຸມັດໂດຍ', csApAt: 'ອະນຸມັດເມື່ອ', csRjBy: 'ປະຕິເສດໂດຍ', csRjAt: 'ປະຕິເສດເມື່ອ'
+  });
+
+  function invOf(id) { return S.invs.filter(function (x) { return x.id === id; })[0]; }
+  function entOf(id) { return S.ents.concat(typeof ownerEnts === 'function' ? ownerEnts() : []).filter(function (x) { return x.id === id; })[0]; }
+  function entName(e) { return e ? (lang === 'lo' ? e.name : (e.nameEn || e.name)) : '-'; }
+  function certNo(e) { var ci = e && X.tr && X.ownerCertInfo ? X.ownerCertInfo(e, X.tr.calc(e), true) : null; return ci ? ci.no : ''; }
+  function addDays(dmy, n) { var p = dmy.split('/'), d = new Date(Date.UTC(+p[2], +p[1] - 1, +p[0] + n)); return ('0' + d.getUTCDate()).slice(-2) + '/' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '/' + d.getUTCFullYear(); }
+  // 17/12: tranche shown for the fee = the latest fully paid tranche (the one the certificate covers up to)
+  function lastFullTr(e) {   // no fully paid tranche in a demo seed -> the first tranche
+    var all = e && X.tr ? X.tr.calc(e) : [], rows = all.filter(function (r) { return r.paid >= r.cap; });
+    return rows.length ? rows[rows.length - 1].id : all.length ? all[0].id : '';
+  }
+  function trLbl(e, iv) { return window.__rcmsPw && window.__rcmsPw.trLbl ? window.__rcmsPw.trLbl(e, iv).replace(/ · /g, ' - ') : '-'; }   // 'Tranche 1 - Registered capital' (no middle dot)
+  // invoice data of a new fee invoice: issued = upload day, due = +30 days (as the real screen)
+  function feeDates(iv, day) { iv.iss = day; iv.due = addDays(day, 30); }
+  function newInvId() {
+    var n = 0; S.invs.forEach(function (x) { var m = /^INV-CRT-2026-(\d+)$/.exec(x.id); if (m) n = Math.max(n, Number(m[1])); });
+    return 'INV-CRT-2026-' + ('000' + (n + 1)).slice(-4);
+  }
+
+  /* Owner side: the open request of an enterprise (or null) */
+  X.csReqOf = function (e) { var iv = e && e.certReq ? invOf(e.certReq) : null; return iv && iv.cs ? iv : null; };
+  X.csSubmit = function (e, file, note) {   // Request certificate in the upload modal: new invoice, or the rejected one again
+    var iv = X.csReqOf(e), at = TODAY + ' ' + TIME;
+    if (!iv || iv.cs.st !== 'REJECTED') {
+      iv = { id: newInvId(), ent: e.id, kind: 'certfee', title: { en: 'Capital certificate fee', lo: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນທຶນ' }, amt: X.CERT_FEE, tr: lastFullTr(e) };
+      feeDates(iv, TODAY); S.invs.push(iv);
+    }
+    iv.status = 'PROOF_SENT'; iv.proofAt = TODAY;
+    var trail = iv.cs && iv.cs.trail ? iv.cs.trail : [];   // a re-upload after a reject keeps the earlier lines
+    trail.push({ act: 'up', at: at, name: who().n });
+    iv.cs = { st: 'PENDING', by: S.role === 'maker' ? 'maker' : 'owner', name: who().n, file: file, note: note || '', at: at, reason: '', trail: trail };
+    e.certReq = iv.id;
+    return iv;
+  };
+  X.csDownloaded = function (e) { var iv = X.csReqOf(e); if (iv) iv.cs.dl = true; e.certReq = null; };   // one request = one download
+
+  /* lazy seed (first Checker render of a session): ELN-2025-1016 pending, ELN-2025-1011 approved earlier, ELN-2025-1001 rejected (17/12) */
+  function seed() {
+    if (S.csSeeded) return;
+    S.csSeeded = true;
+    var put = function (eid, st, file, note, at, id, up, ck) {
+      var e = entOf(eid); if (!e || S.invs.some(function (x) { return x.id === id; })) return;
+      var why = st === 'REJECTED' ? 'The slip amount does not match the certificate fee (100,000 LAK).' : '';
+      var trail = [{ act: 'up', at: at, name: up }].concat(st === 'APPROVED' ? [{ act: 'approve', at: at.slice(0, 10) + ' 16:30', name: ck }] : st === 'REJECTED' ? [{ act: 'reject', at: at.slice(0, 10) + ' 15:20', name: ck, reason: why }] : []);
+      var iv = { id: id, ent: eid, kind: 'certfee', title: { en: 'Capital certificate fee', lo: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນທຶນ' }, amt: X.CERT_FEE, tr: lastFullTr(e),
+        status: st === 'APPROVED' ? 'PAID' : st === 'REJECTED' ? 'PENDING' : 'PROOF_SENT', proofAt: at.slice(0, 10), cs: { st: st, by: 'owner', name: up, file: file, note: note, at: at, reason: why, dl: st === 'APPROVED', trail: trail } };
+      feeDates(iv, at.slice(0, 10));
+      if (st === 'APPROVED') { iv.paidAt = at.slice(0, 10); iv.receipt = 'RCP-' + id.slice(4); iv.channel = 'transfer'; iv.certNo = certNo(e); }
+      else e.certReq = id;   // pending or rejected: the open request of that enterprise
+      S.invs.push(iv);
+    };
+    put('ELN-2025-1016', 'PENDING', 'certificate-fee-slip.pdf', 'Transferred from BCEL One', '04/08/2026 09:40', 'INV-CRT-2026-0101', '990000000016');
+    put('ELN-2025-1011', 'APPROVED', 'slip-apb.jpg', '', '02/08/2026 14:12', 'INV-CRT-2026-0100', '990000000011', 'FE0000004');
+    /* 21/12 DEC-384: a capital payment request sent with a submission fee slip, held in Approve fee (stage feewait) until the slip is approved */
+    var base = S.tasks.filter(function (x) { return x.stage === 'checker' && x.ent; })[0];
+    if (base && !S.tasks.some(function (x) { return x.ref === 'CAP-202608-000990'; })) {
+      var tk = {}; Object.keys(base).forEach(function (k) { tk[k] = k === 'ent' ? base.ent : JSON.parse(JSON.stringify(base[k] === undefined ? null : base[k])); });
+      tk.ref = 'CAP-202608-000990'; tk.stage = 'feewait'; tk.sbfNext = 'checker'; tk.sbfInv = 'INV-SUB-2026-0090'; tk.at = '10:20';
+      S.tasks.push(tk);
+      var se = tk.ent, sat = '04/08/2026 10:20', sby = tk.by || '990000000016';
+      S.invs.push({ id: 'INV-SUB-2026-0090', ent: se.id, kind: 'sysfee', title: { en: 'Submission fee', lo: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ' }, amt: (X.subFee && X.subFee()) || 50000, iss: '04/08/2026', due: '04/08/2026',
+        status: 'PROOF_SENT', proofAt: '04/08/2026', proofFile: 'submission-fee-slip.jpg', tr: tk.tr, task: tk.ref,
+        cs: { st: 'PENDING', by: 'owner', name: sby, file: 'submission-fee-slip.jpg', note: 'Paid by BCEL One', at: sat, reason: '', trail: [{ act: 'up', at: sat, name: sby }] } });
+    }
+    put('ELN-2025-1001', 'REJECTED', 'slip-bcel.png', 'Paid at the BCEL counter', '03/08/2026 10:05', 'INV-CRT-2026-0099', '990000001001', 'FE0000004');
+  }
+  function rows() { seed(); return S.invs.filter(function (iv) { return (iv.kind === 'certfee' || iv.kind === 'sysfee') && iv.cs; }); }   // 21/12 DEC-384: + submission fee slips
+  function isSub(iv) { return iv.kind === 'sysfee'; }
+  function tyPill(iv) { return '<span class="pill ' + (isSub(iv) ? 'p-proof' : 'p-idle') + '">' + t(isSub(iv) ? 'csTySub' : 'csTyCert') + '</span>'; }
+  function taskOf(iv) { return iv.task ? S.tasks.filter(function (x) { return x.ref === iv.task; })[0] : null; }
+  function isPending(iv) { return iv.cs.st === 'PENDING'; }
+  function stPill(iv) {
+    var m = { PENDING: ['p-warn', 'csStPending'], APPROVED: ['p-ok', 'csStApproved'], REJECTED: ['p-bad', 'csStRejected'] }[iv.cs.st] || ['p-idle', 'csStPending'];   // 21/12 DEC-387: a submission fee slip is Returned, not Rejected
+    return '<span class="pill ' + m[0] + '">' + t(m[1]) + '</span>';
+  }
+  X.csPending = function () { return rows().filter(isPending).length; };
+
+  /* Checker card: same look as Penalty proofs (fs-* table, Pending / Done chips, shared pager) */
+  X.csCard = function () {
+    var tab = S.csTab === 'done' ? 'done' : 'pending';
+    var all = rows().slice().reverse(), np = all.filter(isPending), nd = all.filter(function (x) { return !isPending(x); });
+    var list = tab === 'pending' ? np : nd;
+    var chip = function (k, lbl, n) { return '<button type="button" class="fs-chip' + (tab === k ? ' on' : '') + '" data-cstab="' + k + '">' + t(lbl) + ' <span>' + n + '</span></button>'; };
+    var pg = paginate('cs' + tab, list, tab);
+    var body = list.length ? '<table><thead><tr><th style="padding-left:16px">' + t('ppvColEnt') + '</th><th>' + t('csType') + '</th><th>' + t('ppvColInv') + '</th><th class="r">' + t('ppvColAmt') + '</th><th>' + t('ppvColAt') +
+      '</th><th style="padding-right:16px">' + t('cStatus') + '</th></tr></thead><tbody>' +
+      pg.items.map(function (iv) {
+        var e = entOf(iv.ent);
+        return '<tr class="fs-row" data-csopen="' + iv.id + '"><td style="padding-left:16px"><b>' + esc(entName(e)) + '</b><div class="fs-sub num">' + iv.ent + '</div></td><td>' + tyPill(iv) + '</td><td class="num">' + iv.id +
+          '</td><td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + iv.cs.at + '</td><td style="padding-right:16px">' + stPill(iv) + '</td></tr>';
+      }).join('') + '</tbody></table>' + pg.bar : '<div class="empty">' + t('csEmpty') + '</div>';
+    return '<div class="card"><div class="h"><h3>' + t('csTitle') + '</h3></div><div class="c" style="padding:12px 0 0"><div class="fs-chips">' +
+      chip('pending', 'ppvPending', np.length) + chip('done', 'ppvDone', nd.length) + '</div>' + body + '</div></div>';
+  };
+
+  /* 17/12: rejected slip alert in the Owner upload modal = the team's red banner (rv-banner, as the rejected-request banner): head, Reason line, next step */
+  X.csRejBox = function (iv) {
+    var cs = iv.cs, last = (cs.trail || []).filter(function (x) { return x.act === 'reject'; }).pop() || {};
+    return '<div class="rv-banner cs-rej" role="alert"><span class="ni">' + luSvg('triangleAlert') + '</span><div class="nt"><b class="rv-bh1">' +
+      t('ocRejHead').replace('{inv}', '<span class="num">' + esc(iv.id) + '</span>').replace('{date}', '<span class="num">' + esc(last.at || cs.at) + '</span>') + '</b>' +
+      '<div class="rv-bsub"><b>' + t('rvReason') + '</b>' + esc(cs.reason || '') + '</div><div class="rv-bsub">' + t('ocRejNext') + '</div></div></div>';
+  };
+  function decided(cs, sub) {   // the Checker decision of the slip: two rows, none while pending
+    var d = (cs.trail || []).filter(function (x) { return x.act === 'approve' || x.act === 'reject'; }).pop();
+    if (!d) return '';
+    var ap = d.act === 'approve', row = function (k, v) { return '<div><span class="k">' + t(k) + '</span><span class="v num">' + esc(v || '-') + '</span></div>'; };
+    return row(ap ? 'csApBy' : 'csRjBy', d.name) + row(ap ? 'csApAt' : 'csRjAt', d.at);   // 21/12 14:11 DEC-388: Reject again for a submission fee too
+  }
+  var _vModal = vModal;
+  vModal = function () {
+    var m = S.modal;
+    if (!m || m.type !== 'csreview') return _vModal.apply(this, arguments);
+    var iv = invOf(m.id); if (!iv || !iv.cs) return '';
+    var e = entOf(iv.ent), cs = iv.cs, open = isPending(iv) && !S.ro;
+    var kv = function (k, v, cls) { return '<div><span class="k">' + k + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span></div>'; };
+    var foot = open
+      ? '<button class="btn" data-csdo="approve">' + t('ppvApprove') + '</button><button class="btn danger" data-csdo="reject">' + t('ppvReject') + '</button><button class="btn ghost" data-close>' + t('ppvClose') + '</button>'
+      : '<button class="btn ghost" data-close>' + t('ppvClose') + '</button>';
+    return '<div class="veil" id="veil"><div class="modal fs-modal"><h3>' + t(isSub(iv) ? 'csSubRevTitle' : 'csRevTitle') + ' <span class="num">' + iv.id + '</span> ' + stPill(iv) + '</h3>' +
+      '<div class="fs-slip" data-slipopen="' + esc(cs.file || 'payment-slip.pdf') + '" role="button" title="' + esc(t('fileTipOpen')) + '" style="cursor:pointer"><span class="fs-ico">' + luSvg('receipt') + '</span><div><b>' + t('csFile') + '</b><div class="fs-sub num">' + esc(cs.file || 'payment-slip.pdf') + ' · 284 KB</div></div></div>' +
+      // 17/12: rows as the real review screen: Enterprise, Invoice no., Tranche, Amount, Issued, Due, Uploaded by, Uploaded at, Uploader note, History
+      '<div class="kv">' + kv(t('csType'), tyPill(iv)) + (isSub(iv) && iv.task ? kv(t('csReq'), esc(iv.task), 'num') : '') + kv(t('ppvColEnt'), esc(entName(e)) + '<div class="fs-sub num">' + iv.ent + '</div>') + kv(t('ppvColInv'), iv.id, 'num') + kv(t('ppvColTr'), esc(trLbl(e, iv))) +
+      kv(t('ppvColAmt'), fmt(iv.amt) + ' LAK', 'num') + kv(t('ppvIssued'), iv.iss || '-', 'num') + kv(t('ppvDue'), '-', 'num') +   // 17/12: a certificate fee has no deadline
+     
+      kv(t('ppvColBy'), esc(cs.name || t('ppvOwner')), 'num') + kv(t('ppvColAt'), cs.at, 'num') + kv(t('ppvNote'), esc(cs.note || '-')) + (cs.st === 'REJECTED' ? kv(t('csRejReason'), esc(cs.reason || '')) : '') +   // 17/12: Reject reason row
+      
+      decided(cs, isSub(iv)) + '</div>' +   // 17/12: Approved by / Approved at (or Rejected by / Rejected at) instead of the History row
+      (open ? '<div class="field" style="margin-top:14px"><label>' + t('csReasonLbl') + '</label><textarea rows="3" data-csreason placeholder="' + esc(t(isSub(iv) ? 'csReasonPhS' : 'csReasonPh')) + '">' + esc(S.csReason || '') + '</textarea>' +
+        (S.csErr ? '<div class="fs-err">' + t('csReasonErr') + '</div>' : '') + '</div>' : '') +
+      '<div class="acts" style="margin-top:16px">' + foot + '</div></div></div>';
+  };
+
+  var _bind = bind;
+  bind = function () {
+    _bind.apply(this, arguments);
+    var each = function (sel, fn) { document.querySelectorAll(sel).forEach(fn); };
+    each('[data-cstab]', function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.csTab = b.dataset.cstab; render(); }; });
+    each('[data-csopen]', function (r) { r.onclick = function () { S.csReason = ''; S.csErr = false; S.modal = { type: 'csreview', id: r.dataset.csopen }; render(); }; });
+    each('[data-csreason]', function (ta) { ta.oninput = function () { S.csReason = ta.value; }; });
+    each('[data-csdo]', function (b) {
+      b.onclick = function (ev) {
+        ev.stopPropagation();
+        var iv = invOf(S.modal.id); if (!iv || !iv.cs) return;
+        var e = entOf(iv.ent);
+        if (b.dataset.csdo === 'reject') {
+          if (!(S.csReason || '').trim()) { S.csErr = true; render(); return; }
+          iv.cs.st = 'REJECTED'; iv.cs.reason = S.csReason.trim(); iv.cs.by2 = who().n; iv.status = 'PENDING';
+          (iv.cs.trail = iv.cs.trail || []).push({ act: 'reject', at: TODAY + ' ' + TIME, name: who().n, reason: iv.cs.reason });
+          if (isSub(iv) && window.__rcmsRv.sbfRetReq) window.__rcmsRv.sbfRetReq(iv, taskOf(iv));   // 21/12 DEC-388: the held request is returned to the submitter (edit all, resubmit, the fee slip again last)
+          if (false) { var rt = taskOf(iv); if (rt) (rt.trail = rt.trail || []).push({ who: who().n, act: { en: 'Submission fee slip rejected', lo: 'ປະຕິເສດສະລິບຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ' }, at: TODAY + ' ' + TIME }); }   // 21/12 DEC-384: the request stays held (open question: how the submitter re-uploads)
+          S.modal = null; S.csReason = ''; S.csErr = false; render(); toast(t('ppvReject'), t(isSub(iv) ? 'csSubRejected' : 'csRejected'), false); return;
+        }
+        (iv.cs.trail = iv.cs.trail || []).push({ act: 'approve', at: TODAY + ' ' + TIME, name: who().n });
+        iv.cs.st = 'APPROVED'; iv.cs.by2 = who().n; iv.status = 'PAID'; iv.paidAt = TODAY; iv.channel = 'transfer'; iv.receipt = 'RCP-' + iv.id.slice(4);
+        if (isSub(iv)) {   // 21/12 DEC-384: submission fee approved = the held request moves on (To verify, or the valuer first for a valued asset)
+          var tk = taskOf(iv);
+          if (tk && tk.stage === 'feewait') { tk.stage = tk.sbfNext || 'checker'; (tk.trail = tk.trail || []).push({ who: who().n, act: { en: 'Submission fee approved', lo: 'ອະນຸມັດຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ' }, at: TODAY + ' ' + TIME }); }
+          S.modal = null; render(); toast(t('ppvApprove'), t('csSubApproved'), true); return;
+        }
+        iv.certNo = certNo(e);
+        if (e) (e.certLog = e.certLog || []).push({ d: TODAY, u: e.name, inv: iv.id, no: iv.certNo, amt: iv.amt });   // DEC-329 History row, now when the fee is approved
+        S.modal = null; render(); toast(t('ppvApprove'), t('csApproved'), true);
+      };
+    });
+  };
+})();
+
+/* ---- end screens/cert-slips.js ---- */
+/* ---- mockup layer: screens/additional-docs.js ---- */
+/* screens/additional-docs.js - 21/12 DEC-381: "Additional documents" section card on the staff enterprise page (vDetail, screens/enterprise-detail.js), under Capital & History.
+   Screen states: screens/additional-docs.states.js.
+   21/12 11:25: no modal and no table. The card IS the upload section, built like a document box of the Declare form (cash / asset / labour, Capital payment
+   notification form): title, rule line, one upload slot "Additional documents" (n/5, Attach) and the files as chips under it.
+   Shown to staff only (Maker, Checker, Approver; Super Admin = Approver read-only) once the enterprise has at least one tranche paid in full. The Owner never sees it.
+   Maker: Attach adds a file at once (no Save step, NO approval: nobody approves), x on a chip removes it. Up to 5 files (BR-012), PDF / JPG / PNG, 15 MB each; a full slot has no Attach button and no "Limit reached" line (11:29).
+   Checker / Approver: the same card without Attach and without x; a chip click downloads the file (every role).
+   Record: e.addDocs = [{ name, size, by, at }].
+   window.__rcmsRv: adCard, adList.
+   @vars: S, D
+   @patches: bind
+*/
+(function () {
+  'use strict';
+  var TODAY = '04/08/2026', TIME = '11:05', MAX = 5;
+  var X = window.__rcmsRv = window.__rcmsRv || {};
+  Object.assign(D.en, {
+    adTitle: 'Additional documents', adSub: 'Documents added after the capital is paid in full. Staff only, the Owner does not see them.',
+    adSlotLbl: 'Additional documents', adRule: 'PDF, JPG, PNG - up to 5 files per document - 15 MB per file', adNone: 'No additional documents yet',
+    adDone: 'Document uploaded', adRm: 'Document removed', adDlDone: 'Downloaded', adBy: 'Uploaded by {by} · {at}'
+  });
+  Object.assign(D.lo, {
+    adTitle: 'ເອກະສານເພີ່ມເຕີມ', adSub: 'ເອກະສານທີ່ເພີ່ມຫຼັງຊຳລະທຶນຄົບ. ສະເພາະເຈົ້າໜ້າທີ່ ເຈົ້າຂອງບໍ່ເຫັນ.',
+    adSlotLbl: 'ເອກະສານເພີ່ມເຕີມ', adRule: 'PDF, JPG, PNG - ສູງສຸດ 5 ໄຟລ໌ຕໍ່ເອກະສານ - ໄຟລ໌ລະ 15 MB', adNone: 'ຍັງບໍ່ມີເອກະສານເພີ່ມເຕີມ',
+    adDone: 'ອັບໂຫຼດເອກະສານແລ້ວ', adRm: 'ລຶບເອກະສານແລ້ວ', adDlDone: 'ດາວໂຫຼດແລ້ວ', adBy: 'ອັບໂຫຼດໂດຍ {by} · {at}'
+  });
+  var SAMPLE = ['bank-confirmation-letter.pdf', 'board-resolution.pdf', 'shareholder-id-copy.jpg', 'transfer-statement-page2.pdf', 'other-document.png'];
+
+  function entOf(id) { return S.ents.filter(function (x) { return x.id === id; })[0]; }
+  function staff() { return S.role === 'maker' || S.role === 'checker' || S.role === 'approver'; }
+  function canUpload() { return S.role === 'maker' && !S.ro; }
+  // "paid in full": at least one tranche fully paid (same idea as Request certificate, DEC-290 / DEC-378)
+  function paidFull(e) {
+    if (e.status === 'COMPLETED') return true;
+    return (X.tr ? X.tr.calc(e) : []).some(function (r) { return r.paid >= r.cap; });
+  }
+  function size(n) { return typeof fileSizeMock === 'function' ? fileSizeMock(n) : '284 KB'; }
+  function seed(e) {
+    if (e.adSeeded) return;
+    e.adSeeded = true;
+    if (e.id === 'ELN-2025-1005' && !(e.addDocs || []).length) {
+      e.addDocs = [{ name: 'bank-confirmation-letter.pdf', size: size('bank-confirmation-letter.pdf'), by: 'FE0000002', at: '28/07/2026 10:20' }];
+    }
+  }
+  X.adList = function (e) { seed(e); return e.addDocs || (e.addDocs = []); };
+
+  X.adCard = function (e) {
+    if (!e || !staff() || !paidFull(e)) return '';
+    var files = X.adList(e), up = canUpload(), full = files.length >= MAX;
+    var chips = files.map(function (f, i) {
+      var tip = f.name + ' · ' + t('adBy').replace('{by}', f.by || '-').replace('{at}', f.at || '-');
+      return '<span class="upchip ad-chip" data-addl="' + e.id + '|' + i + '" title="' + esc(tip) + '" style="cursor:pointer">' + luSvg('circleCheck') +
+        '<span class="nm">' + esc(f.name) + '</span><small>' + esc(f.size || size(f.name)) + '</small>' +
+        (up ? '<span class="frm" data-adrm="' + e.id + '|' + i + '" title="' + esc(t('cancel')) + '">✕</span>' : '') + '</span>';
+    }).join('');
+    var slot = '<div class="uplist"><div class="upslot ad-slot"><div class="uphead"><span class="uplbl">' + t('adSlotLbl') + '</span>' +
+      '<span class="upcnt num">' + files.length + '/' + MAX + '</span>' +
+      (up && !full ? '<button type="button" class="upbtn" data-adattach="' + e.id + '">' + luSvg('upload') + t('upAttach') + '</button>' : '') + '</div>' +
+      (files.length ? '<div class="upfiles">' + chips + '</div>' : (up ? '' : '<div class="hint ad-none">' + t('adNone') + '</div>')) + '</div></div>';   // 21/12 11:29: no "Limit reached (5/5)" line (a full slot only loses its Attach button)
+    return '<div class="card rv-petcard ad-card" id="rv-addocs" style="margin-top:16px"><div class="c" style="padding:16px"><div class="fsec"><div class="fsh"><span class="n">' + t('adTitle') + '</span></div>' +
+      '<div class="fsub" style="margin:4px 0 16px">' + t('adSub') + ' · ' + t('adRule') + '</div>' + slot + '</div></div></div>';
+  };
+
+  function dl(name) { if (typeof rvSaveBlob === 'function' && typeof rvMockPdf === 'function') rvSaveBlob(rvMockPdf(name), name); }
+  function at(key) { var p = String(key).split('|'), e = entOf(p[0]); return { e: e, i: +p[1], f: e ? X.adList(e)[+p[1]] : null }; }
+
+  var _bind = bind;
+  bind = function () {
+    _bind.apply(this, arguments);
+    var each = function (sel, fn) { document.querySelectorAll(sel).forEach(fn); };
+    each('[data-adattach]', function (b) {   // mock: a click attaches the next sample document, saved at once (no Save step, no approval)
+      b.onclick = function (ev) {
+        ev.stopPropagation();
+        var e = entOf(b.dataset.adattach); if (!e) return;
+        var list = X.adList(e); if (list.length >= MAX) return;
+        var used = list.map(function (f) { return f.name; }), name = SAMPLE.filter(function (n) { return used.indexOf(n) < 0; })[0] || ('document-' + (list.length + 1) + '.pdf');
+        list.push({ name: name, size: size(name), by: who().n, at: TODAY + ' ' + TIME });
+        render(); toast(t('adDone'), name, true);
+      };
+    });
+    each('[data-adrm]', function (b) {
+      b.onclick = function (ev) {
+        ev.stopPropagation();
+        var o = at(b.dataset.adrm); if (!o.f) return;
+        X.adList(o.e).splice(o.i, 1); render(); toast(t('adRm'), o.f.name, false);
+      };
+    });
+    each('[data-addl]', function (c) {
+      c.onclick = function (ev) {
+        if (ev.target.closest && ev.target.closest('[data-adrm]')) return;
+        var o = at(c.dataset.addl); if (!o.f) return;
+        dl(o.f.name); toast(t('adDlDone'), o.f.name, true);
+      };
+    });
+  };
+})();
+
+/* ---- end screens/additional-docs.js ---- */
+/* ---- mockup layer: shared/waive-request.js ---- */
 /* shared/waive-request.js - 03/12 DEC-354: penalty waive = Maker request + 2-step approval (replaces DEC-098 / DEC-157 / DEC-215: the Checker no longer waives alone).
    Spec: docs/decisions/2026-12-03-DEC-353-354-pay-plans-and-waive-request.md (from the team's "waive request flow" md).
    Flow: Maker [Waive] (same button and modal as the old Checker Waive: invoice summary, full amount, reason *, no document) on a Pending Payment penalty row
@@ -11079,182 +11567,8 @@ docRow = function (f, opt) {
     }
   };
 })();
-/* screens/cert-slips.js - 17/12 DEC-377: capital certificate by payment slip (no QR, no 15-minute download window). Screen states: screens/cert-slips.states.js.
-   Owner (Capital Details, button "Request certificate" built by X.ownerCertAct in screens/owner-capital-detail.js; modals in screens/owner-invoices.js):
-     Request certificate -> modal "Upload payment slip" (slip + note) -> [Request certificate] = certificate-fee invoice INV-CRT-… (kind certfee, status PROOF_SENT) + slip record iv.cs
-     -> waiting for the Checker -> Checker approves -> Request certificate opens the certificate modal (Close / Download) -> Download saves the file and closes the modal;
-     one request = one download, the next click starts again with the upload. A rejected slip: the next click opens the upload again with the reason (same invoice).
-   Checker: tab "Certificate fee slips" after Penalty proofs in the workspace (S.dashTab 'certslips', screens/checker-dashboard.js), card "Certificate fee slips", chips Pending | Done,
-     columns Enterprise | Invoice no. | Amount (LAK) | Uploaded at | Status. Row click = review modal: slip, invoice data, Owner note; pending: reason + Approve / Reject (reason required).
-     Approve = invoice PAID + receipt + certificate no. + History row (e.certLog); Reject = invoice back to PENDING, the Owner sees the reason in the upload modal and uploads again.
-   My Invoices lists a certificate-fee invoice only once it is PAID (17/12: a pending or rejected slip is not an invoice line for the Owner).
-   Record: iv.cs = { st: 'PENDING'|'APPROVED'|'REJECTED', file, note, at, reason, by, name, dl, trail: [{ act: up|approve|reject, at, name, reason }] }; invoice iss / due (+30 days) / tr (latest fully paid tranche) on the certfee invoice; e.certReq = id of the open request (cleared after the download).
-   window.__rcmsRv: csCard, csPending, csReqOf, csSubmit, csDownloaded.
-   @vars: S, D
-   @patches: vModal, bind
-*/
-(function () {
-  'use strict';
-  var TODAY = '04/08/2026', TIME = '11:05';
-  var X = window.__rcmsRv = window.__rcmsRv || {};
-  Object.assign(D.en, {
-    csMenu: 'Certificate fee slips', csTitle: 'Certificate fee slips', csEmpty: 'No slips in this list',
-    csRevTitle: 'Certificate fee slip', csFile: 'Payment slip', csNote: 'Owner note', csReasonLbl: 'Reason (required to reject)', csReasonPh: 'Tell the Owner why the slip is rejected',
-    csReasonErr: 'Enter the reason before rejecting', csApproved: 'Slip approved - the Owner can download the certificate', csRejected: 'Slip rejected - the Owner can upload again',
-    csStPending: 'Pending', csStApproved: 'Approved', csStRejected: 'Rejected', csActUp: 'Uploaded slip', csRejReason: 'Reject reason', csApBy: 'Approved by', csApAt: 'Approved at', csRjBy: 'Rejected by', csRjAt: 'Rejected at'
-  });
-  Object.assign(D.lo, {
-    csMenu: 'ສະລິບຄ່າທຳນຽມໃບຢັ້ງຢືນ', csTitle: 'ສະລິບຄ່າທຳນຽມໃບຢັ້ງຢືນ', csEmpty: 'ບໍ່ມີສະລິບໃນລາຍການນີ້',
-    csRevTitle: 'ສະລິບຄ່າທຳນຽມໃບຢັ້ງຢືນ', csFile: 'ສະລິບການຊຳລະ', csNote: 'ໝາຍເຫດຂອງເຈົ້າຂອງ', csReasonLbl: 'ເຫດຜົນ (ຈຳເປັນເມື່ອປະຕິເສດ)', csReasonPh: 'ບອກເຈົ້າຂອງວ່າເປັນຫຍັງຈຶ່ງປະຕິເສດສະລິບ',
-    csReasonErr: 'ກະລຸນາໃສ່ເຫດຜົນກ່ອນປະຕິເສດ', csApproved: 'ອະນຸມັດສະລິບແລ້ວ - ເຈົ້າຂອງດາວໂຫຼດໃບຢັ້ງຢືນໄດ້', csRejected: 'ປະຕິເສດສະລິບແລ້ວ - ເຈົ້າຂອງອັບໂຫຼດໃໝ່ໄດ້',
-    csStPending: 'ລໍຖ້າ', csStApproved: 'ອະນຸມັດແລ້ວ', csStRejected: 'ປະຕິເສດ', csActUp: 'ອັບໂຫຼດສະລິບ', csRejReason: 'ເຫດຜົນທີ່ປະຕິເສດ', csApBy: 'ອະນຸມັດໂດຍ', csApAt: 'ອະນຸມັດເມື່ອ', csRjBy: 'ປະຕິເສດໂດຍ', csRjAt: 'ປະຕິເສດເມື່ອ'
-  });
 
-  function invOf(id) { return S.invs.filter(function (x) { return x.id === id; })[0]; }
-  function entOf(id) { return S.ents.concat(typeof ownerEnts === 'function' ? ownerEnts() : []).filter(function (x) { return x.id === id; })[0]; }
-  function entName(e) { return e ? (lang === 'lo' ? e.name : (e.nameEn || e.name)) : '-'; }
-  function certNo(e) { var ci = e && X.tr && X.ownerCertInfo ? X.ownerCertInfo(e, X.tr.calc(e), true) : null; return ci ? ci.no : ''; }
-  function addDays(dmy, n) { var p = dmy.split('/'), d = new Date(Date.UTC(+p[2], +p[1] - 1, +p[0] + n)); return ('0' + d.getUTCDate()).slice(-2) + '/' + ('0' + (d.getUTCMonth() + 1)).slice(-2) + '/' + d.getUTCFullYear(); }
-  // 17/12: tranche shown for the fee = the latest fully paid tranche (the one the certificate covers up to)
-  function lastFullTr(e) {   // no fully paid tranche in a demo seed -> the first tranche
-    var all = e && X.tr ? X.tr.calc(e) : [], rows = all.filter(function (r) { return r.paid >= r.cap; });
-    return rows.length ? rows[rows.length - 1].id : all.length ? all[0].id : '';
-  }
-  function trLbl(e, iv) { return window.__rcmsPw && window.__rcmsPw.trLbl ? window.__rcmsPw.trLbl(e, iv).replace(/ · /g, ' - ') : '-'; }   // 'Tranche 1 - Registered capital' (no middle dot)
-  // invoice data of a new fee invoice: issued = upload day, due = +30 days (as the real screen)
-  function feeDates(iv, day) { iv.iss = day; iv.due = addDays(day, 30); }
-  function newInvId() {
-    var n = 0; S.invs.forEach(function (x) { var m = /^INV-CRT-2026-(\d+)$/.exec(x.id); if (m) n = Math.max(n, Number(m[1])); });
-    return 'INV-CRT-2026-' + ('000' + (n + 1)).slice(-4);
-  }
-
-  /* Owner side: the open request of an enterprise (or null) */
-  X.csReqOf = function (e) { var iv = e && e.certReq ? invOf(e.certReq) : null; return iv && iv.cs ? iv : null; };
-  X.csSubmit = function (e, file, note) {   // Request certificate in the upload modal: new invoice, or the rejected one again
-    var iv = X.csReqOf(e), at = TODAY + ' ' + TIME;
-    if (!iv || iv.cs.st !== 'REJECTED') {
-      iv = { id: newInvId(), ent: e.id, kind: 'certfee', title: { en: 'Capital certificate fee', lo: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນທຶນ' }, amt: X.CERT_FEE, tr: lastFullTr(e) };
-      feeDates(iv, TODAY); S.invs.push(iv);
-    }
-    iv.status = 'PROOF_SENT'; iv.proofAt = TODAY;
-    var trail = iv.cs && iv.cs.trail ? iv.cs.trail : [];   // a re-upload after a reject keeps the earlier lines
-    trail.push({ act: 'up', at: at, name: who().n });
-    iv.cs = { st: 'PENDING', by: S.role === 'maker' ? 'maker' : 'owner', name: who().n, file: file, note: note || '', at: at, reason: '', trail: trail };
-    e.certReq = iv.id;
-    return iv;
-  };
-  X.csDownloaded = function (e) { var iv = X.csReqOf(e); if (iv) iv.cs.dl = true; e.certReq = null; };   // one request = one download
-
-  /* lazy seed (first Checker render of a session): ELN-2025-1016 pending, ELN-2025-1011 approved earlier, ELN-2025-1001 rejected (17/12) */
-  function seed() {
-    if (S.csSeeded) return;
-    S.csSeeded = true;
-    var put = function (eid, st, file, note, at, id, up, ck) {
-      var e = entOf(eid); if (!e || S.invs.some(function (x) { return x.id === id; })) return;
-      var why = st === 'REJECTED' ? 'The slip amount does not match the certificate fee (100,000 LAK).' : '';
-      var trail = [{ act: 'up', at: at, name: up }].concat(st === 'APPROVED' ? [{ act: 'approve', at: at.slice(0, 10) + ' 16:30', name: ck }] : st === 'REJECTED' ? [{ act: 'reject', at: at.slice(0, 10) + ' 15:20', name: ck, reason: why }] : []);
-      var iv = { id: id, ent: eid, kind: 'certfee', title: { en: 'Capital certificate fee', lo: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນທຶນ' }, amt: X.CERT_FEE, tr: lastFullTr(e),
-        status: st === 'APPROVED' ? 'PAID' : st === 'REJECTED' ? 'PENDING' : 'PROOF_SENT', proofAt: at.slice(0, 10), cs: { st: st, by: 'owner', name: up, file: file, note: note, at: at, reason: why, dl: st === 'APPROVED', trail: trail } };
-      feeDates(iv, at.slice(0, 10));
-      if (st === 'APPROVED') { iv.paidAt = at.slice(0, 10); iv.receipt = 'RCP-' + id.slice(4); iv.channel = 'transfer'; iv.certNo = certNo(e); }
-      else e.certReq = id;   // pending or rejected: the open request of that enterprise
-      S.invs.push(iv);
-    };
-    put('ELN-2025-1016', 'PENDING', 'certificate-fee-slip.pdf', 'Transferred from BCEL One', '04/08/2026 09:40', 'INV-CRT-2026-0101', '990000000016');
-    put('ELN-2025-1011', 'APPROVED', 'slip-apb.jpg', '', '02/08/2026 14:12', 'INV-CRT-2026-0100', '990000000011', 'FE0000004');
-    put('ELN-2025-1001', 'REJECTED', 'slip-bcel.png', 'Paid at the BCEL counter', '03/08/2026 10:05', 'INV-CRT-2026-0099', '990000001001', 'FE0000004');
-  }
-  function rows() { seed(); return S.invs.filter(function (iv) { return iv.kind === 'certfee' && iv.cs; }); }
-  function isPending(iv) { return iv.cs.st === 'PENDING'; }
-  function stPill(iv) {
-    var m = { PENDING: ['p-warn', 'csStPending'], APPROVED: ['p-ok', 'csStApproved'], REJECTED: ['p-bad', 'csStRejected'] }[iv.cs.st] || ['p-idle', 'csStPending'];
-    return '<span class="pill ' + m[0] + '">' + t(m[1]) + '</span>';
-  }
-  X.csPending = function () { return rows().filter(isPending).length; };
-
-  /* Checker card: same look as Penalty proofs (fs-* table, Pending / Done chips, shared pager) */
-  X.csCard = function () {
-    var tab = S.csTab === 'done' ? 'done' : 'pending';
-    var all = rows().slice().reverse(), np = all.filter(isPending), nd = all.filter(function (x) { return !isPending(x); });
-    var list = tab === 'pending' ? np : nd;
-    var chip = function (k, lbl, n) { return '<button type="button" class="fs-chip' + (tab === k ? ' on' : '') + '" data-cstab="' + k + '">' + t(lbl) + ' <span>' + n + '</span></button>'; };
-    var pg = paginate('cs' + tab, list, tab);
-    var body = list.length ? '<table><thead><tr><th style="padding-left:16px">' + t('ppvColEnt') + '</th><th>' + t('ppvColInv') + '</th><th class="r">' + t('ppvColAmt') + '</th><th>' + t('ppvColAt') +
-      '</th><th style="padding-right:16px">' + t('cStatus') + '</th></tr></thead><tbody>' +
-      pg.items.map(function (iv) {
-        var e = entOf(iv.ent);
-        return '<tr class="fs-row" data-csopen="' + iv.id + '"><td style="padding-left:16px"><b>' + esc(entName(e)) + '</b><div class="fs-sub num">' + iv.ent + '</div></td><td class="num">' + iv.id +
-          '</td><td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + iv.cs.at + '</td><td style="padding-right:16px">' + stPill(iv) + '</td></tr>';
-      }).join('') + '</tbody></table>' + pg.bar : '<div class="empty">' + t('csEmpty') + '</div>';
-    return '<div class="card"><div class="h"><h3>' + t('csTitle') + '</h3></div><div class="c" style="padding:12px 0 0"><div class="fs-chips">' +
-      chip('pending', 'ppvPending', np.length) + chip('done', 'ppvDone', nd.length) + '</div>' + body + '</div></div>';
-  };
-
-  /* 17/12: rejected slip alert in the Owner upload modal = the team's red banner (rv-banner, as the rejected-request banner): head, Reason line, next step */
-  X.csRejBox = function (iv) {
-    var cs = iv.cs, last = (cs.trail || []).filter(function (x) { return x.act === 'reject'; }).pop() || {};
-    return '<div class="rv-banner cs-rej" role="alert"><span class="ni">' + luSvg('triangleAlert') + '</span><div class="nt"><b class="rv-bh1">' +
-      t('ocRejHead').replace('{inv}', '<span class="num">' + esc(iv.id) + '</span>').replace('{date}', '<span class="num">' + esc(last.at || cs.at) + '</span>') + '</b>' +
-      '<div class="rv-bsub"><b>' + t('rvReason') + '</b>' + esc(cs.reason || '') + '</div><div class="rv-bsub">' + t('ocRejNext') + '</div></div></div>';
-  };
-  function decided(cs) {   // the Checker decision of the slip: two rows, none while pending
-    var d = (cs.trail || []).filter(function (x) { return x.act === 'approve' || x.act === 'reject'; }).pop();
-    if (!d) return '';
-    var ap = d.act === 'approve', row = function (k, v) { return '<div><span class="k">' + t(k) + '</span><span class="v num">' + esc(v || '-') + '</span></div>'; };
-    return row(ap ? 'csApBy' : 'csRjBy', d.name) + row(ap ? 'csApAt' : 'csRjAt', d.at);
-  }
-  var _vModal = vModal;
-  vModal = function () {
-    var m = S.modal;
-    if (!m || m.type !== 'csreview') return _vModal.apply(this, arguments);
-    var iv = invOf(m.id); if (!iv || !iv.cs) return '';
-    var e = entOf(iv.ent), cs = iv.cs, open = isPending(iv) && !S.ro;
-    var kv = function (k, v, cls) { return '<div><span class="k">' + k + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span></div>'; };
-    var foot = open
-      ? '<button class="btn" data-csdo="approve">' + t('ppvApprove') + '</button><button class="btn danger" data-csdo="reject">' + t('ppvReject') + '</button><button class="btn ghost" data-close>' + t('ppvClose') + '</button>'
-      : '<button class="btn ghost" data-close>' + t('ppvClose') + '</button>';
-    return '<div class="veil" id="veil"><div class="modal fs-modal"><h3>' + t('csRevTitle') + ' <span class="num">' + iv.id + '</span> ' + stPill(iv) + '</h3>' +
-      '<div class="fs-slip"><span class="fs-ico">' + luSvg('receipt') + '</span><div><b>' + t('csFile') + '</b><div class="fs-sub num">' + esc(cs.file || 'payment-slip.pdf') + ' · 284 KB</div></div></div>' +
-      // 17/12: rows as the real review screen: Enterprise, Invoice no., Tranche, Amount, Issued, Due, Uploaded by, Uploaded at, Uploader note, History
-      '<div class="kv">' + kv(t('ppvColEnt'), esc(entName(e)) + '<div class="fs-sub num">' + iv.ent + '</div>') + kv(t('ppvColInv'), iv.id, 'num') + kv(t('ppvColTr'), esc(trLbl(e, iv))) +
-      kv(t('ppvColAmt'), fmt(iv.amt) + ' LAK', 'num') + kv(t('ppvIssued'), iv.iss || '-', 'num') + kv(t('ppvDue'), '-', 'num') +   // 17/12: a certificate fee has no deadline
-     
-      kv(t('ppvColBy'), esc(cs.name || t('ppvOwner')), 'num') + kv(t('ppvColAt'), cs.at, 'num') + kv(t('ppvNote'), esc(cs.note || '-')) + (cs.st === 'REJECTED' ? kv(t('csRejReason'), esc(cs.reason || '')) : '') +   // 17/12: Reject reason row
-      
-      decided(cs) + '</div>' +   // 17/12: Approved by / Approved at (or Rejected by / Rejected at) instead of the History row
-      (open ? '<div class="field" style="margin-top:14px"><label>' + t('csReasonLbl') + '</label><textarea rows="3" data-csreason placeholder="' + esc(t('csReasonPh')) + '">' + esc(S.csReason || '') + '</textarea>' +
-        (S.csErr ? '<div class="fs-err">' + t('csReasonErr') + '</div>' : '') + '</div>' : '') +
-      '<div class="acts" style="margin-top:16px">' + foot + '</div></div></div>';
-  };
-
-  var _bind = bind;
-  bind = function () {
-    _bind.apply(this, arguments);
-    var each = function (sel, fn) { document.querySelectorAll(sel).forEach(fn); };
-    each('[data-cstab]', function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.csTab = b.dataset.cstab; render(); }; });
-    each('[data-csopen]', function (r) { r.onclick = function () { S.csReason = ''; S.csErr = false; S.modal = { type: 'csreview', id: r.dataset.csopen }; render(); }; });
-    each('[data-csreason]', function (ta) { ta.oninput = function () { S.csReason = ta.value; }; });
-    each('[data-csdo]', function (b) {
-      b.onclick = function (ev) {
-        ev.stopPropagation();
-        var iv = invOf(S.modal.id); if (!iv || !iv.cs) return;
-        var e = entOf(iv.ent);
-        if (b.dataset.csdo === 'reject') {
-          if (!(S.csReason || '').trim()) { S.csErr = true; render(); return; }
-          iv.cs.st = 'REJECTED'; iv.cs.reason = S.csReason.trim(); iv.cs.by2 = who().n; iv.status = 'PENDING';
-          (iv.cs.trail = iv.cs.trail || []).push({ act: 'reject', at: TODAY + ' ' + TIME, name: who().n, reason: iv.cs.reason });
-          S.modal = null; S.csReason = ''; S.csErr = false; render(); toast(t('ppvReject'), t('csRejected'), false); return;
-        }
-        (iv.cs.trail = iv.cs.trail || []).push({ act: 'approve', at: TODAY + ' ' + TIME, name: who().n });
-        iv.cs.st = 'APPROVED'; iv.cs.by2 = who().n; iv.status = 'PAID'; iv.paidAt = TODAY; iv.channel = 'transfer'; iv.receipt = 'RCP-' + iv.id.slice(4); iv.certNo = certNo(e);
-        if (e) (e.certLog = e.certLog || []).push({ d: TODAY, u: e.name, inv: iv.id, no: iv.certNo, amt: iv.amt });   // DEC-329 History row, now when the fee is approved
-        S.modal = null; render(); toast(t('ppvApprove'), t('csApproved'), true);
-      };
-    });
-  };
-})();
-
-/* ---- end screens/penalty-proofs.js ---- */
+/* ---- end shared/waive-request.js ---- */
 /* ---- mockup layer: screens/enterprise-search.js ---- */
 /* screens/enterprise-search.js - code of screen enterprise-search (Search Enterprises list). Screen states: screens/enterprise-search.states.js.
    Load order: build-order.json. */
@@ -16519,6 +16833,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 .cs-file{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;font-size:12.5px;color:var(--ink,#1B2240)}
 .cs-frm{border:0;background:none;color:var(--bad,#C8202E);cursor:pointer;padding:2px;display:flex}
 .cs-frm svg{width:16px;height:16px}
+
 /* 03/12 DEC-354 penalty waive request (shared/waive-request.js) */
 .pw-acts{display:inline-flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .pw-ent{font-size:12.5px;color:var(--muted);margin:-4px 0 10px}
@@ -17236,6 +17551,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 .reg-pub-ic{width:30px;height:30px;flex:0 0 30px;border-radius:8px;background:var(--m-lite);color:var(--m);display:inline-flex;align-items:center;justify-content:center}
 .reg-pub-ic svg{width:16px;height:16px}
 .reg-pub .sl dd{font-weight:500;color:var(--ink)}
+
 /* 03/12 DEC-351: ISIC list in the staff / Owner registration card + "View all" window. Values follow the design canvas "EnterpriseDetail" artboards. */
 .isic-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .isic-l li{display:flex;align-items:flex-start;gap:8px}
@@ -17264,11 +17580,18 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 .isic-1 .isic-c{margin-top:0}
 .isic-1 .isic-n{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .isic-1 .isic-b{margin-top:0;flex:0 0 auto;white-space:nowrap}
-.pp-note-l{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:12.5px}
-.pp-note-l a{color:var(--m);font-weight:600;cursor:pointer;text-decoration:underline}
 
 /* 01/12 valfirm-dashboard (view 'valdash'): reuses the sd-* classes of screens/summary-dashboard.css; only the empty state is its own */
 .vd-empty{padding:28px 12px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed var(--line);border-radius:10px;background:#FAFBFD}
+
+/* screens/additional-docs.css - 21/12 DEC-381: Additional documents section card (staff enterprise page), same upload slot as the Declare form documents */
+.ad-card .uplist{margin:0}
+.ad-card .hint.ad-none{margin-top:6px;color:var(--muted)}
+.ad-card .upchip.ad-chip:hover{border-color:var(--m-line,#D5D9F0)}
+
+/* 21/12 DEC-390: payment slip link in the Submission fee detail modal = file name + small download icon */
+.slip-lnk{display:inline-flex;align-items:center;gap:6px;color:var(--accent,#1F3A8A);text-decoration:underline;font-size:13px}
+.slip-lnk svg{width:14px;height:14px;flex:none}
 
 
 /* top-centre badge + notes popover (overlay chrome, not product UI) */
@@ -18149,6 +18472,25 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
     S.invs.push({ id: 'INV-SUB-2026-0001', ent: E1010, kind: 'sysfee', title: { lo: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ', en: 'Submission fee' }, amt: 50000, due: '04/08/2026', status: 'PAID', paidAt: '04/08/2026', receipt: 'RCP-2026-0701', channel: 'qr' });
     S.form.sbf = { paid: true, amt: 50000, inv: 'INV-SUB-2026-0001' };
   });
+  /* 21/12 DEC-383: no fee row above Submit; Submit asks the backend, a fee due = slip-upload modal like Request certificate (DEC-377) */
+  R('owner-declare-fee-slip', G.owner, 'ใหม่ 21/12 · Owner · แจ้งชำระทุน · ไม่มีแถว Submission fee เหนือปุ่ม Submit แล้ว · กด Submit → ตรวจฟอร์มครบทุกข้อก่อน (ฟอร์มคำร้อง, รายการทุน, ผู้ถือหุ้น, ยอดเงิน, ยืนยันจ่ายเต็ม) → ผ่านทั้งหมดแล้วค่อยถามหลังบ้านว่าต้องจ่ายไหม (ขั้นสุดท้ายก่อนส่ง) → ต้องจ่าย = modal "Submission fee": Enterprise / Submission fee 50,000 LAK / Upload payment slip / Note · Close / Submit (แบบ Request certificate) (DEC-383)', 'owner', 'declare', function (S, api) {
+    asOwner(S, E1010); subFee50k(S); declare(S, E1010, 'full', [docBlock(S, api, 'cash')]); S.modal = { type: 'sbfup', submit: true };
+  });
+  R('owner-declare-fee-slip-file', G.owner, 'ใหม่ 21/12 · Owner · modal Submission fee: แนบสลิปแล้ว (บรรทัดชื่อไฟล์ · ขนาด + ✕) + Note · กด Submit = ส่งคำขอพร้อมสลิป (ใบแจ้งหนี้ Submission fee สถานะ Proof sent ใน My Invoices & Receipts) (DEC-383)', 'owner', 'declare', function (S, api) {
+    asOwner(S, E1010); subFee50k(S); declare(S, E1010, 'full', [docBlock(S, api, 'cash')]); S.modal = { type: 'sbfup', submit: true, file: 'submission-fee-slip.pdf', note: 'Transferred from BCEL One' };
+  });
+  R('owner-declare-fee-slip-err', G.owner, 'ใหม่ 21/12 · Owner · modal Submission fee: กด Submit โดยไม่แนบสลิป = ข้อความแดง "Upload the payment slip" ไม่ส่งคำขอ (DEC-383)', 'owner', 'declare', function (S, api) {
+    asOwner(S, E1010); subFee50k(S); declare(S, E1010, 'full', [docBlock(S, api, 'cash')]); S.modal = { type: 'sbfup', submit: true, err: true };
+  });
+  R('maker-declare-fee-slip', G.maker, 'ใหม่ 21/12 · Maker · แจ้งชำระแทนที่เคาน์เตอร์ · กด Submit → modal Submission fee อัปโหลดสลิปแบบเดียวกับ Owner (DEC-383)', 'maker', 'declare', function (S, api) {
+    S.rwset = S.rwset || window.__rcmsRv.rwInit(); S.rwset.subFee = 50000; declare(S, E1001, 'full', blocks(S, api, E1001).slice(0, 1)); S.modal = { type: 'sbfup', submit: true };
+  });
+  SCREENS.forEach(function (s) {
+    if (/^(owner|maker)-declare-fee-slip/.test(s.id)) s.fresh = '21/12';
+    if (s.id === 'owner-declare-fee-qr') s.retired = 'ตัดออก 21/12: ไม่มี QR ค่าธรรมเนียมยื่นคำขอแล้ว อัปโหลดสลิปแทน (DEC-383)';
+    if (s.id === 'owner-declare-fee-paid') s.retired = 'ตัดออก 21/12: ไม่มีขั้นจ่ายก่อน Submit แล้ว สลิปส่งไปพร้อมคำขอ (DEC-383)';
+    if (s.id === 'owner-declare-fee-pay') s.retired = 'ตัดออก 21/12: ไม่มีแถว Submission fee เหนือปุ่ม Submit แล้ว (DEC-383)';
+  });
   R('owner-declare-asset-other', G.owner, 'ใหม่ 24/11 · Owner · แจ้งชำระทุน · ทรัพย์สินประเภท Other (DEC-264): มีแค่ช่องมูลค่า + แนบเอกสารอะไรก็ได้หลายไฟล์ · โน้ตว่าช่องอื่นรอหัวหน้าทีม', 'owner', 'declare', function (S, api) {
     asOwner(S, E1010);
     var a = window.__rcmsRv.asInNet(api.payNew('asset', 100000000)); a.firmType = 'moic'; a.cat = 'other'; a.vals = { estimatedPrice: num(100000000) }; a.touched = true;
@@ -18288,6 +18630,8 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
   R('owner-pen-proof-modal', G.owner, 'ใหม่ 16/11 · Owner · กด Upload proof of payment ที่ค่าปรับ = modal เดียวกับฝั่ง Maker (แนบไฟล์แล้ว) (DEC-099)' + PF, 'owner', 'mycap', function (S) {
     asOwner(S, E1016); scrollInv(); S.modal = { type: 'pproof', inv: pendOf(S, E1016)[0].id, file: 'bank-slip.pdf', note: '' };
   });
+
+/* ---- screens/cert-slips.states.js ---- */
 // Screen states of "cert-slips" for the screen index (picker). Loaded by build.mjs inside the screens.js closure: helpers and R() come from screens/_lib.js;
 // the picker order is screens/_order.json (not the order of this file).
   /* 17/12 DEC-377: capital certificate by payment slip (screens/cert-slips.js). certReq(S, eid, st) puts an open request on the enterprise (ownCert: screens/owner-capital-detail.states.js) */
@@ -18305,7 +18649,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
   R('owner-cert-upload-file', G.owner, 'ใหม่ 17/12 · Owner · แนบสลิปแล้ว (บรรทัดชื่อไฟล์ · ขนาด ใต้ช่องอัปโหลด กด ✕ แดงเอาออกได้) + ใส่ Note · กด Request certificate = ส่งให้ Checker + toast "Payment slip sent" แล้วขึ้น modal รอ Checker ทันที (DEC-377)', 'owner', 'mycap', function (S) { ownCert(S); S.modal = { type: 'certup', ent: E1005, file: 'payment-slip.pdf', note: 'Transferred from BCEL One' }; });
   R('owner-cert-waiting', G.owner, 'ใหม่ 17/12 · Owner · ส่งสลิปแล้ว รอ Checker อนุมัติ: กด Request certificate = modal แจ้งว่ารอ Checker (เลขใบแจ้งหนี้ + เวลาที่อัปโหลด) · Close · My Invoices ยังไม่มีแถวค่าธรรมเนียม (ขึ้นเมื่อ Checker อนุมัติแล้ว) (DEC-377)', 'owner', 'mycap', function (S) { ownCert(S); certReq(S, E1005, 'PENDING'); S.modal = { type: 'certwait', ent: E1005 }; });
   R('owner-cert-rejected', G.owner, 'ใหม่ 17/12 · Owner · Checker ปฏิเสธสลิป: กด Request certificate = modal อัปโหลดสลิปอีกครั้ง มีแบนเนอร์แดงแบบเดียวกับคำขอที่ถูกปฏิเสธ (Payment slip … was rejected on … · Reason: … · Upload a new slip…) · ส่งใหม่ใช้ใบแจ้งหนี้เดิม แล้วไปหน้ารอ Checker (DEC-377)', 'owner', 'mycap', function (S) { ownCert(S); certReq(S, E1005, 'REJECTED', 'The slip amount does not match the certificate fee (100,000 LAK).'); S.modal = { type: 'certup', ent: E1005 }; });
-  R('checker-cert-slips', G.checker, 'ใหม่ 17/12 · Checker · แท็บ Certificate fee slips ต่อจาก Penalty proofs · การ์ด Certificate fee slips · Pending | Done · คอลัมน์ Enterprise / Invoice no. / Amount (LAK) / Uploaded at / Status (DEC-377)', 'checker', 'dash', function (S) { S.dashTab = 'certslips'; });
+  R('checker-cert-slips', G.checker, 'ปรับ 21/12 · Checker · แท็บ Approve fee (เดิม Certificate fee slips) ต่อจาก Penalty proofs · Pending | Done · คอลัมน์ Enterprise / Type (Request certificate | Submission fee) / Invoice no. / Amount (LAK) / Uploaded at / Status (DEC-377, DEC-384)', 'checker', 'dash', function (S) { S.dashTab = 'certslips'; });
   R('checker-cert-slip-review', G.checker, 'ใหม่ 17/12 · Checker · คลิกแถว = modal สลิปค่าธรรมเนียมใบยืนยัน: ไฟล์สลิป + Enterprise, Invoice no., Tranche, Amount, Issued, Due (-), Uploaded by, Uploaded at, Uploader note (อนุมัติ / ปฏิเสธแล้ว: Approved by / at หรือ Rejected by / at) · Approve (ใบแจ้งหนี้ PAID, Owner ดาวน์โหลดได้) / Reject (ต้องมีเหตุผล) (DEC-377)', 'checker', 'dash', function (S) { S.dashTab = 'certslips'; S.modal = { type: 'csreview', id: 'INV-CRT-2026-0101' }; });
   R('checker-cert-slips-done', G.checker, 'ใหม่ 17/12 · Checker · Certificate fee slips แท็บ Done (อนุมัติ / ปฏิเสธแล้ว) (DEC-377)', 'checker', 'dash', function (S) { S.dashTab = 'certslips'; S.csTab = 'done'; });
   R('checker-cert-slip-reject-err', G.checker, 'ใหม่ 17/12 · Checker · กด Reject โดยไม่ใส่เหตุผล = ข้อความแดง "Enter the reason before rejecting" ใต้ช่อง ไม่ส่ง (DEC-377)', 'checker', 'dash', function (S) { S.dashTab = 'certslips'; S.csErr = true; S.csReason = ''; S.modal = { type: 'csreview', id: 'INV-CRT-2026-0101' }; });
@@ -18352,6 +18696,84 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
   R('approver-cert-print', G.approver, 'ใหม่ 18/12 · Approver · หน้าวิสาหกิจ COMPLETED: ยังมีปุ่ม "Print data / certificate" (DEC-378)', 'approver', 'detail', function (S) { S.sel = E1005; });
   R('checker-cert-no-print', G.checker, 'ใหม่ 18/12 · Checker · หน้าวิสาหกิจ COMPLETED: ไม่มีปุ่ม "Print data / certificate" (DEC-378)', 'checker', 'detail', function (S) { S.sel = E1005; });
   SCREENS.forEach(function (s) { if (s.id === 'approver-cert-print' || s.id === 'checker-cert-no-print') s.fresh = '18/12'; });
+/* 21/12 DEC-384: Approve fee = certificate fee slips + submission fee slips (Type column). A capital payment request sent with a submission fee slip is held (stage feewait) until the Checker approves the slip, then it is in To verify. */
+  R('checker-fee-sub-review', G.checker, 'ใหม่ 21/12 · Checker · Approve fee · คลิกแถว Type = Submission fee: modal Submission fee slip · Type, Request no. (คำขอที่ถูกพักไว้), Enterprise, Invoice no., Tranche, Amount, Uploaded by / at, note · Approve = คำขอไปอยู่ To verify ทันที / Reject (ต้องมีเหตุผล) (DEC-384)', 'checker', 'dash', function (S) { S.dashTab = 'certslips'; S.modal = { type: 'csreview', id: 'INV-SUB-2026-0090' }; });
+  R('checker-fee-sub-approved', G.checker, 'ใหม่ 21/12 · Checker · หลัง Approve ค่าธรรมเนียมยื่นคำขอ: คำขอ CAP-202608-000990 ขึ้นในแท็บ To verify · ใบแจ้งหนี้ PAID และย้ายไป Done (DEC-384)', 'checker', 'dash', function (S) {
+    S.dashTab = 'queue';
+    window.__rcmsRv.csPending();   // seeds the held request + its fee
+    S.invs.forEach(function (iv) { if (iv.id === 'INV-SUB-2026-0090') { iv.cs.st = 'APPROVED'; iv.status = 'PAID'; iv.paidAt = '04/08/2026'; iv.receipt = 'RCP-SUB-2026-0090'; iv.cs.trail.push({ act: 'approve', at: '04/08/2026 11:05', name: 'FE0000004' }); } });
+    S.tasks.forEach(function (x) { if (x.ref === 'CAP-202608-000990') { x.stage = 'checker'; (x.trail = x.trail || []).push({ who: 'FE0000004', act: { en: 'Submission fee approved', lo: 'ອະນຸມັດຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ' }, at: '04/08/2026 11:05' }); } });
+  });
+  SCREENS.forEach(function (s) { if (/^checker-fee-sub-/.test(s.id) || s.id === 'checker-cert-slips') s.fresh = '21/12'; });
+/* 21/12 DEC-385: the Checker rejected the submission fee slip -> the returned-request banner on the enterprise page (Owner Capital Details / Maker enterprise page) + Upload new slip */
+  function feeRej(S) {
+    ownCert(S); var hp = S.tasks.filter(function (x) { return x.pays && x.pays.length && x.pays.every(function (q) { return q.type === 'cash'; }); })[0] || null;
+    var e = ent(S, E1005), why = 'The slip amount does not match the submission fee (50,000 LAK).';
+    S.tasks.push({ ref: 'CAP-202608-000995', ent: e, amt: 150000000, ptype: 'INSTALLMENT', mode: 'cash', by: '990000001005', at: '09:47', stage: 'feewait', sbfNext: 'checker', sbfInv: 'INV-SUB-2026-0095', ch: 'online', pays: hp ? JSON.parse(JSON.stringify(hp.pays)) : undefined, files: [{ k: 'doc0', lbl: 'bank-slip.pdf', name: 'bank-slip.pdf', size: '284 KB' }],   // no pays = built from mode / amount (taskPays)
+      trail: [{ who: '990000001005 (Online)', act: { en: 'Submitted a capital payment declaration', lo: 'ຍື່ນຄຳຮ້ອງແຈ້ງຊຳລະທຶນ' }, at: '04/08/2026 09:47' }, { who: 'FE0000004', act: { en: 'Submission fee slip returned', lo: 'ສົ່ງສະລິບຄ່າທຳນຽມຍື່ນຄຳຮ້ອງກັບ' }, at: '04/08/2026 11:05' }] });
+    e.hist.push({ d: '04/08/2026', a: { en: 'Capital payment recorded (pending verification)', lo: 'ບັນທຶກການຊຳລະທຶນ (ລໍກວດສອບ)' }, m: 'cash', v: 150000000, u: '990000001005', f: 1, ch: '', st: 'pending', rvRound: 1, pt: 'INSTALLMENT', ref: 'CAP-202608-000995',
+      pays: hp ? JSON.parse(JSON.stringify(hp.pays)) : undefined });
+    S.invs.push({ id: 'INV-SUB-2026-0095', ent: E1005, kind: 'sysfee', title: { en: 'Submission fee', lo: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ' }, amt: 50000, iss: '04/08/2026', due: '04/08/2026', status: 'PENDING', proofAt: '04/08/2026', task: 'CAP-202608-000995',
+      cs: { st: 'REJECTED', by: 'owner', name: '990000001005', file: 'submission-fee-slip.jpg', note: '', at: '04/08/2026 09:47', reason: why,
+        trail: [{ act: 'up', at: '04/08/2026 09:47', name: '990000001005' }, { act: 'reject', at: '04/08/2026 11:05', name: 'FE0000004', reason: why }] } });
+    /* 21/12 DEC-388: the reject returns the request (Returned for correction row, e.rvRet, out of the queues), as the Checker's Reject does */
+    var tk = S.tasks.filter(function (x) { return x.ref === 'CAP-202608-000995'; })[0], iv = S.invs.filter(function (x) { return x.id === 'INV-SUB-2026-0095'; })[0];
+    window.__rcmsRv.sbfRetReq(iv, tk); e.rvRet.by = 'FE0000004';
+    if (!e.rvRet.pays) e.rvRet.pays = [{ type: 'cash', open: true, touched: false, err: '', amt: '150,000,000', bank: 'BCEL', acctNo: '010-12-00-48251005', acctName: e.nameEn, docType: 'doc0', files: [{ k: 'doc0', lbl: 'Transfer slip', name: 'bank-slip.pdf', size: '312 KB' }] }];
+  }
+  R('owner-fee-rejected', G.owner, 'แก้ 21/12 14:11 · Owner · Checker Reject สลิปค่าธรรมเนียมยื่นคำขอ = คำขอถูกตีกลับ (แบบ Return) · แบนเนอร์ไม่มีปุ่ม (DEC-388) · เดิม: แบนเนอร์เหลืองบน Capital Details แบบเดียวกับคำขอที่ถูก Return (Submission fee slip rejected · เลขคำขอ · วันที่ · Reason · ขั้นต่อไป) + ปุ่ม Upload new slip · คำขอยังพักไว้ (DEC-385)', 'owner', 'mycap', function (S) { feeRej(S); });
+  R('owner-fee-reupload', G.owner, 'ใหม่ 21/12 · Owner · กด Upload new slip (แบนเนอร์) หรือ Upload proof of payment (My Invoices) = modal Upload proof of payment แบบ Penalties: Invoice, Ref no (เลขคำขอ), Type, Amount + แบนเนอร์แดงเหตุผล + ปุ่ม View request (DEC-386) · แนบสลิปใหม่แล้ว Submit = ใบแจ้งหนี้เดิมกลับไป Pending ในแท็บ Approve fee ของ Checker แบนเนอร์หาย (DEC-385)', 'owner', 'mycap', function (S) { feeRej(S); S.modal = { type: 'pproof', inv: 'INV-SUB-2026-0095', file: '', note: '' }; });
+  R('maker-fee-rejected', G.maker, 'ใหม่ 21/12 · Maker · หน้าวิสาหกิจ: แบนเนอร์ Submission fee slip rejected แบบเดียวกับคำขอที่ถูก Return + ปุ่ม Upload new slip (DEC-385)', 'maker', 'detail', function (S) { feeRej(S); });
+  R('checker-fee-sub-rejected', G.checker, 'แก้ 21/12 14:11 · Checker · ใส่เหตุผลแล้วกด Reject สลิป Submission fee (DEC-388: ปุ่ม Reject กลับมา) = คำขอถูกตีกลับให้ผู้ยื่นแก้ไขได้ทั้งหมด ส่งใหม่แล้วขอสลิปเป็นขั้นสุดท้ายอีกครั้ง = ผู้ยื่นเห็นแบนเนอร์แบบคำขอถูก Return และแนบสลิปใหม่ได้ · คำขอยังไม่เข้า To verify (DEC-385)', 'checker', 'dash', function (S) { S.dashTab = 'certslips'; S.csErr = false; S.csReason = 'The slip amount does not match the submission fee (50,000 LAK).'; S.modal = { type: 'csreview', id: 'INV-SUB-2026-0090' }; });
+  SCREENS.forEach(function (s) { if (/^(owner-fee-|maker-fee-rejected|checker-fee-sub-rejected)/.test(s.id)) s.fresh = '21/12'; });
+/* 21/12 DEC-386: a rejected submission fee slip is a row in My Invoices & Receipts (Type Submission fee, Ref no under Item, pill Slip rejected + reason, Upload proof of payment = the penalty modal) */
+  R('owner-fee-rej-invoices', G.owner, 'ใหม่ 21/12 · Owner · My Invoices & Receipts: แถวค่าธรรมเนียมยื่นคำขอที่สลิปถูกปฏิเสธ · Type Submission fee · Item มี Ref no (เลขคำขอ) + Reason · Status Returned · ปุ่ม Upload proof of payment (DEC-386)', 'owner', 'mycap', function (S) { feeRej(S); scrollInv(); });
+  R('maker-fee-rej-invoices', G.maker, 'ใหม่ 21/12 · Maker · My Invoices & Receipts: แถว Submission fee ที่สลิปถูกปฏิเสธ + Upload proof of payment (DEC-386)', 'maker', 'detail', function (S) { feeRej(S); scrollInv(); });
+  R('maker-fee-rej-modal', G.maker, 'ใหม่ 21/12 · Maker · กด Upload proof of payment แถว Submission fee = modal แบบ Penalties + Ref no + เหตุผล + View request (DEC-386)', 'maker', 'detail', function (S) { feeRej(S); S.modal = { type: 'pproof', inv: 'INV-SUB-2026-0095', file: '', note: '' }; });
+  SCREENS.forEach(function (s) { if (/-fee-rej-/.test(s.id)) s.fresh = '21/12'; });
+/* 21/12 DEC-387: the return reason is a banner of the request page (Payment request), not of the modal */
+  function feeReq(S) { feeRej(S); var e = ent(S, E1005); S.sel = E1005; S.tx = { ent: E1005, idx: window.__rcmsRv.curRetIdx(e), back: 'mycap' }; }
+  R('owner-fee-ret-request', G.owner, 'ใหม่ 21/12 · Owner · View request / หน้า Payment request ของคำขอที่ค่าธรรมเนียมถูก Return: แบนเนอร์เหลือง "Submission fee returned for correction" + เลขใบแจ้งหนี้ · ผู้ Return · เวลา · Reason · ขั้นต่อไป + ปุ่ม Upload proof of payment (เหตุผลไม่อยู่ใน modal แล้ว) (DEC-387)', 'owner', 'tx', function (S) { feeReq(S); });
+  R('maker-fee-ret-request', G.maker, 'ใหม่ 21/12 · Maker · หน้า Payment request ของคำขอที่ค่าธรรมเนียมถูก Return: แบนเนอร์ Reason + Upload proof of payment (DEC-387)', 'maker', 'tx', function (S) { feeReq(S); S.tx.back = 'detail'; });
+  SCREENS.forEach(function (s) { if (/-fee-ret-request$/.test(s.id)) s.fresh = '21/12'; });
+/* 21/12 DEC-388: retired screens (Upload proof of payment for a submission fee) + new ones: detail modal from My Invoices, the edit page of the returned request */
+  R('owner-fee-inv-detail', G.owner, 'ใหม่ 21/12 14:11 · Owner · My Invoices & Receipts: แถว Submission fee ไม่มีปุ่ม Action · กดแถว = modal รายละเอียด (Invoice, Ref no, Type, Amount, Status, Payment slip, Uploaded at) · ปุ่ม View request ข้าง Close (DEC-388)', 'owner', 'mycap', function (S) { feeRej(S); S.modal = { type: 'sbfinv', inv: 'INV-SUB-2026-0095' }; });
+  R('owner-fee-ret-edit', G.owner, 'ใหม่ 21/12 14:11 · Owner · คำขอที่ค่าธรรมเนียมถูก Reject = แก้ไขได้ทั้งหมดแบบคำขอที่ถูก Return · แบนเนอร์บนสุด "Submission fee slip rejected" + Reason (ไม่มีปุ่ม) · Submit = ตรวจทุกข้อ แล้ว modal แนบสลิปค่าธรรมเนียมเป็นขั้นสุดท้าย (ใบแจ้งหนี้เดิม) (DEC-388)', 'owner', 'declare', function (S) { feeRej(S); S.sel = E1005; S.entOpen = false; S.form = window.__rcmsRv.resubForm(ent(S, E1005)); });
+  SCREENS.forEach(function (s) {
+    if (s.id === 'owner-fee-inv-detail' || s.id === 'owner-fee-ret-edit') s.fresh = '21/12';
+    if (s.id === 'owner-fee-reupload' || s.id === 'maker-fee-rej-modal') s.retired = 'ตัดออก 21/12 14:11 (DEC-388): Submission fee ไม่มีปุ่ม Upload proof of payment แล้ว · กดแถวดูรายละเอียด + View request · แก้ไขและส่งคำขอใหม่แทน';
+  });
+/* 21/12 14:29 DEC-389: Reject reason in the Submission fee modals */
+  R('owner-fee-ret-fee', G.owner, 'ใหม่ 21/12 14:29 · Owner · แก้คำขอที่ค่าธรรมเนียมถูก Reject แล้วกด Submit (ฟอร์มผ่าน) = modal Submission fee แนบสลิป มีแถว Reject reason / Rejected by / Rejected at ของสลิปเดิม (DEC-389)', 'owner', 'declare', function (S) { feeRej(S); S.sel = E1005; S.entOpen = false; S.form = window.__rcmsRv.resubForm(ent(S, E1005)); S.modal = { type: 'sbfup', submit: true }; });
+  SCREENS.forEach(function (s) { if (s.id === 'owner-fee-ret-fee') s.fresh = '21/12'; if (s.id === 'owner-fee-inv-detail') s.label = s.label.replace('Uploaded at)', 'Uploaded at, Reject reason, Rejected by, Rejected at (DEC-389))'); });
+
+
+/* ---- screens/additional-docs.states.js ---- */
+// Screen states of "additional-docs" (21/12 DEC-380 - 382) for the screen index (picker). Loaded by build.mjs inside the screens.js closure: helpers and R() come from screens/_lib.js;
+// the picker order is screens/_order.json (not the order of this file).
+  /* 21/12 DEC-380 (11:21 / 11:46): Document Tracking = outline button with a download icon in the Capital Details header next to Declare / Request certificate, Owner only,
+     ONLY while the capital is paid 100%: hidden before, and hidden again once a capital increase adds an unpaid tranche */
+  R('owner-doctrack-top', G.owner, 'ใหม่ 21/12 · Owner · ELN-2025-1011 ชำระครบ 100%: ปุ่ม Document Tracking (outline + ไอคอน download) อยู่หัว Capital Details ข้าง Request certificate · ดาวน์โหลดใบติดตามเอกสารของคำขอที่ submit ล่าสุด · ตาราง Capital & History ไม่มีปุ่มนี้ (DEC-380)', 'owner', 'mycap', function (S) { asOwner(S, 'ELN-2025-1011'); });
+  R('owner-doctrack-pending', G.owner, 'ใหม่ 21/12 · Owner · ทุนยังไม่ครบ 100% (ELN-2025-1002 คำขอรอ Checker): ไม่มีปุ่ม Document Tracking (DEC-380)', 'owner', 'mycap', function (S) { asOwner(S, E1002); });
+  R('owner-doctrack-increase', G.owner, 'ใหม่ 21/12 · Owner · ทุนแรกครบ 100% แล้วมีเพิ่มทุน (ELN-2025-1005 ทุนที่ 2 ยังไม่ชำระ): ปุ่ม Document Tracking หายไป เหลือ Declare + Request certificate (DEC-380)', 'owner', 'mycap', function (S) { ownCert(S); });
+  R('maker-doctrack-none', G.maker, 'ใหม่ 21/12 · Maker · หน้าวิสาหกิจ ชำระครบ: ไม่มีปุ่ม Document Tracking (เห็นแค่ Owner) (DEC-380)', 'maker', 'detail', function (S) { S.sel = 'ELN-2025-1011'; });
+  /* 21/12 DEC-381 (11:25): Additional documents = section card under Capital & History, the upload slot of the Declare form (no modal, no table, no approval).
+     Maker attaches / removes; Checker / Approver download only; the Owner does not see it */
+  function adScroll() { setTimeout(function () { var el = document.getElementById('rv-addocs'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center' }); }, 60); }
+  function adFiles(S, n) {
+    var e = ent(S, E1005), list = window.__rcmsRv.adList(e), names = ['board-resolution.pdf', 'shareholder-id-copy.jpg', 'transfer-statement-page2.pdf', 'other-document.png'];
+    for (var i = 0; i < n; i++) list.push({ name: names[i], size: '312 KB', by: 'FE0000002', at: '04/08/2026 11:0' + i });
+  }
+  R('maker-adddocs-card', G.maker, 'ใหม่ 21/12 · Maker · หน้าวิสาหกิจ COMPLETED: การ์ด section "Additional documents" ใต้ Capital & History · ช่องอัปโหลดแบบเดียวกับเอกสาร cash / asset / labour (Additional documents · 1/5 · Attach + chip ไฟล์) · กด Attach = บันทึกทันที ไม่มีขั้นอนุมัติ · ✕ ลบไฟล์ (DEC-381)', 'maker', 'detail', function (S) { S.sel = E1005; adScroll(); });
+  R('maker-adddocs-empty', G.maker, 'ใหม่ 21/12 · Maker · ยังไม่มีเอกสารเพิ่มเติม: ช่อง 0/5 + Attach (DEC-381)', 'maker', 'detail', function (S) { S.sel = E1005; window.__rcmsRv.adList(ent(S, E1005)).length = 0; adScroll(); });
+  R('maker-adddocs-full', G.maker, 'ใหม่ 21/12 · Maker · แนบครบ 5 ไฟล์: ปุ่ม Attach หาย (ไม่มีข้อความ Limit reached) (DEC-381)', 'maker', 'detail', function (S) { S.sel = E1005; adFiles(S, 4); adScroll(); });
+  R('checker-adddocs', G.checker, 'ใหม่ 21/12 · Checker · การ์ด Additional documents: เห็นไฟล์ คลิก chip = ดาวน์โหลด · ไม่มี Attach / ✕ · ไม่มี Approve / Reject (DEC-381)', 'checker', 'detail', function (S) { S.sel = E1005; adFiles(S, 1); adScroll(); });
+  R('approver-adddocs', G.approver, 'ใหม่ 21/12 · Approver · การ์ด Additional documents ดาวน์โหลดได้อย่างเดียว (DEC-381)', 'approver', 'detail', function (S) { S.sel = E1005; adFiles(S, 1); adScroll(); });
+  R('owner-adddocs-none', G.owner, 'ใหม่ 21/12 · Owner · Capital Details COMPLETED: ไม่มีการ์ด Additional documents (เจ้าหน้าที่เห็นเท่านั้น) (DEC-381)', 'owner', 'mycap', function (S) { asOwner(S, E1005); });
+  /* 21/12 DEC-382: the Maker has no Penalties card; it gets the Owner's My Invoices & Receipts card (same columns and buttons + the Maker's Waive button) at the bottom of the page */
+  R('maker-invoices-card', G.maker, 'ใหม่ 21/12 · Maker · ELN-2025-1016 ค่าปรับค้าง: ไม่มีการ์ด Penalties แล้ว · การ์ด My Invoices & Receipts แบบเดียวกับ Owner อยู่ล่างสุดของหน้า (Type / Item / Amount / Due / Status / Action) · แถวค่าปรับ Pending มี Waive + Upload proof of payment · แถว Paid มี View receipt (DEC-382)', 'maker', 'detail', function (S) { S.sel = E1016; scrollInv(); });
+  R('maker-invoices-overdue', G.maker, 'ใหม่ 21/12 · Maker · ELN-2024-1004 OVERDUE 150 วัน: My Invoices & Receipts (ค่าปรับช่วง 1 Paid · ช่วง 2 Pending) (DEC-382)', 'maker', 'detail', function (S) { S.sel = E1004; scrollInv(); });
+  SCREENS.forEach(function (s) { if (/^(owner-doctrack|maker-doctrack|maker-adddocs|checker-adddocs|approver-adddocs|owner-adddocs|maker-invoices)/.test(s.id)) s.fresh = '21/12'; });
 
 /* ---- screens/app-shell.states.js ---- */
 // Screen states of "app-shell" for the screen index (picker). Loaded by build.mjs inside the screens.js closure: helpers and R() come from screens/_lib.js;
@@ -18477,6 +18899,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
     S.rwset = S.rwset || window.__rcmsRv.rwInit(); S.rwset.subFee = 50000;
     declare(S, E1001, 'full', blocks(S, api, E1001).slice(0, 1));
   });
+  SCREENS.forEach(function (s) { if (s.id === 'maker-declare-fee-pay') s.retired = 'ตัดออก 21/12: ไม่มีแถว Submission fee เหนือปุ่ม Submit และไม่มี QR แล้ว อัปโหลดสลิปใน modal หลังกด Submit (DEC-383)'; });   // 21/12 DEC-383
 
 /* ---- screens/maker-valuation-queue.states.js ---- */
 // Screen states of "maker-valuation-queue" for the screen index (picker). Loaded by build.mjs inside the screens.js closure: helpers and R() come from screens/_lib.js;
@@ -18791,6 +19214,8 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
   R('sdash-central-expanded', G.viewer, 'ใหม่ 23/11 · Super Admin · Summary dashboard · ขยายแขวงสะหวันนะเขตแล้ว (DEC-284)', 'approver', 'sdash', function (S) { S.ro = true; S.sdExp = { sdSav: true }; });
   R('sdash-admin', G.admin, 'ใหม่ 23/11 · Admin · Summary dashboard · สถานะผู้ใช้ + users by role + Login Log (DEC-284) · 14/12 ปุ่ม Search / Clear, วันที่ค่าเริ่มต้น 1 เดือนล่าสุด (DEC-374)', 'admin', 'sdash');
   R('sdash-admin-apilog', G.admin, 'ใหม่ 23/11 · Admin · Summary dashboard · แท็บ External API Log (DEC-284) · 14/12 ปุ่ม Search / Clear, วันที่ค่าเริ่มต้น 1 เดือนล่าสุด (DEC-374)', 'admin', 'sdash', function (S) { S.sdA = { tab: 'api' }; });   // 14/12 DEC-374: the other filter fields take their defaults (last month) in summary-dashboard.js A()
+
+/* ---- screens/waive-request.states.js ---- */
 // Screen states of "waive-request" (03/12 DEC-354, shared/waive-request.js) and the payment plans (03/12 DEC-353, shared/declare-form.js) for the screen index (picker).
 // Loaded by build.mjs inside the screens.js closure: helpers and R() come from screens/_lib.js; the picker order is screens/_order.json.
 // Also marks the picker entries (s.fresh = new today, s.retired = no longer part of the flow: struck through and disabled in both pickers, the state itself is kept).
@@ -18852,9 +19277,15 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
     'approver-waive-queue', 'approver-waive-review', 'approver-waive-decide', 'approver-waive-reject-modal', 'maker-declare-plans', 'maker-declare-custom', 'checker-detail-waive', 'checker-task-waive', 'approver-detail-waive', 'approver-task-waive'];
   var WR_RETIRED = { 'checker-waive-modal': 'ตัดออก 03/12: Checker ไม่ waive เองแล้ว (DEC-354 แทน DEC-098)', 'checker-detail-waive-modal': 'ตัดออก 03/12: Checker ไม่ waive เองแล้ว (DEC-354 แทน DEC-157)' };
   SCREENS.forEach(function (s) { if (WR_FRESH.indexOf(s.id) >= 0) s.fresh = '03/12'; if (WR_RETIRED[s.id]) s.retired = WR_RETIRED[s.id]; });
+
+/* ---- screens/dec-index.states.js ---- */
 /* 17/12: DEC list of the screen picker (screens.js), GENERATED by `node headless/dec-index.cjs` from docs/decisions/*.md. Do not edit by hand.
    t = DEC title from the docs, s = screen ids the docs name for that DEC. The picker adds the DEC numbers written in each screen label. */
-  var DEC_INDEX = {"DEC-379":{"t":"Outstanding ไม่นับยอดที่อยู่ระหว่างพิจารณา","s":["cap-out-review","cap-out-after-reject","maker-detail-pending","owner-list"]},
+  var DEC_INDEX = {"DEC-391":{"t":"ฟอร์มแจ้งชำระ: กล่องแยกประเภทใช้ยอดของส่วนทุนนี้ + กรอกอัตโนมัติ Pay once ครบทุกประเภท","s":["owner-fee-ret-edit","owner-declare-fee-slip"]},"DEC-390":{"t":"Payment slip กดเปิดได้ · รูปเปิดในแท็บใหม่","s":["owner-fee-inv-detail","checker-fee-sub-review"]},"DEC-389":{"t":"Modal Submission fee มี Reject reason / Rejected by / Rejected at","s":["owner-fee-inv-detail","owner-fee-ret-fee"]},"DEC-388":{"t":"Submission fee: Reject กลับมา = ตีกลับคำขอแบบ Return (แก้ไขได้ทั้งหมด, ส่งใหม่ขอสลิปเป็นขั้นสุดท้าย) · My Invoices กดแถวดูรายละเอียด + View request · แบนเนอร์ไม่มีปุ่ม","s":["checker-fee-sub-rejected","owner-fee-inv-detail","owner-fee-ret-edit","owner-fee-ret-request","owner-fee-rejected"]},"DEC-387":{"t":"Submission fee: Reject เปลี่ยนเป็น Return · Reason อยู่บนแบนเนอร์หน้าคำขอ (ไม่อยู่ใน modal)","s":["checker-fee-sub-rejected","owner-fee-ret-request","maker-fee-ret-request","owner-fee-rej-invoices"]},"DEC-386":{"t":"My Invoices: แถว Submission fee ที่สลิปถูกปฏิเสธ + modal แบบ Penalties + Ref no + View request","s":["owner-fee-rej-invoices","maker-fee-rej-invoices","maker-fee-rej-modal","owner-fee-reupload"]},"DEC-385":{"t":"Reject สลิป Submission fee = แบนเนอร์แบบคำขอถูก Return + Upload new slip","s":["checker-fee-sub-rejected","owner-fee-rejected","owner-fee-reupload","maker-fee-rejected"]},"DEC-384":{"t":"Approve fee: แท็บเดิม Certificate fee slips + คอลัมน์ Type (Request certificate / Submission fee) · อนุมัติค่าธรรมเนียมยื่นคำขอแล้วคำขอไป To verify","s":["checker-cert-slips","checker-fee-sub-review","checker-fee-sub-approved"]},"DEC-383":{"t":"Submission fee: อัปโหลดสลิปใน modal หลังกด Submit","s":["owner-declare-fee-slip","owner-declare-fee-slip-file","owner-declare-fee-slip-err","maker-declare-fee-slip"]},
+    "DEC-382":{"t":"Maker: ใช้การ์ด My Invoices & Receipts แทนการ์ด Penalties","s":["maker-invoices-card","maker-invoices-overdue"]},
+    "DEC-381":{"t":"การ์ด Additional documents (เอกสารเพิ่มเติม)","s":["maker-adddocs-card","maker-adddocs-empty","maker-adddocs-full","checker-adddocs","approver-adddocs","owner-adddocs-none"]},
+    "DEC-380":{"t":"Document Tracking ย้ายไปหัว Capital Details","s":["owner-doctrack-top","owner-doctrack-pending","owner-doctrack-increase","maker-doctrack-none"]},
+    "DEC-379":{"t":"Outstanding ไม่นับยอดที่อยู่ระหว่างพิจารณา","s":["cap-out-review","cap-out-after-reject","maker-detail-pending","owner-list"]},
     "DEC-378":{"t":"Maker ขอใบยืนยันทุน (Request certificate) แทน Owner","s":["maker-cert-request","maker-cert-completed","maker-cert-disabled","maker-cert-upload","maker-cert-waiting","maker-cert-rejected","maker-cert-modal","approver-cert-print","checker-cert-no-print"]},
     "DEC-377":{"t":"ใบยืนยันทุน (Capital certificate): จ่ายค่าธรรมเนียมด้วยสลิป แทน QR","s":["maker-cert-request","maker-cert-completed","maker-cert-disabled","maker-cert-upload","maker-cert-waiting","maker-cert-rejected","maker-cert-modal","owner-cert-upload","owner-cert-waiting","owner-cert-modal","owner-cert-rejected","checker-cert-slips","checker-cert-slip-review","owner-cert-qr","checker-cert-slips-done","owner-cert-upload-file","checker-cert-slip-reject-err","checker-cert-slip-reject-reason","checker-cert-slip-rejected","owner-cert-rejected-inv","owner-cert-history","owner-cert-incr-t1","owner-cert-incr-t1-upload","owner-cert-incr-t1-modal","owner-cert-incr-t2-done","owner-cert-incr-t2-upload","owner-cert-incr-t2-modal"]},
     "DEC-376":{"t":"15/12","s":["tr3-owner-notif"]},
@@ -18895,7 +19326,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
     "DEC-308":{"t":"","s":["checker-dash-queue","checker-task-readonly","checker-task-claim-modal"]},
     "DEC-307":{"t":"","s":["valfirm-list","valfirm-job-view","valfirm-claim-modal"]}};
 
-  var SCREEN_ORDER = ["public-home","public-home-short","public-results","public-results-tin-empty","public-detail","public-stats","public-stats-reg","public-stats-reg-yearly","login-cred","login-cred-error","login-otp","signup-1","signup-1-passport","signup-1-error","signup-2","signup-3-owner","signup-3-owner-uploaded","signup-3-other","signup-done","modal-forgot-id","modal-forgot-otp","modal-forgot-new","modal-forgot-new-error","modal-verify-empty","modal-verify-match","modal-verify-notfound","owner-list","owner-regfee-locked","owner-regfee-check-notfound","owner-mycap-pending","owner-mycap-nocap","owner-mycap","owner-mycap-waiting","owner-declare-pending","owner-mycap-returned","owner-mycap-rejected","owner-declare-resubmit","owner-mycap-overdue-nopay","owner-mycap-overdue-t1","owner-mycap-overdue","owner-mycap-overdue-paid","owner-mycap-overdue-120","owner-mycap-penalty-blocked","owner-cert-request","owner-cert-disabled","owner-cert-qr","owner-cert-upload","owner-cert-upload-file","owner-cert-waiting","owner-cert-modal","owner-cert-rejected","owner-cert-incr-t1","owner-cert-incr-t1-upload","owner-cert-incr-t1-modal","owner-cert-incr-t2-done","owner-cert-incr-t2-upload","owner-cert-incr-t2-modal","owner-cert-rejected-inv","owner-cert-history","owner-ereceipt-button","owner-ereceipt-request","owner-ereceipt-qr","owner-ereceipt-sent","checker-pen-proofs","checker-pen-proof-review","checker-pen-proof-claim","checker-pen-proof-decide","maker-cert-request","maker-cert-completed","maker-cert-disabled","maker-cert-upload","maker-cert-waiting","maker-cert-rejected","maker-cert-modal","approver-cert-print","checker-cert-no-print","checker-cert-slips","checker-cert-slip-review","checker-cert-slip-reject-err","checker-cert-slip-reject-reason","checker-cert-slips-done","checker-cert-slip-rejected","owner-pen-proof-rejected","owner-ereceipt-doc","tr3-owner-mycap","tr3-owner-declare","tr3-owner-declare-t2","tr3-maker-declare","tr-declare-remaining","tr-declare-single","doc-cash-domestic","doc-cash-foreign","doc-vehicle","doc-building","doc-land","doc-labour","doc-petition-missing","doc-limit-reached","tr4-owner-declare-3paid","tr3-owner-declare-drafts","tr3-owner-declare-draft-t3","tr3-owner-declare-switch-dirty","tr3-owner-declare-switch-silent","tr3-owner-notif","tr3-owner-invoices","owner-invoices-system-fees","tr2-owner-mycap","tr2-owner-invoices","maker-detail-waive","maker-waive-request-modal","maker-detail-waive-pending","maker-detail-waive-rejected","checker-waive-queue","checker-waive-review","checker-waive-claim","checker-waive-decide","checker-waive-reject-modal","approver-waive-queue","approver-waive-review","approver-waive-decide","approver-waive-reject-modal","checker-task-waive","checker-waive-modal","checker-detail-waive","checker-detail-waive-modal","approver-detail-waive","approver-task-waive","maker-pen-proof","maker-pen-proof-modal","maker-pen-proof-pending","owner-pen-proof-pending","owner-pen-actions","owner-pen-proof-modal","owner-mycap-suspended","owner-mycap-completed","owner-mycap-completed-2inst","owner-tx","owner-tx-returned","owner-mycap-resubmitted","owner-mycap-resubmitted-log","owner-mycap-appraisal","owner-mycap-appraisal-done","owner-mycap-appraisal-log","checker-dash-after-appraisal","checker-task-appraised","owner-view-over-appraisal","owner-view-under-appraisal","owner-view-payment-groups","owner-tx-history","checker-task-over-appraisal","checker-task-history","approver-task-over-appraisal","valfirm-dash","valfirm-dash-empty","valfirm-job-return","modal-valfirm-return","valfirm-list-returned","valfirm-job-returned","owner-mycap-asset-returned","owner-tx-asset-returned","owner-mycap-multi-submitted","owner-tx-multi-items","valfirm-list-multi","valfirm-list-multi-mekong","valfirm-job-multi-mekong","owner-mycap-multi-asset-returned","checker-task-multi-appraised","checker-task-moic-asset","valfirm-list-moic-mixed","checker-task-below-min","checker-task-onetime-partial","checker-task-inst1-below-30","inc-s1-pending","inc-s2-appraisal","inc-s2-checker","inc-s2-checker-task","inc-s2-approver-task","inc-s2-after-approve","inc-s4-partial","inc-s3-completed","inc-s3-declare","inc-s1-declare","inc-s4-declare","owner-declare-asset-returned","owner-declare-asset-returned-add","owner-mycap-valuer-return","owner-declare-save-draft","owner-declare-type-cashonly","owner-declare-over-type","owner-declare-cash-under-min","owner-declare-cash-partial","owner-declare-field-errors","owner-declare-asset-other","owner-declare-fee-pay","owner-declare-fee-qr","owner-declare-fee-paid","owner-declare-final-mismatch","owner-mycap-drafts","modal-draft-delete","owner-declare-draft-continue","owner-draft-view","modal-draft-inprogress","owner-declare","owner-declare-overdue-first","owner-declare-first","owner-declare-split-below","owner-declare-amt-adjusted","owner-declare-inst2-35","owner-declare-blocks","owner-declare-docs","owner-declare-labour-remark","owner-declare-over","modal-declare-once-split","owner-mobile","owner-mobile-overdue","modal-receipt-paid","modal-receipt-refunded","newuser-empty","modal-forgot-first","modal-forgot-first-error","maker-dash-ret","maker-claim-modal","owner-mycap-maker-draft-hidden","maker-draft-view","maker-usermenu","maker-bell","maker-ent","maker-ent-overdue","maker-ent-adv","maker-detail-partial","maker-detail-pending","cap-out-review","cap-out-after-reject","maker-detail-1003","maker-detail-overdue","maker-detail-overdue-nopay","maker-detail-overdue-t1","maker-detail-overdue-paid","maker-detail-overdue-120","tr3-maker-detail","tr2-maker-detail","maker-detail-suspended","maker-detail-liquidation","maker-detail-completed","maker-detail-returned","checker-detail-returned","approver-detail-returned","mx-viewer-detail-returned","maker-detail-rejected","maker-declare-resubmit","maker-tx","maker-tx-returned","maker-declare-full","maker-declare-plans","maker-declare-custom","maker-declare-partial","maker-declare-blocks","maker-declare-contact-ebrs","maker-declare-contact-empty","maker-declare-contact-error","maker-declare-fee-pay","maker-declare-summary-pending","maker-declare-first-30","modal-chgpay","checker-dash-queue","checker-task-readonly","checker-task-claim-modal","checker-dash-atap","checker-ent","checker-tx-returned","checker-task","modal-backreason","modal-backreason-error","checker-forward-modal","checker-forward-comment-history","modal-reject","modal-reject-error","checker-fin-fee","checker-fin-pen","tr-checker-fin-pen","checker-fin-rec","modal-receipt-staff","checker-rep","checker-rep-2","checker-rep-3","checker-rep-4","checker-rep-5","approver-dash-queue","approver-claim-modal","approver-task-view-only","approver-queue-bundled","approver-bundle-review","approver-bundle-return","approver-bundle-approve","checker-passed-waiting-tranche","approver-dash-approved","approver-dash-signed","approver-task","modal-reject-approver","modal-approve","modal-done","approver-cert-original","approver-cert-copy","valfirm-list","valfirm-claim-modal","valfirm-job-view","valfirm-job-doing","valfirm-job-seed-returned","valfirm-job-doing-files","valfirm-job-wait","valfirm-job-outapprove","valfirm-job-accepted","mx-tin-ent-maker","mx-ap-task-full","mx-ap-done-signed","mx-ap-cert-signed-viewer","mx-ck-reject-modal","mx-ap-pending-reject","mx-ap-cancel-reject-modal","ck-task-after-cancel-reject","mx-ap-queue-pending","mx-owner-reject-pending","mx-ap-queue-no-rej","mx-ck-atap-pending","mx-maker-detail-notes","mx-ck-queue-age","mx-ap-queue-age","mx-viewer-task-stepper","mx-viewer-task-stepper-appraisal","mx-viewer-task-stepper-pending","ap-ent-tranches","ap-sign-preview","ap-sign-otp-modal","ap-approve-completes-modal","ap-task-approve-partial","ck-ent-tranches","mx-owner-cert-signed","mx-viewer-dash","mx-viewer-reports","mx-viewer-queue","mx-viewer-maker","mx-viewer-valqueue","mx-viewer-valjob","mx-viewer-checker","mx-viewer-approver","mx-viewer-task","mx-viewer-task-pending","mx-viewer-ent","mx-viewer-detail","external-portal","external-portal-detail","sdash-checker-district","sdash-maker-district","sdash-approver-district","sdash-province","sdash-central","sdash-central-expanded","sdash-admin","sdash-admin-apilog","admin-dash","admin-ent","admin-rep","admin-set-param","admin-param-item-modal","admin-set-enttype","admin-enttype-doc-modal","admin-apilog","modal-clearcache","modal-keys","modal-help"];
+  var SCREEN_ORDER = ["public-home","public-home-short","public-results","public-results-tin-empty","public-detail","public-stats","public-stats-reg","public-stats-reg-yearly","login-cred","login-cred-error","login-otp","signup-1","signup-1-passport","signup-1-error","signup-2","signup-3-owner","signup-3-owner-uploaded","signup-3-other","signup-done","modal-forgot-id","modal-forgot-otp","modal-forgot-new","modal-forgot-new-error","modal-verify-empty","modal-verify-match","modal-verify-notfound","owner-list","owner-regfee-locked","owner-regfee-check-notfound","owner-mycap-pending","owner-mycap-nocap","owner-mycap","owner-mycap-waiting","owner-declare-pending","owner-mycap-returned","owner-mycap-rejected","owner-declare-resubmit","owner-mycap-overdue-nopay","owner-mycap-overdue-t1","owner-mycap-overdue","owner-mycap-overdue-paid","owner-mycap-overdue-120","owner-mycap-penalty-blocked","owner-cert-request","owner-cert-disabled","owner-cert-qr","owner-cert-upload","owner-cert-upload-file","owner-cert-waiting","owner-cert-modal","owner-cert-rejected","owner-cert-incr-t1","owner-cert-incr-t1-upload","owner-cert-incr-t1-modal","owner-cert-incr-t2-done","owner-cert-incr-t2-upload","owner-cert-incr-t2-modal","owner-cert-rejected-inv","owner-cert-history","owner-ereceipt-button","owner-ereceipt-request","owner-ereceipt-qr","owner-ereceipt-sent","checker-pen-proofs","checker-pen-proof-review","checker-pen-proof-claim","checker-pen-proof-decide","maker-cert-request","maker-cert-completed","maker-cert-disabled","maker-cert-upload","maker-cert-waiting","maker-cert-rejected","maker-cert-modal","approver-cert-print","checker-cert-no-print","owner-doctrack-top","owner-doctrack-pending","owner-doctrack-increase","maker-doctrack-none","maker-adddocs-card","maker-adddocs-empty","maker-adddocs-full","checker-adddocs","approver-adddocs","owner-adddocs-none","maker-invoices-card","maker-invoices-overdue","checker-cert-slips","checker-cert-slip-review","checker-cert-slip-reject-err","checker-cert-slip-reject-reason","checker-cert-slips-done","checker-fee-sub-review","checker-fee-sub-approved","checker-fee-sub-rejected","owner-fee-rejected","owner-fee-reupload","maker-fee-rejected","owner-fee-rej-invoices","maker-fee-rej-invoices","maker-fee-rej-modal","owner-fee-ret-request","maker-fee-ret-request","owner-fee-inv-detail","owner-fee-ret-edit","owner-fee-ret-fee","checker-cert-slip-rejected","owner-pen-proof-rejected","owner-ereceipt-doc","tr3-owner-mycap","tr3-owner-declare","tr3-owner-declare-t2","tr3-maker-declare","tr-declare-remaining","tr-declare-single","doc-cash-domestic","doc-cash-foreign","doc-vehicle","doc-building","doc-land","doc-labour","doc-petition-missing","doc-limit-reached","tr4-owner-declare-3paid","tr3-owner-declare-drafts","tr3-owner-declare-draft-t3","tr3-owner-declare-switch-dirty","tr3-owner-declare-switch-silent","tr3-owner-notif","tr3-owner-invoices","owner-invoices-system-fees","tr2-owner-mycap","tr2-owner-invoices","maker-detail-waive","maker-waive-request-modal","maker-detail-waive-pending","maker-detail-waive-rejected","checker-waive-queue","checker-waive-review","checker-waive-claim","checker-waive-decide","checker-waive-reject-modal","approver-waive-queue","approver-waive-review","approver-waive-decide","approver-waive-reject-modal","checker-task-waive","checker-waive-modal","checker-detail-waive","checker-detail-waive-modal","approver-detail-waive","approver-task-waive","maker-pen-proof","maker-pen-proof-modal","maker-pen-proof-pending","owner-pen-proof-pending","owner-pen-actions","owner-pen-proof-modal","owner-mycap-suspended","owner-mycap-completed","owner-mycap-completed-2inst","owner-tx","owner-tx-returned","owner-mycap-resubmitted","owner-mycap-resubmitted-log","owner-mycap-appraisal","owner-mycap-appraisal-done","owner-mycap-appraisal-log","checker-dash-after-appraisal","checker-task-appraised","owner-view-over-appraisal","owner-view-under-appraisal","owner-view-payment-groups","owner-tx-history","checker-task-over-appraisal","checker-task-history","approver-task-over-appraisal","valfirm-dash","valfirm-dash-empty","valfirm-job-return","modal-valfirm-return","valfirm-list-returned","valfirm-job-returned","owner-mycap-asset-returned","owner-tx-asset-returned","owner-mycap-multi-submitted","owner-tx-multi-items","valfirm-list-multi","valfirm-list-multi-mekong","valfirm-job-multi-mekong","owner-mycap-multi-asset-returned","checker-task-multi-appraised","checker-task-moic-asset","valfirm-list-moic-mixed","checker-task-below-min","checker-task-onetime-partial","checker-task-inst1-below-30","inc-s1-pending","inc-s2-appraisal","inc-s2-checker","inc-s2-checker-task","inc-s2-approver-task","inc-s2-after-approve","inc-s4-partial","inc-s3-completed","inc-s3-declare","inc-s1-declare","inc-s4-declare","owner-declare-asset-returned","owner-declare-asset-returned-add","owner-mycap-valuer-return","owner-declare-save-draft","owner-declare-type-cashonly","owner-declare-over-type","owner-declare-cash-under-min","owner-declare-cash-partial","owner-declare-field-errors","owner-declare-asset-other","owner-declare-fee-slip","owner-declare-fee-slip-file","owner-declare-fee-slip-err","owner-declare-fee-pay","owner-declare-fee-qr","owner-declare-fee-paid","owner-declare-final-mismatch","owner-mycap-drafts","modal-draft-delete","owner-declare-draft-continue","owner-draft-view","modal-draft-inprogress","owner-declare","owner-declare-overdue-first","owner-declare-first","owner-declare-split-below","owner-declare-amt-adjusted","owner-declare-inst2-35","owner-declare-blocks","owner-declare-docs","owner-declare-labour-remark","owner-declare-over","modal-declare-once-split","owner-mobile","owner-mobile-overdue","modal-receipt-paid","modal-receipt-refunded","newuser-empty","modal-forgot-first","modal-forgot-first-error","maker-dash-ret","maker-claim-modal","owner-mycap-maker-draft-hidden","maker-draft-view","maker-usermenu","maker-bell","maker-ent","maker-ent-overdue","maker-ent-adv","maker-detail-partial","maker-detail-pending","cap-out-review","cap-out-after-reject","maker-detail-1003","maker-detail-overdue","maker-detail-overdue-nopay","maker-detail-overdue-t1","maker-detail-overdue-paid","maker-detail-overdue-120","tr3-maker-detail","tr2-maker-detail","maker-detail-suspended","maker-detail-liquidation","maker-detail-completed","maker-detail-returned","checker-detail-returned","approver-detail-returned","mx-viewer-detail-returned","maker-detail-rejected","maker-declare-resubmit","maker-tx","maker-tx-returned","maker-declare-full","maker-declare-plans","maker-declare-custom","maker-declare-partial","maker-declare-blocks","maker-declare-contact-ebrs","maker-declare-contact-empty","maker-declare-contact-error","maker-declare-fee-slip","maker-declare-fee-pay","maker-declare-summary-pending","maker-declare-first-30","modal-chgpay","checker-dash-queue","checker-task-readonly","checker-task-claim-modal","checker-dash-atap","checker-ent","checker-tx-returned","checker-task","modal-backreason","modal-backreason-error","checker-forward-modal","checker-forward-comment-history","modal-reject","modal-reject-error","checker-fin-fee","checker-fin-pen","tr-checker-fin-pen","checker-fin-rec","modal-receipt-staff","checker-rep","checker-rep-2","checker-rep-3","checker-rep-4","checker-rep-5","approver-dash-queue","approver-claim-modal","approver-task-view-only","approver-queue-bundled","approver-bundle-review","approver-bundle-return","approver-bundle-approve","checker-passed-waiting-tranche","approver-dash-approved","approver-dash-signed","approver-task","modal-reject-approver","modal-approve","modal-done","approver-cert-original","approver-cert-copy","valfirm-list","valfirm-claim-modal","valfirm-job-view","valfirm-job-doing","valfirm-job-seed-returned","valfirm-job-doing-files","valfirm-job-wait","valfirm-job-outapprove","valfirm-job-accepted","mx-tin-ent-maker","mx-ap-task-full","mx-ap-done-signed","mx-ap-cert-signed-viewer","mx-ck-reject-modal","mx-ap-pending-reject","mx-ap-cancel-reject-modal","ck-task-after-cancel-reject","mx-ap-queue-pending","mx-owner-reject-pending","mx-ap-queue-no-rej","mx-ck-atap-pending","mx-maker-detail-notes","mx-ck-queue-age","mx-ap-queue-age","mx-viewer-task-stepper","mx-viewer-task-stepper-appraisal","mx-viewer-task-stepper-pending","ap-ent-tranches","ap-sign-preview","ap-sign-otp-modal","ap-approve-completes-modal","ap-task-approve-partial","ck-ent-tranches","mx-owner-cert-signed","mx-viewer-dash","mx-viewer-reports","mx-viewer-queue","mx-viewer-maker","mx-viewer-valqueue","mx-viewer-valjob","mx-viewer-checker","mx-viewer-approver","mx-viewer-task","mx-viewer-task-pending","mx-viewer-ent","mx-viewer-detail","external-portal","external-portal-detail","sdash-checker-district","sdash-maker-district","sdash-approver-district","sdash-province","sdash-central","sdash-central-expanded","sdash-admin","sdash-admin-apilog","admin-dash","admin-ent","admin-rep","admin-set-param","admin-param-item-modal","admin-set-enttype","admin-enttype-doc-modal","admin-apilog","modal-clearcache","modal-keys","modal-help"];
 /* Screen index, part 3 of 3: picker (overlay UI) for rcms-role-screens.html. Classic script; relies on window.__rcms (injected by build.mjs).
    NOT a standalone file: build.mjs composes ONE closure from screens/_lib.js (helpers, G, R) + every screens/<slug>.states.js
    (build-order.json "states") + this file, and defines SCREEN_ORDER (from screens/_order.json) just before it.
@@ -19149,8 +19580,19 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
   // The owner capital-status groups (window.__rcmsRv.caseGroups) are inserted after the 2nd group at runtime.
   // 03/12: a chip may carry a 3rd item: 'new' = flow of today (green badge), 'old' = no longer part of the flow (struck through, disabled; the screen is kept). A group with a 4th item 'new' is highlighted.
   window.RCMS_CASES = [
+    ['flow ใหม่ 21/12: Document Tracking · Additional documents · Invoices ของ Maker · Submission fee · Approve fee (DEC-380 – 389)', 'fileText', [
+      ['owner-doctrack-top', 'Document Tracking · ทุนครบ 100% (Owner)', 'new'], ['owner-doctrack-pending', 'ยังไม่ครบ 100% = ไม่มี Document Tracking', 'new'], ['owner-doctrack-increase', 'มีเพิ่มทุน = Document Tracking หายไป', 'new'], ['maker-doctrack-none', 'Maker ไม่มี Document Tracking', 'new'],
+      ['maker-adddocs-card', 'Additional documents · Maker แนบ / ลบ (ใต้ Capital & History)', 'new'], ['maker-adddocs-empty', 'Additional documents · ยังไม่มีไฟล์', 'new'], ['maker-adddocs-full', 'Additional documents · ครบ 5 ไฟล์', 'new'],
+      ['checker-adddocs', 'Additional documents · Checker ดาวน์โหลด', 'new'], ['approver-adddocs', 'Additional documents · Approver ดาวน์โหลด', 'new'], ['owner-adddocs-none', 'Owner ไม่เห็น Additional documents', 'new'],
+      ['maker-invoices-card', 'Maker · My Invoices & Receipts (Waive + Upload proof)', 'new'], ['maker-invoices-overdue', 'Maker · My Invoices & Receipts (OVERDUE)', 'new'],
+      ['owner-declare-fee-slip', 'Submission fee · กด Submit แล้วขึ้น modal แนบสลิป', 'new'], ['owner-declare-fee-slip-file', 'Submission fee · แนบสลิป + Note', 'new'], ['owner-declare-fee-slip-err', 'Submission fee · ไม่แนบสลิป = error', 'new'],
+      ['maker-declare-fee-slip', 'Submission fee · Maker ที่เคาน์เตอร์', 'new'],
+      ['checker-cert-slips', 'Checker · แท็บ Approve fee + คอลัมน์ Type', 'new'], ['checker-fee-sub-review', 'Approve fee · สลิป Submission fee (Approve / Reject)', 'new'], ['checker-fee-sub-approved', 'Approve fee อนุมัติแล้ว = คำขอไปอยู่ To verify', 'new'],
+      ['checker-fee-sub-rejected', 'Approve fee · Reject สลิป Submission fee', 'new'], ['owner-fee-rejected', 'Owner · ค่าธรรมเนียมถูก Reject = แบนเนอร์ (ไม่มีปุ่ม)', 'new'], ['maker-fee-rejected', 'Maker · ค่าธรรมเนียมถูก Reject', 'new'],
+      ['owner-fee-rej-invoices', 'My Invoices · แถว Submission fee ที่ถูก Reject', 'new'],       ['owner-fee-ret-request', 'หน้าคำขอ · แบนเนอร์ Submission fee slip rejected + Reason', 'new'],
+      ['owner-fee-inv-detail', 'My Invoices · กดแถว Submission fee = รายละเอียด + View request', 'new'], ['owner-fee-ret-edit', 'Reject ค่าธรรมเนียม = แก้ไขคำขอได้ทั้งหมด + ส่งใหม่', 'new'], ['owner-fee-ret-fee', 'Modal Submission fee ตอนส่งใหม่ + Reject reason', 'new']], 'new'],
     ['flow ใหม่ 04/12: History ของคำขอ + Valuation firm + Login (DEC-362 – 364)', 'history', [['owner-tx-history', 'History: แก้ไข / Add / Remove + Checker / ประเมิน (TIN 0020251010)', 'new'], ['owner-tx-multi-items', 'History: คำขอ 5 รายการ + Show more (TIN 0020251010)', 'new'],
-      ['owner-tx', 'History: Approver approve บรรทัดเดียวทั้งคำขอ', 'new'], ['owner-declare-docs', 'Valuation firm เป็น dropdown', 'new'], ['login-cred', 'Login ตัด Verify + ตัวเลขสถิติ', 'new'], ['owner-cert-modal', 'Modal Capital certificate แบบใบรับเงิน (Close / Download)', 'new'], ['owner-mycap-completed', 'Capital & History: ปุ่ม Document Tracking (ใบติดตามเอกสาร)', 'new']], 'new'],
+      ['owner-tx', 'History: Approver approve บรรทัดเดียวทั้งคำขอ', 'new'], ['owner-declare-docs', 'Valuation firm เป็น dropdown', 'new'], ['login-cred', 'Login ตัด Verify + ตัวเลขสถิติ', 'new'], ['owner-cert-modal', 'Modal Capital certificate แบบใบรับเงิน (Close / Download)', 'new'], ['owner-mycap-completed', 'Document Tracking (ย้ายไปหัว Capital Details 21/12, DEC-380)']], 'new'],
     ['flow ใหม่ 04/12: Report / ISIC / Waive result (DEC-358 – 361)', 'fileText', [['mx-viewer-reports', 'Report: ช่วงเดือนสูงสุด 3 เดือน + Province (i)', 'new'], ['maker-detail-pending', 'ISIC บรรทัดเดียว + View all', 'new'],
       ['maker-detail-waive-rejected', 'Waive result: ถูก Reject + เหตุผลบรรทัดล่าง', 'new'], ['approver-detail-waive', 'Waive result: Approved by คนล่าสุด', 'new']], 'new'],
     ['flow ใหม่ 03/12 · ขอยกเว้นค่าปรับ Maker → Checker → Approver (DEC-354)', 'badgePercent', [['maker-detail-waive', 'Maker · การ์ดค่าปรับ + ปุ่ม Waive (ส่งคำขอ)', 'new'], ['maker-waive-request-modal', 'Maker · Modal Waive penalty', 'new'],
@@ -19220,6 +19662,10 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
     Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, v);
   }
   function fire(el, type) { el.dispatchEvent(new Event(type, { bubbles: true })); }
+  async function textF(sel, v) {         // 21/12 DEC-391: overwrite (pay once 100% sets each type's amount)
+    var el = q(sel); if (!el || String(el.value || '') === v) return 0;
+    setNative(el, v); fire(el, 'input'); el = q(sel); if (el) fire(el, 'change'); await tick(); return 1;
+  }
   async function text(sel, v) {          // empty text input/textarea -> value; returns 1 when changed
     var el = q(sel);
     if (!el || String(el.value || '').trim() !== '') return 0;
@@ -19317,7 +19763,8 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
     var target = split ? Math.round(e.cap * 0.3) : remain;   // = rvInst().target (review 06/11): the minimum in split mode, else the outstanding amount
     // 20/11: Declaration 2 pays every type that still has an amount: add the missing item rows first (the form starts with one Cash item)
     var rv1 = window.__rcmsRv, nb1 = rv1 && rv1.needByType ? rv1.needByType(e, f) : null;
-    if (nb1 && nb1.d2 && rv1.payNewItem) {
+    var allTypes = nb1 && (nb1.d2 || f.payMode === 'full');   // 21/12 14:39 DEC-391: Pay once 100% also needs every type at its own amount (the per-type check)
+    if (allTypes && rv1.payNewItem) {
       var added = 0;
       ['cash', 'asset', 'labour'].forEach(function (k) { if ((nb1.need[k] || 0) > 0 && !f.pays.some(function (p0) { return p0.type === k; })) { f.pays.push(rv1.payNewItem(k)); added++; } });
       if (added && window.__rcms && window.__rcms.render) { window.__rcms.render(); await new Promise(function (r) { setTimeout(r, 30); }); }
@@ -19327,11 +19774,14 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
     var rest = Math.max(0, target - have), share = empty.length ? Math.floor(rest / empty.length) : 0;
     // 20/11: Declaration 2 must equal what each type still has to pay (eBRS per type): the first empty item of a type takes it, the others stay empty
     var rv0 = window.__rcmsRv, nb = rv0 && rv0.needByType ? rv0.needByType(e, f) : null, firstOf = {};
-    if (nb && nb.d2) f.pays.forEach(function (p0, i0) { if (empty.indexOf(i0) >= 0 && firstOf[p0.type] == null) firstOf[p0.type] = i0; });
+    var byType = nb && (nb.d2 || f.payMode === 'full');
+    var forceAmt = !!(nb && !nb.d2 && f.payMode === 'full');
+    if (nb && !nb.d2 && f.payMode === 'full') empty = f.pays.map(function (p0, i0) { return i0; });   // DEC-391: pay once = each type's first item gets its full amount, also over a pre-filled value
+    if (byType) f.pays.forEach(function (p0, i0) { if (empty.indexOf(i0) >= 0 && firstOf[p0.type] == null) firstOf[p0.type] = i0; });
     for (var i = 0; i < f.pays.length; i++) {
       var p = S().form.pays[i], pre = '[data-pf="' + i + '|';
       var mine = empty.indexOf(i) >= 0 ? (empty.indexOf(i) === empty.length - 1 ? rest - share * (empty.length - 1) : share) : 0;
-      if (nb && nb.d2 && empty.indexOf(i) >= 0) mine = firstOf[p.type] === i ? (nb.need[p.type] || 0) : 0;
+      if (byType && empty.indexOf(i) >= 0) mine = firstOf[p.type] === i ? (nb.need[p.type] || 0) : 0;
       var amt = mine ? fmt(mine) : '';
       var shSel = q(pre + 'shareholder"]');   // the shareholder / owner of the item: first listed one
       if (shSel && shSel.tagName === 'SELECT' && !shSel.value) {
@@ -19339,7 +19789,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
         if (so) { shSel.value = so.value; shSel.dispatchEvent(new Event('change', { bubbles: true })); n++; }
       }
       if (p.type === 'cash') {
-        if (amt) n += await text(pre + 'amt"]', amt);
+        if (amt) n += await (forceAmt ? textF : text)(pre + 'amt"]', amt);
         n += await text(pre + 'acctNo"]', P.acctNo);
         n += await text(pre + 'acctName"]', e.nameEn || e.name);
       } else if (p.type === 'labour') {
@@ -19347,11 +19797,11 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
         n += await text(pre + 'lb.idNo"]', P.cid);
         n += await text(pre + 'lb.role"]', 'Site engineer');
         n += await text(pre + 'lb.months"]', '12');
-        if (amt) n += await text(pre + 'lb.value"]', amt);
+        if (amt) n += await (forceAmt ? textF : text)(pre + 'lb.value"]', amt);
       } else {
         var smp = ASSET_SAMPLE[p.cat] || {};
         for (var k in smp) n += await text(pre + 'vals.' + k + '"]', smp[k]);
-        if (amt) n += await text(pre + 'vals.' + PRICE_KEY[p.cat] + '"]', amt);
+        if (amt) n += await (forceAmt ? textF : text)(pre + 'vals.' + PRICE_KEY[p.cat] + '"]', amt);
         // 11/11 DEC-089: MOIC (default) has no firm field; only an out-of-network firm is a text input (an in-network firm is a select that already has a value)
         if ((p.firmType === 'out') && q(pre + 'firmName"]')) n += await text(pre + 'firmName"]', 'Indochina Asset');
       }
@@ -19528,7 +19978,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
     c.innerHTML =
       '<button type="button" class="d2n-x" id="d2-cases-x" aria-label="ปิด">✕</button>' +
       '<h3>เลือกเคสตัวอย่าง</h3><p class="d2c-hint">กดเพื่อเปิดจอของเคสนั้น · ภาษาตามจอที่เปิดอยู่</p>' +
-      '<div class="d2c-today"><b>flow ใหม่วันนี้ (04/12)</b> ป้ายสีเขียว = flow ใหม่ · ขีดฆ่า = ตัดออกแล้ว ยังเก็บไว้ดูแต่กดไม่ได้</div>' +
+      '<div class="d2c-today"><b>flow ใหม่วันนี้ (21/12)</b> ป้ายสีเขียว = flow ใหม่ · ขีดฆ่า = ตัดออกแล้ว ยังเก็บไว้ดูแต่กดไม่ได้</div>' +
       caseGroups().map(function (g) {
         // 03/12: e[2] 'new' = flow of today (badge), 'old' = no longer in the flow (struck through, not a link); g[3] 'new' = highlighted group
         return '<div class="d2c-g' + (g[3] === 'new' ? ' d2c-gnew' : '') + '"><div class="d2c-gh">' + icon(g[1]) + esc(g[0]) + '</div><div class="d2c-chips">' +

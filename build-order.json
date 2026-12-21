@@ -42,6 +42,7 @@
     "screens/documents-viewers.js",
     "screens/penalty-proofs.js",
     "screens/cert-slips.js",
+    "screens/additional-docs.js",
     "shared/waive-request.js",
     "screens/enterprise-search.js",
     "screens/reports.js",
@@ -99,7 +100,8 @@
     "screens/summary-dashboard.css",
     "screens/public-portal.css",
     "screens/enterprise-detail.css",
-    "screens/valfirm-dashboard.css"
+    "screens/valfirm-dashboard.css",
+    "screens/additional-docs.css"
   ],
   "states": [
     "screens/public-portal.states.js",
@@ -115,6 +117,7 @@
     "screens/documents-viewers.states.js",
     "screens/penalty-proofs.states.js",
     "screens/cert-slips.states.js",
+    "screens/additional-docs.states.js",
     "screens/app-shell.states.js",
     "screens/enterprise-search.states.js",
     "screens/enterprise-detail.states.js",

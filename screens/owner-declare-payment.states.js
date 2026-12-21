@@ -191,6 +191,25 @@
     S.invs.push({ id: 'INV-SUB-2026-0001', ent: E1010, kind: 'sysfee', title: { lo: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ', en: 'Submission fee' }, amt: 50000, due: '04/08/2026', status: 'PAID', paidAt: '04/08/2026', receipt: 'RCP-2026-0701', channel: 'qr' });
     S.form.sbf = { paid: true, amt: 50000, inv: 'INV-SUB-2026-0001' };
   });
+  /* 21/12 DEC-383: no fee row above Submit; Submit asks the backend, a fee due = slip-upload modal like Request certificate (DEC-377) */
+  R('owner-declare-fee-slip', G.owner, 'ใหม่ 21/12 · Owner · แจ้งชำระทุน · ไม่มีแถว Submission fee เหนือปุ่ม Submit แล้ว · กด Submit → ตรวจฟอร์มครบทุกข้อก่อน (ฟอร์มคำร้อง, รายการทุน, ผู้ถือหุ้น, ยอดเงิน, ยืนยันจ่ายเต็ม) → ผ่านทั้งหมดแล้วค่อยถามหลังบ้านว่าต้องจ่ายไหม (ขั้นสุดท้ายก่อนส่ง) → ต้องจ่าย = modal "Submission fee": Enterprise / Submission fee 50,000 LAK / Upload payment slip / Note · Close / Submit (แบบ Request certificate) (DEC-383)', 'owner', 'declare', function (S, api) {
+    asOwner(S, E1010); subFee50k(S); declare(S, E1010, 'full', [docBlock(S, api, 'cash')]); S.modal = { type: 'sbfup', submit: true };
+  });
+  R('owner-declare-fee-slip-file', G.owner, 'ใหม่ 21/12 · Owner · modal Submission fee: แนบสลิปแล้ว (บรรทัดชื่อไฟล์ · ขนาด + ✕) + Note · กด Submit = ส่งคำขอพร้อมสลิป (ใบแจ้งหนี้ Submission fee สถานะ Proof sent ใน My Invoices & Receipts) (DEC-383)', 'owner', 'declare', function (S, api) {
+    asOwner(S, E1010); subFee50k(S); declare(S, E1010, 'full', [docBlock(S, api, 'cash')]); S.modal = { type: 'sbfup', submit: true, file: 'submission-fee-slip.pdf', note: 'Transferred from BCEL One' };
+  });
+  R('owner-declare-fee-slip-err', G.owner, 'ใหม่ 21/12 · Owner · modal Submission fee: กด Submit โดยไม่แนบสลิป = ข้อความแดง "Upload the payment slip" ไม่ส่งคำขอ (DEC-383)', 'owner', 'declare', function (S, api) {
+    asOwner(S, E1010); subFee50k(S); declare(S, E1010, 'full', [docBlock(S, api, 'cash')]); S.modal = { type: 'sbfup', submit: true, err: true };
+  });
+  R('maker-declare-fee-slip', G.maker, 'ใหม่ 21/12 · Maker · แจ้งชำระแทนที่เคาน์เตอร์ · กด Submit → modal Submission fee อัปโหลดสลิปแบบเดียวกับ Owner (DEC-383)', 'maker', 'declare', function (S, api) {
+    S.rwset = S.rwset || window.__rcmsRv.rwInit(); S.rwset.subFee = 50000; declare(S, E1001, 'full', blocks(S, api, E1001).slice(0, 1)); S.modal = { type: 'sbfup', submit: true };
+  });
+  SCREENS.forEach(function (s) {
+    if (/^(owner|maker)-declare-fee-slip/.test(s.id)) s.fresh = '21/12';
+    if (s.id === 'owner-declare-fee-qr') s.retired = 'ตัดออก 21/12: ไม่มี QR ค่าธรรมเนียมยื่นคำขอแล้ว อัปโหลดสลิปแทน (DEC-383)';
+    if (s.id === 'owner-declare-fee-paid') s.retired = 'ตัดออก 21/12: ไม่มีขั้นจ่ายก่อน Submit แล้ว สลิปส่งไปพร้อมคำขอ (DEC-383)';
+    if (s.id === 'owner-declare-fee-pay') s.retired = 'ตัดออก 21/12: ไม่มีแถว Submission fee เหนือปุ่ม Submit แล้ว (DEC-383)';
+  });
   R('owner-declare-asset-other', G.owner, 'ใหม่ 24/11 · Owner · แจ้งชำระทุน · ทรัพย์สินประเภท Other (DEC-264): มีแค่ช่องมูลค่า + แนบเอกสารอะไรก็ได้หลายไฟล์ · โน้ตว่าช่องอื่นรอหัวหน้าทีม', 'owner', 'declare', function (S, api) {
     asOwner(S, E1010);
     var a = window.__rcmsRv.asInNet(api.payNew('asset', 100000000)); a.firmType = 'moic'; a.cat = 'other'; a.vals = { estimatedPrice: num(100000000) }; a.touched = true;

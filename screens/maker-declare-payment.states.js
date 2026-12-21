@@ -28,3 +28,4 @@
     S.rwset = S.rwset || window.__rcmsRv.rwInit(); S.rwset.subFee = 50000;
     declare(S, E1001, 'full', blocks(S, api, E1001).slice(0, 1));
   });
+  SCREENS.forEach(function (s) { if (s.id === 'maker-declare-fee-pay') s.retired = 'ตัดออก 21/12: ไม่มีแถว Submission fee เหนือปุ่ม Submit และไม่มี QR แล้ว อัปโหลดสลิปใน modal หลังกด Submit (DEC-383)'; });   // 21/12 DEC-383

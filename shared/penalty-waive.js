@@ -57,6 +57,13 @@
 
   /* B + D: modals */
   function summary(iv, e) {
+    if (iv.kind === 'sysfee') {   // 21/12 DEC-386: rejected submission fee slip -> Invoice, Ref no (the held request), Type, Amount + the reject reason + View request
+      return '<div class="pw-sum"><span class="k">' + t('pwInv') + '</span><b class="num">' + iv.id + '</b>' +
+        (iv.task ? '<span class="k">' + t('invSubReq') + '</span><b class="num">' + esc(iv.task) + '</b>' : '') +
+        '<span class="k">' + t('invTyHead') + '</span><span>' + t('invTySub') + '</span><span class="k">' + t('pwAmt') + '</span><b class="num">' + fmt(iv.amt) + ' LAK</b></div>' +
+        /* 21/12 DEC-387: no reason box here - the return reason is the banner of the request page (View request) */
+        (iv.task ? '<div style="margin:0 0 12px"><button type="button" class="btn ghost sm" data-sbfview="' + esc(iv.id) + '">' + luSvg('fileText') + t('sbfViewReq') + '</button></div>' : '');
+    }
     return '<div class="pw-sum"><span class="k">' + t('pwInv') + '</span><b class="num">' + iv.id + '</b>' +
       (e ? '<span class="k">' + t('pwTranche') + '</span><span>' + esc(trLbl(e, iv)) + '</span>' : '') +
       '<span class="k">' + t('pwTier') + '</span><span>' + tierLbl(iv) + '</span><span class="k">' + t('pwAmt') + '</span><b class="num">' + fmt(iv.amt) + ' LAK</b></div>';
@@ -109,6 +116,7 @@
       var go2 = $1('[data-ppok]');
       if (go2) go2.onclick = function () {
         var iv = invOf(m.inv); if (!iv || !m.file) return;
+        if (iv.kind === 'sysfee' && window.__rcmsRv.sbfReupload) { window.__rcmsRv.sbfReupload(iv, m.file, (m.note || '').trim()); S.modal = null; toast(t('sbfReSent'), t('sbfReSentS'), true); render(); return; }   // 21/12 DEC-386
         iv.status = 'PROOF_SENT'; iv.proofFile = m.file; iv.proofAt = TODAY; iv.proofNote = (m.note || '').trim();
         if (window.__rcmsPen) window.__rcmsPen.create(iv, S.role === 'owner' ? 'owner' : 'maker', m.file, iv.proofNote);   // 16/11 DEC-123: review record for the Checker -> Approver (zzzzzzzzzzz-penalty-review)
         S.modal = null; toast(t('ppDone'), t('ppDoneS'), true); render();

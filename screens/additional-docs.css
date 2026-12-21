@@ -1,0 +1,8 @@
+/* screens/additional-docs.css - 21/12 DEC-381: Additional documents section card (staff enterprise page), same upload slot as the Declare form documents */
+.ad-card .uplist{margin:0}
+.ad-card .hint.ad-none{margin-top:6px;color:var(--muted)}
+.ad-card .upchip.ad-chip:hover{border-color:var(--m-line,#D5D9F0)}
+
+/* 21/12 DEC-390: payment slip link in the Submission fee detail modal = file name + small download icon */
+.slip-lnk{display:inline-flex;align-items:center;gap:6px;color:var(--accent,#1F3A8A);text-decoration:underline;font-size:13px}
+.slip-lnk svg{width:14px;height:14px;flex:none}

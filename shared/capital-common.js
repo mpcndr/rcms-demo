@@ -378,8 +378,9 @@
       var closed = r.st === 'returned' || r.st === 'rejected';
       var curRet = rvCurRetIdx(e) === r.idx && (owner || S.role === 'maker');
       var ext = !ownerSide && h.a ? String(L(h.a)).split(' - ').slice(1).join(' - ') : '';   // DEC-139: staff see the external reason above the internal note
-      var er = r.st === 'complete' ? '<span class="er-acts"><button class="btn ghost sm er-btn" data-erq="' + idx + '" data-erent="' + e.id + '">' + luSvg('receipt') + t('erBtn') + '</button>' +
-        '<button class="btn ghost sm er-btn" data-soon="' + t('erPrint') + '">' + luSvg('printer') + t('erPrint') + '</button></span>' : '<span class="er-dash">–</span>';   // DEC-338: Print downloads a file once the API is ready. 04/12 DEC-366: the file is the document tracking slip (ໃບຕິດຕາມເອກະສານ), label renamed to match
+      // 21/12 DEC-380 (11:21): Document Tracking moved out of this table to the Capital Details header (X.docTrackBtn); the Action column keeps e-Receipt on Completed rows
+      var erQ = r.st === 'complete' ? '<button class="btn ghost sm er-btn" data-erq="' + idx + '" data-erent="' + e.id + '">' + luSvg('receipt') + t('erBtn') + '</button>' : '', dTrk = '';
+      var er = erQ || dTrk ? '<span class="er-acts">' + erQ + dTrk + '</span>' : '<span class="er-dash">–</span>';   // DEC-338: Print downloads a file once the API is ready. 04/12 DEC-366: the file is the document tracking slip (ໃບຕິດຕາມເອກະສານ), label renamed to match
       return '<tr data-histrow="' + e.id + '|' + idx + '"' + (curRet ? ' class="rv-retrow" data-rvretrow="1"' : '') + '><td style="padding-left:16px" class="num">' + h.d + '</td><td>' +
         ((owner || S.role === 'maker') && window.__rcmsRv.assetRetIcon ? window.__rcmsRv.assetRetIcon(r) : '') + rvActText(r, chrono) +
         (r.ev || []).map(function (ev) { return '<div class="rv-hev">' + esc(L(ev.a)) + ' · ' + esc(ev.u) + ' · <span class="num">' + ev.d + '</span></div>' +
@@ -408,6 +409,19 @@
       '</tr></thead><tbody>' + drafts + hist + '</tbody></table>' + hpg.bar;   // 08/11: no status legend under the table
     return '<div class="card" id="rv-hist"><div class="h"><h3>' + t('auditTrail') + '</h3><span class="hs">' + t('auditNote') + '</span></div>' +
       '<div class="c" style="padding:12px 0 0"><div style="padding:0 16px 10px">' + rvDbNote('แท็บ Capital: 1 แถว = 1 คำขอ = rcms_wf_capital · pill = rcms_wf_capital.status (PENDING รอ Checker / APPROVED รอ Approver / COMPLETED / RETURNED / REJECTED) · ระหว่างที่ทรัพย์สินยังอยู่ระหว่างประเมิน pill จะแสดง rcms_wf_capital_detail.status แทน (APPRAISAL_PENDING, ถ้ามีหลายรายการแสดง n/m) ส่วนคำขอเองยังเป็น PENDING · รายการย่อยในคำขอ (เงินสด/ทรัพย์สินแต่ละชิ้น) = rcms_wf_capital_detail.status (PENDING / APPRAISAL_PENDING / APPRAISAL_COMPLETED / APPROVED / RETURNED / COMPLETED / REJECTED) · แท็บ Approval History = rcms_wf_log · ยอดที่อนุมัติแล้วบันทึกที่ rcms_ms_capital_detail (ไม่มี status)') + '</div>' + tabs + body + '</div></div>';
+  };
+  /* 21/12 DEC-380 (11:21): Document Tracking (ໃບຕິດຕາມເອກະສານ) = outline button with a download icon in the Capital Details header, next to Declare / Request certificate (Owner only).
+     11:46: shown ONLY while the capital is paid 100% (every tranche paid in full); not before, and it goes away again when a capital increase adds an unpaid tranche.
+     It downloads the tracking slip of the latest submitted request. */
+  window.__rcmsRv.docTrackBtn = function (e) {
+    if (S.role !== 'owner' || !e) return '';
+    var trs = window.__rcmsRv.tr ? window.__rcmsRv.tr.calc(e) : [];
+    var full = e.cap > 0 && e.paid >= e.cap && trs.every(function (r) { return r.paid >= r.cap; });
+    if (!full) return '';
+    var rows = rvPayRows(e);
+    if (!rows.length) return '';
+    var last = rvSortBy(rows, function (r) { return [parseD(r.h.d), r.idx]; })[0];
+    return '<button class="btn ghost" data-doctrack="' + e.id + '|' + last.idx + '" data-soon="' + t('erPrint') + '">' + luSvg('download') + t('erPrint') + '</button>';
   };
   // "Approval History" tab: the action events of e.hist (no System rows), newest first like the Capital tab.
   // 09/11: return / reject events read "Returned for revision by <role>" / "Rejected by <role>" (render only; the stored h.a text keeps its prefix).
@@ -494,7 +508,8 @@
     return sub('<b>' + t('rvReason') + '</b>' + esc(L(r.reason) || '')) +
       (S.role !== 'owner' && r.internal ? '<div class="rv-bmut">' + t('rvIntNote') + esc(r.internal) + '</div>' : '');
   }
-  function rvStatusBanner(e) {
+  function rvStatusBanner(e) { var fb = window.__rcmsRv.sbfRejBanner ? window.__rcmsRv.sbfRejBanner(e) : ''; return fb || rvStatusBanner0(e); }   // 21/12 DEC-388: a fee-rejected return shows the fee banner (reason, no action) instead of the plain returned banner   // 21/12 DEC-385: + rejected submission fee slip
+  function rvStatusBanner0(e) {
     var r = e.rvRet, j = e.rvRej;
     // 08/12: no Fix on any role's banner; every role that opens the enterprise page gets "View returned item" on the returned-request banner, which opens the Payment request page (Edit there, with the claim, for Owner / Maker)
     var fr = !r && !j && S.role === 'maker' ? rvFirmRet(e) : null;   // 23/11 DEC-252: asset returned by the valuation firm -> banner with the firm's reason (Maker only; other roles see it on the asset item of the request)
@@ -519,7 +534,7 @@
   // Pinned comment on the edit page: right under the page title, above the enterprise card.
   function rvResubBlock(e) {
     var r = e.rvRet; if (!r) return '';
-    return '<div class="rv-banner warn rv-resub" data-rvstate="resub"><span class="ni">' + luSvg('triangleAlert') + '</span><div class="nt"><b class="rv-bh1">' + t('rvRetTitle') + '</b>' +
+    return '<div class="rv-banner warn rv-resub" data-rvstate="resub"><span class="ni">' + luSvg('triangleAlert') + '</span><div class="nt"><b class="rv-bh1">' + t(r.sbfInv ? 'sbfRetTitle' : 'rvRetTitle') + '</b>' +   // 21/12 DEC-388: the edit page of a fee-returned request names the fee
       '<div class="rv-bmeta">' + rvRetFill('rvRetMeta', r) + (Number(r.round) > 1 ? ' <span class="rv-chip">' + t('rvRound').replace('{n}', r.round) + '</span>' : '') + '</div>' +
       '<div class="rv-bsub"><b>' + t('rvReason') + '</b>' + esc(L(r.reason) || '') + '</div>' +
       (S.role !== 'owner' && r.internal ? '<div class="rv-bmut">' + t('rvIntNote') + esc(r.internal) + '</div>' : '') + '</div></div>';
@@ -1052,6 +1067,7 @@
       // V34c: full amount in Split mode = one-time payment (the BE guards the same rule). Real split (total < remaining) = INSTALLMENT.
       var ptype = ins.cx ? ((ins.split && v < remain) ? 'INSTALLMENT' : ins.cx.rule.mode === 'CHOOSE' ? 'ONETIME' : 'INSTALLMENT') : (ins.split && v < remain) ? 'INSTALLMENT' : ((e.paid === 0 || rvIncSplit(e, ins.pend)) && ins.pend === 0 ? 'ONETIME' : 'INSTALLMENT');   // 09/11 increase capital: full remaining in one go = ONETIME
       if (ins.split && v === remain && !(f.rvResub && e.rvRet) && !(f.rvOnceOk && f.rvOnceAmt === v)) { S.modal = { type: 'rvOnce', amt: v }; return render(); }
+      if (window.__rcmsRv.sbfGate && window.__rcmsRv.sbfGate(f)) return;   // 21/12 DEC-383: the submission fee slip is the last step, after every check above
       if (ptype === 'ONETIME') f.payMode = 'full';
       f.sending = true; sp.disabled = true;
       var types = []; f.pays.forEach(function (p) { if (types.indexOf(p.type) < 0) types.push(p.type); });
@@ -1063,7 +1079,8 @@
       var assetPays = pays.filter(function (p) { return p.type === 'asset' && rvFirmType(p) !== 'moic'; }), toVal = assetPays.length > 0;   // 11/11 DEC-089: only In / Out-network assets go to an appraiser
       S.tasks.push({ ref: newRef, rvNew: ++rvSeq, rvRound: rnd, ptype: ptype, capAtSubmit: e.cap, tr: ins.cx ? ins.cx.tr : undefined,   // 09/11 increase capital: cap when submitted
          rvMin: ins.min, rvDecl: v, ent: e, amt: v, mode: types.join(','), pays: pays, ch: isOwner ? 'online' : 'counter',
-        by: subWho, at: '09:47', stage: toVal ? 'appraisal' : 'checker', files: files,
+        by: subWho, at: '09:47', stage: f.sbf && f.sbf.paid && f.sbf.inv ? 'feewait' : toVal ? 'appraisal' : 'checker', files: files,   // 21/12 DEC-384: a request sent with a submission fee slip waits in Approve fee (stage feewait) until the Checker approves the slip
+        sbfInv: f.sbf && f.sbf.paid ? f.sbf.inv : undefined, sbfNext: toVal ? 'appraisal' : 'checker',
         trail: [{ who: subWho + ' (' + (isOwner ? t('channelOnline').split(' (')[0] : t('channelCounter').split(' (')[0]) + ')',
           act: rt ? { lo: 'ແກ້ໄຂແລ້ວຍື່ນໃໝ່', en: 'Resubmitted after correction' }
             : { lo: 'ຍື່ນຄຳຮ້ອງແຈ້ງຊຳລະທຶນ', en: 'Submitted a capital payment declaration' }, at: '04/08/2026 09:47' }] });
@@ -1095,7 +1112,9 @@
           : toVal ? { lo: D.lo.rvHistVal, en: D.en.rvHistVal } : { lo: 'ບັນທຶກການຊຳລະທຶນ (ລໍກວດສອບ)', en: 'Capital payment recorded (pending verification)' },
         m: types.join(','), v: v, u: subWho, f: files.length, ch: isOwner ? '' : 'chCounter', st: 'pending', rvRound: rnd, rvResub: rt ? true : undefined, pt: ptype, ref: newRef, tr: ins.cx ? ins.cx.tr : undefined, pays: JSON.parse(JSON.stringify(pays)) });
       e.rvRet = null; e.rvRej = null;
+      if (window.__rcmsRv.sbfLink) window.__rcmsRv.sbfLink(S.tasks[S.tasks.length - 1]);   // 21/12 DEC-384: the fee invoice knows its request
       if (window.__rcmsRv.postSubmit) window.__rcmsRv.postSubmit(e, f, S.tasks[S.tasks.length - 1]);   // 08/11 F8/F9: remove the draft, log the firm assignment
+      if (S.tasks[S.tasks.length - 1].stage === 'feewait') toast(t('sbfSent'), t('sbfSentS'), true); else
       toast(toVal ? t('rvSentVal') : t('sentCheck'), toVal ? t('rvSentValS') : t('sentCheckS'), true); go(isOwner ? 'mycap' : 'detail');
     };
     // valuation firm (08/11): the firm's result = APPRAISAL_COMPLETED (rvJobDone); approving an out-of-network firm opens the job
