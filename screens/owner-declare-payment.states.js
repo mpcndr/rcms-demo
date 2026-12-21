@@ -192,7 +192,7 @@
     S.form.sbf = { paid: true, amt: 50000, inv: 'INV-SUB-2026-0001' };
   });
   /* 21/12 DEC-383: no fee row above Submit; Submit asks the backend, a fee due = slip-upload modal like Request certificate (DEC-377) */
-  R('owner-declare-fee-slip', G.owner, 'ใหม่ 21/12 · Owner · แจ้งชำระทุน · ไม่มีแถว Submission fee เหนือปุ่ม Submit แล้ว · กด Submit (ฟอร์มผ่าน) → หลังบ้านเช็กว่าต้องจ่ายไหม → ต้องจ่าย = modal "Submission fee": Enterprise / Submission fee 50,000 LAK / Upload payment slip / Note · Close / Submit (แบบ Request certificate) (DEC-383)', 'owner', 'declare', function (S, api) {
+  R('owner-declare-fee-slip', G.owner, 'ใหม่ 21/12 · Owner · แจ้งชำระทุน · ไม่มีแถว Submission fee เหนือปุ่ม Submit แล้ว · กด Submit → ตรวจฟอร์มครบทุกข้อก่อน (ฟอร์มคำร้อง, รายการทุน, ผู้ถือหุ้น, ยอดเงิน, ยืนยันจ่ายเต็ม) → ผ่านทั้งหมดแล้วค่อยถามหลังบ้านว่าต้องจ่ายไหม (ขั้นสุดท้ายก่อนส่ง) → ต้องจ่าย = modal "Submission fee": Enterprise / Submission fee 50,000 LAK / Upload payment slip / Note · Close / Submit (แบบ Request certificate) (DEC-383)', 'owner', 'declare', function (S, api) {
     asOwner(S, E1010); subFee50k(S); declare(S, E1010, 'full', [docBlock(S, api, 'cash')]); S.modal = { type: 'sbfup', submit: true };
   });
   R('owner-declare-fee-slip-file', G.owner, 'ใหม่ 21/12 · Owner · modal Submission fee: แนบสลิปแล้ว (บรรทัดชื่อไฟล์ · ขนาด + ✕) + Note · กด Submit = ส่งคำขอพร้อมสลิป (ใบแจ้งหนี้ Submission fee สถานะ Proof sent ใน My Invoices & Receipts) (DEC-383)', 'owner', 'declare', function (S, api) {

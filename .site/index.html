@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261221-1147-nogit">
-<meta name="rcms-build-label" content="2026-12-21 11:47 · nogit">
+<meta name="rcms-build" content="20261221-1156-nogit">
+<meta name="rcms-build-label" content="2026-12-21 11:56 · nogit">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261221-1147-nogit","label":"2026-12-21 11:47 · nogit","short":"21/12 11:47 · nogit"};</script>
+<script>window.__RCMS_BUILD={"id":"20261221-1156-nogit","label":"2026-12-21 11:56 · nogit","short":"21/12 11:56 · nogit"};</script>
 <script>
 (function(){
 'use strict';
@@ -5180,6 +5180,7 @@ function rvValPill(lbl) { return '<span class="pill ' + lbl[1] + '">' + t(lbl[0]
       // V34c: full amount in Split mode = one-time payment (the BE guards the same rule). Real split (total < remaining) = INSTALLMENT.
       var ptype = ins.cx ? ((ins.split && v < remain) ? 'INSTALLMENT' : ins.cx.rule.mode === 'CHOOSE' ? 'ONETIME' : 'INSTALLMENT') : (ins.split && v < remain) ? 'INSTALLMENT' : ((e.paid === 0 || rvIncSplit(e, ins.pend)) && ins.pend === 0 ? 'ONETIME' : 'INSTALLMENT');   // 09/11 increase capital: full remaining in one go = ONETIME
       if (ins.split && v === remain && !(f.rvResub && e.rvRet) && !(f.rvOnceOk && f.rvOnceAmt === v)) { S.modal = { type: 'rvOnce', amt: v }; return render(); }
+      if (window.__rcmsRv.sbfGate && window.__rcmsRv.sbfGate(f)) return;   // 21/12 DEC-383: the submission fee slip is the last step, after every check above
       if (ptype === 'ONETIME') f.payMode = 'full';
       f.sending = true; sp.disabled = true;
       var types = []; f.pays.forEach(function (p) { if (types.indexOf(p.type) < 0) types.push(p.type); });
@@ -7338,8 +7339,15 @@ metric = function(tone,label,val,sub,delta){
     }
     var mn = X.min30(e, f);
     if (mn != null && payTotal(f.pays) < mn) { f.tried = true; render(); return false; }   // safety net; normally caught by X.totalLines
-    if (r !== false && sbfBlocked(f)) { S.modal = { type: 'sbfup', submit: true }; render(); return false; }   // 21/12 DEC-383: a valid form + the backend says a fee is due -> Submit opens the slip-upload modal (was the QR, DEC-253)
     return r;
+  };
+  /* 21/12 DEC-383 (11:53): the submission fee is the LAST step before the request is sent. The submit handler (#submitDeclare, shared/capital-common.js) calls X.sbfGate
+     only after every check passed (signed form, items, shareholders, amounts / tranche, the "pay in full?" confirm). Fee due and no slip yet -> open the slip modal and stop;
+     Submit in the modal attaches the slip and runs the submit handler again (all checks again, then this gate passes). */
+  X.sbfGate = function (f) {
+    if (!sbfBlocked(f)) return false;
+    S.modal = { type: 'sbfup', submit: true }; render();
+    return true;
   };
   // after a submit: the signed form goes to the task and its history row, the Maker's owner contact is kept, then the draft / appraisal log (X.draftPost), the instalment number + cards (20/11 D2)
   X.postSubmit = function (e, f, tk) {
@@ -18299,7 +18307,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
     S.form.sbf = { paid: true, amt: 50000, inv: 'INV-SUB-2026-0001' };
   });
   /* 21/12 DEC-383: no fee row above Submit; Submit asks the backend, a fee due = slip-upload modal like Request certificate (DEC-377) */
-  R('owner-declare-fee-slip', G.owner, 'ใหม่ 21/12 · Owner · แจ้งชำระทุน · ไม่มีแถว Submission fee เหนือปุ่ม Submit แล้ว · กด Submit (ฟอร์มผ่าน) → หลังบ้านเช็กว่าต้องจ่ายไหม → ต้องจ่าย = modal "Submission fee": Enterprise / Submission fee 50,000 LAK / Upload payment slip / Note · Close / Submit (แบบ Request certificate) (DEC-383)', 'owner', 'declare', function (S, api) {
+  R('owner-declare-fee-slip', G.owner, 'ใหม่ 21/12 · Owner · แจ้งชำระทุน · ไม่มีแถว Submission fee เหนือปุ่ม Submit แล้ว · กด Submit → ตรวจฟอร์มครบทุกข้อก่อน (ฟอร์มคำร้อง, รายการทุน, ผู้ถือหุ้น, ยอดเงิน, ยืนยันจ่ายเต็ม) → ผ่านทั้งหมดแล้วค่อยถามหลังบ้านว่าต้องจ่ายไหม (ขั้นสุดท้ายก่อนส่ง) → ต้องจ่าย = modal "Submission fee": Enterprise / Submission fee 50,000 LAK / Upload payment slip / Note · Close / Submit (แบบ Request certificate) (DEC-383)', 'owner', 'declare', function (S, api) {
     asOwner(S, E1010); subFee50k(S); declare(S, E1010, 'full', [docBlock(S, api, 'cash')]); S.modal = { type: 'sbfup', submit: true };
   });
   R('owner-declare-fee-slip-file', G.owner, 'ใหม่ 21/12 · Owner · modal Submission fee: แนบสลิปแล้ว (บรรทัดชื่อไฟล์ · ขนาด + ✕) + Note · กด Submit = ส่งคำขอพร้อมสลิป (ใบแจ้งหนี้ Submission fee สถานะ Proof sent ใน My Invoices & Receipts) (DEC-383)', 'owner', 'declare', function (S, api) {

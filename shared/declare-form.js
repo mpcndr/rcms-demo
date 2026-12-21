@@ -1036,8 +1036,15 @@
     }
     var mn = X.min30(e, f);
     if (mn != null && payTotal(f.pays) < mn) { f.tried = true; render(); return false; }   // safety net; normally caught by X.totalLines
-    if (r !== false && sbfBlocked(f)) { S.modal = { type: 'sbfup', submit: true }; render(); return false; }   // 21/12 DEC-383: a valid form + the backend says a fee is due -> Submit opens the slip-upload modal (was the QR, DEC-253)
     return r;
+  };
+  /* 21/12 DEC-383 (11:53): the submission fee is the LAST step before the request is sent. The submit handler (#submitDeclare, shared/capital-common.js) calls X.sbfGate
+     only after every check passed (signed form, items, shareholders, amounts / tranche, the "pay in full?" confirm). Fee due and no slip yet -> open the slip modal and stop;
+     Submit in the modal attaches the slip and runs the submit handler again (all checks again, then this gate passes). */
+  X.sbfGate = function (f) {
+    if (!sbfBlocked(f)) return false;
+    S.modal = { type: 'sbfup', submit: true }; render();
+    return true;
   };
   // after a submit: the signed form goes to the task and its history row, the Maker's owner contact is kept, then the draft / appraisal log (X.draftPost), the instalment number + cards (20/11 D2)
   X.postSubmit = function (e, f, tk) {

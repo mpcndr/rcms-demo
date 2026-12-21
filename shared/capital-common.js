@@ -1066,6 +1066,7 @@
       // V34c: full amount in Split mode = one-time payment (the BE guards the same rule). Real split (total < remaining) = INSTALLMENT.
       var ptype = ins.cx ? ((ins.split && v < remain) ? 'INSTALLMENT' : ins.cx.rule.mode === 'CHOOSE' ? 'ONETIME' : 'INSTALLMENT') : (ins.split && v < remain) ? 'INSTALLMENT' : ((e.paid === 0 || rvIncSplit(e, ins.pend)) && ins.pend === 0 ? 'ONETIME' : 'INSTALLMENT');   // 09/11 increase capital: full remaining in one go = ONETIME
       if (ins.split && v === remain && !(f.rvResub && e.rvRet) && !(f.rvOnceOk && f.rvOnceAmt === v)) { S.modal = { type: 'rvOnce', amt: v }; return render(); }
+      if (window.__rcmsRv.sbfGate && window.__rcmsRv.sbfGate(f)) return;   // 21/12 DEC-383: the submission fee slip is the last step, after every check above
       if (ptype === 'ONETIME') f.payMode = 'full';
       f.sending = true; sp.disabled = true;
       var types = []; f.pays.forEach(function (p) { if (types.indexOf(p.type) < 0) types.push(p.type); });
