@@ -28,7 +28,7 @@
     pwProp: 'Proposal', pwPropTip: 'Proposal: reason required, full waive only — awaiting confirmation', pwPropTxt: 'Proposal: reason required, full waive only — awaiting confirmation',
     pwTranche: 'Tranche', pwTier: 'Tier', pwAmt: 'Amount', pwInv: 'Invoice', pwDone: 'Penalty waived', pwDoneS: 'The penalty is no longer outstanding',
     ppWalkin: 'Walk-in: if the owner does not pay by QR themselves, upload the proof of payment.', ppBtn: 'Upload proof of payment',
-    ppTitle: 'Upload proof of payment', ppNote: 'Note (optional)', ppNotePh: 'e.g. paid in cash at the counter', ppRemove: 'Remove',
+    ppTitle: 'Upload proof of payment', ppLead: 'Pay this penalty, then upload the payment slip. The Checker verifies it.', ppSlip: 'Upload payment slip', ppErr: 'Upload the payment slip', ppOk: 'Submit', ppNoteL: 'Note', ppNote: 'Note (optional)', ppNotePh: 'e.g. paid in cash at the counter', ppRemove: 'Remove',
     ppSent: 'Proof sent · pending check', ppSentTip: 'Waiting for the Checker, then the Approver (DEC-123, status names are a proposal)', ppDone: 'Proof uploaded — pending check', ppDoneS: 'It goes to the Checker, then the Approver',
     ppFile: 'Proof: {f}'
   });
@@ -39,7 +39,7 @@
     pwProp: 'ຂໍ້ສະເໜີ', pwPropTip: 'ຂໍ້ສະເໜີ: ບັງຄັບເຫດຜົນ, ຍົກເວັ້ນເຕັມຈຳນວນເທົ່ານັ້ນ — ລໍຖ້າການຢືນຢັນ', pwPropTxt: 'ຂໍ້ສະເໜີ: ບັງຄັບເຫດຜົນ, ຍົກເວັ້ນເຕັມຈຳນວນເທົ່ານັ້ນ — ລໍຖ້າການຢືນຢັນ',
     pwTranche: 'ສ່ວນທຶນ', pwTier: 'ຊ່ວງ', pwAmt: 'ຈຳນວນເງິນ', pwInv: 'ໃບແຈ້ງໜີ້', pwDone: 'ຍົກເວັ້ນຄ່າປັບໄໝແລ້ວ', pwDoneS: 'ຄ່າປັບໄໝນີ້ບໍ່ຄ້າງຊຳລະແລ້ວ',
     ppWalkin: 'ລູກຄ້າມາເຄົາເຕີ: ຖ້າເຈົ້າຂອງບໍ່ຊຳລະດ້ວຍ QR ເອງ ໃຫ້ອັບໂຫຼດຫຼັກຖານການຊຳລະ.', ppBtn: 'ອັບໂຫຼດຫຼັກຖານການຊຳລະ',
-    ppTitle: 'ອັບໂຫຼດຫຼັກຖານການຊຳລະ', ppNote: 'ໝາຍເຫດ (ບໍ່ບັງຄັບ)', ppNotePh: 'ເຊັ່ນ ຊຳລະເງິນສົດທີ່ເຄົາເຕີ', ppRemove: 'ລຶບອອກ',
+    ppTitle: 'ອັບໂຫຼດຫຼັກຖານການຊຳລະ', ppLead: 'ຊຳລະຄ່າປັບໄໝນີ້ ແລ້ວອັບໂຫຼດສະລິບການຊຳລະ. Checker ຈະກວດສອບ.', ppSlip: 'ອັບໂຫຼດສະລິບການຊຳລະ', ppErr: 'ກະລຸນາອັບໂຫຼດສະລິບການຊຳລະ', ppOk: 'ສົ່ງ', ppNoteL: 'ໝາຍເຫດ', ppNote: 'ໝາຍເຫດ (ບໍ່ບັງຄັບ)', ppNotePh: 'ເຊັ່ນ ຊຳລະເງິນສົດທີ່ເຄົາເຕີ', ppRemove: 'ລຶບອອກ',
     ppSent: 'ສົ່ງຫຼັກຖານແລ້ວ · ລໍຖ້າກວດສອບ', ppSentTip: 'ລໍຖ້າ Checker ແລ້ວຕໍ່ດ້ວຍ Approver (DEC-123, ຊື່ສະຖານະເປັນຂໍ້ສະເໜີ)', ppDone: 'ອັບໂຫຼດຫຼັກຖານແລ້ວ — ລໍຖ້າກວດສອບ', ppDoneS: 'ສົ່ງຕໍ່ໃຫ້ Checker ແລ້ວ Approver',
     ppFile: 'ຫຼັກຖານ: {f}'
   });
@@ -82,12 +82,18 @@
         '<div class="pw-propt">' + t('pwPropTxt') + '</div>' +
         '<div class="acts" style="margin-top:14px"><button class="btn danger" id="pwOk" data-pwok="1"' + (ok ? '' : ' disabled') + '>' + t('confirm') + '</button><button class="btn ghost" data-close>' + t('cancel') + '</button></div></div></div>';
     }
-    return '<div class="veil" id="veil"><div class="modal"><h3>' + t('ppTitle') + '</h3>' + summary(iv, e) +
-      (m.file ? '<div class="pw-file-row">' + luSvg('upload') + '<b>' + m.file + '</b><span class="sz">' + BANK_SIZE + '</span><button class="btn ghost sm" data-pprm="1">' + t('ppRemove') + '</button></div>'
-        : '<div class="drop" data-ppdrop="1"><span class="dropIcon">' + luSvg('upload') + '</span><b>' + t('dropT') + '</b></div>') +
-      '<div class="field" style="margin-top:12px"><label>' + t('ppNote') + '</label><textarea id="ppNote" rows="2" placeholder="' + esc(t('ppNotePh')) + '">' + esc(m.note || '') + '</textarea></div>' +
-      '<div class="pw-propt">' + t('ppSentTip') + '</div>' +
-      '<div class="acts" style="margin-top:14px"><button class="btn" data-ppok="1"' + (m.file ? '' : ' disabled') + '>' + t('confirm') + '</button><button class="btn ghost" data-close>' + t('cancel') + '</button></div></div></div>';
+    /* 21/12 16:41 DEC-394: same look as Request certificate / Submission fee (cs-up): lead, key-value rows, Upload payment slip (drop zone + file chip with x),
+       Note, Close / Submit; Submit without a file = the inline error (no disabled button) */
+    var row = function (k, v, cls) { return '<div><span class="k">' + k + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span></div>'; };
+    return '<div class="veil" id="veil"><div class="modal cs-up"><h3>' + t('ppTitle') + '</h3><p>' + t('ppLead') + '</p>' +
+      '<div class="kv">' + row(t('cEnt'), esc(e ? (lang === 'lo' ? e.name : e.nameEn || e.name) : '')) + row(t('pwInv'), esc(iv.id), 'num') +
+      (e ? row(t('pwTranche'), esc(trLbl(e, iv))) : '') + row(t('pwTier'), tierLbl(iv)) + row(t('pwAmt'), fmt(iv.amt) + ' LAK', 'num') + '</div>' +
+      '<div class="field" style="margin-top:16px"><label>' + t('ppSlip') + '</label>' +
+      '<div class="drop" data-ppdrop="1" role="button" tabindex="0"><span class="dropIcon">' + luSvg('upload') + '</span><b>' + t('dropT') + '</b></div>' +
+      (m.file ? '<div class="cs-file"><span>' + esc(m.file) + ' · ' + BANK_SIZE + '</span><button type="button" class="cs-frm" data-pprm="1" aria-label="' + esc(t('ppRemove')) + '">' + luSvg('x') + '</button></div>' : '') +
+      (m.err ? '<div class="hint err">' + t('ppErr') + '</div>' : '') + '</div>' +
+      '<div class="field" style="margin-top:12px"><label for="ppNote">' + t('ppNoteL') + '</label><textarea id="ppNote" rows="3" placeholder="' + esc(t('ppNotePh')) + '">' + esc(m.note || '') + '</textarea></div>' +
+      '<div class="acts" style="margin-top:16px"><button class="btn" data-ppok="1">' + t('ppOk') + '</button><button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';   // .acts is row-reverse: Close / Submit
   };
 
   var _bindPw = bind;
@@ -111,11 +117,12 @@
     }
     if (m.type === 'pproof') {
       var nt = $1('#ppNote'); if (nt) nt.oninput = function () { m.note = nt.value; };
-      var dr = $1('[data-ppdrop]'); if (dr) dr.onclick = function () { m.file = BANK_FILE; render(); };
+      var dr = $1('[data-ppdrop]'); if (dr) dr.onclick = function () { m.file = BANK_FILE; m.err = false; render(); };
       var rm = $1('[data-pprm]'); if (rm) rm.onclick = function () { m.file = ''; render(); };
       var go2 = $1('[data-ppok]');
       if (go2) go2.onclick = function () {
-        var iv = invOf(m.inv); if (!iv || !m.file) return;
+        var iv = invOf(m.inv); if (!iv) return;
+        if (!m.file) { m.err = true; render(); return; }   // DEC-394: inline error as Request certificate
         if (iv.kind === 'sysfee' && window.__rcmsRv.sbfReupload) { window.__rcmsRv.sbfReupload(iv, m.file, (m.note || '').trim()); S.modal = null; toast(t('sbfReSent'), t('sbfReSentS'), true); render(); return; }   // 21/12 DEC-386
         iv.status = 'PROOF_SENT'; iv.proofFile = m.file; iv.proofAt = TODAY; iv.proofNote = (m.note || '').trim();
         if (window.__rcmsPen) window.__rcmsPen.create(iv, S.role === 'owner' ? 'owner' : 'maker', m.file, iv.proofNote);   // 16/11 DEC-123: review record for the Checker -> Approver (zzzzzzzzzzz-penalty-review)

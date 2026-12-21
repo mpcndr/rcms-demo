@@ -116,6 +116,8 @@
   }
   window.__rcmsWr = { pill: pill, sub: sub, makerAct: makerAct, card: card, seed: seed, pending: function (role) { return rowsFor(role).pend.length; } };
 
+  Object.assign(D.en, { wrLead: 'The full amount of this penalty is waived. The request goes to the Checker, then the Approver.', wrErr: 'Enter the reason' });
+  Object.assign(D.lo, { wrLead: 'ຍົກເວັ້ນຄ່າປັບໄໝນີ້ເຕັມຈຳນວນ. ຄຳຮ້ອງຈະສົ່ງໄປ Checker ແລ້ວ Approver.', wrErr: 'ກະລຸນາໃສ່ເຫດຜົນ' });
   /* modals: 'wrreq' (Maker); the Checker / Approver review modal is below */
   function summary(iv, e) {
     return '<div class="pw-sum"><span class="k">' + t('pwInv') + '</span><b class="num">' + iv.id + '</b><span class="k">' + t('pwTranche') + '</span><span>' + esc(window.__rcmsPw.trLbl(e, iv)) + '</span>' +
@@ -126,13 +128,14 @@
     var m = S.modal, iv = m && m.type === 'wrreq' ? invOf(m.inv) : null;
     if (!iv) return _vModal.apply(this, arguments);
     var e = entOf(iv), w = iv.wr;
-    if (m.type === 'wrreq') {   // 03/12 (fix): same modal as the old Checker Waive modal (no document); Confirm now sends the request to the Checker
-      var ok = !!(m.reason || '').trim();
-      return '<div class="veil" id="veil"><div class="modal"><h3>' + t('pwTitle') + '<span class="pw-prop" title="' + esc(t('pwPropTip')) + '">' + t('pwProp') + '</span></h3>' +
-        summary(iv, e) + '<div class="hint" style="margin:-4px 0 10px">' + t('pwFull') + '</div>' +
-        '<div class="field"><label>' + t('pwReason') + '</label><textarea id="wrReason" rows="3" placeholder="' + esc(t('pwReasonPh')) + '">' + esc(m.reason || '') + '</textarea></div>' +
-        '<div class="pw-propt">' + t('pwPropTxt') + '</div><div class="hint" style="margin-top:8px">' + t('wrSteps') + '</div>' +
-        '<div class="acts" style="margin-top:14px"><button class="btn danger" id="wrOk"' + (ok ? '' : ' disabled') + '>' + t('confirm') + '</button><button class="btn ghost" data-close>' + t('cancel') + '</button></div></div></div>';
+    if (m.type === 'wrreq') {   // 21/12 17:40 DEC-396: same look as Request certificate / Upload proof of payment (cs-up): lead, key-value rows, Reason, Close / Submit; no Proposal tag
+      var row = function (k, v, cls) { return '<div><span class="k">' + k + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span></div>'; };
+      return '<div class="veil" id="veil"><div class="modal cs-up"><h3>' + t('pwTitle') + '</h3><p>' + t('wrLead') + '</p>' +
+        '<div class="kv">' + row(t('cEnt'), esc(entName(e))) + row(t('pwInv'), esc(iv.id), 'num') + row(t('pwTranche'), esc(window.__rcmsPw.trLbl(e, iv))) +
+        row(t('pwTier'), window.__rcmsPw.tierLbl(iv)) + row(t('pwAmt'), fmt(iv.amt) + ' LAK', 'num') + '</div>' +
+        '<div class="field" style="margin-top:16px"><label for="wrReason">' + t('pwReason') + '</label><textarea id="wrReason" rows="3" placeholder="' + esc(t('pwReasonPh')) + '">' + esc(m.reason || '') + '</textarea>' +
+        (m.err ? '<div class="hint err">' + t('wrErr') + '</div>' : '') + '</div>' +
+        '<div class="acts" style="margin-top:16px"><button class="btn" id="wrOk">' + t('ppOk') + '</button><button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';   // .acts is row-reverse: Close / Submit
     }
     return _vModal.apply(this, arguments);
   };
@@ -224,9 +227,10 @@
     var iv = invOf(m.inv);
     if (m.type === 'wrreq') {
       var ta = $1('#wrReason'), ok = $1('#wrOk');
-      if (ta) ta.oninput = function () { m.reason = ta.value; if (ok) ok.disabled = !ta.value.trim(); };
+      if (ta) ta.oninput = function () { m.reason = ta.value; };
       if (ok) ok.onclick = function () {
-        var why = (m.reason || '').trim(); if (!iv || !why) return;
+        var why = (m.reason || '').trim(); if (!iv) return;
+        if (!why) { m.err = true; render(); return; }   // DEC-396: inline error as the other modals
         // 03/12: one waive record per invoice; a new request replaces the rejected one (only the latest reason is kept)
         iv.wr = { st: 'REQUESTED', byName: who().n, at: at(), reason: why };
         S.modal = null; toast(t('wrSent'), t('wrSentS'), true); render();

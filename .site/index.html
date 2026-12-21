@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261221-1444-nogit">
-<meta name="rcms-build-label" content="2026-12-21 14:44 · nogit">
+<meta name="rcms-build" content="20261221-1747-nogit">
+<meta name="rcms-build-label" content="2026-12-21 17:47 · nogit">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261221-1444-nogit","label":"2026-12-21 14:44 · nogit","short":"21/12 14:44 · nogit"};</script>
+<script>window.__RCMS_BUILD={"id":"20261221-1747-nogit","label":"2026-12-21 17:47 · nogit","short":"21/12 17:47 · nogit"};</script>
 <script>
 (function(){
 'use strict';
@@ -4379,14 +4379,14 @@ function rvValPill(lbl) { return '<span class="pill ' + lbl[1] + '">' + t(lbl[0]
      (pending) or is final (complete); a later "returned" event marks the open row Revision Required (with its reason), an
      "Approved and digitally signed" event marks it COMPLETED; "Verified by the Checker" marks it APPROVED (V34: pills show the DB status code).
      System rows (u:'System') are ignored. Rows are never edited in place (rework lists read h.st==='returned'). */
-  Object.assign(D.en, { hstPending: 'Pending Review', hstApproved: 'Approved', hstReturned: 'Returned', hstComplete: 'Completed',
+  Object.assign(D.en, { histRefNo: 'Ref no', hstPending: 'Pending review', hstApproved: 'Approved', hstReturned: 'Returned', hstComplete: 'Completed',
     rvSubmitted: 'Capital payment submitted', rvReason: 'Reason: ',
     auditTrail: 'Capital & History', hlTabPay: 'Capital', hlTabLog: 'History', hlBy: 'By', hlNote: 'Note', hlRoundC: 'Round',
     hlSubmitted: 'Submitted', hlVerified: 'Verified', hlSigned: 'Approved', hlReturned: 'Returned', hlRejected: 'Rejected',
     valDocHead: 'Valuation document',
     kIncPending: 'INCREASE_PENDING - Pending Increase Payment',
     rvPlanLocked: "Payment plan can't be changed when editing a submitted request" });
-  Object.assign(D.lo, { hstPending: 'ລໍຖ້າພິຈາລະນາ', hstApproved: 'ອະນຸມັດແລ້ວ', hstReturned: 'ສົ່ງກັບໃຫ້ແກ້ໄຂ', hstComplete: 'ດຳເນີນການສຳເລັດແລ້ວ',
+  Object.assign(D.lo, { histRefNo: 'ເລກອ້າງອີງ', hstPending: 'ລໍຖ້າພິຈາລະນາ', hstApproved: 'ອະນຸມັດແລ້ວ', hstReturned: 'ສົ່ງກັບໃຫ້ແກ້ໄຂ', hstComplete: 'ດຳເນີນການສຳເລັດແລ້ວ',
     rvSubmitted: 'ຍື່ນແຈ້ງຊຳລະທຶນ', rvReason: 'ເຫດຜົນ: ',
     auditTrail: 'ທຶນ ແລະ ປະຫວັດ', hlTabPay: 'ທຶນ', hlTabLog: 'ປະຫວັດ', hlBy: 'ໂດຍ', hlNote: 'ໝາຍເຫດ', hlRoundC: 'ຮອບ',
     hlSubmitted: 'ຍື່ນແລ້ວ', hlVerified: 'ກວດສອບແລ້ວ', hlSigned: 'ອະນຸມັດແລ້ວ', hlReturned: 'ສົ່ງກັບແກ້ໄຂ', hlRejected: 'ປະຕິເສດ',
@@ -4481,6 +4481,12 @@ function rvValPill(lbl) { return '<span class="pill ' + lbl[1] + '">' + t(lbl[0]
   // replaces upstream historySection + wraps from: review-2026-11-08-z-capital-flow (draft rows, F8), zzzzzzzzzzzz-moic-1611 (DEC-139 notes),
   // zzzzzzzzzzzzzzzzzzzzzzzzz-ereceipt (DEC-204 / DEC-223 Owner "e-Receipt" Action column). Owner Capital Details + staff enterprise page.
   // Capital tab: 1 row = 1 request (rvPayRows), newest first; data-histrow keeps the index into e.hist. History tab: rvHistLog.
+  // 21/12 DEC-392: seeded rows have no stored ref -> a stable display ref in the real format CAP-YYYYMM-NNNNNN (from the row date, the enterprise no. and the row index)
+  function rvMockRef(e, h, idx) {
+    var p = String(h.d || '').split('/'), ym = p.length === 3 ? p[2] + p[1] : '202608';
+    var n = (Number(String(e.id).replace(/\D/g, '').slice(-4)) || 0) * 10 + (idx || 0);
+    return 'CAP-' + ym + '-' + ('000000' + n).slice(-6);
+  }
   historySection = function (e) {
     var owner = S.role === 'owner', ownerSide = owner || S.role === 'newuser', tab = S.histTab === 'log' ? 'log' : 'pay';
     var erCol = owner && tab === 'pay';   // DEC-204: e-Receipt button on every approved row, Owner only
@@ -4495,7 +4501,7 @@ function rvValPill(lbl) { return '<span class="pill ' + lbl[1] + '">' + t(lbl[0]
       // 21/12 DEC-380 (11:21): Document Tracking moved out of this table to the Capital Details header (X.docTrackBtn); the Action column keeps e-Receipt on Completed rows
       var erQ = r.st === 'complete' ? '<button class="btn ghost sm er-btn" data-erq="' + idx + '" data-erent="' + e.id + '">' + luSvg('receipt') + t('erBtn') + '</button>' : '', dTrk = '';
       var er = erQ || dTrk ? '<span class="er-acts">' + erQ + dTrk + '</span>' : '<span class="er-dash">–</span>';   // DEC-338: Print downloads a file once the API is ready. 04/12 DEC-366: the file is the document tracking slip (ໃບຕິດຕາມເອກະສານ), label renamed to match
-      return '<tr data-histrow="' + e.id + '|' + idx + '"' + (curRet ? ' class="rv-retrow" data-rvretrow="1"' : '') + '><td style="padding-left:16px" class="num">' + h.d + '</td><td>' +
+      return '<tr data-histrow="' + e.id + '|' + idx + '"' + (curRet ? ' class="rv-retrow" data-rvretrow="1"' : '') + '><td style="padding-left:16px" class="num">' + h.d + '</td><td class="num">' + esc(r.ref || h.ref || rvMockRef(e, h, idx)) + '</td><td>' +   // 21/12 14:48 DEC-392: Ref no column (as the real screen)
         ((owner || S.role === 'maker') && window.__rcmsRv.assetRetIcon ? window.__rcmsRv.assetRetIcon(r) : '') + rvActText(r, chrono) +
         (r.ev || []).map(function (ev) { return '<div class="rv-hev">' + esc(L(ev.a)) + ' · ' + esc(ev.u) + ' · <span class="num">' + ev.d + '</span></div>' +
           (ev.internal && !owner ? '<div class="rv-ell" title="' + esc(t('ckFwCmtLbl') + ': ' + ev.internal) + '" style="font-size:10px;color:var(--muted);margin-top:2px"><i style="font-style:normal;color:var(--m)">' + t('ckFwCmtLbl') + ':</i> ' + esc(ev.internal) + '</div>' : '');   // DEC-262: Checker's forward comment (staff only)
@@ -4508,16 +4514,16 @@ function rvValPill(lbl) { return '<span class="pill ' + lbl[1] + '">' + t(lbl[0]
     var drafts = tab === 'pay' && (owner || S.role === 'maker') ? rvVisDrafts(e).slice().reverse().map(function (d) {   // F8: DRAFT rows on top (they count in no figure)
       var types = []; d.pays.forEach(function (p) { if (types.indexOf(p.type) < 0) types.push(p.type); });
       return '<tr class="cf-draftrow" data-cfdraftrow="' + e.id + '|' + esc(d.id) + '">' +
-        '<td style="padding-left:16px" class="num">' + esc(d.savedAt) + '</td><td>' + rvDraftActText(e, d) /* DEC-180 (17/11): no tranche chip in the Activity column */ + ' </td>' +
+        '<td style="padding-left:16px" class="num">' + esc(d.savedAt) + '</td><td class="num">-</td><td>' + rvDraftActText(e, d) /* DEC-180 (17/11): no tranche chip in the Activity column */ + ' </td>' +
         '<td>' + modeLbl(types.join(',')) + '</td><td class="r num">' + fmt(payTotal(d.pays)) + '</td>' +
         '<td>' + rvDbPill('DRAFT') + '</td>' + byCell(esc(d.by), '<span class="er-dash">–</span>') + '</tr>';
     }).join('') : '';
-    if (!rows.length && !drafts) hist = '<tr><td colspan="' + (erCol ? 7 : 6) + '" style="padding:24px;text-align:center;color:var(--muted)">' + t('noHistory') + '</td></tr>';
+    if (!rows.length && !drafts) hist = '<tr><td colspan="' + (erCol ? 8 : 7) + '" style="padding:24px;text-align:center;color:var(--muted)">' + t('noHistory') + '</td></tr>';
     var tabs = '<div style="padding:0 16px 12px"><div class="fseg rv-histtab">' +
       '<button type="button" class="' + (tab === 'pay' ? 'on' : '') + '" data-histtab="pay">' + t('hlTabPay') + '</button>' +
       '<button type="button" class="' + (tab === 'log' ? 'on' : '') + '" data-histtab="log">' + t('hlTabLog') + '</button></div></div>';
     var body = tab === 'log' ? rvHistLog(e, ownerSide) :
-      '<table><thead><tr><th style="padding-left:16px">' + t('cDate') + '</th><th>' + t('cAct') + '</th>' +
+      '<table><thead><tr><th style="padding-left:16px">' + t('cDate') + '</th><th>' + t('histRefNo') + '</th><th>' + t('cAct') + '</th>' +
       '<th>' + t('payMethod') + '</th><th class="r">' + t('cAmt') + ' (LAK)</th><th>' + t('cStatus') + '</th>' +
       (erCol ? '<th>' + t('cBy') + '</th><th style="padding-right:16px">' + t('erAct') + '</th>' : '<th style="padding-right:16px">' + t('cBy') + '</th>') +
       '</tr></thead><tbody>' + drafts + hist + '</tbody></table>' + hpg.bar;   // 08/11: no status legend under the table
@@ -5259,7 +5265,7 @@ function rvValPill(lbl) { return '<span class="pill ' + lbl[1] + '">' + t(lbl[0]
   /* =================== V34: statuses follow the DB, separate Checker / Approver actions, ONETIME =================== */
   Object.assign(D.en, {
     kPending: 'PENDING - Pending Payment', kOverdue: 'OVERDUE - Overdue', kPartial: 'PARTIAL - Partially Paid', kCompleted: 'COMPLETED - Completed',
-    rvLblDRAFT: 'Draft', rvLblPENDING: 'Pending Review', rvLblAPPRAISAL_PENDING: 'Pending Appraisal', rvLblAPPRAISAL_COMPLETED: 'Appraised Completed',
+    rvLblDRAFT: 'Draft', rvLblPENDING: 'Pending review', rvLblAPPRAISAL_PENDING: 'Pending Appraisal', rvLblAPPRAISAL_COMPLETED: 'Appraised Completed',
     rvLblAPPROVED: 'Approved', rvLblRETURNED: 'Returned', rvLblCOMPLETED: 'Completed', rvLblREJECTED: 'Rejected',
     rvDbPENDING: 'PENDING - waiting for the Checker', rvDbAPPROVED: 'APPROVED - verified by the Checker, waiting for the Approver',
     rvDbCOMPLETED: 'COMPLETED - approved by the Approver', rvDbRETURNED: 'RETURNED - sent back for correction', rvDbREJECTED: 'REJECTED - request closed',
@@ -8265,7 +8271,7 @@ vModal = function () {
     pwProp: 'Proposal', pwPropTip: 'Proposal: reason required, full waive only — awaiting confirmation', pwPropTxt: 'Proposal: reason required, full waive only — awaiting confirmation',
     pwTranche: 'Tranche', pwTier: 'Tier', pwAmt: 'Amount', pwInv: 'Invoice', pwDone: 'Penalty waived', pwDoneS: 'The penalty is no longer outstanding',
     ppWalkin: 'Walk-in: if the owner does not pay by QR themselves, upload the proof of payment.', ppBtn: 'Upload proof of payment',
-    ppTitle: 'Upload proof of payment', ppNote: 'Note (optional)', ppNotePh: 'e.g. paid in cash at the counter', ppRemove: 'Remove',
+    ppTitle: 'Upload proof of payment', ppLead: 'Pay this penalty, then upload the payment slip. The Checker verifies it.', ppSlip: 'Upload payment slip', ppErr: 'Upload the payment slip', ppOk: 'Submit', ppNoteL: 'Note', ppNote: 'Note (optional)', ppNotePh: 'e.g. paid in cash at the counter', ppRemove: 'Remove',
     ppSent: 'Proof sent · pending check', ppSentTip: 'Waiting for the Checker, then the Approver (DEC-123, status names are a proposal)', ppDone: 'Proof uploaded — pending check', ppDoneS: 'It goes to the Checker, then the Approver',
     ppFile: 'Proof: {f}'
   });
@@ -8276,7 +8282,7 @@ vModal = function () {
     pwProp: 'ຂໍ້ສະເໜີ', pwPropTip: 'ຂໍ້ສະເໜີ: ບັງຄັບເຫດຜົນ, ຍົກເວັ້ນເຕັມຈຳນວນເທົ່ານັ້ນ — ລໍຖ້າການຢືນຢັນ', pwPropTxt: 'ຂໍ້ສະເໜີ: ບັງຄັບເຫດຜົນ, ຍົກເວັ້ນເຕັມຈຳນວນເທົ່ານັ້ນ — ລໍຖ້າການຢືນຢັນ',
     pwTranche: 'ສ່ວນທຶນ', pwTier: 'ຊ່ວງ', pwAmt: 'ຈຳນວນເງິນ', pwInv: 'ໃບແຈ້ງໜີ້', pwDone: 'ຍົກເວັ້ນຄ່າປັບໄໝແລ້ວ', pwDoneS: 'ຄ່າປັບໄໝນີ້ບໍ່ຄ້າງຊຳລະແລ້ວ',
     ppWalkin: 'ລູກຄ້າມາເຄົາເຕີ: ຖ້າເຈົ້າຂອງບໍ່ຊຳລະດ້ວຍ QR ເອງ ໃຫ້ອັບໂຫຼດຫຼັກຖານການຊຳລະ.', ppBtn: 'ອັບໂຫຼດຫຼັກຖານການຊຳລະ',
-    ppTitle: 'ອັບໂຫຼດຫຼັກຖານການຊຳລະ', ppNote: 'ໝາຍເຫດ (ບໍ່ບັງຄັບ)', ppNotePh: 'ເຊັ່ນ ຊຳລະເງິນສົດທີ່ເຄົາເຕີ', ppRemove: 'ລຶບອອກ',
+    ppTitle: 'ອັບໂຫຼດຫຼັກຖານການຊຳລະ', ppLead: 'ຊຳລະຄ່າປັບໄໝນີ້ ແລ້ວອັບໂຫຼດສະລິບການຊຳລະ. Checker ຈະກວດສອບ.', ppSlip: 'ອັບໂຫຼດສະລິບການຊຳລະ', ppErr: 'ກະລຸນາອັບໂຫຼດສະລິບການຊຳລະ', ppOk: 'ສົ່ງ', ppNoteL: 'ໝາຍເຫດ', ppNote: 'ໝາຍເຫດ (ບໍ່ບັງຄັບ)', ppNotePh: 'ເຊັ່ນ ຊຳລະເງິນສົດທີ່ເຄົາເຕີ', ppRemove: 'ລຶບອອກ',
     ppSent: 'ສົ່ງຫຼັກຖານແລ້ວ · ລໍຖ້າກວດສອບ', ppSentTip: 'ລໍຖ້າ Checker ແລ້ວຕໍ່ດ້ວຍ Approver (DEC-123, ຊື່ສະຖານະເປັນຂໍ້ສະເໜີ)', ppDone: 'ອັບໂຫຼດຫຼັກຖານແລ້ວ — ລໍຖ້າກວດສອບ', ppDoneS: 'ສົ່ງຕໍ່ໃຫ້ Checker ແລ້ວ Approver',
     ppFile: 'ຫຼັກຖານ: {f}'
   });
@@ -8319,12 +8325,18 @@ vModal = function () {
         '<div class="pw-propt">' + t('pwPropTxt') + '</div>' +
         '<div class="acts" style="margin-top:14px"><button class="btn danger" id="pwOk" data-pwok="1"' + (ok ? '' : ' disabled') + '>' + t('confirm') + '</button><button class="btn ghost" data-close>' + t('cancel') + '</button></div></div></div>';
     }
-    return '<div class="veil" id="veil"><div class="modal"><h3>' + t('ppTitle') + '</h3>' + summary(iv, e) +
-      (m.file ? '<div class="pw-file-row">' + luSvg('upload') + '<b>' + m.file + '</b><span class="sz">' + BANK_SIZE + '</span><button class="btn ghost sm" data-pprm="1">' + t('ppRemove') + '</button></div>'
-        : '<div class="drop" data-ppdrop="1"><span class="dropIcon">' + luSvg('upload') + '</span><b>' + t('dropT') + '</b></div>') +
-      '<div class="field" style="margin-top:12px"><label>' + t('ppNote') + '</label><textarea id="ppNote" rows="2" placeholder="' + esc(t('ppNotePh')) + '">' + esc(m.note || '') + '</textarea></div>' +
-      '<div class="pw-propt">' + t('ppSentTip') + '</div>' +
-      '<div class="acts" style="margin-top:14px"><button class="btn" data-ppok="1"' + (m.file ? '' : ' disabled') + '>' + t('confirm') + '</button><button class="btn ghost" data-close>' + t('cancel') + '</button></div></div></div>';
+    /* 21/12 16:41 DEC-394: same look as Request certificate / Submission fee (cs-up): lead, key-value rows, Upload payment slip (drop zone + file chip with x),
+       Note, Close / Submit; Submit without a file = the inline error (no disabled button) */
+    var row = function (k, v, cls) { return '<div><span class="k">' + k + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span></div>'; };
+    return '<div class="veil" id="veil"><div class="modal cs-up"><h3>' + t('ppTitle') + '</h3><p>' + t('ppLead') + '</p>' +
+      '<div class="kv">' + row(t('cEnt'), esc(e ? (lang === 'lo' ? e.name : e.nameEn || e.name) : '')) + row(t('pwInv'), esc(iv.id), 'num') +
+      (e ? row(t('pwTranche'), esc(trLbl(e, iv))) : '') + row(t('pwTier'), tierLbl(iv)) + row(t('pwAmt'), fmt(iv.amt) + ' LAK', 'num') + '</div>' +
+      '<div class="field" style="margin-top:16px"><label>' + t('ppSlip') + '</label>' +
+      '<div class="drop" data-ppdrop="1" role="button" tabindex="0"><span class="dropIcon">' + luSvg('upload') + '</span><b>' + t('dropT') + '</b></div>' +
+      (m.file ? '<div class="cs-file"><span>' + esc(m.file) + ' · ' + BANK_SIZE + '</span><button type="button" class="cs-frm" data-pprm="1" aria-label="' + esc(t('ppRemove')) + '">' + luSvg('x') + '</button></div>' : '') +
+      (m.err ? '<div class="hint err">' + t('ppErr') + '</div>' : '') + '</div>' +
+      '<div class="field" style="margin-top:12px"><label for="ppNote">' + t('ppNoteL') + '</label><textarea id="ppNote" rows="3" placeholder="' + esc(t('ppNotePh')) + '">' + esc(m.note || '') + '</textarea></div>' +
+      '<div class="acts" style="margin-top:16px"><button class="btn" data-ppok="1">' + t('ppOk') + '</button><button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';   // .acts is row-reverse: Close / Submit
   };
 
   var _bindPw = bind;
@@ -8348,11 +8360,12 @@ vModal = function () {
     }
     if (m.type === 'pproof') {
       var nt = $1('#ppNote'); if (nt) nt.oninput = function () { m.note = nt.value; };
-      var dr = $1('[data-ppdrop]'); if (dr) dr.onclick = function () { m.file = BANK_FILE; render(); };
+      var dr = $1('[data-ppdrop]'); if (dr) dr.onclick = function () { m.file = BANK_FILE; m.err = false; render(); };
       var rm = $1('[data-pprm]'); if (rm) rm.onclick = function () { m.file = ''; render(); };
       var go2 = $1('[data-ppok]');
       if (go2) go2.onclick = function () {
-        var iv = invOf(m.inv); if (!iv || !m.file) return;
+        var iv = invOf(m.inv); if (!iv) return;
+        if (!m.file) { m.err = true; render(); return; }   // DEC-394: inline error as Request certificate
         if (iv.kind === 'sysfee' && window.__rcmsRv.sbfReupload) { window.__rcmsRv.sbfReupload(iv, m.file, (m.note || '').trim()); S.modal = null; toast(t('sbfReSent'), t('sbfReSentS'), true); render(); return; }   // 21/12 DEC-386
         iv.status = 'PROOF_SENT'; iv.proofFile = m.file; iv.proofAt = TODAY; iv.proofNote = (m.note || '').trim();
         if (window.__rcmsPen) window.__rcmsPen.create(iv, S.role === 'owner' ? 'owner' : 'maker', m.file, iv.proofNote);   // 16/11 DEC-123: review record for the Checker -> Approver (zzzzzzzzzzz-penalty-review)
@@ -9841,6 +9854,52 @@ vModal = function () {
       return ua - ub || parseD(a.due) - parseD(b.due) || (a.id < b.id ? -1 : 1);
     });
   };
+  X.invActsOf = {};
+  /* 21/12 17:02 DEC-395: My Invoices & Receipts - every row has one View button; it opens the invoice detail, whose footer carries what can be done
+     (Upload proof of payment, Request waive (Maker), View receipt) + Close. A submission fee opens its own detail (Ref no, slip, reject, View request). */
+  X.invDetail = function (iv) {
+    var e = rvEntOf(iv.ent) || ownerEnt(), W = window.__rcmsWr, w = iv.wr;
+    var kv = function (k, v, cls) { return '<div><span class="k">' + k + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span></div>'; };
+    var pen = iv.kind === 'penalty', pill = W && pen && S.role === 'maker' ? W.pill(iv) : rvInvPill(iv);
+    var acts = '';   // 17:08: read-only detail - the actions stay in the row
+    return '<div class="veil" id="veil"><div class="modal fs-modal"><h3>' + t('invDetT') + ' <span class="num">' + esc(iv.id) + '</span></h3>' +
+      '<div class="kv">' + kv(t('pwInv'), esc(iv.id), 'num') + kv(t('invTyHead'), X.invTypePill(iv)) + kv(t('cItem'), L(iv.title)) +
+      (pen && e ? kv(t('pwTranche'), esc(window.__rcmsPw.trLbl(e, iv))) + kv(t('pwTier'), window.__rcmsPw.tierLbl(iv)) : '') +
+      (iv.kind === 'certfee' && iv.certNo ? kv(t('invCertNo'), esc(iv.certNo), 'num') : '') +
+      kv(t('pwAmt'), fmt(iv.amt) + ' LAK', 'num') + (iv.iss ? kv(t('ppvIssued'), esc(iv.iss), 'num') : '') +
+      kv(t('cDue'), iv.kind === 'certfee' ? '-' : esc(iv.due || '-'), 'num') + kv(t('cStatus'), pill + X.ppRejHint(iv)) +
+      (iv.proofFile ? kv(t('sbfDetSlip'), '<a href="#" class="num slip-lnk" data-slipopen="' + esc(iv.proofFile) + '" title="' + esc(t('fileTipOpen')) + '">' + luSvg('download') + esc(iv.proofFile) + '</a>') + (iv.proofAt ? kv(t('sbfDetAt'), esc(iv.proofAt), 'num') : '') : '') +
+      (iv.receipt ? kv(t('sbfDetRcp'), esc(iv.receipt), 'num') : '') +
+      (w ? kv(t('wrReason'), esc(w.reason || '-')) + kv(t('wrColReqBy'), esc(w.byName || '-') + ' (Maker) <span class="num">' + esc(w.at || '') + '</span>') : '') + '</div>' +
+      '<div class="acts" style="margin-top:16px">' + acts + '<button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';
+  };
+  Object.assign(D.en, { invRcptDl: 'Receipt downloaded', invRcpt: 'Receipt', invView: 'View', invDetT: 'Invoice', invCertNo: 'Certificate no.' });
+  Object.assign(D.lo, { invRcptDl: 'ດາວໂຫຼດໃບຮັບເງິນແລ້ວ', invRcpt: 'ໃບຮັບເງິນ', invView: 'ເບິ່ງ', invDetT: 'ໃບແຈ້ງໜີ້', invCertNo: 'ເລກໃບຢັ້ງຢືນ' });
+  var _vModalInv = vModal;
+  vModal = function () {
+    var m = S.modal;
+    if (m && m.type === 'invdet') { var div = S.invs.filter(function (x) { return x.id === m.inv; })[0]; if (div) return X.invDetail(div); }
+    return _vModalInv();
+  };
+  var _bindInv = bind;
+  bind = function () {
+    _bindInv();
+    document.querySelectorAll('[data-rcptdl]').forEach(function (b) {   // 21/12 17:44 DEC-397: Receipt = download the receipt PDF at once (no modal)
+      b.onclick = function (ev) {
+        ev.stopPropagation(); var iv = S.invs.filter(function (x) { return x.id === b.dataset.rcptdl; })[0]; if (!iv) return;
+        var no = iv.receipt || ('RCP-' + String(iv.id).replace(/^INV-/, '')), name = 'receipt-' + no + '.pdf';
+        if (typeof rvSaveBlob === 'function' && typeof rvMockPdf === 'function') rvSaveBlob(rvMockPdf('Payment receipt ' + no + ' - ' + iv.id + ' - ' + fmt(iv.amt) + ' LAK'), name);
+        toast(t('invRcptDl'), name, true);
+      };
+    });
+    document.querySelectorAll('[data-invview]').forEach(function (b) {
+      b.onclick = function (ev) {
+        if (ev.target.closest && ev.target.closest('button, a')) return;   // the action buttons do their own thing
+        ev.stopPropagation(); var iv = S.invs.filter(function (x) { return x.id === b.dataset.invview; })[0]; if (!iv) return;
+        S.modal = iv.kind === 'sysfee' && iv.cs ? { type: 'sbfinv', inv: iv.id } : { type: 'invdet', inv: iv.id }; render();
+      };
+    });
+  };
   X.invRows = function (e, list, mk) {
     var W = mk ? window.__rcmsWr : null;
     var pg = paginate(mk ? 'mkInv' : 'ownInv', list, mk ? e.id : undefined);
@@ -9860,9 +9919,10 @@ vModal = function () {
       var act = wopen || subFee ? ''
         : iv.status === 'PENDING' && iv.kind !== 'certfee' ? (W && iv.kind === 'penalty' ? W.makerAct(iv) : '') + btn('', 'data-pproof', 'upload', t('ppBtn'))   // 17/12 DEC-377: a rejected certificate slip is uploaded again from Request certificate
         : iv.status === 'PENDING' ? ''   // DEC-327 (01/12): each penalty invoice is paid on its own (own Upload proof button), not bundled with the submission fee
-        : iv.status === 'PAID' ? btn(' ghost', 'data-viewrec', 'receipt', t('viewReceipt')) : '';   // DEC-329 / 08/12 DEC-369: the certificate-fee row opens the same Payment receipt modal as the other paid rows
+        : iv.status === 'PAID' ? btn(' ghost', 'data-rcptdl', 'download', t('invRcpt')) : '';   // DEC-329 / 08/12 DEC-369: the certificate-fee row opens the same Payment receipt modal as the other paid rows
+      // 21/12 17:12 DEC-395: no View button - the whole row opens the detail; the Action column keeps only the actions
       var pill = W && iv.kind === 'penalty' ? W.pill(iv) : subRej ? '<span class="pill p-bad">' + t('invSubRej') + '</span>' : rvInvPill(iv);
-      return '<tr' + (iv.kind === 'penalty' ? ' data-rvpen="' + (iv.status === 'PENDING' ? 'u' : 'p') + '"' : '') + (W && iv.kind === 'penalty' ? ' class="pw-row" data-wrinfo="' + iv.id + '"' : subFee ? ' class="pw-row" data-sbfinv="' + iv.id + '" style="cursor:pointer"' : '') + '><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + X.invTypePill(iv) + '</td><td>' + L(iv.title) + sub + '</td>' +
+      return '<tr' + (iv.kind === 'penalty' ? ' data-rvpen="' + (iv.status === 'PENDING' ? 'u' : 'p') + '"' : '') + ' class="inv-row" data-invview="' + iv.id + '" tabindex="0"' + '><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + X.invTypePill(iv) + '</td><td>' + L(iv.title) + sub + '</td>' +
         '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + (iv.kind === 'certfee' || (iv.kind === 'sysfee' && iv.cs) ? '-' : iv.due) + '</td><td class="r">' + pill + X.ppRejHint(iv) + '</td><td class="r" style="padding-right:16px"><div class="pw-acts">' + act + '</div></td></tr>';
     }).join('');
   };
@@ -10114,7 +10174,7 @@ vModal = function () {
     var acts = S.role === 'maker' ? (cert ? (payBtn ? payBtn + ' ' + cert : cert) : payBtn)
       : (e.status === 'COMPLETED' && S.role !== 'checker' ? '<button class="btn ghost" data-soon="' + t('printData') + '">' + luSvg('printer') + t('printData') + '</button>' : '') + payBtn;
     var inner = X.statusBanner(e) + capSummary(e, acts, S.role === 'maker' ? makerNotes(e) : []) +
-      regDetailCard(e).replace('<div class="card" style="margin-bottom:14px">', '<div class="card" style="margin-bottom:16px">') + penSection(e) + X.shHolding(e) + (X.tr ? X.tr.listCard(e) : '') + historySection(e) + (X.adCard ? X.adCard(e) : '') + (S.role === 'maker' && X.invCard ? X.invCard(e, true) : '');   // 21/12 DEC-381: Additional documents card under Capital & History (staff only, screens/additional-docs.js)   // DEC-290: shareholders card directly above the read-only Capital tranches card (was the certificates card)
+      regDetailCard(e).replace('<div class="card" style="margin-bottom:14px">', '<div class="card" style="margin-bottom:16px">') + penSection(e) + X.shHolding(e) + (X.tr ? X.tr.listCard(e) : '') + historySection(e) + (S.role === 'maker' && X.invCard ? X.invCard(e, true) : '') + (X.adCard ? X.adCard(e) : '');   /* 21/12 15:21 DEC-393: Additional documents below My Invoices & Receipts */   // 21/12 DEC-381: Additional documents card under Capital & History (staff only, screens/additional-docs.js)   // DEC-290: shareholders card directly above the read-only Capital tranches card (was the certificates card)
     // 17/11: the external (read-only) portal goes back to the portal
     return shell(e.name, [t('ent'), S.role === 'external' ? 'portal' : 'ent'], inner, '', e.nameEn ? e.nameEn + ' · <span class="num">' + e.id + '</span>' : '<span class="num">' + e.id + '</span>');
   };
@@ -11449,6 +11509,8 @@ docRow = function (f, opt) {
   }
   window.__rcmsWr = { pill: pill, sub: sub, makerAct: makerAct, card: card, seed: seed, pending: function (role) { return rowsFor(role).pend.length; } };
 
+  Object.assign(D.en, { wrLead: 'The full amount of this penalty is waived. The request goes to the Checker, then the Approver.', wrErr: 'Enter the reason' });
+  Object.assign(D.lo, { wrLead: 'ຍົກເວັ້ນຄ່າປັບໄໝນີ້ເຕັມຈຳນວນ. ຄຳຮ້ອງຈະສົ່ງໄປ Checker ແລ້ວ Approver.', wrErr: 'ກະລຸນາໃສ່ເຫດຜົນ' });
   /* modals: 'wrreq' (Maker); the Checker / Approver review modal is below */
   function summary(iv, e) {
     return '<div class="pw-sum"><span class="k">' + t('pwInv') + '</span><b class="num">' + iv.id + '</b><span class="k">' + t('pwTranche') + '</span><span>' + esc(window.__rcmsPw.trLbl(e, iv)) + '</span>' +
@@ -11459,13 +11521,14 @@ docRow = function (f, opt) {
     var m = S.modal, iv = m && m.type === 'wrreq' ? invOf(m.inv) : null;
     if (!iv) return _vModal.apply(this, arguments);
     var e = entOf(iv), w = iv.wr;
-    if (m.type === 'wrreq') {   // 03/12 (fix): same modal as the old Checker Waive modal (no document); Confirm now sends the request to the Checker
-      var ok = !!(m.reason || '').trim();
-      return '<div class="veil" id="veil"><div class="modal"><h3>' + t('pwTitle') + '<span class="pw-prop" title="' + esc(t('pwPropTip')) + '">' + t('pwProp') + '</span></h3>' +
-        summary(iv, e) + '<div class="hint" style="margin:-4px 0 10px">' + t('pwFull') + '</div>' +
-        '<div class="field"><label>' + t('pwReason') + '</label><textarea id="wrReason" rows="3" placeholder="' + esc(t('pwReasonPh')) + '">' + esc(m.reason || '') + '</textarea></div>' +
-        '<div class="pw-propt">' + t('pwPropTxt') + '</div><div class="hint" style="margin-top:8px">' + t('wrSteps') + '</div>' +
-        '<div class="acts" style="margin-top:14px"><button class="btn danger" id="wrOk"' + (ok ? '' : ' disabled') + '>' + t('confirm') + '</button><button class="btn ghost" data-close>' + t('cancel') + '</button></div></div></div>';
+    if (m.type === 'wrreq') {   // 21/12 17:40 DEC-396: same look as Request certificate / Upload proof of payment (cs-up): lead, key-value rows, Reason, Close / Submit; no Proposal tag
+      var row = function (k, v, cls) { return '<div><span class="k">' + k + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span></div>'; };
+      return '<div class="veil" id="veil"><div class="modal cs-up"><h3>' + t('pwTitle') + '</h3><p>' + t('wrLead') + '</p>' +
+        '<div class="kv">' + row(t('cEnt'), esc(entName(e))) + row(t('pwInv'), esc(iv.id), 'num') + row(t('pwTranche'), esc(window.__rcmsPw.trLbl(e, iv))) +
+        row(t('pwTier'), window.__rcmsPw.tierLbl(iv)) + row(t('pwAmt'), fmt(iv.amt) + ' LAK', 'num') + '</div>' +
+        '<div class="field" style="margin-top:16px"><label for="wrReason">' + t('pwReason') + '</label><textarea id="wrReason" rows="3" placeholder="' + esc(t('pwReasonPh')) + '">' + esc(m.reason || '') + '</textarea>' +
+        (m.err ? '<div class="hint err">' + t('wrErr') + '</div>' : '') + '</div>' +
+        '<div class="acts" style="margin-top:16px"><button class="btn" id="wrOk">' + t('ppOk') + '</button><button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';   // .acts is row-reverse: Close / Submit
     }
     return _vModal.apply(this, arguments);
   };
@@ -11557,9 +11620,10 @@ docRow = function (f, opt) {
     var iv = invOf(m.inv);
     if (m.type === 'wrreq') {
       var ta = $1('#wrReason'), ok = $1('#wrOk');
-      if (ta) ta.oninput = function () { m.reason = ta.value; if (ok) ok.disabled = !ta.value.trim(); };
+      if (ta) ta.oninput = function () { m.reason = ta.value; };
       if (ok) ok.onclick = function () {
-        var why = (m.reason || '').trim(); if (!iv || !why) return;
+        var why = (m.reason || '').trim(); if (!iv) return;
+        if (!why) { m.err = true; render(); return; }   // DEC-396: inline error as the other modals
         // 03/12: one waive record per invoice; a new request replaces the rejected one (only the latest reason is kept)
         iv.wr = { st: 'REQUESTED', byName: who().n, at: at(), reason: why };
         S.modal = null; toast(t('wrSent'), t('wrSentS'), true); render();
@@ -17593,6 +17657,17 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 .slip-lnk{display:inline-flex;align-items:center;gap:6px;color:var(--accent,#1F3A8A);text-decoration:underline;font-size:13px}
 .slip-lnk svg{width:14px;height:14px;flex:none}
 
+/* 21/12 DEC-395: My Invoices & Receipts - row actions on one line, View = compact eye button (always last) */
+#rv-myinv .pw-acts{flex-wrap:nowrap;justify-content:flex-end;white-space:nowrap}
+.inv-view{padding-left:8px!important;padding-right:8px!important;gap:0!important}
+.inv-view svg{margin:0!important}
+#rv-myinv th,#rv-myinv td{padding-left:10px;padding-right:10px}
+#rv-myinv .rv-chip{white-space:normal}
+#rv-myinv .pw-acts{gap:6px}
+/* 17:12: the whole row opens the invoice detail */
+#rv-myinv tr.inv-row{cursor:pointer}
+#rv-myinv tr.inv-row:hover td{background:var(--hover,#F5F7FA)}
+
 
 /* top-centre badge + notes popover (overlay chrome, not product UI) */
 .d2b{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:8800;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 16px);
@@ -19281,7 +19356,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 /* ---- screens/dec-index.states.js ---- */
 /* 17/12: DEC list of the screen picker (screens.js), GENERATED by `node headless/dec-index.cjs` from docs/decisions/*.md. Do not edit by hand.
    t = DEC title from the docs, s = screen ids the docs name for that DEC. The picker adds the DEC numbers written in each screen label. */
-  var DEC_INDEX = {"DEC-391":{"t":"ฟอร์มแจ้งชำระ: กล่องแยกประเภทใช้ยอดของส่วนทุนนี้ + กรอกอัตโนมัติ Pay once ครบทุกประเภท","s":["owner-fee-ret-edit","owner-declare-fee-slip"]},"DEC-390":{"t":"Payment slip กดเปิดได้ · รูปเปิดในแท็บใหม่","s":["owner-fee-inv-detail","checker-fee-sub-review"]},"DEC-389":{"t":"Modal Submission fee มี Reject reason / Rejected by / Rejected at","s":["owner-fee-inv-detail","owner-fee-ret-fee"]},"DEC-388":{"t":"Submission fee: Reject กลับมา = ตีกลับคำขอแบบ Return (แก้ไขได้ทั้งหมด, ส่งใหม่ขอสลิปเป็นขั้นสุดท้าย) · My Invoices กดแถวดูรายละเอียด + View request · แบนเนอร์ไม่มีปุ่ม","s":["checker-fee-sub-rejected","owner-fee-inv-detail","owner-fee-ret-edit","owner-fee-ret-request","owner-fee-rejected"]},"DEC-387":{"t":"Submission fee: Reject เปลี่ยนเป็น Return · Reason อยู่บนแบนเนอร์หน้าคำขอ (ไม่อยู่ใน modal)","s":["checker-fee-sub-rejected","owner-fee-ret-request","maker-fee-ret-request","owner-fee-rej-invoices"]},"DEC-386":{"t":"My Invoices: แถว Submission fee ที่สลิปถูกปฏิเสธ + modal แบบ Penalties + Ref no + View request","s":["owner-fee-rej-invoices","maker-fee-rej-invoices","maker-fee-rej-modal","owner-fee-reupload"]},"DEC-385":{"t":"Reject สลิป Submission fee = แบนเนอร์แบบคำขอถูก Return + Upload new slip","s":["checker-fee-sub-rejected","owner-fee-rejected","owner-fee-reupload","maker-fee-rejected"]},"DEC-384":{"t":"Approve fee: แท็บเดิม Certificate fee slips + คอลัมน์ Type (Request certificate / Submission fee) · อนุมัติค่าธรรมเนียมยื่นคำขอแล้วคำขอไป To verify","s":["checker-cert-slips","checker-fee-sub-review","checker-fee-sub-approved"]},"DEC-383":{"t":"Submission fee: อัปโหลดสลิปใน modal หลังกด Submit","s":["owner-declare-fee-slip","owner-declare-fee-slip-file","owner-declare-fee-slip-err","maker-declare-fee-slip"]},
+  var DEC_INDEX = {"DEC-397":{"t":"ปุ่ม Receipt ดาวน์โหลดใบเสร็จทันที","s":["maker-invoices-card","owner-pen-proof-pending"]},"DEC-396":{"t":"Modal Waive penalty (Maker) หน้าตาเดียวกับ modal อื่น","s":["maker-invoices-card"]},"DEC-395":{"t":"My Invoices & Receipts: ปุ่ม View ทุกแถว · ปุ่มทำงานอยู่ท้าย modal รายละเอียด","s":["owner-pen-proof-pending","maker-invoices-card","owner-fee-rej-invoices"]},"DEC-394":{"t":"Modal Upload proof of payment (ค่าปรับ) หน้าตาแบบ Request certificate","s":["owner-pen-proof-modal","maker-pen-proof-modal"]},"DEC-392":{"t":"Capital & History: คอลัมน์ Ref no + Pending review ตามเว็บจริง","s":["owner-mycap-completed","maker-cert-request"]},"DEC-391":{"t":"ฟอร์มแจ้งชำระ: กล่องแยกประเภทใช้ยอดของส่วนทุนนี้ + กรอกอัตโนมัติ Pay once ครบทุกประเภท","s":["owner-fee-ret-edit","owner-declare-fee-slip"]},"DEC-390":{"t":"Payment slip กดเปิดได้ · รูปเปิดในแท็บใหม่","s":["owner-fee-inv-detail","checker-fee-sub-review"]},"DEC-389":{"t":"Modal Submission fee มี Reject reason / Rejected by / Rejected at","s":["owner-fee-inv-detail","owner-fee-ret-fee"]},"DEC-388":{"t":"Submission fee: Reject กลับมา = ตีกลับคำขอแบบ Return (แก้ไขได้ทั้งหมด, ส่งใหม่ขอสลิปเป็นขั้นสุดท้าย) · My Invoices กดแถวดูรายละเอียด + View request · แบนเนอร์ไม่มีปุ่ม","s":["checker-fee-sub-rejected","owner-fee-inv-detail","owner-fee-ret-edit","owner-fee-ret-request","owner-fee-rejected"]},"DEC-387":{"t":"Submission fee: Reject เปลี่ยนเป็น Return · Reason อยู่บนแบนเนอร์หน้าคำขอ (ไม่อยู่ใน modal)","s":["checker-fee-sub-rejected","owner-fee-ret-request","maker-fee-ret-request","owner-fee-rej-invoices"]},"DEC-386":{"t":"My Invoices: แถว Submission fee ที่สลิปถูกปฏิเสธ + modal แบบ Penalties + Ref no + View request","s":["owner-fee-rej-invoices","maker-fee-rej-invoices","maker-fee-rej-modal","owner-fee-reupload"]},"DEC-385":{"t":"Reject สลิป Submission fee = แบนเนอร์แบบคำขอถูก Return + Upload new slip","s":["checker-fee-sub-rejected","owner-fee-rejected","owner-fee-reupload","maker-fee-rejected"]},"DEC-384":{"t":"Approve fee: แท็บเดิม Certificate fee slips + คอลัมน์ Type (Request certificate / Submission fee) · อนุมัติค่าธรรมเนียมยื่นคำขอแล้วคำขอไป To verify","s":["checker-cert-slips","checker-fee-sub-review","checker-fee-sub-approved"]},"DEC-383":{"t":"Submission fee: อัปโหลดสลิปใน modal หลังกด Submit","s":["owner-declare-fee-slip","owner-declare-fee-slip-file","owner-declare-fee-slip-err","maker-declare-fee-slip"]},
     "DEC-382":{"t":"Maker: ใช้การ์ด My Invoices & Receipts แทนการ์ด Penalties","s":["maker-invoices-card","maker-invoices-overdue"]},
     "DEC-381":{"t":"การ์ด Additional documents (เอกสารเพิ่มเติม)","s":["maker-adddocs-card","maker-adddocs-empty","maker-adddocs-full","checker-adddocs","approver-adddocs","owner-adddocs-none"]},
     "DEC-380":{"t":"Document Tracking ย้ายไปหัว Capital Details","s":["owner-doctrack-top","owner-doctrack-pending","owner-doctrack-increase","maker-doctrack-none"]},

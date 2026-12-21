@@ -279,3 +279,104 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
 ### BE
 1. API ข้อมูลส่วนทุน: ส่งยอดคงค้างแยกประเภท (cash / asset / labour) ของส่วนทุนที่เลือก ให้ FE แสดงในกล่องและใช้ตรวจ (ตรงกับกติกาตรวจฝั่ง BE)
 
+---
+
+## DEC-392 · Capital & History ให้ตรงกับเว็บจริง (ปรับ 21/12 14:48)
+
+**ที่มา:** ผู้ใช้ 21/12 14:48 · ส่งภาพตาราง Capital & History ของเว็บจริง (Date | Ref no | Activity | Capital type | Amount (LAK) | Status | Submit by | Action) · "ฝากปรับตัว mock ให้เหมือนกับเว็บจริงหน่อยสิ"
+
+### FE (mockup ปรับตามเว็บจริง)
+1. แท็บ Capital: เพิ่มคอลัมน์ **Ref no** ระหว่าง Date กับ Activity = เลขคำขอ `CAP-YYYYMM-NNNNNN` (แถว Draft = `-`) · ทุก role
+2. คอลัมน์ครบตามเว็บจริง: Date · Ref no · Activity · Capital type · Amount (LAK) · Status · Submit by · Action (Action เฉพาะ Owner เหมือนเดิม)
+3. ป้ายสถานะ "Pending Review" → **"Pending review"** (ตัวพิมพ์ตามเว็บจริง)
+4. mockup: แถวข้อมูลตัวอย่างที่ไม่มีเลขคำขอจะสร้างเลขแสดงผลรูปแบบเดียวกัน (ไม่มีผลกับ logic)
+
+---
+
+## DEC-393 · ตำแหน่งการ์ด Additional documents (ปรับ 21/12 15:21)
+
+**ที่มา:** ผู้ใช้ 21/12 15:21 · "Additional documents อยู่ใต้ My Invoices & Receipts"
+
+### FE
+1. หน้าวิสาหกิจของ Maker: ลำดับการ์ดด้านล่าง = Capital & History → **My Invoices & Receipts** → **Additional documents** (เดิม Additional documents อยู่ก่อน My Invoices)
+2. Checker / Approver (ไม่มีการ์ด My Invoices): Additional documents อยู่ใต้ Capital & History เหมือนเดิม
+
+---
+
+## DEC-394 · Modal Upload proof of payment (ค่าปรับ) หน้าตาเดียวกับ Request certificate (ปรับ 21/12 16:41)
+
+**ที่มา:** ผู้ใช้ 21/12 16:41 · "Upload proof of payment แก้ modal ให้เหมือนกับเพื่อนหน่อยสิ เหมือน req cert ก็ได้นะ"
+
+### FE (Owner และ Maker · ปุ่ม Upload proof of payment ในแถว Penalty ของ My Invoices & Receipts)
+1. รูปแบบเดียวกับ modal แนบสลิปของ Request certificate / Submission fee:
+   - หัว **Upload proof of payment** + คำอธิบาย "Pay this penalty, then upload the payment slip. The Checker verifies it."
+   - ตารางข้อมูล: Enterprise · Invoice · Tranche · Tier · Amount
+   - **Upload payment slip:** กล่องลากวาง + ชิปไฟล์ (ชื่อ · ขนาด) มีปุ่ม x ลบ
+   - **Note** (ไม่บังคับ)
+   - ปุ่ม **Close / Submit** (เดิม Cancel / Confirm)
+2. กด Submit โดยไม่มีไฟล์ = ข้อความ error ใต้ช่องแนบ "Upload the payment slip" (เดิมปุ่มถูกปิดไว้) · มีไฟล์ = ส่งหลักฐาน (Proof sent) เหมือนเดิม
+
+---
+
+## DEC-395 · My Invoices & Receipts: ปุ่ม View ทุกแถว · การทำงานย้ายเข้า modal (ปรับ 21/12 17:02)
+
+**ที่มา:** ผู้ใช้ 21/12 16:54 – 17:02 · กดแถวได้แค่บางประเภทดูเหมือน bug / กดแถวได้แล้วยังมีปุ่มในแถวก็แปลก → เลือกแนวทาง "ทุกแถวมีปุ่ม View ปุ่มเดียว กดแถวไม่ได้ ปุ่มทำงานอยู่ท้าย modal"
+
+*แทน DEC-388 ข้อ 4 (กดแถว Submission fee) และการกดแถว Penalty ของ Maker (เดิมเปิด modal ข้อมูลค่าปรับ)*
+
+### FE (Owner และ Maker · การ์ดเดียวกัน)
+1. คอลัมน์ Action: **ทุกแถวมีปุ่ม View** (outline, ไอคอนตา) ปุ่มเดียว · **กดแถวไม่ได้** · ไม่มีปุ่มอื่นในแถว
+2. กด View → modal รายละเอียดใบแจ้งหนี้ (โครงเดียวกันทุกประเภท):
+   - Invoice · Type · Item · (Penalty: Tranche · Tier) · (Certificate fee: Certificate no.) · Amount · Issued · Deadline · Status
+   - ถ้ามี: Payment slip (ลิงก์เปิดไฟล์) · Uploaded at · Receipt no. · คำขอ Waive (เหตุผล · ผู้ขอ)
+3. ปุ่มท้าย modal ตามสถานะ (ปุ่มหลักอยู่ขวาสุด):
+   - Penalty ยังไม่จ่าย: **Upload proof of payment** (+ **Waive** สำหรับ Maker เมื่อยังไม่มีคำขอที่เปิดอยู่) · Close
+   - จ่ายแล้ว: **View receipt** · Close
+   - ส่งหลักฐานแล้ว / Waived / คำขอ Waive เปิดอยู่: Close
+   - **Submission fee:** modal รายละเอียดเดิม (Ref no, สลิป, Reject reason) · **View request** · Close
+4. กดปุ่มใน modal = เปิด modal ของงานนั้น (Upload proof of payment แบบ DEC-394 / Request waive / Payment receipt)
+
+### ปรับ 21/12 17:08 (แทนข้อ 1 และ 3 ข้างบน)
+**ที่มา:** ผู้ใช้ 17:08 · ปุ่มงานไปปนกับ Close ใน modal ดูแปลก → "ถ้าให้ action เหมือนเดิม แต่ก็ view ได้ไหม"
+1. **คอลัมน์ Action:** ปุ่มงานกลับมาอยู่ในแถวเหมือนเดิม (Upload proof of payment · Waive (Maker) · View receipt) + **ปุ่ม View แบบไอคอนตา** (tooltip "View") อยู่**ท้ายสุดของทุกแถว** ตำแหน่งเดียวกันทุกแถว · ปุ่มเรียงบรรทัดเดียว · กดแถวไม่ได้
+2. **Modal รายละเอียด = อ่านอย่างเดียว:** ข้อมูลตามข้อ 2 · ปุ่ม **Close** อย่างเดียว (Submission fee ยังมี View request + Close)
+3. ตารางปรับระยะห่างคอลัมน์ให้พอดีการ์ด (จอ 1280 px ขึ้นไปไม่ล้น)
+
+### ปรับ 21/12 17:12 (แทน 17:08 ข้อ 1) · สรุปสุดท้าย
+**ที่มา:** ผู้ใช้ 17:12 · "กด row ได้ไปแล้วก็ดู detail ได้ จะทำ action ก็กดตรง col action เอาจบ"
+1. **กดแถว (ส่วนใดก็ได้นอกปุ่ม) = เปิด modal รายละเอียด** ทุกแถวทุกประเภท (cursor แบบมือ + hover) · Submission fee เปิด modal ของมัน (Ref no, สลิป, Reject reason, View request)
+2. **คอลัมน์ Action = ปุ่มทำงานอย่างเดียว** (Upload proof of payment · Waive (Maker) · View receipt) · **ไม่มีปุ่ม View** · กดปุ่มไม่เปิด detail
+3. Modal รายละเอียด: อ่านอย่างเดียว · Close
+
+### ปรับ 21/12 17:34
+**ที่มา:** ผู้ใช้ 17:34 · "view receipt เปลี่ยนเป็น icon download แล้วก็ receipt ตัวหนังสือเท่านั้น"
+- ปุ่มแถวที่จ่ายแล้วใน My Invoices & Receipts: **ไอคอน download + "Receipt"** (LO: ໃບຮັບເງິນ) แทน "View receipt" · กดแล้วเปิด modal ใบเสร็จเหมือนเดิม
+
+---
+
+## DEC-396 · Modal Waive penalty (Maker) หน้าตาเดียวกับ modal อื่น (ปรับ 21/12 17:40)
+
+**ที่มา:** ผู้ใช้ 21/12 17:40 · ส่งภาพ modal Waive penalty (ป้าย Proposal, กล่องสรุปสีเทา, ปุ่ม Confirm สีแดง) · "แก้ modal ให้เหมือนเพื่อนหน่อย"
+
+### FE (Maker · ปุ่ม Waive ในแถว Penalty ของ My Invoices & Receipts)
+1. รูปแบบเดียวกับ Request certificate / Upload proof of payment / Submission fee:
+   - หัว **Waive penalty** (ไม่มีป้าย Proposal) + คำอธิบาย "The full amount of this penalty is waived. The request goes to the Checker, then the Approver."
+   - ตารางข้อมูล: Enterprise · Invoice · Tranche · Tier · Amount
+   - **Reason \*** (บังคับ)
+   - ปุ่ม **Close / Submit** (Submit สีหลัก แทน Confirm สีแดง · Close แทน Cancel)
+2. กด Submit โดยไม่ใส่เหตุผล = ข้อความ "Enter the reason" ใต้ช่อง (เดิมปุ่มถูกปิดไว้) · ใส่แล้ว = ส่งคำขอ Waive ให้ Checker เหมือนเดิม
+3. ข้อความ "Full amount is waived" / "Proposal: reason required…" / ขั้นตอน รวมเป็นคำอธิบายบรรทัดเดียวใต้หัว
+
+---
+
+## DEC-397 · ปุ่ม Receipt ดาวน์โหลดเลย (ปรับ 21/12 17:44)
+
+**ที่มา:** ผู้ใช้ 21/12 17:44 · "download receipt ให้มันโหลดได้เลยไม่ต้องเปิด modal"
+
+### FE (Owner และ Maker · My Invoices & Receipts)
+1. ปุ่ม **Receipt** (ไอคอน download) ในแถวที่จ่ายแล้ว = **ดาวน์โหลดไฟล์ใบเสร็จ (PDF) ทันที** ไม่เปิด modal · ชื่อไฟล์ `receipt-{เลขใบเสร็จ}.pdf` · toast "Receipt downloaded"
+2. ดูรายละเอียดใบแจ้งหนี้ยังกดแถวได้ (DEC-395)
+
+### BE
+1. API ดาวน์โหลดใบเสร็จ (PDF) ตามเลขใบแจ้งหนี้ / ใบเสร็จ · `Content-Disposition: attachment; filename=receipt-{no}.pdf` · ตรวจสิทธิ์ (Owner ของวิสาหกิจ / Maker)
+
