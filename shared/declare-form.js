@@ -852,7 +852,7 @@
         '<div class="drop" data-sbfdrop="1" role="button" tabindex="0"><span class="dropIcon">' + luSvg('upload') + '</span><b>' + t('suDropT') + '</b></div>' +
         (m.file ? '<div class="cs-file"><span>' + esc(m.file) + ' · 284 KB</span><button type="button" class="cs-frm" data-sbfrm="1" aria-label="' + esc(t('cancel')) + '">' + luSvg('x') + '</button></div>' : '') +
         (m.err ? '<div class="hint err">' + t('sbfUpErr') + '</div>' : '') + '</div>' +
-        '<div class="field" style="margin-top:12px"><label for="sbfNote">' + t('sbfUpNote') + '</label><textarea id="sbfNote" rows="3" placeholder="' + esc(t('sbfUpNote')) + '">' + esc(m.note || '') + '</textarea></div>' +
+        /* 21/12 21:04 DEC-398: no Note field in the Submission fee modal */
         '<div class="acts" style="margin-top:16px"><button class="btn" data-sbfok="1">' + t('sbfUpOk') + '</button><button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';   // .acts is row-reverse: Close / Submit
     }
     if (m && m.type === 'sbfinv') {   // 21/12 DEC-388: row click in My Invoices & Receipts = submission fee detail; Close + View request

@@ -96,7 +96,7 @@
       var se = tk.ent, sat = '04/08/2026 10:20', sby = tk.by || '990000000016';
       S.invs.push({ id: 'INV-SUB-2026-0090', ent: se.id, kind: 'sysfee', title: { en: 'Submission fee', lo: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ' }, amt: (X.subFee && X.subFee()) || 50000, iss: '04/08/2026', due: '04/08/2026',
         status: 'PROOF_SENT', proofAt: '04/08/2026', proofFile: 'submission-fee-slip.jpg', tr: tk.tr, task: tk.ref,
-        cs: { st: 'PENDING', by: 'owner', name: sby, file: 'submission-fee-slip.jpg', note: 'Paid by BCEL One', at: sat, reason: '', trail: [{ act: 'up', at: sat, name: sby }] } });
+        cs: { st: 'PENDING', by: 'owner', name: sby, file: 'submission-fee-slip.jpg', note: '', at: sat, reason: '', trail: [{ act: 'up', at: sat, name: sby }] } });
     }
     put('ELN-2025-1001', 'REJECTED', 'slip-bcel.png', 'Paid at the BCEL counter', '03/08/2026 10:05', 'INV-CRT-2026-0099', '990000001001', 'FE0000004');
   }
