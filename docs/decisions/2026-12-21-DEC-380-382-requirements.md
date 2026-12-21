@@ -291,3 +291,13 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
 3. ป้ายสถานะ "Pending Review" → **"Pending review"** (ตัวพิมพ์ตามเว็บจริง)
 4. mockup: แถวข้อมูลตัวอย่างที่ไม่มีเลขคำขอจะสร้างเลขแสดงผลรูปแบบเดียวกัน (ไม่มีผลกับ logic)
 
+---
+
+## DEC-393 · ตำแหน่งการ์ด Additional documents (ปรับ 21/12 15:21)
+
+**ที่มา:** ผู้ใช้ 21/12 15:21 · "Additional documents อยู่ใต้ My Invoices & Receipts"
+
+### FE
+1. หน้าวิสาหกิจของ Maker: ลำดับการ์ดด้านล่าง = Capital & History → **My Invoices & Receipts** → **Additional documents** (เดิม Additional documents อยู่ก่อน My Invoices)
+2. Checker / Approver (ไม่มีการ์ด My Invoices): Additional documents อยู่ใต้ Capital & History เหมือนเดิม
+
