@@ -96,6 +96,43 @@
   function invCard(rows) {
     return '<div class="card" id="rv-myinv" style="margin:16px 0"><div class="h"><h3>' + t('myInvoices') + '</h3></div><div class="c" style="padding:12px 0 0">' + rows + '</div></div>';
   }
+  /* 21/12 DEC-382: My Invoices & Receipts = ONE card for the Owner (Capital Details) and the Maker (enterprise page, in place of the Maker's Penalties card).
+     X.myInvList(e) = the rows (a certificate fee only once PAID, DEC-377; unpaid first), X.invRows(e, list, mk) = table rows, X.invCard(e, mk) = the card.
+     mk (Maker): the same columns and buttons as the Owner (Upload proof of payment / View receipt), plus the Maker's Waive button (DEC-354) on an unpaid penalty
+     and its waive pill; a row with an open waive request has no buttons; a penalty row opens the waive info modal (data-wrinfo, shared/waive-request.js). */
+  X.myInvList = function (e) {
+    return S.invs.filter(function (x) { return x.ent === e.id && !(x.kind === 'certfee' && x.cs && x.status !== 'PAID'); }).sort(function (a, b) {   // P11: unpaid first
+      var ua = a.status === 'PENDING' ? 0 : 1, ub = b.status === 'PENDING' ? 0 : 1;
+      return ua - ub || parseD(a.due) - parseD(b.due) || (a.id < b.id ? -1 : 1);
+    });
+  };
+  X.invRows = function (e, list, mk) {
+    var W = mk ? window.__rcmsWr : null;
+    var pg = paginate(mk ? 'mkInv' : 'ownInv', list, mk ? e.id : undefined);
+    X.invPgBar = pg.bar;
+    return pg.items.map(function (iv) {
+      var sub = iv.kind === 'penalty' && iv.tier
+        ? '<div class="rv-chips"><span class="rv-chip t' + iv.tier + '">' + t(iv.tier === 1 ? 'rvTier1' : 'rvTier2') + '</span>' + (X.tr ? X.tr.chip(e, iv.tr) : '') + '</div>' : '';
+      if (iv.kind === 'certfee' && iv.certNo) sub = '<div style="font-size:10px;color:var(--muted);margin-top:2px" class="num">' + esc(iv.certNo) + '</div>';   // DEC-329
+      // 16/11 (user review): Status column = pill only; buttons in a separate Action column.
+      // 19/11 DEC-211: no pay-by-QR. PENDING (fee or penalty) -> Upload proof of payment only (same flow as the Maker) · PAID -> View receipt · WAIVED / PROOF_SENT -> none
+      var btn = function (cls, attr, icon, label) { return '<button class="btn sm pw-btn' + cls + '" ' + attr + '="' + iv.id + '">' + luSvg(icon) + label + '</button>'; };
+      var wopen = W && iv.kind === 'penalty' && iv.wr && iv.status === 'PENDING' && (iv.wr.st === 'REQUESTED' || iv.wr.st === 'CHECKED');   // 03/12 DEC-354: no buttons while a waive request is open
+      var act = wopen ? ''
+        : iv.status === 'PENDING' && iv.kind !== 'certfee' ? (W && iv.kind === 'penalty' ? W.makerAct(iv) : '') + btn('', 'data-pproof', 'upload', t('ppBtn'))   // 17/12 DEC-377: a rejected certificate slip is uploaded again from Request certificate
+        : iv.status === 'PENDING' ? ''   // DEC-327 (01/12): each penalty invoice is paid on its own (own Upload proof button), not bundled with the submission fee
+        : iv.status === 'PAID' ? btn(' ghost', 'data-viewrec', 'receipt', t('viewReceipt')) : '';   // DEC-329 / 08/12 DEC-369: the certificate-fee row opens the same Payment receipt modal as the other paid rows
+      var pill = W && iv.kind === 'penalty' ? W.pill(iv) : rvInvPill(iv);
+      return '<tr' + (iv.kind === 'penalty' ? ' data-rvpen="' + (iv.status === 'PENDING' ? 'u' : 'p') + '"' : '') + (W && iv.kind === 'penalty' ? ' class="pw-row" data-wrinfo="' + iv.id + '"' : '') + '><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + X.invTypePill(iv) + '</td><td>' + L(iv.title) + sub + '</td>' +
+        '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + (iv.kind === 'certfee' ? '-' : iv.due) + '</td><td class="r">' + pill + X.ppRejHint(iv) + '</td><td class="r" style="padding-right:16px"><div class="pw-acts">' + act + '</div></td></tr>';
+    }).join('');
+  };
+  X.invCard = function (e, mk) {
+    var rows = X.invRows(e, X.myInvList(e), mk);
+    return invCard(rows ? '<table><thead><tr><th style="padding-left:16px">' + t('cRef') + '</th><th>' + t('invTyHead') + '</th><th>' + t('cItem') + '</th>' +
+      '<th class="r">' + t('cAmt') + ' (LAK)</th><th>' + t('cDue') + '</th><th class="r">' + t('cStatus') + '</th><th class="r" style="padding-right:16px">' + t('pwAction') + '</th></tr></thead><tbody>' + rows + '</tbody></table>' + X.invPgBar
+      : '<div class="empty">' + t('noInvoice') + '</div>');
+  };
   // replaces base vOwnerDash (review-2026-11-06 A5) + wraps from: zzzzzzzzz-no-capital (empty page), zzzzzzzzzzzzzzzzzz-real-sync (action button, its capSummary wrap),
   // moic-1611 + approve-sign-split (certificates card, screens/enterprise-detail.js), no-qr (Action column rewrite, matched nothing since DEC-211), ereceipt (document view)
   vOwnerDash = function () {
@@ -113,24 +150,7 @@
         '<div class="c"><div class="empty">' + t('ncTranche') + '</div></div></div>' +
         regCard + historySection(e) + invCard('<div class="empty">' + t('noInvoice') + '</div>');
     } else {
-      // 17/12 DEC-377: a certificate fee is listed once the Checker approved the slip (no pending / rejected slip rows)
-      var myInv = S.invs.filter(function (x) { return x.ent === e.id && !(x.kind === 'certfee' && x.cs && x.status !== 'PAID'); }).sort(function (a, b) {   // P11: unpaid first
-        var ua = a.status === 'PENDING' ? 0 : 1, ub = b.status === 'PENDING' ? 0 : 1;
-        return ua - ub || parseD(a.due) - parseD(b.due) || (a.id < b.id ? -1 : 1);
-      });
-      var invPg = paginate('ownInv', myInv), invRows = invPg.items.map(function (iv) {
-        var sub = iv.kind === 'penalty' && iv.tier
-          ? '<div class="rv-chips"><span class="rv-chip t' + iv.tier + '">' + t(iv.tier === 1 ? 'rvTier1' : 'rvTier2') + '</span>' + (X.tr ? X.tr.chip(e, iv.tr) : '') + '</div>' : '';
-        if (iv.kind === 'certfee' && iv.certNo) sub = '<div style="font-size:10px;color:var(--muted);margin-top:2px" class="num">' + esc(iv.certNo) + '</div>';   // DEC-329
-        // 16/11 (user review): Status column = pill only; buttons in a separate Action column.
-        // 19/11 DEC-211: no pay-by-QR. PENDING (fee or penalty) -> Upload proof of payment only (same flow as the Maker) · PAID -> View receipt · WAIVED / PROOF_SENT -> none
-        var btn = function (cls, attr, icon, label) { return '<button class="btn sm pw-btn' + cls + '" ' + attr + '="' + iv.id + '">' + luSvg(icon) + label + '</button>'; };
-        var act = iv.status === 'PENDING' && iv.kind !== 'certfee' ? btn('', 'data-pproof', 'upload', t('ppBtn'))   // 17/12 DEC-377: a rejected certificate slip is uploaded again from Request certificate
-          : iv.status === 'PENDING' ? ''   // DEC-327 (01/12): each penalty invoice is paid on its own (own Upload proof button), not bundled with the submission fee
-          : iv.status === 'PAID' ? btn(' ghost', 'data-viewrec', 'receipt', t('viewReceipt')) : '';   // DEC-329 / 08/12 DEC-369: the certificate-fee row opens the same Payment receipt modal as the other paid rows (was a new tab, button e-Receipt)
-        return '<tr' + (iv.kind === 'penalty' ? ' data-rvpen="' + (iv.status === 'PENDING' ? 'u' : 'p') + '"' : '') + '><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + X.invTypePill(iv) + '</td><td>' + L(iv.title) + sub + '</td>' +
-          '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + (iv.kind === 'certfee' ? '-' : iv.due) + '</td><td class="r">' + rvInvPill(iv) + X.ppRejHint(iv) + '</td><td class="r" style="padding-right:16px"><div class="pw-acts">' + act + '</div></td></tr>';
-      }).join('');
+      var myInv = X.myInvList(e);
       var pens = myInv.filter(function (iv) { return iv.kind === 'penalty'; });
       // the banner carries status + penalties, so the in-card note only counts the other unpaid invoices
       var unpaid = myInv.filter(function (iv) { return iv.status === 'PENDING' && iv.kind !== 'penalty'; });
@@ -142,9 +162,7 @@
         penBanner(e, pens) +
         stageChip(e, capSummary(e, head(payBtn(e)), notes.concat(penBlockNote(e)), { noDue: true })) +
         X.shHolding(e) + X.tr.listCard(e) + regCard + historySection(e) +   // 01/12: shareholder amounts from eBRS (screens/request-view.js), above the tranches card as on vDetail
-        invCard((invRows ? '<table><thead><tr><th style="padding-left:16px">' + t('cRef') + '</th><th>' + t('invTyHead') + '</th><th>' + t('cItem') + '</th>' +
-          '<th class="r">' + t('cAmt') + ' (LAK)</th><th>' + t('cDue') + '</th><th class="r">' + t('cStatus') + '</th><th class="r" style="padding-right:16px">' + t('pwAction') + '</th></tr></thead><tbody>' + invRows + '</tbody></table>' + invPg.bar
-          : '<div class="empty">' + t('noInvoice') + '</div>'));
+        X.invCard(e, false);
     }
     return shell(t('capDetails'), ownerEnts().length > 1 ? [t('bizTitle'), 'dash'] : '', inner, '', e.name + ' · <span class="num">' + e.id + '</span>');
   };

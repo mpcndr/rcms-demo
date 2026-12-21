@@ -1,0 +1,7 @@
+# Changelog 21/12/2026
+
+| เวลา | เรื่อง | DEC | Screen | ไฟล์ |
+|---|---|---|---|---|
+| 21/12 | **Document Tracking แถวบนสุดแถวเดียว:** ใน Capital & History (Owner) ปุ่ม Document Tracking อยู่เฉพาะแถวแรก = คำขอที่ submit ล่าสุด ทุกสถานะ (เดิมทุกแถว Completed) · e-Receipt ยังอยู่ทุกแถว Completed · role อื่นไม่มีคอลัมน์ Action | DEC-380 | `owner-doctrack-top`, `owner-doctrack-pending`, `maker-doctrack-none` | `shared/capital-common.js`, `screens/additional-docs.states.js`, `screens/_order.json` |
+| 21/12 | **การ์ด Additional documents** ใต้ Capital & History (หน้าวิสาหกิจของเจ้าหน้าที่ เมื่อมีทุนชำระครบ): Maker กด Upload documents → เลือก Capital no. + แนบไฟล์ (≤ 5) + Note → บันทึกทันที **ไม่มีขั้นอนุมัติ** · Maker / Checker / Approver ดู + Download · Owner ไม่เห็น | DEC-381 | `maker-adddocs-card`, `maker-adddocs-upload`, `maker-adddocs-upload-files`, `maker-adddocs-upload-err`, `maker-adddocs-added`, `checker-adddocs`, `approver-adddocs`, `adddocs-view`, `owner-adddocs-none` | `screens/additional-docs.js`, `screens/additional-docs.css`, `screens/additional-docs.states.js`, `screens/enterprise-detail.js`, `build-order.json`, `screens/_order.json` |
+| 21/12 | **Maker ไม่มีการ์ด Penalties แล้ว:** ใช้การ์ด My Invoices & Receipts ตัวเดียวกับ Owner (ล่างสุดของหน้า) · ค่าปรับค้างมี Waive + Upload proof of payment · ชำระแล้ว View receipt · การ์ดของ Owner กับ Maker ใช้โค้ดเดียวกัน (`X.invCard`) | DEC-382 | `maker-invoices-card`, `maker-invoices-overdue` | `screens/owner-capital-detail.js`, `screens/enterprise-detail.js`, `screens/additional-docs.states.js` |

@@ -169,7 +169,7 @@
       '<table><thead><tr><th style="padding-left:16px">' + t('cRef') + '</th><th>' + t('rvTierCol') + '</th><th>' + t('trCol') + '</th><th class="r">' + t('cAmt') + ' (LAK)</th><th>' + t('cDue') + '</th><th class="r">' + t('cStatus') + '</th><th class="r" style="padding-right:16px">' + t('pwAction') + '</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
   }
   function penSection(e) {
-    if (S.role === 'maker') return makerPenCard(e);
+    if (S.role === 'maker') return X.invCard ? '' : makerPenCard(e);   // 21/12 DEC-382: no Penalties card for the Maker; it gets the Owner's My Invoices & Receipts card at the bottom of the page (see vDetail)
     // 17/11 DEC-157: Checker / Approver get the waive card of the review page; DEC-215 (19/11): only the Checker waives, the Approver's card is read-only
     if ((S.role === 'checker' || S.role === 'approver') && !S.ro) return window.__rcmsPw.penCard(e, S.role === 'approver', true);
     return roPenCard(e);
@@ -183,8 +183,8 @@
     return [{ tone: 'bad', text: (X.tr ? X.tr.overHead(e) : '') + ' ' + t('rvCert') + (d > 180 ? '<br>' + t('rvOver120') : '') }]
       .concat(X.penLocked(e) && e.cap - e.paid > 0 ? [{ tone: 'bad', text: t('mkPenBlock') }] : []);   // DEC-259: why the declare button is locked
   }
-  Object.assign(D.en, { mkPenBlock: 'Unpaid penalty — every penalty invoice must be paid (upload the proof in Penalties) before a capital payment can be declared' });
-  Object.assign(D.lo, { mkPenBlock: 'ມີຄ່າປັບຄ້າງຊຳລະ — ຕ້ອງຊຳລະໃບແຈ້ງໜີ້ຄ່າປັບທຸກໃບ (ອັບໂຫຼດຫຼັກຖານໃນ ຄ່າປັບ) ກ່ອນແຈ້ງຊຳລະທຶນ' });
+  Object.assign(D.en, { mkPenBlock: 'Unpaid penalty — every penalty invoice must be paid (upload the proof in My Invoices & Receipts) before a capital payment can be declared' });
+  Object.assign(D.lo, { mkPenBlock: 'ມີຄ່າປັບຄ້າງຊຳລະ — ຕ້ອງຊຳລະໃບແຈ້ງໜີ້ຄ່າປັບທຸກໃບ (ອັບໂຫຼດຫຼັກຖານໃນ ໃບແຈ້ງໜີ້ ແລະ ໃບຮັບເງິນ) ກ່ອນແຈ້ງຊຳລະທຶນ' });
   // replaces base vDetail (shared/capital-common.js 06/11) + wraps from: zzzzzzzzzz-penalty-waive (Maker proof button), zzzzzzzzzzzz-moic-1611 (certificates),
   // zzzzzzzzzzzzzzzz-review-1711 (Checker / Approver waive card, external crumb), zzzzzzzzzzzzzzzzzzz-approve-sign-split (certificates card),
   // dec215-216 (Approver penalties read-only), dec208-shareholders (holding card). No other file wraps it (23/11 stage B6: the Maker's rejected-proof hint = window.__rcmsRv.ppRejHint, screens/penalty-proofs.js).
@@ -202,7 +202,7 @@
     var acts = S.role === 'maker' ? (cert ? (payBtn ? payBtn + ' ' + cert : cert) : payBtn)
       : (e.status === 'COMPLETED' && S.role !== 'checker' ? '<button class="btn ghost" data-soon="' + t('printData') + '">' + luSvg('printer') + t('printData') + '</button>' : '') + payBtn;
     var inner = X.statusBanner(e) + capSummary(e, acts, S.role === 'maker' ? makerNotes(e) : []) +
-      regDetailCard(e).replace('<div class="card" style="margin-bottom:14px">', '<div class="card" style="margin-bottom:16px">') + penSection(e) + X.shHolding(e) + (X.tr ? X.tr.listCard(e) : '') + historySection(e);   // DEC-290: shareholders card directly above the read-only Capital tranches card (was the certificates card)
+      regDetailCard(e).replace('<div class="card" style="margin-bottom:14px">', '<div class="card" style="margin-bottom:16px">') + penSection(e) + X.shHolding(e) + (X.tr ? X.tr.listCard(e) : '') + historySection(e) + (X.adCard ? X.adCard(e) : '') + (S.role === 'maker' && X.invCard ? X.invCard(e, true) : '');   // 21/12 DEC-381: Additional documents card under Capital & History (staff only, screens/additional-docs.js)   // DEC-290: shareholders card directly above the read-only Capital tranches card (was the certificates card)
     // 17/11: the external (read-only) portal goes back to the portal
     return shell(e.name, [t('ent'), S.role === 'external' ? 'portal' : 'ent'], inner, '', e.nameEn ? e.nameEn + ' · <span class="num">' + e.id + '</span>' : '<span class="num">' + e.id + '</span>');
   };

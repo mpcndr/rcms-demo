@@ -373,13 +373,16 @@
     var byCell = function (who, act) { return erCol ? '<td>' + who + '</td><td style="padding-right:16px">' + act + '</td>' : '<td style="padding-right:16px">' + who + '</td>'; };
     var rows = rvSortBy(rvPayRows(e), function (r) { return [parseD(r.h.d), r.idx]; });   // newest first (the chronological rvPayRows stays for the logic elsewhere)
     var hpg = paginate('hist', rows, e.id), chrono = rvPayRows(e);
+    var topIdx = rows.length ? rows[0].idx : -1;   // 21/12 DEC-380: the latest submitted request (rows are newest first; drafts are not in rows)
     var hist = hpg.items.map(function (r) {
       var h = r.h, idx = r.idx;
       var closed = r.st === 'returned' || r.st === 'rejected';
       var curRet = rvCurRetIdx(e) === r.idx && (owner || S.role === 'maker');
       var ext = !ownerSide && h.a ? String(L(h.a)).split(' - ').slice(1).join(' - ') : '';   // DEC-139: staff see the external reason above the internal note
-      var er = r.st === 'complete' ? '<span class="er-acts"><button class="btn ghost sm er-btn" data-erq="' + idx + '" data-erent="' + e.id + '">' + luSvg('receipt') + t('erBtn') + '</button>' +
-        '<button class="btn ghost sm er-btn" data-soon="' + t('erPrint') + '">' + luSvg('printer') + t('erPrint') + '</button></span>' : '<span class="er-dash">–</span>';   // DEC-338: Print downloads a file once the API is ready. 04/12 DEC-366: the file is the document tracking slip (ໃບຕິດຕາມເອກະສານ), label renamed to match
+      // 21/12 DEC-380: Document Tracking (ໃບຕິດຕາມເອກະສານ) only on the top row = the latest submitted request (any status), Owner only (erCol); e-Receipt stays on every Completed row
+      var erQ = r.st === 'complete' ? '<button class="btn ghost sm er-btn" data-erq="' + idx + '" data-erent="' + e.id + '">' + luSvg('receipt') + t('erBtn') + '</button>' : '';
+      var dTrk = topIdx === idx ? '<button class="btn ghost sm er-btn" data-soon="' + t('erPrint') + '" data-doctrack="' + idx + '">' + luSvg('printer') + t('erPrint') + '</button>' : '';
+      var er = erQ || dTrk ? '<span class="er-acts">' + erQ + dTrk + '</span>' : '<span class="er-dash">–</span>';   // DEC-338: Print downloads a file once the API is ready. 04/12 DEC-366: the file is the document tracking slip (ໃບຕິດຕາມເອກະສານ), label renamed to match
       return '<tr data-histrow="' + e.id + '|' + idx + '"' + (curRet ? ' class="rv-retrow" data-rvretrow="1"' : '') + '><td style="padding-left:16px" class="num">' + h.d + '</td><td>' +
         ((owner || S.role === 'maker') && window.__rcmsRv.assetRetIcon ? window.__rcmsRv.assetRetIcon(r) : '') + rvActText(r, chrono) +
         (r.ev || []).map(function (ev) { return '<div class="rv-hev">' + esc(L(ev.a)) + ' · ' + esc(ev.u) + ' · <span class="num">' + ev.d + '</span></div>' +

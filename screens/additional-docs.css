@@ -1,0 +1,12 @@
+/* screens/additional-docs.css - 21/12 DEC-381: Additional documents card (staff enterprise page) */
+#rv-addocs .h{flex-wrap:wrap;gap:4px 10px}
+#rv-addocs .h .hs{flex-basis:100%;order:3}
+#rv-addocs tr.ad-row{cursor:pointer}
+#rv-addocs tr.ad-row:hover td{background:var(--soft,#F4F5FA)}
+#rv-addocs .rv-ell{display:inline-block;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+.ad-file{display:inline-flex;align-items:center;gap:6px;max-width:240px}
+.ad-file svg{width:15px;height:15px;flex:none;color:var(--ink2,#3B4260)}
+.ad-fn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.ad-files{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.ad-files .fs-slip{display:flex;align-items:center;gap:10px;margin:0}
+.modal.ad-up .drop .hint{display:block;margin-top:4px}
