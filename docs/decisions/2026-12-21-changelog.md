@@ -30,3 +30,4 @@
 | 21/12 17:34 | **ปุ่ม View receipt → ไอคอน download + "Receipt"** ใน My Invoices & Receipts (กดแล้วเปิดใบเสร็จเหมือนเดิม) | DEC-395 | `maker-invoices-card`, `owner-pen-proof-pending` | `screens/owner-capital-detail.js` |
 | 21/12 17:40 | **Modal Waive penalty (Maker) = หน้าตาแบบ modal อื่น:** ไม่มีป้าย Proposal · คำอธิบายใต้หัว · Enterprise / Invoice / Tranche / Tier / Amount · Reason * · Close / Submit (สีหลัก) · ไม่ใส่เหตุผล = error ใต้ช่อง | DEC-396 | `maker-invoices-card` (ปุ่ม Waive) | `shared/waive-request.js` |
 | 21/12 17:44 | **ปุ่ม Receipt ดาวน์โหลดใบเสร็จ PDF ทันที** ไม่เปิด modal (My Invoices & Receipts) | DEC-397 | `maker-invoices-card`, `owner-pen-proof-pending` | `screens/owner-capital-detail.js` |
+| 21/12 21:04 | **Modal Submission fee ตัดช่อง Note ออก** (ตอนส่งคำขอและส่งใหม่) | DEC-398 | `owner-declare-fee-slip-file`, `owner-fee-ret-fee` | `shared/declare-form.js` |

@@ -380,3 +380,16 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
 ### BE
 1. API ดาวน์โหลดใบเสร็จ (PDF) ตามเลขใบแจ้งหนี้ / ใบเสร็จ · `Content-Disposition: attachment; filename=receipt-{no}.pdf` · ตรวจสิทธิ์ (Owner ของวิสาหกิจ / Maker)
 
+---
+
+## DEC-398 · Modal Submission fee ไม่มีช่อง Note (ปรับ 21/12 21:04)
+
+**ที่มา:** ผู้ใช้ 21/12 21:04 · "modal submission fee ตัด note/ໝາຍເຫດ ออกให้หน่อยสิ"
+
+### FE
+1. Modal แนบสลิป Submission fee (ตอนส่งคำขอ และตอนส่งคำขอใหม่หลังถูก Reject): **ตัดช่อง Note / ໝາຍເຫດ ออก** · เหลือ Enterprise · Submission fee (+ Reject reason / by / at ถ้าเคยถูก Reject) · Upload payment slip · Close / Submit
+2. Checker · Approve fee: สลิป Submission fee จึงไม่มีแถว Uploader note (ค่าธรรมเนียมใบยืนยันยังมีตามเดิม)
+
+### BE
+1. API ส่งสลิป Submission fee: ไม่มี field note
+
