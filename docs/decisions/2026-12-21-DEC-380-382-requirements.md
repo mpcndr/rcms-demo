@@ -352,3 +352,18 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
 **ที่มา:** ผู้ใช้ 17:34 · "view receipt เปลี่ยนเป็น icon download แล้วก็ receipt ตัวหนังสือเท่านั้น"
 - ปุ่มแถวที่จ่ายแล้วใน My Invoices & Receipts: **ไอคอน download + "Receipt"** (LO: ໃບຮັບເງິນ) แทน "View receipt" · กดแล้วเปิด modal ใบเสร็จเหมือนเดิม
 
+---
+
+## DEC-396 · Modal Waive penalty (Maker) หน้าตาเดียวกับ modal อื่น (ปรับ 21/12 17:40)
+
+**ที่มา:** ผู้ใช้ 21/12 17:40 · ส่งภาพ modal Waive penalty (ป้าย Proposal, กล่องสรุปสีเทา, ปุ่ม Confirm สีแดง) · "แก้ modal ให้เหมือนเพื่อนหน่อย"
+
+### FE (Maker · ปุ่ม Waive ในแถว Penalty ของ My Invoices & Receipts)
+1. รูปแบบเดียวกับ Request certificate / Upload proof of payment / Submission fee:
+   - หัว **Waive penalty** (ไม่มีป้าย Proposal) + คำอธิบาย "The full amount of this penalty is waived. The request goes to the Checker, then the Approver."
+   - ตารางข้อมูล: Enterprise · Invoice · Tranche · Tier · Amount
+   - **Reason \*** (บังคับ)
+   - ปุ่ม **Close / Submit** (Submit สีหลัก แทน Confirm สีแดง · Close แทน Cancel)
+2. กด Submit โดยไม่ใส่เหตุผล = ข้อความ "Enter the reason" ใต้ช่อง (เดิมปุ่มถูกปิดไว้) · ใส่แล้ว = ส่งคำขอ Waive ให้ Checker เหมือนเดิม
+3. ข้อความ "Full amount is waived" / "Proposal: reason required…" / ขั้นตอน รวมเป็นคำอธิบายบรรทัดเดียวใต้หัว
+
