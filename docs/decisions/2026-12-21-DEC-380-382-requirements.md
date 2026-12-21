@@ -204,3 +204,29 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
 1. สถานะสลิป submission fee: `RETURNED` (แทน REJECTED) · action `RETURN` + reason บังคับ
 2. API หน้าคำขอ: ส่งข้อมูลค่าธรรมเนียมที่ถูก Return (invoice id, reason, by, at) ให้ FE แสดงแบนเนอร์
 
+---
+
+## DEC-388 · Submission fee: Reject กลับมา = ตีกลับคำขอแบบ Return · My Invoices กดแถวดูรายละเอียด (ปรับ 21/12 14:11)
+
+**ที่มา:** ผู้ใช้ 21/12 14:11 · "My Invoices & Receipts อยากให้กด row แล้วขึ้น detail … action ของ Submission fee ไม่ต้องมี กด row แล้วก็ดูรายละเอียดได้ จากนั้นมีปุ่มใกล้ๆ close ให้ view request / การโดน reject fee เอาปุ่ม Reject กลับมา อยากให้มันเหมือน flow ของ return … ให้แก้ได้ทั้งหมด แต่ตอนกด submit ก็เหมือนเดิม แต่เหตุผลยังอยู่ข้างบน ใน banner ไม่ต้องมี action"
+
+*แทน DEC-385 ข้อ 3 (Upload new slip), DEC-386 ข้อ 1 – 2 (ปุ่ม Upload proof of payment + modal แบบ Penalties) และคำว่า Return ของ DEC-387*
+
+### FE
+1. **Checker · Approve fee:** ปุ่ม **Reject** กลับมา (ป้าย Rejected · Reject reason / Rejected by / Rejected at) · toast "Slip rejected - the request is returned to the submitter"
+2. **Reject = ตีกลับคำขอแบบ Return ทุกอย่าง:**
+   - คำขอที่พักไว้ออกจากคิว · Capital & History มีแถว "Returned for correction - submission fee slip rejected - {เหตุผล}" · สถานะคำขอ **Returned**
+   - Owner / Maker เปิดหน้าคำขอ (Payment request) มีปุ่ม **Edit** เหมือนคำขอที่ถูก Return → **แก้ไขได้ทั้งหมด** (ไม่ใช่แค่สลิป)
+   - หน้าแก้ไข: แบนเนอร์บนสุด **Submission fee slip rejected** + เลขคำขอ · ผู้ Reject · วันที่ + Reason
+   - **Submit = เหมือนเดิม:** ตรวจทุกข้อก่อน → ผ่านแล้ว modal แนบสลิปค่าธรรมเนียมเป็นขั้นสุดท้าย (ยอด = ใบแจ้งหนี้เดิม, ใช้ใบแจ้งหนี้เดิม) → ส่ง → พักไว้ใน Approve fee อีกครั้ง
+3. **แบนเนอร์ (หน้าวิสาหกิจ Owner / Maker และหน้าคำขอ):** Submission fee slip rejected + Reason + ขั้นต่อไป "Edit the request if needed and submit it again. The submission fee slip is asked for again as the last step." · **ไม่มีปุ่มใดๆ** · แสดงแทนแบนเนอร์ Returned ปกติ (ไม่ซ้อนกัน)
+4. **My Invoices & Receipts:** แถว Submission fee **ไม่มี Action** · ป้าย Rejected (แดง) · **กดแถว** = modal รายละเอียด: Invoice · Ref no (เลขคำขอ) · Type · Amount · Status · Payment slip · Uploaded at (· Receipt no. เมื่อจ่ายแล้ว) · ปุ่ม **View request** ข้าง Close → หน้าคำขอ
+
+### BE
+1. Reject submission fee slip: invoice → `REJECTED` + reason · คำขอ `WAITING_FEE` → `RETURNED` (ใช้ flow / API Return เดิม, ผู้ตีกลับ = Checker) · log + notification ผู้ยื่น
+2. ยื่นใหม่ (resubmit คำขอที่ถูก Return): ถ้าคำขอนั้นถูกตีกลับเพราะค่าธรรมเนียม → ตอบ "ต้องจ่าย" + ยอดของใบแจ้งหนี้เดิม · สลิปใหม่ผูกกับใบแจ้งหนี้เดิม (`PROOF_SENT`) · คำขอกลับเป็น `WAITING_FEE`
+3. API My Invoices: รายละเอียด submission fee (invoice, requestRef, amount, status, slip file, uploaded at, receipt no.)
+
+### คำถามเปิด
+11. คำขอที่ถูก Return ปกติ (ไม่เกี่ยวกับค่าธรรมเนียม) ตอนยื่นใหม่ต้องจ่ายค่าธรรมเนียมอีกไหม? mockup ตอนนี้: ไม่ต้อง (ขอเฉพาะคำขอที่ถูกตีกลับเพราะสลิปค่าธรรมเนียม)
+

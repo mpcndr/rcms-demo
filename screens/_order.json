@@ -103,6 +103,8 @@
 "maker-fee-rej-modal",
 "owner-fee-ret-request",
 "maker-fee-ret-request",
+"owner-fee-inv-detail",
+"owner-fee-ret-edit",
 "checker-cert-slip-rejected",
 "owner-pen-proof-rejected",
 "owner-ereceipt-doc",

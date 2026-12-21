@@ -508,7 +508,7 @@
     return sub('<b>' + t('rvReason') + '</b>' + esc(L(r.reason) || '')) +
       (S.role !== 'owner' && r.internal ? '<div class="rv-bmut">' + t('rvIntNote') + esc(r.internal) + '</div>' : '');
   }
-  function rvStatusBanner(e) { return (window.__rcmsRv.sbfRejBanner ? window.__rcmsRv.sbfRejBanner(e) : '') + rvStatusBanner0(e); }   // 21/12 DEC-385: + rejected submission fee slip
+  function rvStatusBanner(e) { var fb = window.__rcmsRv.sbfRejBanner ? window.__rcmsRv.sbfRejBanner(e) : ''; return fb || rvStatusBanner0(e); }   // 21/12 DEC-388: a fee-rejected return shows the fee banner (reason, no action) instead of the plain returned banner   // 21/12 DEC-385: + rejected submission fee slip
   function rvStatusBanner0(e) {
     var r = e.rvRet, j = e.rvRej;
     // 08/12: no Fix on any role's banner; every role that opens the enterprise page gets "View returned item" on the returned-request banner, which opens the Payment request page (Edit there, with the claim, for Owner / Maker)
@@ -534,7 +534,7 @@
   // Pinned comment on the edit page: right under the page title, above the enterprise card.
   function rvResubBlock(e) {
     var r = e.rvRet; if (!r) return '';
-    return '<div class="rv-banner warn rv-resub" data-rvstate="resub"><span class="ni">' + luSvg('triangleAlert') + '</span><div class="nt"><b class="rv-bh1">' + t('rvRetTitle') + '</b>' +
+    return '<div class="rv-banner warn rv-resub" data-rvstate="resub"><span class="ni">' + luSvg('triangleAlert') + '</span><div class="nt"><b class="rv-bh1">' + t(r.sbfInv ? 'sbfRetTitle' : 'rvRetTitle') + '</b>' +   // 21/12 DEC-388: the edit page of a fee-returned request names the fee
       '<div class="rv-bmeta">' + rvRetFill('rvRetMeta', r) + (Number(r.round) > 1 ? ' <span class="rv-chip">' + t('rvRound').replace('{n}', r.round) + '</span>' : '') + '</div>' +
       '<div class="rv-bsub"><b>' + t('rvReason') + '</b>' + esc(L(r.reason) || '') + '</div>' +
       (S.role !== 'owner' && r.internal ? '<div class="rv-bmut">' + t('rvIntNote') + esc(r.internal) + '</div>' : '') + '</div></div>';

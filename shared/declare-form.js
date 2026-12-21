@@ -144,7 +144,7 @@
   // 24/11 DEC-253: submission fee row above Submit (amount = a setting with no admin UI in the mockup since DEC-303, X.subFee in screens/admin-settings.js, default 0 = no pay step)
   Object.assign(D.en, {
     sbfLbl: 'Submission fee', sbfPay: 'Pay by QR', sbfPaid: 'Paid', sbfNeed: 'Press Submit to pay this fee by QR; the request is sent once it is paid.', sbfTitle: 'Submission fee',
-    sbfRejHead: 'Submission fee returned for correction · {ref} · by Checker on {date}', sbfRetTitle: 'Submission fee returned for correction', sbfRejNext: 'Upload a new payment slip. The request goes to verification after the Checker approves it.', sbfReUp: 'Upload new slip', sbfViewReq: 'View request', sbfReSent: 'Payment slip sent', sbfReSentS: 'The Checker verifies the new slip.',
+    sbfRejHead: 'Submission fee slip rejected · {ref} · by Checker on {date}', sbfRetTitle: 'Submission fee slip rejected', sbfDetTitle: 'Submission fee', sbfDetSlip: 'Payment slip', sbfDetAt: 'Uploaded at', sbfDetRcp: 'Receipt no.', sbfHistRet: 'Returned for correction - submission fee slip rejected', sbfRejNext: 'Edit the request if needed and submit it again. The submission fee slip is asked for again as the last step.', sbfReUp: 'Upload new slip', sbfViewReq: 'View request', sbfReSent: 'Payment slip sent', sbfReSentS: 'The Checker verifies the new slip.',
     sbfSent: 'Request sent', sbfSentS: 'The Checker verifies the submission fee slip first, then checks the request.',
     sbfInv: 'Submission fee', sbfBack: 'Back', sbfOk: 'Submission fee paid', sbfOkS: 'You can now submit the request.', sbfBlocked: 'Pay the submission fee first',
     sbfUpLead: 'This request has a submission fee. Pay it, then upload the payment slip to submit the request.', sbfUpSlip: 'Upload payment slip', sbfUpNote: 'Note',
@@ -152,7 +152,7 @@
   });
   Object.assign(D.lo, {
     sbfLbl: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ', sbfPay: 'ຈ່າຍດ້ວຍ QR', sbfPaid: 'ຈ່າຍແລ້ວ', sbfNeed: 'ກົດສົ່ງແລ້ວຈະມີ QR ໃຫ້ຈ່າຍຄ່າທຳນຽມນີ້; ຈ່າຍແລ້ວຄຳຮ້ອງຈະຖືກສົ່ງ.', sbfTitle: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ',
-    sbfRejHead: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງຖືກສົ່ງກັບໃຫ້ແກ້ໄຂ · {ref} · ໂດຍ Checker ວັນທີ {date}', sbfRetTitle: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງຖືກສົ່ງກັບໃຫ້ແກ້ໄຂ', sbfRejNext: 'ກະລຸນາອັບໂຫຼດສະລິບການຊຳລະໃໝ່. ຄຳຮ້ອງຈະເຂົ້າສູ່ການກວດສອບຫຼັງ Checker ອະນຸມັດສະລິບ.', sbfReUp: 'ອັບໂຫຼດສະລິບໃໝ່', sbfViewReq: 'ເບິ່ງຄຳຮ້ອງ', sbfReSent: 'ສົ່ງສະລິບແລ້ວ', sbfReSentS: 'Checker ຈະກວດສອບສະລິບໃໝ່.',
+    sbfRejHead: 'ສະລິບຄ່າທຳນຽມຍື່ນຄຳຮ້ອງຖືກປະຕິເສດ · {ref} · ໂດຍ Checker ວັນທີ {date}', sbfRetTitle: 'ສະລິບຄ່າທຳນຽມຍື່ນຄຳຮ້ອງຖືກປະຕິເສດ', sbfDetTitle: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ', sbfDetSlip: 'ສະລິບການຊຳລະ', sbfDetAt: 'ອັບໂຫຼດເມື່ອ', sbfDetRcp: 'ເລກໃບຮັບເງິນ', sbfHistRet: 'ຕີກັບໃຫ້ແກ້ໄຂ - ສະລິບຄ່າທຳນຽມຍື່ນຄຳຮ້ອງຖືກປະຕິເສດ', sbfRejNext: 'ແກ້ໄຂຄຳຮ້ອງຖ້າຈຳເປັນ ແລ້ວຍື່ນໃໝ່. ລະບົບຈະຂໍສະລິບຄ່າທຳນຽມອີກຄັ້ງເປັນຂັ້ນຕອນສຸດທ້າຍ.', sbfReUp: 'ອັບໂຫຼດສະລິບໃໝ່', sbfViewReq: 'ເບິ່ງຄຳຮ້ອງ', sbfReSent: 'ສົ່ງສະລິບແລ້ວ', sbfReSentS: 'Checker ຈະກວດສອບສະລິບໃໝ່.',
     sbfSent: 'ສົ່ງຄຳຮ້ອງແລ້ວ', sbfSentS: 'ເຈົ້າໜ້າທີ່ກວດສອບສະລິບຄ່າທຳນຽມຍື່ນຄຳຮ້ອງກ່ອນ ແລ້ວຈຶ່ງກວດຄຳຮ້ອງ.',
     sbfInv: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ', sbfBack: 'ກັບຄືນ', sbfOk: 'ຈ່າຍຄ່າທຳນຽມຍື່ນຄຳຮ້ອງແລ້ວ', sbfOkS: 'ຕອນນີ້ສາມາດສົ່ງຄຳຮ້ອງໄດ້.', sbfBlocked: 'ກະລຸນາຈ່າຍຄ່າທຳນຽມຍື່ນຄຳຮ້ອງກ່ອນ',
     sbfUpLead: 'ຄຳຮ້ອງນີ້ມີຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ. ຊຳລະແລ້ວອັບໂຫຼດສະລິບການຊຳລະ ເພື່ອສົ່ງຄຳຮ້ອງ.', sbfUpSlip: 'ອັບໂຫຼດສະລິບການຊຳລະ', sbfUpNote: 'ໝາຍເຫດ',
@@ -718,8 +718,9 @@
      0 -> "Submission fee 0 LAK", Submit as before. > 0 -> (01/12) Submit opens the QR modal once the form is valid (same APB QR look as the e-receipt / registration fee);
      a click on the QR = paid (f.sbf.paid), then the submit goes on by itself;
      the paid fee is pushed into S.invs as a PAID sysfee invoice (My Invoices lists it by its title). Not on a resubmit / partial edit (no new request). */
-  function sbfAmt() { return X.subFee ? X.subFee() : 0; }
-  function sbfOn(f) { return !!f && !f.rvResub && !f.rvPartial; }
+  function sbfAmt() { var r = feeRetIv(); return r ? r.amt : X.subFee ? X.subFee() : 0; }
+  function feeRetIv() { var e = curEnt(), r = e && e.rvRet; return r && r.sbfInv ? S.invs.filter(function (x) { return x.id === r.sbfInv; })[0] || null : null; }   // 21/12 DEC-388
+  function sbfOn(f) { return !!f && !f.rvPartial && (!f.rvResub || !!feeRetIv()); }   // DEC-388: a request returned for its fee slip asks for the slip again
   function sbfPaid(f) { return !!(f.sbf && f.sbf.paid && f.sbf.amt === sbfAmt()); }
   function sbfBlocked(f) { return sbfOn(f) && sbfAmt() > 0 && !sbfPaid(f); }
   // 21/12 DEC-383: no fee row above Submit any more. Submit asks the backend whether a fee is due (mockup: X.subFee() > 0); if so the slip-upload modal opens (type 'sbfup')
@@ -852,6 +853,19 @@
         '<div class="field" style="margin-top:12px"><label for="sbfNote">' + t('sbfUpNote') + '</label><textarea id="sbfNote" rows="3" placeholder="' + esc(t('sbfUpNote')) + '">' + esc(m.note || '') + '</textarea></div>' +
         '<div class="acts" style="margin-top:16px"><button class="btn" data-sbfok="1">' + t('sbfUpOk') + '</button><button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';   // .acts is row-reverse: Close / Submit
     }
+    if (m && m.type === 'sbfinv') {   // 21/12 DEC-388: row click in My Invoices & Receipts = submission fee detail; Close + View request
+      var dv = S.invs.filter(function (x) { return x.id === m.inv; })[0];
+      if (dv) {
+        var dr = function (k, v, cls) { return '<div><span class="k">' + k + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span></div>'; };
+        var dpill = dv.status === 'PAID' ? '<span class="pill p-ok">' + t('ivPaid') + '</span>' : dv.cs && dv.cs.st === 'REJECTED' ? '<span class="pill p-bad">' + t('invSubRej') + '</span>' : rvInvPill(dv);
+        return '<div class="veil" id="veil"><div class="modal fs-modal"><h3>' + t('sbfDetTitle') + ' <span class="num">' + esc(dv.id) + '</span></h3>' +
+          '<div class="kv">' + dr(t('pwInv'), esc(dv.id), 'num') + (dv.task ? dr(t('invSubReq'), esc(dv.task), 'num') : '') + dr(t('invTyHead'), t('invTySub')) +
+          dr(t('pwAmt'), fmt(dv.amt) + ' LAK', 'num') + dr(t('cStatus'), dpill) + dr(t('sbfDetSlip'), esc((dv.cs && dv.cs.file) || dv.proofFile || '-'), 'num') +
+          dr(t('sbfDetAt'), esc((dv.cs && dv.cs.at) || '-'), 'num') + (dv.receipt ? dr(t('sbfDetRcp'), esc(dv.receipt), 'num') : '') + '</div>' +
+          '<div class="acts" style="margin-top:16px">' + (dv.task ? '<button class="btn" data-sbfview="' + esc(dv.id) + '">' + luSvg('fileText') + t('sbfViewReq') + '</button>' : '') +
+          '<button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';   // .acts is row-reverse: Close / View request
+      }
+    }
     if (m && m.type === 'rsSwitchTr') {
       return '<div class="veil" id="veil"><div class="modal" style="max-width:420px"><h3 style="display:flex;align-items:center;gap:8px"><span style="color:var(--accent-ink,#B7791F);display:inline-flex">' + luSvg('triangleAlert') + '</span>' + t('rsSwTitle') + '</h3>' +
         '<p>' + t('rsSwContent') + '</p>' +
@@ -948,6 +962,7 @@
     all('[data-sbfdrop]').forEach(function (b) { b.onclick = function () { sbfKeep(); S.modal.file = 'submission-fee-slip.pdf'; S.modal.err = false; render(); }; });   // mock: a click attaches a sample slip
     all('[data-sbfrm]').forEach(function (b) { b.onclick = function () { sbfKeep(); S.modal.file = ''; render(); }; });
     all('[data-sbfre]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); S.modal = { type: 'pproof', inv: b.dataset.sbfre, file: '', note: '' }; render(); }; });   // 21/12 DEC-385 / DEC-386: the same Upload proof of payment modal as a penalty
+    all('[data-sbfinv]').forEach(function (r) { r.onclick = function (ev) { if (ev.target.closest('button')) return; S.modal = { type: 'sbfinv', inv: r.dataset.sbfinv }; render(); }; });   // DEC-388
     all('[data-sbfview]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); var iv = S.invs.filter(function (x) { return x.id === b.dataset.sbfview; })[0]; if (iv && !X.sbfOpenReq(iv)) toast(t('sbfViewReq'), iv.task, false); }; });
     all('[data-sbfok]').forEach(function (b) {
       b.onclick = function () {
@@ -961,6 +976,8 @@
         }
         var g = S.form, e = curEnt(); if (!g || !e) return;
         if (!m.file) { m.err = true; render(); return; }
+        var reIv = feeRetIv();   // 21/12 DEC-388: resubmission after a rejected fee slip -> the same invoice gets the new slip
+        if (reIv) { X.sbfReupload(reIv, m.file, m.note || ''); g.sbf = { paid: true, amt: reIv.amt, inv: reIv.id, slip: m.file, note: m.note || '' }; S.modal = null; render(); var sb0 = document.getElementById('submitDeclare'); if (sb0 && sb0.onclick) sb0.onclick(); return; }
         var id = sbfNextInv(), amt = sbfAmt();
         var at = '04/08/2026 09:47';   // 21/12 DEC-384: the slip record (iv.cs) puts the fee in the Checker's Approve fee tab (screens/cert-slips.js)
         S.invs.push({ id: id, ent: e.id, kind: 'sysfee', title: { lo: D.lo.sbfInv, en: D.en.sbfInv }, amt: amt, iss: '04/08/2026', due: '04/08/2026', status: 'PROOF_SENT', proofAt: '04/08/2026', proofFile: m.file, proofNote: m.note || '', tr: g.tr,
@@ -1063,7 +1080,7 @@
   function sbfRejLast(iv) { return (iv.cs.trail || []).filter(function (x) { return x.act === 'reject'; }).pop() || {}; }
   X.sbfRejBanner = function (e) {
     var iv = sbfRejOf(e); if (!iv) return '';
-    var last = sbfRejLast(iv), canUp = (S.role === 'owner' || S.role === 'maker') && !S.ro;
+    var last = sbfRejLast(iv), canUp = false;   // 21/12 DEC-388: no action on the banner
     return '<div class="rv-banner warn" data-rvstate="feerej"><span class="ni">' + luSvg('triangleAlert') + '</span><div class="nt"><b class="rv-bh1">' +
       t('sbfRejHead').replace('{ref}', '<span class="num">' + esc(iv.task || iv.id) + '</span>').replace('{date}', '<span class="num">' + esc(last.at || '') + '</span>') + '</b>' +
       '<div class="rv-bsub"><b>' + t('rvReason') + '</b>' + esc(iv.cs.reason || '') + '</div><div class="rv-bsub">' + t('sbfRejNext') + '</div></div>' +
@@ -1077,18 +1094,33 @@
   };
   X.sbfOpenReq = function (iv) {   // 21/12 DEC-386: View request = the Payment request page of the held request (its Capital & History row, matched by ref)
     var e = X.ent ? X.ent(iv.ent) : null; if (!e || !iv.task) return false;
-    var idx = -1; (e.hist || []).forEach(function (h, i) { if (h.ref === iv.task) idx = i; });
+    var idx = e.rvRet && e.rvRet.ref === iv.task && X.curRetIdx ? X.curRetIdx(e) : -1;   // DEC-388: a returned request opens its returned View page
+    if (idx < 0) (e.hist || []).forEach(function (h, i) { if (h.ref === iv.task) idx = i; });
     if (idx < 0) return false;
     S.modal = null; S.sel = e.id; S.tx = { ent: e.id, idx: idx, back: S.view }; go('tx'); return true;
   };
   X.sbfReqBanner = function (e, ref) {   // 21/12 DEC-387: the reason of a returned submission fee = a banner on the request page (as a returned request), with Upload proof of payment
     var iv = e && ref ? S.invs.filter(function (x) { return x.kind === 'sysfee' && x.task === ref && x.cs && x.cs.st === 'REJECTED'; }).pop() : null;
     if (!iv) return '';
-    var last = sbfRejLast(iv), canUp = (S.role === 'owner' || S.role === 'maker') && !S.ro;
+    var last = sbfRejLast(iv), canUp = false;   // 21/12 DEC-388: no action on the banner
     return '<div class="rv-banner warn" data-rvstate="feeret"><span class="ni">' + luSvg('triangleAlert') + '</span><div class="nt"><b class="rv-bh1">' + t('sbfRetTitle') + '</b>' +
       '<div class="rv-bmeta"><span class="num">' + esc(iv.id) + '</span> · ' + esc(last.name || 'Checker') + ' · <span class="num">' + esc(last.at || '') + '</span></div>' +
       '<div class="rv-bsub"><b>' + t('rvReason') + '</b>' + esc(iv.cs.reason || '') + '</div><div class="rv-bsub">' + t('sbfRejNext') + '</div></div>' +
       (canUp ? '<div class="acts"><button class="btn ghost" data-sbfre="' + esc(iv.id) + '">' + luSvg('upload') + t('ppBtn') + '</button></div>' : '') + '</div>';
+  };
+  /* 21/12 DEC-388: a rejected submission fee slip returns the held request to the submitter, the same way as a Checker Return:
+     e.rvRet (+ sbfInv), a "Returned for correction" history row, the task leaves the queues. The submitter edits anything and submits again (same checks, fee slip last). */
+  X.sbfRetReq = function (iv, tk) {
+    var e = tk ? tk.ent : (X.ent ? X.ent(iv.ent) : null); if (!e) return;
+    var reason = iv.cs.reason || '', ref = tk ? tk.ref : iv.task, pays = tk ? copy(tk.pays || []) : [];
+    pays.forEach(function (p) { delete p.appraised; delete p.declared; delete p.ret; p.open = true; p.touched = false; p.err = ''; });
+    e.rvRet = { ref: ref, pays: pays.length ? pays : undefined, reason: { lo: reason, en: reason }, internal: '', by: who().n, sub: tk ? tk.by : '', stage: 'checker', at: '04/08/2026',
+      round: tk && tk.rvRound || 1, ch: tk ? tk.ch : 'online', split: tk ? e.paid === 0 && (tk.rvDecl != null ? tk.rvDecl : tk.amt) < e.cap : false, ptype: tk ? tk.ptype : 'INSTALLMENT', sbfInv: iv.id };
+    e.rvRej = null;
+    e.hist.push({ d: '04/08/2026', a: { lo: D.lo.sbfHistRet + ' - ' + reason, en: D.en.sbfHistRet + ' - ' + reason }, m: tk ? tk.mode : '', v: 0, u: who().n, f: '-', ch: '', st: 'returned', rvBy: 'checker', ref: ref });
+    if (tk) { var i = S.tasks.indexOf(tk); if (i >= 0) S.tasks.splice(i, 1); }
+    if (X.restoreInsts) X.restoreInsts(e, { lo: 'ຖືກຕີກັບໃຫ້ແກ້ໄຂ 04/08/2026', en: 'Returned for correction on 04/08/2026' });
+    if (X.notify) X.notify('ret', e, ref, reason);
   };
   X.sbfLink = function (tk) {   // 21/12 DEC-384: after the submit, the fee invoice points at its request (tk.ref)
     if (!tk || !tk.sbfInv) return;
