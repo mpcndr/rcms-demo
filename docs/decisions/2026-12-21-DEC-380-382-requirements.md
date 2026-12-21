@@ -238,7 +238,7 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
 
 ### FE
 1. **Modal รายละเอียด (กดแถว Submission fee ใน My Invoices & Receipts):** เพิ่มแถวต่อจาก Uploaded at
-   - **Reject reason** (ตัวแดง) · **Rejected by** · **Rejected at**
+   - **Reject reason** (ตัวปกติ ไม่ใช่สีแดง · 14:39) · **Rejected by** · **Rejected at**
    - แสดงเมื่อสลิปของใบแจ้งหนี้นี้เคยถูก Reject (หลังแนบสลิปใหม่แล้วยังเห็นเหตุผลครั้งล่าสุด)
 2. **Modal แนบสลิป Submission fee ตอนส่งคำขอใหม่** (คำขอที่ถูกตีกลับเพราะสลิปค่าธรรมเนียม): แถวเดียวกันต่อจาก Submission fee
 3. ข้อมูลมาจากบันทึก Reject ล่าสุดของใบแจ้งหนี้ (เหตุผลที่ Checker ใส่ · ผู้ Reject · เวลา)
@@ -253,7 +253,7 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
 **ที่มา:** ผู้ใช้ 21/12 14:31 · "Payment slip ยังอยากให้ดูใบได้ด้วยอะ ถ้าเป็นรูปก็เปิดรูปใน tab ใหม่ได้ไหมนะ?"
 
 ### FE
-1. **Modal รายละเอียด Submission fee (My Invoices & Receipts):** แถว Payment slip = ลิงก์ชื่อไฟล์ (ไอคอนเอกสาร, tooltip "Open in new tab")
+1. **Modal รายละเอียด Submission fee (My Invoices & Receipts):** แถว Payment slip = ไอคอน download เล็ก (14px) + ชื่อไฟล์เป็นลิงก์ (tooltip "Open in new tab")
 2. **Checker · Approve fee · modal ตรวจสลิป:** กล่อง Payment slip ด้านบนกดได้ (ทั้งค่าธรรมเนียมยื่นคำขอและค่าธรรมเนียมใบยืนยัน)
 3. กดแล้ว:
    - **รูป (jpg / jpeg / png):** เปิดรูปใน **แท็บใหม่** (ทั้งภาพ พื้นหลังเข้ม)
@@ -263,4 +263,19 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
 
 ### BE
 1. API ดาวน์โหลด / preview ไฟล์สลิป (ตาม file id) ที่เปิดในเบราว์เซอร์ได้โดยตรง (`Content-Disposition: inline`, content-type ถูกต้อง) · ตรวจสิทธิ์: ผู้ยื่น (Owner / Maker) และ Checker / Approver
+
+---
+
+## DEC-391 · ฟอร์มแจ้งชำระ: ยอดแยกตามประเภทของส่วนทุนนี้ + กรอกอัตโนมัติเล่นได้จริง (ปรับ 21/12 14:39)
+
+**ที่มา:** ผู้ใช้ 21/12 14:39 · ข้อความ error "Cash: 240,000,000 LAK entered, over the registered Cash capital of 150,000,000 LAK …" แล้วบอก "งงอะ ฝากจัดการให้มันเล่นได้จริงหน่อย"
+
+**สาเหตุ:** กล่องข้อมูลบน "Capital being paid" แสดงทุนจดทะเบียนแยกประเภท**ของทั้งบริษัท** (eBRS: Cash 240M · Asset 192M · Labour 48M) แต่การตรวจตอน Submit ใช้**ยอดของส่วนทุนที่เลือก** (ส่วนทุนที่ 2: Cash 150M · Asset 120M · Labour 30M) ผู้ใช้กรอกตามกล่อง จึงโดน error · และปุ่ม "กรอกอัตโนมัติ" (Alt+F) ตอนเลือก Pay once 100% เติมแค่ Cash ทำให้ยอดรวมไม่ครบ
+
+### FE
+1. **กล่องข้อมูลแยกประเภท:** ถ้ายอดที่ต้องจ่ายของส่วนทุนนี้ต่างจากทุนจดทะเบียน eBRS (เช่น ส่วนทุนเพิ่มทุน หรือจ่ายไปแล้วบางส่วน) → หัวข้อเป็น **"Capital to pay by type (this tranche):"** และแสดงยอดของส่วนทุนนี้ = ยอดเดียวกับที่ใช้ตรวจ · ถ้าเท่ากัน (ยื่นครั้งแรก) คงข้อความเดิม "Registered capital by type (eBRS):"
+2. **กรอกอัตโนมัติ (mockup) ตอน Pay once 100%:** เพิ่มรายการ Cash / Asset / Labour ที่ขาด และใส่ยอดของแต่ละประเภทให้ครบตามยอดที่ต้องจ่าย (ทับค่าที่กรอกไว้ในรายการแรกของประเภทนั้น) → Submit ผ่านได้ทันที
+
+### BE
+1. API ข้อมูลส่วนทุน: ส่งยอดคงค้างแยกประเภท (cash / asset / labour) ของส่วนทุนที่เลือก ให้ FE แสดงในกล่องและใช้ตรวจ (ตรงกับกติกาตรวจฝั่ง BE)
 

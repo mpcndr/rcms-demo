@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261221-1434-nogit">
-<meta name="rcms-build-label" content="2026-12-21 14:34 · nogit">
+<meta name="rcms-build" content="20261221-1444-nogit">
+<meta name="rcms-build-label" content="2026-12-21 14:44 · nogit">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261221-1434-nogit","label":"2026-12-21 14:34 · nogit","short":"21/12 14:34 · nogit"};</script>
+<script>window.__RCMS_BUILD={"id":"20261221-1444-nogit","label":"2026-12-21 14:44 · nogit","short":"21/12 14:44 · nogit"};</script>
 <script>
 (function(){
 'use strict';
@@ -6349,13 +6349,13 @@ metric = function(tone,label,val,sub,delta){
   Object.assign(D.lo, { moicOpt: 'MOIC (Checker)', moicHint: 'MOIC Checker ກວດສອບມູນຄ່າທີ່ແຈ້ງ — ບໍ່ຕ້ອງແນບເອກະສານປະເມີນ.', moicApprLbl: 'ຜູ້ປະເມີນ', moicApprVal: 'MOIC (Checker)' });
   // 17/11 DEC-164/165 registered capital per type
   Object.assign(D.en, {
-    cbtLine: 'Registered capital by type (eBRS):', cbtNone: 'not registered, cannot be paid', cbtNoOpt: ' (no registered capital)',
+    cbtLine: 'Registered capital by type (eBRS):', cbtLineOut: 'Capital to pay by type (this tranche):', cbtNone: 'not registered, cannot be paid', cbtNoOpt: ' (no registered capital)',
     cbtOver: '{type}: {amt} LAK entered, over the registered {type} capital of {cap} LAK', cbtOverTotal: 'Total {amt} LAK is over the outstanding capital of {rem} LAK',
     cbtBlocked: 'Fix the items above before submitting. To pay a different amount per type, change the registered capital in eBRS and wait for the sync.',
     cbtTitle: 'Submit is blocked: an amount is over the registered capital'
   });
   Object.assign(D.lo, {
-    cbtLine: 'Registered capital by type (eBRS):', cbtNone: 'not registered, cannot be paid', cbtNoOpt: ' (no registered capital)',
+    cbtLine: 'Registered capital by type (eBRS):', cbtLineOut: 'ທຶນທີ່ຕ້ອງຊຳລະແຍກຕາມປະເພດ (ສ່ວນທຶນນີ້):', cbtNone: 'not registered, cannot be paid', cbtNoOpt: ' (no registered capital)',
     cbtOver: '{type}: {amt} ກີບ · ເກີນທຶນຈົດທະບຽນ ({cap} ກີບ)', cbtOverTotal: 'Total {amt} LAK is over the outstanding capital of {rem} LAK',
     cbtBlocked: 'Fix the items above before submitting. To pay a different amount per type, change the registered capital in eBRS and wait for the sync.',
     cbtTitle: 'Submit is blocked: an amount is over the registered capital'
@@ -7084,8 +7084,10 @@ metric = function(tone,label,val,sub,delta){
     }
     var cbt = '', tail = '', errList = '';
     if (!part) {
-      var cb = capBy(e), tl = f.tried ? X.totalLines(e, f) : [], bl = f.tried ? X.errLines(e, f) : [];   // DEC-185 (3) + DEC-184 (4): Submit is never disabled; the error boxes show only after a Submit click
-      cbt = '<div class="rv-info" data-cbt="line" style="margin:-8px 0 16px">' + luSvg('info') + '<span>' + t('cbtLine') + ' ' +   // DEC-164: registered capital by type
+      var cb = capBy(e), tl = f.tried ? X.totalLines(e, f) : [], bl = f.tried ? X.errLines(e, f) : [];
+      var nbT = X.needByType(e, f), cbLbl = 'cbtLine';   // 21/12 14:39 DEC-391: the box shows the per-type amounts the check uses (this tranche's outstanding), not the whole eBRS split, once they differ
+      if (nbT && !nbT.d2 && TYPES.some(function (k) { return (nbT.need[k] || 0) !== (cb[k] || 0); })) { cb = nbT.need; cbLbl = 'cbtLineOut'; }   // DEC-185 (3) + DEC-184 (4): Submit is never disabled; the error boxes show only after a Submit click
+      cbt = '<div class="rv-info" data-cbt="line" style="margin:-8px 0 16px">' + luSvg('info') + '<span>' + t(cbLbl) + ' ' +   // DEC-164: registered capital by type
         TYPES.map(function (k) { return cb[k] > 0 ? ptLabel(k) + ' <b class="num">' + fmt(cb[k]) + '</b>' : ptLabel(k) + ' – ' + t('cbtNone'); }).join(' · ') + ' LAK</span></div>';
       tail = (tot >= remain ? '<div class="hint" style="margin:' + (n ? '16px' : '0') + ' 0 0">' + t('rvCovered') + '</div>' : '') +   // 08/11: Add capital item is always available
         (tl.length ? '<div class="hint err" data-cbt="total" id="declTotalErr" style="margin:0 0 12px">' + lines(tl) + '</div>' : '') + shSummary(e, f);
@@ -7167,7 +7169,7 @@ metric = function(tone,label,val,sub,delta){
         var dpill = dv.status === 'PAID' ? '<span class="pill p-ok">' + t('ivPaid') + '</span>' : dv.cs && dv.cs.st === 'REJECTED' ? '<span class="pill p-bad">' + t('invSubRej') + '</span>' : rvInvPill(dv);
         return '<div class="veil" id="veil"><div class="modal fs-modal"><h3>' + t('sbfDetTitle') + ' <span class="num">' + esc(dv.id) + '</span></h3>' +
           '<div class="kv">' + dr(t('pwInv'), esc(dv.id), 'num') + (dv.task ? dr(t('invSubReq'), esc(dv.task), 'num') : '') + dr(t('invTyHead'), t('invTySub')) +
-          dr(t('pwAmt'), fmt(dv.amt) + ' LAK', 'num') + dr(t('cStatus'), dpill) + dr(t('sbfDetSlip'), ((dv.cs && dv.cs.file) || dv.proofFile) ? '<a href="#" class="num" data-slipopen="' + esc((dv.cs && dv.cs.file) || dv.proofFile) + '" title="' + esc(t('fileTipOpen')) + '" style="color:var(--accent,#1F3A8A);text-decoration:underline">' + luSvg('fileText') + ' ' + esc((dv.cs && dv.cs.file) || dv.proofFile) + '</a>' : '-')   // 21/12 14:31 DEC-390: the slip opens (image / PDF in a new tab) +
+          dr(t('pwAmt'), fmt(dv.amt) + ' LAK', 'num') + dr(t('cStatus'), dpill) + dr(t('sbfDetSlip'), ((dv.cs && dv.cs.file) || dv.proofFile) ? '<a href="#" class="num slip-lnk" data-slipopen="' + esc((dv.cs && dv.cs.file) || dv.proofFile) + '" title="' + esc(t('fileTipOpen')) + '">' + luSvg('download') + esc((dv.cs && dv.cs.file) || dv.proofFile) + '</a>' : '-') +   /* 21/12 14:31 DEC-390: the slip opens (image / PDF in a new tab) */
           dr(t('sbfDetAt'), esc((dv.cs && dv.cs.at) || '-'), 'num') + (dv.receipt ? dr(t('sbfDetRcp'), esc(dv.receipt), 'num') : '') + sbfRejRows(dv, dr) + '</div>' +
           '<div class="acts" style="margin-top:16px">' + (dv.task ? '<button class="btn" data-sbfview="' + esc(dv.id) + '">' + luSvg('fileText') + t('sbfViewReq') + '</button>' : '') +
           '<button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';   // .acts is row-reverse: Close / View request
@@ -7412,7 +7414,7 @@ metric = function(tone,label,val,sub,delta){
     var last = iv && iv.cs ? sbfRejLast(iv) : null;
     if (!last || !last.at) return '';
     var why = iv.cs.st === 'REJECTED' ? iv.cs.reason : last.reason;   // a new slip clears cs.reason; the reject line keeps it
-    return row(t('sbfDetRej'), '<span style="color:var(--bad,#C53030)">' + esc(why || '-') + '</span>') + row(t('sbfDetRjBy'), esc(last.name || '-'), 'num') + row(t('sbfDetRjAt'), esc(last.at), 'num');
+    return row(t('sbfDetRej'), esc(why || '-'))   /* 14:39: plain text, not red */ + row(t('sbfDetRjBy'), esc(last.name || '-'), 'num') + row(t('sbfDetRjAt'), esc(last.at), 'num');
   }
   /* 21/12 14:31 DEC-390: open a payment slip in a NEW TAB - an image (jpg / png) as the picture itself, a PDF as the PDF (documents-viewers rvFileOpen); others download.
      Mock: the real uploaded File when the session has one (window.__rvRealFiles), otherwise a drawn sample slip. Synchronous window.open, so popup blockers allow it. */
@@ -17587,6 +17589,10 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 .ad-card .hint.ad-none{margin-top:6px;color:var(--muted)}
 .ad-card .upchip.ad-chip:hover{border-color:var(--m-line,#D5D9F0)}
 
+/* 21/12 DEC-390: payment slip link in the Submission fee detail modal = file name + small download icon */
+.slip-lnk{display:inline-flex;align-items:center;gap:6px;color:var(--accent,#1F3A8A);text-decoration:underline;font-size:13px}
+.slip-lnk svg{width:14px;height:14px;flex:none}
+
 
 /* top-centre badge + notes popover (overlay chrome, not product UI) */
 .d2b{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:8800;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 16px);
@@ -19275,7 +19281,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 /* ---- screens/dec-index.states.js ---- */
 /* 17/12: DEC list of the screen picker (screens.js), GENERATED by `node headless/dec-index.cjs` from docs/decisions/*.md. Do not edit by hand.
    t = DEC title from the docs, s = screen ids the docs name for that DEC. The picker adds the DEC numbers written in each screen label. */
-  var DEC_INDEX = {"DEC-390":{"t":"Payment slip กดเปิดได้ · รูปเปิดในแท็บใหม่","s":["owner-fee-inv-detail","checker-fee-sub-review"]},"DEC-389":{"t":"Modal Submission fee มี Reject reason / Rejected by / Rejected at","s":["owner-fee-inv-detail","owner-fee-ret-fee"]},"DEC-388":{"t":"Submission fee: Reject กลับมา = ตีกลับคำขอแบบ Return (แก้ไขได้ทั้งหมด, ส่งใหม่ขอสลิปเป็นขั้นสุดท้าย) · My Invoices กดแถวดูรายละเอียด + View request · แบนเนอร์ไม่มีปุ่ม","s":["checker-fee-sub-rejected","owner-fee-inv-detail","owner-fee-ret-edit","owner-fee-ret-request","owner-fee-rejected"]},"DEC-387":{"t":"Submission fee: Reject เปลี่ยนเป็น Return · Reason อยู่บนแบนเนอร์หน้าคำขอ (ไม่อยู่ใน modal)","s":["checker-fee-sub-rejected","owner-fee-ret-request","maker-fee-ret-request","owner-fee-rej-invoices"]},"DEC-386":{"t":"My Invoices: แถว Submission fee ที่สลิปถูกปฏิเสธ + modal แบบ Penalties + Ref no + View request","s":["owner-fee-rej-invoices","maker-fee-rej-invoices","maker-fee-rej-modal","owner-fee-reupload"]},"DEC-385":{"t":"Reject สลิป Submission fee = แบนเนอร์แบบคำขอถูก Return + Upload new slip","s":["checker-fee-sub-rejected","owner-fee-rejected","owner-fee-reupload","maker-fee-rejected"]},"DEC-384":{"t":"Approve fee: แท็บเดิม Certificate fee slips + คอลัมน์ Type (Request certificate / Submission fee) · อนุมัติค่าธรรมเนียมยื่นคำขอแล้วคำขอไป To verify","s":["checker-cert-slips","checker-fee-sub-review","checker-fee-sub-approved"]},"DEC-383":{"t":"Submission fee: อัปโหลดสลิปใน modal หลังกด Submit","s":["owner-declare-fee-slip","owner-declare-fee-slip-file","owner-declare-fee-slip-err","maker-declare-fee-slip"]},
+  var DEC_INDEX = {"DEC-391":{"t":"ฟอร์มแจ้งชำระ: กล่องแยกประเภทใช้ยอดของส่วนทุนนี้ + กรอกอัตโนมัติ Pay once ครบทุกประเภท","s":["owner-fee-ret-edit","owner-declare-fee-slip"]},"DEC-390":{"t":"Payment slip กดเปิดได้ · รูปเปิดในแท็บใหม่","s":["owner-fee-inv-detail","checker-fee-sub-review"]},"DEC-389":{"t":"Modal Submission fee มี Reject reason / Rejected by / Rejected at","s":["owner-fee-inv-detail","owner-fee-ret-fee"]},"DEC-388":{"t":"Submission fee: Reject กลับมา = ตีกลับคำขอแบบ Return (แก้ไขได้ทั้งหมด, ส่งใหม่ขอสลิปเป็นขั้นสุดท้าย) · My Invoices กดแถวดูรายละเอียด + View request · แบนเนอร์ไม่มีปุ่ม","s":["checker-fee-sub-rejected","owner-fee-inv-detail","owner-fee-ret-edit","owner-fee-ret-request","owner-fee-rejected"]},"DEC-387":{"t":"Submission fee: Reject เปลี่ยนเป็น Return · Reason อยู่บนแบนเนอร์หน้าคำขอ (ไม่อยู่ใน modal)","s":["checker-fee-sub-rejected","owner-fee-ret-request","maker-fee-ret-request","owner-fee-rej-invoices"]},"DEC-386":{"t":"My Invoices: แถว Submission fee ที่สลิปถูกปฏิเสธ + modal แบบ Penalties + Ref no + View request","s":["owner-fee-rej-invoices","maker-fee-rej-invoices","maker-fee-rej-modal","owner-fee-reupload"]},"DEC-385":{"t":"Reject สลิป Submission fee = แบนเนอร์แบบคำขอถูก Return + Upload new slip","s":["checker-fee-sub-rejected","owner-fee-rejected","owner-fee-reupload","maker-fee-rejected"]},"DEC-384":{"t":"Approve fee: แท็บเดิม Certificate fee slips + คอลัมน์ Type (Request certificate / Submission fee) · อนุมัติค่าธรรมเนียมยื่นคำขอแล้วคำขอไป To verify","s":["checker-cert-slips","checker-fee-sub-review","checker-fee-sub-approved"]},"DEC-383":{"t":"Submission fee: อัปโหลดสลิปใน modal หลังกด Submit","s":["owner-declare-fee-slip","owner-declare-fee-slip-file","owner-declare-fee-slip-err","maker-declare-fee-slip"]},
     "DEC-382":{"t":"Maker: ใช้การ์ด My Invoices & Receipts แทนการ์ด Penalties","s":["maker-invoices-card","maker-invoices-overdue"]},
     "DEC-381":{"t":"การ์ด Additional documents (เอกสารเพิ่มเติม)","s":["maker-adddocs-card","maker-adddocs-empty","maker-adddocs-full","checker-adddocs","approver-adddocs","owner-adddocs-none"]},
     "DEC-380":{"t":"Document Tracking ย้ายไปหัว Capital Details","s":["owner-doctrack-top","owner-doctrack-pending","owner-doctrack-increase","maker-doctrack-none"]},
@@ -19656,6 +19662,10 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
     Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, v);
   }
   function fire(el, type) { el.dispatchEvent(new Event(type, { bubbles: true })); }
+  async function textF(sel, v) {         // 21/12 DEC-391: overwrite (pay once 100% sets each type's amount)
+    var el = q(sel); if (!el || String(el.value || '') === v) return 0;
+    setNative(el, v); fire(el, 'input'); el = q(sel); if (el) fire(el, 'change'); await tick(); return 1;
+  }
   async function text(sel, v) {          // empty text input/textarea -> value; returns 1 when changed
     var el = q(sel);
     if (!el || String(el.value || '').trim() !== '') return 0;
@@ -19753,7 +19763,8 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
     var target = split ? Math.round(e.cap * 0.3) : remain;   // = rvInst().target (review 06/11): the minimum in split mode, else the outstanding amount
     // 20/11: Declaration 2 pays every type that still has an amount: add the missing item rows first (the form starts with one Cash item)
     var rv1 = window.__rcmsRv, nb1 = rv1 && rv1.needByType ? rv1.needByType(e, f) : null;
-    if (nb1 && nb1.d2 && rv1.payNewItem) {
+    var allTypes = nb1 && (nb1.d2 || f.payMode === 'full');   // 21/12 14:39 DEC-391: Pay once 100% also needs every type at its own amount (the per-type check)
+    if (allTypes && rv1.payNewItem) {
       var added = 0;
       ['cash', 'asset', 'labour'].forEach(function (k) { if ((nb1.need[k] || 0) > 0 && !f.pays.some(function (p0) { return p0.type === k; })) { f.pays.push(rv1.payNewItem(k)); added++; } });
       if (added && window.__rcms && window.__rcms.render) { window.__rcms.render(); await new Promise(function (r) { setTimeout(r, 30); }); }
@@ -19763,11 +19774,14 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
     var rest = Math.max(0, target - have), share = empty.length ? Math.floor(rest / empty.length) : 0;
     // 20/11: Declaration 2 must equal what each type still has to pay (eBRS per type): the first empty item of a type takes it, the others stay empty
     var rv0 = window.__rcmsRv, nb = rv0 && rv0.needByType ? rv0.needByType(e, f) : null, firstOf = {};
-    if (nb && nb.d2) f.pays.forEach(function (p0, i0) { if (empty.indexOf(i0) >= 0 && firstOf[p0.type] == null) firstOf[p0.type] = i0; });
+    var byType = nb && (nb.d2 || f.payMode === 'full');
+    var forceAmt = !!(nb && !nb.d2 && f.payMode === 'full');
+    if (nb && !nb.d2 && f.payMode === 'full') empty = f.pays.map(function (p0, i0) { return i0; });   // DEC-391: pay once = each type's first item gets its full amount, also over a pre-filled value
+    if (byType) f.pays.forEach(function (p0, i0) { if (empty.indexOf(i0) >= 0 && firstOf[p0.type] == null) firstOf[p0.type] = i0; });
     for (var i = 0; i < f.pays.length; i++) {
       var p = S().form.pays[i], pre = '[data-pf="' + i + '|';
       var mine = empty.indexOf(i) >= 0 ? (empty.indexOf(i) === empty.length - 1 ? rest - share * (empty.length - 1) : share) : 0;
-      if (nb && nb.d2 && empty.indexOf(i) >= 0) mine = firstOf[p.type] === i ? (nb.need[p.type] || 0) : 0;
+      if (byType && empty.indexOf(i) >= 0) mine = firstOf[p.type] === i ? (nb.need[p.type] || 0) : 0;
       var amt = mine ? fmt(mine) : '';
       var shSel = q(pre + 'shareholder"]');   // the shareholder / owner of the item: first listed one
       if (shSel && shSel.tagName === 'SELECT' && !shSel.value) {
@@ -19775,7 +19789,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
         if (so) { shSel.value = so.value; shSel.dispatchEvent(new Event('change', { bubbles: true })); n++; }
       }
       if (p.type === 'cash') {
-        if (amt) n += await text(pre + 'amt"]', amt);
+        if (amt) n += await (forceAmt ? textF : text)(pre + 'amt"]', amt);
         n += await text(pre + 'acctNo"]', P.acctNo);
         n += await text(pre + 'acctName"]', e.nameEn || e.name);
       } else if (p.type === 'labour') {
@@ -19783,11 +19797,11 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
         n += await text(pre + 'lb.idNo"]', P.cid);
         n += await text(pre + 'lb.role"]', 'Site engineer');
         n += await text(pre + 'lb.months"]', '12');
-        if (amt) n += await text(pre + 'lb.value"]', amt);
+        if (amt) n += await (forceAmt ? textF : text)(pre + 'lb.value"]', amt);
       } else {
         var smp = ASSET_SAMPLE[p.cat] || {};
         for (var k in smp) n += await text(pre + 'vals.' + k + '"]', smp[k]);
-        if (amt) n += await text(pre + 'vals.' + PRICE_KEY[p.cat] + '"]', amt);
+        if (amt) n += await (forceAmt ? textF : text)(pre + 'vals.' + PRICE_KEY[p.cat] + '"]', amt);
         // 11/11 DEC-089: MOIC (default) has no firm field; only an out-of-network firm is a text input (an in-network firm is a select that already has a value)
         if ((p.firmType === 'out') && q(pre + 'firmName"]')) n += await text(pre + 'firmName"]', 'Indochina Asset');
       }

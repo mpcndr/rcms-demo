@@ -42,6 +42,10 @@
     Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, v);
   }
   function fire(el, type) { el.dispatchEvent(new Event(type, { bubbles: true })); }
+  async function textF(sel, v) {         // 21/12 DEC-391: overwrite (pay once 100% sets each type's amount)
+    var el = q(sel); if (!el || String(el.value || '') === v) return 0;
+    setNative(el, v); fire(el, 'input'); el = q(sel); if (el) fire(el, 'change'); await tick(); return 1;
+  }
   async function text(sel, v) {          // empty text input/textarea -> value; returns 1 when changed
     var el = q(sel);
     if (!el || String(el.value || '').trim() !== '') return 0;
@@ -139,7 +143,8 @@
     var target = split ? Math.round(e.cap * 0.3) : remain;   // = rvInst().target (review 06/11): the minimum in split mode, else the outstanding amount
     // 20/11: Declaration 2 pays every type that still has an amount: add the missing item rows first (the form starts with one Cash item)
     var rv1 = window.__rcmsRv, nb1 = rv1 && rv1.needByType ? rv1.needByType(e, f) : null;
-    if (nb1 && nb1.d2 && rv1.payNewItem) {
+    var allTypes = nb1 && (nb1.d2 || f.payMode === 'full');   // 21/12 14:39 DEC-391: Pay once 100% also needs every type at its own amount (the per-type check)
+    if (allTypes && rv1.payNewItem) {
       var added = 0;
       ['cash', 'asset', 'labour'].forEach(function (k) { if ((nb1.need[k] || 0) > 0 && !f.pays.some(function (p0) { return p0.type === k; })) { f.pays.push(rv1.payNewItem(k)); added++; } });
       if (added && window.__rcms && window.__rcms.render) { window.__rcms.render(); await new Promise(function (r) { setTimeout(r, 30); }); }
@@ -149,11 +154,14 @@
     var rest = Math.max(0, target - have), share = empty.length ? Math.floor(rest / empty.length) : 0;
     // 20/11: Declaration 2 must equal what each type still has to pay (eBRS per type): the first empty item of a type takes it, the others stay empty
     var rv0 = window.__rcmsRv, nb = rv0 && rv0.needByType ? rv0.needByType(e, f) : null, firstOf = {};
-    if (nb && nb.d2) f.pays.forEach(function (p0, i0) { if (empty.indexOf(i0) >= 0 && firstOf[p0.type] == null) firstOf[p0.type] = i0; });
+    var byType = nb && (nb.d2 || f.payMode === 'full');
+    var forceAmt = !!(nb && !nb.d2 && f.payMode === 'full');
+    if (nb && !nb.d2 && f.payMode === 'full') empty = f.pays.map(function (p0, i0) { return i0; });   // DEC-391: pay once = each type's first item gets its full amount, also over a pre-filled value
+    if (byType) f.pays.forEach(function (p0, i0) { if (empty.indexOf(i0) >= 0 && firstOf[p0.type] == null) firstOf[p0.type] = i0; });
     for (var i = 0; i < f.pays.length; i++) {
       var p = S().form.pays[i], pre = '[data-pf="' + i + '|';
       var mine = empty.indexOf(i) >= 0 ? (empty.indexOf(i) === empty.length - 1 ? rest - share * (empty.length - 1) : share) : 0;
-      if (nb && nb.d2 && empty.indexOf(i) >= 0) mine = firstOf[p.type] === i ? (nb.need[p.type] || 0) : 0;
+      if (byType && empty.indexOf(i) >= 0) mine = firstOf[p.type] === i ? (nb.need[p.type] || 0) : 0;
       var amt = mine ? fmt(mine) : '';
       var shSel = q(pre + 'shareholder"]');   // the shareholder / owner of the item: first listed one
       if (shSel && shSel.tagName === 'SELECT' && !shSel.value) {
@@ -161,7 +169,7 @@
         if (so) { shSel.value = so.value; shSel.dispatchEvent(new Event('change', { bubbles: true })); n++; }
       }
       if (p.type === 'cash') {
-        if (amt) n += await text(pre + 'amt"]', amt);
+        if (amt) n += await (forceAmt ? textF : text)(pre + 'amt"]', amt);
         n += await text(pre + 'acctNo"]', P.acctNo);
         n += await text(pre + 'acctName"]', e.nameEn || e.name);
       } else if (p.type === 'labour') {
@@ -169,11 +177,11 @@
         n += await text(pre + 'lb.idNo"]', P.cid);
         n += await text(pre + 'lb.role"]', 'Site engineer');
         n += await text(pre + 'lb.months"]', '12');
-        if (amt) n += await text(pre + 'lb.value"]', amt);
+        if (amt) n += await (forceAmt ? textF : text)(pre + 'lb.value"]', amt);
       } else {
         var smp = ASSET_SAMPLE[p.cat] || {};
         for (var k in smp) n += await text(pre + 'vals.' + k + '"]', smp[k]);
-        if (amt) n += await text(pre + 'vals.' + PRICE_KEY[p.cat] + '"]', amt);
+        if (amt) n += await (forceAmt ? textF : text)(pre + 'vals.' + PRICE_KEY[p.cat] + '"]', amt);
         // 11/11 DEC-089: MOIC (default) has no firm field; only an out-of-network firm is a text input (an in-network firm is a select that already has a value)
         if ((p.firmType === 'out') && q(pre + 'firmName"]')) n += await text(pre + 'firmName"]', 'Indochina Asset');
       }

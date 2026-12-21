@@ -42,13 +42,13 @@
   Object.assign(D.lo, { moicOpt: 'MOIC (Checker)', moicHint: 'MOIC Checker ກວດສອບມູນຄ່າທີ່ແຈ້ງ — ບໍ່ຕ້ອງແນບເອກະສານປະເມີນ.', moicApprLbl: 'ຜູ້ປະເມີນ', moicApprVal: 'MOIC (Checker)' });
   // 17/11 DEC-164/165 registered capital per type
   Object.assign(D.en, {
-    cbtLine: 'Registered capital by type (eBRS):', cbtNone: 'not registered, cannot be paid', cbtNoOpt: ' (no registered capital)',
+    cbtLine: 'Registered capital by type (eBRS):', cbtLineOut: 'Capital to pay by type (this tranche):', cbtNone: 'not registered, cannot be paid', cbtNoOpt: ' (no registered capital)',
     cbtOver: '{type}: {amt} LAK entered, over the registered {type} capital of {cap} LAK', cbtOverTotal: 'Total {amt} LAK is over the outstanding capital of {rem} LAK',
     cbtBlocked: 'Fix the items above before submitting. To pay a different amount per type, change the registered capital in eBRS and wait for the sync.',
     cbtTitle: 'Submit is blocked: an amount is over the registered capital'
   });
   Object.assign(D.lo, {
-    cbtLine: 'Registered capital by type (eBRS):', cbtNone: 'not registered, cannot be paid', cbtNoOpt: ' (no registered capital)',
+    cbtLine: 'Registered capital by type (eBRS):', cbtLineOut: 'ທຶນທີ່ຕ້ອງຊຳລະແຍກຕາມປະເພດ (ສ່ວນທຶນນີ້):', cbtNone: 'not registered, cannot be paid', cbtNoOpt: ' (no registered capital)',
     cbtOver: '{type}: {amt} ກີບ · ເກີນທຶນຈົດທະບຽນ ({cap} ກີບ)', cbtOverTotal: 'Total {amt} LAK is over the outstanding capital of {rem} LAK',
     cbtBlocked: 'Fix the items above before submitting. To pay a different amount per type, change the registered capital in eBRS and wait for the sync.',
     cbtTitle: 'Submit is blocked: an amount is over the registered capital'
@@ -777,8 +777,10 @@
     }
     var cbt = '', tail = '', errList = '';
     if (!part) {
-      var cb = capBy(e), tl = f.tried ? X.totalLines(e, f) : [], bl = f.tried ? X.errLines(e, f) : [];   // DEC-185 (3) + DEC-184 (4): Submit is never disabled; the error boxes show only after a Submit click
-      cbt = '<div class="rv-info" data-cbt="line" style="margin:-8px 0 16px">' + luSvg('info') + '<span>' + t('cbtLine') + ' ' +   // DEC-164: registered capital by type
+      var cb = capBy(e), tl = f.tried ? X.totalLines(e, f) : [], bl = f.tried ? X.errLines(e, f) : [];
+      var nbT = X.needByType(e, f), cbLbl = 'cbtLine';   // 21/12 14:39 DEC-391: the box shows the per-type amounts the check uses (this tranche's outstanding), not the whole eBRS split, once they differ
+      if (nbT && !nbT.d2 && TYPES.some(function (k) { return (nbT.need[k] || 0) !== (cb[k] || 0); })) { cb = nbT.need; cbLbl = 'cbtLineOut'; }   // DEC-185 (3) + DEC-184 (4): Submit is never disabled; the error boxes show only after a Submit click
+      cbt = '<div class="rv-info" data-cbt="line" style="margin:-8px 0 16px">' + luSvg('info') + '<span>' + t(cbLbl) + ' ' +   // DEC-164: registered capital by type
         TYPES.map(function (k) { return cb[k] > 0 ? ptLabel(k) + ' <b class="num">' + fmt(cb[k]) + '</b>' : ptLabel(k) + ' – ' + t('cbtNone'); }).join(' · ') + ' LAK</span></div>';
       tail = (tot >= remain ? '<div class="hint" style="margin:' + (n ? '16px' : '0') + ' 0 0">' + t('rvCovered') + '</div>' : '') +   // 08/11: Add capital item is always available
         (tl.length ? '<div class="hint err" data-cbt="total" id="declTotalErr" style="margin:0 0 12px">' + lines(tl) + '</div>' : '') + shSummary(e, f);
@@ -860,7 +862,7 @@
         var dpill = dv.status === 'PAID' ? '<span class="pill p-ok">' + t('ivPaid') + '</span>' : dv.cs && dv.cs.st === 'REJECTED' ? '<span class="pill p-bad">' + t('invSubRej') + '</span>' : rvInvPill(dv);
         return '<div class="veil" id="veil"><div class="modal fs-modal"><h3>' + t('sbfDetTitle') + ' <span class="num">' + esc(dv.id) + '</span></h3>' +
           '<div class="kv">' + dr(t('pwInv'), esc(dv.id), 'num') + (dv.task ? dr(t('invSubReq'), esc(dv.task), 'num') : '') + dr(t('invTyHead'), t('invTySub')) +
-          dr(t('pwAmt'), fmt(dv.amt) + ' LAK', 'num') + dr(t('cStatus'), dpill) + dr(t('sbfDetSlip'), ((dv.cs && dv.cs.file) || dv.proofFile) ? '<a href="#" class="num" data-slipopen="' + esc((dv.cs && dv.cs.file) || dv.proofFile) + '" title="' + esc(t('fileTipOpen')) + '" style="color:var(--accent,#1F3A8A);text-decoration:underline">' + luSvg('fileText') + ' ' + esc((dv.cs && dv.cs.file) || dv.proofFile) + '</a>' : '-')   // 21/12 14:31 DEC-390: the slip opens (image / PDF in a new tab) +
+          dr(t('pwAmt'), fmt(dv.amt) + ' LAK', 'num') + dr(t('cStatus'), dpill) + dr(t('sbfDetSlip'), ((dv.cs && dv.cs.file) || dv.proofFile) ? '<a href="#" class="num slip-lnk" data-slipopen="' + esc((dv.cs && dv.cs.file) || dv.proofFile) + '" title="' + esc(t('fileTipOpen')) + '">' + luSvg('download') + esc((dv.cs && dv.cs.file) || dv.proofFile) + '</a>' : '-') +   /* 21/12 14:31 DEC-390: the slip opens (image / PDF in a new tab) */
           dr(t('sbfDetAt'), esc((dv.cs && dv.cs.at) || '-'), 'num') + (dv.receipt ? dr(t('sbfDetRcp'), esc(dv.receipt), 'num') : '') + sbfRejRows(dv, dr) + '</div>' +
           '<div class="acts" style="margin-top:16px">' + (dv.task ? '<button class="btn" data-sbfview="' + esc(dv.id) + '">' + luSvg('fileText') + t('sbfViewReq') + '</button>' : '') +
           '<button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';   // .acts is row-reverse: Close / View request
@@ -1105,7 +1107,7 @@
     var last = iv && iv.cs ? sbfRejLast(iv) : null;
     if (!last || !last.at) return '';
     var why = iv.cs.st === 'REJECTED' ? iv.cs.reason : last.reason;   // a new slip clears cs.reason; the reject line keeps it
-    return row(t('sbfDetRej'), '<span style="color:var(--bad,#C53030)">' + esc(why || '-') + '</span>') + row(t('sbfDetRjBy'), esc(last.name || '-'), 'num') + row(t('sbfDetRjAt'), esc(last.at), 'num');
+    return row(t('sbfDetRej'), esc(why || '-'))   /* 14:39: plain text, not red */ + row(t('sbfDetRjBy'), esc(last.name || '-'), 'num') + row(t('sbfDetRjAt'), esc(last.at), 'num');
   }
   /* 21/12 14:31 DEC-390: open a payment slip in a NEW TAB - an image (jpg / png) as the picture itself, a PDF as the PDF (documents-viewers rvFileOpen); others download.
      Mock: the real uploaded File when the session has one (window.__rvRealFiles), otherwise a drawn sample slip. Synchronous window.open, so popup blockers allow it. */
