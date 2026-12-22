@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   GENERATED FILE - RCMS role screens - 1 account : many enterprises (DEC-126)
-  generated from nidss/rcms-demo-app @ 2f6d51e on 2026-12-21, by tools/demo-mockup/build.mjs (variant: multi-company).
+  generated from nidss/rcms-demo-app @ 2f6d51e on 2026-12-22, by tools/demo-mockup/build.mjs (variant: multi-company).
   Source of truth is upstream (Repo/FE/rcms-demo-app/src/index.html) + tools/demo-mockup/screens.js|css + variants/multi-company.*
   WARNING: re-running `node tools/demo-mockup/build.mjs` OVERWRITES this file, so new designs added by hand
   here would be lost. Copy your edited version to another name before rebuilding.
@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261221-2107-nogit">
-<meta name="rcms-build-label" content="2026-12-21 21:07 · nogit">
+<meta name="rcms-build" content="20261222-1019-nogit">
+<meta name="rcms-build-label" content="2026-12-22 10:19 · nogit">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261221-2107-nogit","label":"2026-12-21 21:07 · nogit","short":"21/12 21:07 · nogit"};</script>
+<script>window.__RCMS_BUILD={"id":"20261222-1019-nogit","label":"2026-12-22 10:19 · nogit","short":"22/12 10:19 · nogit"};</script>
 <script>
 (function(){
 'use strict';
@@ -11182,7 +11182,8 @@ docRow = function (f, opt) {
       var tk = {}; Object.keys(base).forEach(function (k) { tk[k] = k === 'ent' ? base.ent : JSON.parse(JSON.stringify(base[k] === undefined ? null : base[k])); });
       tk.ref = 'CAP-202608-000990'; tk.stage = 'feewait'; tk.sbfNext = 'checker'; tk.sbfInv = 'INV-SUB-2026-0090'; tk.at = '10:20';
       S.tasks.push(tk);
-      var se = tk.ent, sat = '04/08/2026 10:20', sby = tk.by || '990000000016';
+      var se = tk.ent, sat = '04/08/2026 10:20', sby = '990000000002';
+      if (!tk.tr) tk.tr = 1;   // the request's tranche (shown in Approve fee)
       S.invs.push({ id: 'INV-SUB-2026-0090', ent: se.id, kind: 'sysfee', title: { en: 'Submission fee', lo: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ' }, amt: (X.subFee && X.subFee()) || 50000, iss: '04/08/2026', due: '04/08/2026',
         status: 'PROOF_SENT', proofAt: '04/08/2026', proofFile: 'submission-fee-slip.jpg', tr: tk.tr, task: tk.ref,
         cs: { st: 'PENDING', by: 'owner', name: sby, file: 'submission-fee-slip.jpg', note: '', at: sat, reason: '', trail: [{ act: 'up', at: sat, name: sby }] } });
@@ -11244,10 +11245,11 @@ docRow = function (f, opt) {
     return '<div class="veil" id="veil"><div class="modal fs-modal"><h3>' + t(isSub(iv) ? 'csSubRevTitle' : 'csRevTitle') + ' <span class="num">' + iv.id + '</span> ' + stPill(iv) + '</h3>' +
       '<div class="fs-slip" data-slipopen="' + esc(cs.file || 'payment-slip.pdf') + '" role="button" title="' + esc(t('fileTipOpen')) + '" style="cursor:pointer"><span class="fs-ico">' + luSvg('receipt') + '</span><div><b>' + t('csFile') + '</b><div class="fs-sub num">' + esc(cs.file || 'payment-slip.pdf') + ' · 284 KB</div></div></div>' +
       // 17/12: rows as the real review screen: Enterprise, Invoice no., Tranche, Amount, Issued, Due, Uploaded by, Uploaded at, Uploader note, History
-      '<div class="kv">' + kv(t('csType'), tyPill(iv)) + (isSub(iv) && iv.task ? kv(t('csReq'), esc(iv.task), 'num') : '') + kv(t('ppvColEnt'), esc(entName(e)) + '<div class="fs-sub num">' + iv.ent + '</div>') + kv(t('ppvColInv'), iv.id, 'num') + kv(t('ppvColTr'), esc(trLbl(e, iv))) +
+      /* 22/12 10:17 DEC-399: same rows as the certificate fee; no Type row (the title says it); Enterprise first; Request no. only for a submission fee */
+      '<div class="kv">' + kv(t('ppvColEnt'), esc(entName(e)) + '<div class="fs-sub num">' + iv.ent + '</div>') + (isSub(iv) && iv.task ? kv(t('csReq'), esc(iv.task), 'num') : '') + kv(t('ppvColInv'), iv.id, 'num') + kv(t('ppvColTr'), esc(trLbl(e, iv))) +
       kv(t('ppvColAmt'), fmt(iv.amt) + ' LAK', 'num') + kv(t('ppvIssued'), iv.iss || '-', 'num') + kv(t('ppvDue'), '-', 'num') +   // 17/12: a certificate fee has no deadline
      
-      kv(t('ppvColBy'), esc(cs.name || t('ppvOwner')), 'num') + kv(t('ppvColAt'), cs.at, 'num') + kv(t('ppvNote'), esc(cs.note || '-')) + (cs.st === 'REJECTED' ? kv(t('csRejReason'), esc(cs.reason || '')) : '') +   // 17/12: Reject reason row
+      kv(t('ppvColBy'), esc(cs.name || t('ppvOwner')), 'num') + kv(t('ppvColAt'), cs.at, 'num') + (isSub(iv) ? '' : kv(t('ppvNote'), esc(cs.note || '-'))) + (cs.st === 'REJECTED' ? kv(t('csRejReason'), esc(cs.reason || '')) : '') +   // 17/12: Reject reason row
       
       decided(cs, isSub(iv)) + '</div>' +   // 17/12: Approved by / Approved at (or Rejected by / Rejected at) instead of the History row
       (open ? '<div class="field" style="margin-top:14px"><label>' + t('csReasonLbl') + '</label><textarea rows="3" data-csreason placeholder="' + esc(t(isSub(iv) ? 'csReasonPhS' : 'csReasonPh')) + '">' + esc(S.csReason || '') + '</textarea>' +
@@ -19356,7 +19358,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
 /* ---- screens/dec-index.states.js ---- */
 /* 17/12: DEC list of the screen picker (screens.js), GENERATED by `node headless/dec-index.cjs` from docs/decisions/*.md. Do not edit by hand.
    t = DEC title from the docs, s = screen ids the docs name for that DEC. The picker adds the DEC numbers written in each screen label. */
-  var DEC_INDEX = {"DEC-398":{"t":"Modal Submission fee ไม่มีช่อง Note","s":["owner-declare-fee-slip-file","owner-fee-ret-fee"]},"DEC-397":{"t":"ปุ่ม Receipt ดาวน์โหลดใบเสร็จทันที","s":["maker-invoices-card","owner-pen-proof-pending"]},"DEC-396":{"t":"Modal Waive penalty (Maker) หน้าตาเดียวกับ modal อื่น","s":["maker-invoices-card"]},"DEC-395":{"t":"My Invoices & Receipts: ปุ่ม View ทุกแถว · ปุ่มทำงานอยู่ท้าย modal รายละเอียด","s":["owner-pen-proof-pending","maker-invoices-card","owner-fee-rej-invoices"]},"DEC-394":{"t":"Modal Upload proof of payment (ค่าปรับ) หน้าตาแบบ Request certificate","s":["owner-pen-proof-modal","maker-pen-proof-modal"]},"DEC-392":{"t":"Capital & History: คอลัมน์ Ref no + Pending review ตามเว็บจริง","s":["owner-mycap-completed","maker-cert-request"]},"DEC-391":{"t":"ฟอร์มแจ้งชำระ: กล่องแยกประเภทใช้ยอดของส่วนทุนนี้ + กรอกอัตโนมัติ Pay once ครบทุกประเภท","s":["owner-fee-ret-edit","owner-declare-fee-slip"]},"DEC-390":{"t":"Payment slip กดเปิดได้ · รูปเปิดในแท็บใหม่","s":["owner-fee-inv-detail","checker-fee-sub-review"]},"DEC-389":{"t":"Modal Submission fee มี Reject reason / Rejected by / Rejected at","s":["owner-fee-inv-detail","owner-fee-ret-fee"]},"DEC-388":{"t":"Submission fee: Reject กลับมา = ตีกลับคำขอแบบ Return (แก้ไขได้ทั้งหมด, ส่งใหม่ขอสลิปเป็นขั้นสุดท้าย) · My Invoices กดแถวดูรายละเอียด + View request · แบนเนอร์ไม่มีปุ่ม","s":["checker-fee-sub-rejected","owner-fee-inv-detail","owner-fee-ret-edit","owner-fee-ret-request","owner-fee-rejected"]},"DEC-387":{"t":"Submission fee: Reject เปลี่ยนเป็น Return · Reason อยู่บนแบนเนอร์หน้าคำขอ (ไม่อยู่ใน modal)","s":["checker-fee-sub-rejected","owner-fee-ret-request","maker-fee-ret-request","owner-fee-rej-invoices"]},"DEC-386":{"t":"My Invoices: แถว Submission fee ที่สลิปถูกปฏิเสธ + modal แบบ Penalties + Ref no + View request","s":["owner-fee-rej-invoices","maker-fee-rej-invoices","maker-fee-rej-modal","owner-fee-reupload"]},"DEC-385":{"t":"Reject สลิป Submission fee = แบนเนอร์แบบคำขอถูก Return + Upload new slip","s":["checker-fee-sub-rejected","owner-fee-rejected","owner-fee-reupload","maker-fee-rejected"]},"DEC-384":{"t":"Approve fee: แท็บเดิม Certificate fee slips + คอลัมน์ Type (Request certificate / Submission fee) · อนุมัติค่าธรรมเนียมยื่นคำขอแล้วคำขอไป To verify","s":["checker-cert-slips","checker-fee-sub-review","checker-fee-sub-approved"]},"DEC-383":{"t":"Submission fee: อัปโหลดสลิปใน modal หลังกด Submit","s":["owner-declare-fee-slip","owner-declare-fee-slip-file","owner-declare-fee-slip-err","maker-declare-fee-slip"]},
+  var DEC_INDEX = {"DEC-399":{"t":"Approve fee: modal ตรวจสลิปไม่มี Type · Enterprise ก่อน · Request no. เฉพาะ Submission fee","s":["checker-fee-sub-review","checker-cert-slips"]},"DEC-398":{"t":"Modal Submission fee ไม่มีช่อง Note","s":["owner-declare-fee-slip-file","owner-fee-ret-fee"]},"DEC-397":{"t":"ปุ่ม Receipt ดาวน์โหลดใบเสร็จทันที","s":["maker-invoices-card","owner-pen-proof-pending"]},"DEC-396":{"t":"Modal Waive penalty (Maker) หน้าตาเดียวกับ modal อื่น","s":["maker-invoices-card"]},"DEC-395":{"t":"My Invoices & Receipts: ปุ่ม View ทุกแถว · ปุ่มทำงานอยู่ท้าย modal รายละเอียด","s":["owner-pen-proof-pending","maker-invoices-card","owner-fee-rej-invoices"]},"DEC-394":{"t":"Modal Upload proof of payment (ค่าปรับ) หน้าตาแบบ Request certificate","s":["owner-pen-proof-modal","maker-pen-proof-modal"]},"DEC-392":{"t":"Capital & History: คอลัมน์ Ref no + Pending review ตามเว็บจริง","s":["owner-mycap-completed","maker-cert-request"]},"DEC-391":{"t":"ฟอร์มแจ้งชำระ: กล่องแยกประเภทใช้ยอดของส่วนทุนนี้ + กรอกอัตโนมัติ Pay once ครบทุกประเภท","s":["owner-fee-ret-edit","owner-declare-fee-slip"]},"DEC-390":{"t":"Payment slip กดเปิดได้ · รูปเปิดในแท็บใหม่","s":["owner-fee-inv-detail","checker-fee-sub-review"]},"DEC-389":{"t":"Modal Submission fee มี Reject reason / Rejected by / Rejected at","s":["owner-fee-inv-detail","owner-fee-ret-fee"]},"DEC-388":{"t":"Submission fee: Reject กลับมา = ตีกลับคำขอแบบ Return (แก้ไขได้ทั้งหมด, ส่งใหม่ขอสลิปเป็นขั้นสุดท้าย) · My Invoices กดแถวดูรายละเอียด + View request · แบนเนอร์ไม่มีปุ่ม","s":["checker-fee-sub-rejected","owner-fee-inv-detail","owner-fee-ret-edit","owner-fee-ret-request","owner-fee-rejected"]},"DEC-387":{"t":"Submission fee: Reject เปลี่ยนเป็น Return · Reason อยู่บนแบนเนอร์หน้าคำขอ (ไม่อยู่ใน modal)","s":["checker-fee-sub-rejected","owner-fee-ret-request","maker-fee-ret-request","owner-fee-rej-invoices"]},"DEC-386":{"t":"My Invoices: แถว Submission fee ที่สลิปถูกปฏิเสธ + modal แบบ Penalties + Ref no + View request","s":["owner-fee-rej-invoices","maker-fee-rej-invoices","maker-fee-rej-modal","owner-fee-reupload"]},"DEC-385":{"t":"Reject สลิป Submission fee = แบนเนอร์แบบคำขอถูก Return + Upload new slip","s":["checker-fee-sub-rejected","owner-fee-rejected","owner-fee-reupload","maker-fee-rejected"]},"DEC-384":{"t":"Approve fee: แท็บเดิม Certificate fee slips + คอลัมน์ Type (Request certificate / Submission fee) · อนุมัติค่าธรรมเนียมยื่นคำขอแล้วคำขอไป To verify","s":["checker-cert-slips","checker-fee-sub-review","checker-fee-sub-approved"]},"DEC-383":{"t":"Submission fee: อัปโหลดสลิปใน modal หลังกด Submit","s":["owner-declare-fee-slip","owner-declare-fee-slip-file","owner-declare-fee-slip-err","maker-declare-fee-slip"]},
     "DEC-382":{"t":"Maker: ใช้การ์ด My Invoices & Receipts แทนการ์ด Penalties","s":["maker-invoices-card","maker-invoices-overdue"]},
     "DEC-381":{"t":"การ์ด Additional documents (เอกสารเพิ่มเติม)","s":["maker-adddocs-card","maker-adddocs-empty","maker-adddocs-full","checker-adddocs","approver-adddocs","owner-adddocs-none"]},
     "DEC-380":{"t":"Document Tracking ย้ายไปหัว Capital Details","s":["owner-doctrack-top","owner-doctrack-pending","owner-doctrack-increase","maker-doctrack-none"]},
