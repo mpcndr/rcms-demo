@@ -415,3 +415,13 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
 1. ชื่อช่องอัปโหลดในการ์ด Additional documents: **Documents (optional)** (LO: **ເອກະສານ (ບໍ່ບັງຄັບ)**) · เดิม "Additional documents" ซ้ำกับหัวการ์ด
 2. หัวการ์ดยังเป็น Additional documents · อย่างอื่นไม่เปลี่ยน
 
+---
+
+## DEC-401 · Additional documents อยู่เหนือ My Invoices & Receipts (ปรับ 22/12 14:59 · ยกเลิก DEC-393)
+
+**ที่มา:** ผู้ใช้ 22/12 14:59 · "Additional documents มันควรอยู่บน My Invoices & Receipts สิ ของ maker"
+
+### FE
+1. หน้าวิสาหกิจของ Maker: Capital & History → **Additional documents** → **My Invoices & Receipts** (กลับเป็นลำดับเดิมของ DEC-381/382)
+2. Checker / Approver: Additional documents ใต้ Capital & History เหมือนเดิม
+
