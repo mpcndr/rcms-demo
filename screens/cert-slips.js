@@ -156,11 +156,11 @@
     return '<div class="veil" id="veil"><div class="modal fs-modal"><h3>' + t(isSub(iv) ? 'csSubRevTitle' : 'csRevTitle') + ' <span class="num">' + iv.id + '</span> ' + stPill(iv) + '</h3>' +
       '<div class="fs-slip" data-slipopen="' + esc(cs.file || 'payment-slip.pdf') + '" role="button" title="' + esc(t('fileTipOpen')) + '" style="cursor:pointer"><span class="fs-ico">' + luSvg('receipt') + '</span><div><b>' + t('csFile') + '</b><div class="fs-sub num">' + esc(cs.file || 'payment-slip.pdf') + ' · 284 KB</div></div></div>' +
       // 17/12: rows as the real review screen: Enterprise, Invoice no., Tranche, Amount, Issued, Due, Uploaded by, Uploaded at, Uploader note, History
-      /* 22/12 10:17 DEC-399: same rows as the certificate fee; no Type row (the title says it); Enterprise first; Request no. only for a submission fee */
-      '<div class="kv">' + kv(t('ppvColEnt'), esc(entName(e)) + '<div class="fs-sub num">' + iv.ent + '</div>') + (isSub(iv) && iv.task ? kv(t('csReq'), esc(iv.task), 'num') : '') + kv(t('ppvColInv'), iv.id, 'num') + kv(t('ppvColTr'), esc(trLbl(e, iv))) +
+      /* 22/12 DEC-399: one row set for both fee types; no Type row (the title says it); Enterprise first; Request no. '-' for a certificate fee (an invoice, not a workflow request), Uploader note '-' for a submission fee (no note) */
+      '<div class="kv">' + kv(t('ppvColEnt'), esc(entName(e)) + '<div class="fs-sub num">' + iv.ent + '</div>') + kv(t('csReq'), esc(isSub(iv) && iv.task ? iv.task : '-'), 'num') + kv(t('ppvColInv'), iv.id, 'num') + kv(t('ppvColTr'), esc(trLbl(e, iv))) +
       kv(t('ppvColAmt'), fmt(iv.amt) + ' LAK', 'num') + kv(t('ppvIssued'), iv.iss || '-', 'num') + kv(t('ppvDue'), '-', 'num') +   // 17/12: a certificate fee has no deadline
      
-      kv(t('ppvColBy'), esc(cs.name || t('ppvOwner')), 'num') + kv(t('ppvColAt'), cs.at, 'num') + (isSub(iv) ? '' : kv(t('ppvNote'), esc(cs.note || '-'))) + (cs.st === 'REJECTED' ? kv(t('csRejReason'), esc(cs.reason || '')) : '') +   // 17/12: Reject reason row
+      kv(t('ppvColBy'), esc(cs.name || t('ppvOwner')), 'num') + kv(t('ppvColAt'), cs.at, 'num') + kv(t('ppvNote'), esc(cs.note || '-')) + (cs.st === 'REJECTED' ? kv(t('csRejReason'), esc(cs.reason || '')) : '') +   // 17/12: Reject reason row
       
       decided(cs, isSub(iv)) + '</div>' +   // 17/12: Approved by / Approved at (or Rejected by / Rejected at) instead of the History row
       (open ? '<div class="field" style="margin-top:14px"><label>' + t('csReasonLbl') + '</label><textarea rows="3" data-csreason placeholder="' + esc(t(isSub(iv) ? 'csReasonPhS' : 'csReasonPh')) + '">' + esc(S.csReason || '') + '</textarea>' +

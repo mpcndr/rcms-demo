@@ -401,7 +401,7 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
 
 ### FE (Checker · แท็บ Approve fee · modal ตรวจสลิป)
 1. **ตัดแถว Type** ออก (หัว modal บอกประเภทอยู่แล้ว: Certificate fee slip / Submission fee slip)
-2. ลำดับแถว: **Enterprise** (ชื่อ + เลข) → **Request no.** (เฉพาะ Submission fee) → Invoice no. → Tranche → Amount (LAK) → Issued → Due → Uploaded by → Uploaded at → Uploader note (เฉพาะ Certificate fee · Submission fee ไม่มี note ตาม DEC-398) → (Reject reason / Approved / Rejected by · at ถ้าตรวจแล้ว)
-3. Certificate fee: ไม่มีแถว Request no.
+2. **แถวชุดเดียวกันทั้งสองประเภท** (ปรับ 10:21): **Enterprise** (ชื่อ + เลข) → **Request no.** → Invoice no. → Tranche → Amount (LAK) → Issued → Due → Uploaded by → Uploaded at → Uploader note → (Reject reason / Approved / Rejected by · at ถ้าตรวจแล้ว)
+3. ไม่มีข้อมูล = `-`: Certificate fee → Request no. `-` (เป็นใบแจ้งหนี้ ไม่ได้มาจากคำขอใน workflow) · Submission fee → Uploader note `-` (ไม่มีช่อง Note ตาม DEC-398)
 4. mockup: สลิป Submission fee ตัวอย่างมี Tranche และ Uploaded by เป็นรหัสผู้ใช้ เหมือน Certificate fee
 

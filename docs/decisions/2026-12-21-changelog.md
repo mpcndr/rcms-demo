@@ -32,3 +32,4 @@
 | 21/12 17:44 | **ปุ่ม Receipt ดาวน์โหลดใบเสร็จ PDF ทันที** ไม่เปิด modal (My Invoices & Receipts) | DEC-397 | `maker-invoices-card`, `owner-pen-proof-pending` | `screens/owner-capital-detail.js` |
 | 21/12 21:04 | **Modal Submission fee ตัดช่อง Note ออก** (ตอนส่งคำขอและส่งใหม่) | DEC-398 | `owner-declare-fee-slip-file`, `owner-fee-ret-fee` | `shared/declare-form.js` |
 | 22/12 10:17 | **Approve fee · modal ตรวจสลิป:** ตัดแถว Type · Enterprise ขึ้นก่อน · Request no. เฉพาะ Submission fee · แถวอื่นเหมือน Certificate fee (Uploader note เฉพาะ Certificate fee) | DEC-399 | `checker-fee-sub-review`, `checker-cert-slips` | `screens/cert-slips.js` |
+| 22/12 10:21 | **Approve fee · modal ตรวจสลิป (แก้ DEC-399):** แถวชุดเดียวกันทั้ง Certificate fee และ Submission fee · ไม่มีข้อมูล = `-` (Certificate fee: Request no. · Submission fee: Uploader note) | DEC-399 | `checker-fee-sub-review`, `checker-cert-slips` | `screens/cert-slips.js` |
