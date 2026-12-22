@@ -393,3 +393,15 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
 ### BE
 1. API ส่งสลิป Submission fee: ไม่มี field note
 
+---
+
+## DEC-399 · Checker · Approve fee: ข้อมูลใน modal ตรวจสลิปเหมือนกันทั้งสองประเภท (ปรับ 22/12 10:17)
+
+**ที่มา:** ผู้ใช้ 22/12 10:17 · ส่งภาพ modal Certificate fee slip เทียบ Submission fee slip · "ข้อมูลให้มันเหมือนกับ cert เลย แต่เอา Request No. เข้ามา แต่ตัว cert จะไม่มีนะ แล้วก็เอา Type ออกไปเลย เพราะหัวข้อมันบอกข้อมูลอยู่แล้ว แล้วก็เอา Enterprise ขึ้นก่อนนะ"
+
+### FE (Checker · แท็บ Approve fee · modal ตรวจสลิป)
+1. **ตัดแถว Type** ออก (หัว modal บอกประเภทอยู่แล้ว: Certificate fee slip / Submission fee slip)
+2. **แถวชุดเดียวกันทั้งสองประเภท** (ปรับ 10:21): **Enterprise** (ชื่อ + เลข) → **Request no.** → Invoice no. → Tranche → Amount (LAK) → Issued → Due → Uploaded by → Uploaded at → Uploader note → (Reject reason / Approved / Rejected by · at ถ้าตรวจแล้ว)
+3. ไม่มีข้อมูล = `-`: Certificate fee → Request no. `-` (เป็นใบแจ้งหนี้ ไม่ได้มาจากคำขอใน workflow) · Submission fee → Uploader note `-` (ไม่มีช่อง Note ตาม DEC-398)
+4. mockup: สลิป Submission fee ตัวอย่างมี Tranche และ Uploaded by เป็นรหัสผู้ใช้ เหมือน Certificate fee
+
