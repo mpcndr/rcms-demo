@@ -34,7 +34,7 @@ Mockup: `owner-doctrack-top` (ครบ 100% มีปุ่ม), `owner-doctrac
 |---|---|---|---|---|
 | 1 | หัว **Additional documents** | Label | – | |
 | 2 | บรรทัดรอง | Text | – | `Documents added after the capital is paid in full. Staff only, the Owner does not see them. · PDF, JPG, PNG - up to 5 files per document - 15 MB per file` |
-| 3 | ช่อง **Additional documents** | Upload slot (`.upslot`) | O | ตัวนับ `n/5` · ปุ่ม **Attach** (Maker เท่านั้น) · ไฟล์แสดงเป็น chip: ✓ ชื่อไฟล์ · ขนาด · ✕ (✕ เฉพาะ Maker) · hover chip = `Uploaded by {user} · {วันเวลา}` |
+| 3 | ช่อง **Documents (optional)** (LO: ເອກະສານ (ບໍ່ບັງຄັບ) · ปรับ 22/12 14:58, เดิม Additional documents) | Upload slot (`.upslot`) | O | ตัวนับ `n/5` · ปุ่ม **Attach** (Maker เท่านั้น) · ไฟล์แสดงเป็น chip: ✓ ชื่อไฟล์ · ขนาด · ✕ (✕ เฉพาะ Maker) · hover chip = `Uploaded by {user} · {วันเวลา}` |
 | 4 | Attach (Maker) | Button | – | เลือกไฟล์แล้ว**บันทึกทันที** ไม่มีปุ่ม Save / Submit ไม่มีขั้นอนุมัติ · toast `Document uploaded` · PDF / JPG / PNG, ไฟล์ละ ≤ 15 MB, รวม ≤ 5 ไฟล์ (BR-012) · ครบ 5 = ปุ่ม Attach หาย (ไม่มีข้อความ Limit reached, 11:29) |
 | 5 | ✕ บน chip (Maker) | Icon button | – | ลบไฟล์ · toast `Document removed` |
 | 6 | คลิก chip (ทุก role) | Link | – | ดาวน์โหลดไฟล์นั้น |
@@ -404,4 +404,14 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
 2. **แถวชุดเดียวกันทั้งสองประเภท** (ปรับ 10:21): **Enterprise** (ชื่อ + เลข) → **Request no.** → Invoice no. → Tranche → Amount (LAK) → Issued → Due → Uploaded by → Uploaded at → Uploader note → (Reject reason / Approved / Rejected by · at ถ้าตรวจแล้ว)
 3. ไม่มีข้อมูล = `-`: Certificate fee → Request no. `-` (เป็นใบแจ้งหนี้ ไม่ได้มาจากคำขอใน workflow) · Submission fee → Uploader note `-` (ไม่มีช่อง Note ตาม DEC-398)
 4. mockup: สลิป Submission fee ตัวอย่างมี Tranche และ Uploaded by เป็นรหัสผู้ใช้ เหมือน Certificate fee
+
+---
+
+## DEC-400 · Additional documents: ชื่อช่องอัปโหลดด้านใน (ปรับ 22/12 14:58)
+
+**ที่มา:** ผู้ใช้ 22/12 14:58 · "Additional documents ตัวอัปโหลดไฟล์ข้างในให้เปลี่ยนชื่อเป็น documents แล้วก็มีวงเล็บ (optional)"
+
+### FE
+1. ชื่อช่องอัปโหลดในการ์ด Additional documents: **Documents (optional)** (LO: **ເອກະສານ (ບໍ່ບັງຄັບ)**) · เดิม "Additional documents" ซ้ำกับหัวการ์ด
+2. หัวการ์ดยังเป็น Additional documents · อย่างอื่นไม่เปลี่ยน
 

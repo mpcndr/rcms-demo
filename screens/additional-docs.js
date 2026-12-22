@@ -16,12 +16,12 @@
   var X = window.__rcmsRv = window.__rcmsRv || {};
   Object.assign(D.en, {
     adTitle: 'Additional documents', adSub: 'Documents added after the capital is paid in full. Staff only, the Owner does not see them.',
-    adSlotLbl: 'Additional documents', adRule: 'PDF, JPG, PNG - up to 5 files per document - 15 MB per file', adNone: 'No additional documents yet',
+    adSlotLbl: 'Documents (optional)',   /* 22/12 14:58 DEC-400 */ adRule: 'PDF, JPG, PNG - up to 5 files per document - 15 MB per file', adNone: 'No additional documents yet',
     adDone: 'Document uploaded', adRm: 'Document removed', adDlDone: 'Downloaded', adBy: 'Uploaded by {by} · {at}'
   });
   Object.assign(D.lo, {
     adTitle: 'ເອກະສານເພີ່ມເຕີມ', adSub: 'ເອກະສານທີ່ເພີ່ມຫຼັງຊຳລະທຶນຄົບ. ສະເພາະເຈົ້າໜ້າທີ່ ເຈົ້າຂອງບໍ່ເຫັນ.',
-    adSlotLbl: 'ເອກະສານເພີ່ມເຕີມ', adRule: 'PDF, JPG, PNG - ສູງສຸດ 5 ໄຟລ໌ຕໍ່ເອກະສານ - ໄຟລ໌ລະ 15 MB', adNone: 'ຍັງບໍ່ມີເອກະສານເພີ່ມເຕີມ',
+    adSlotLbl: 'ເອກະສານ (ບໍ່ບັງຄັບ)', adRule: 'PDF, JPG, PNG - ສູງສຸດ 5 ໄຟລ໌ຕໍ່ເອກະສານ - ໄຟລ໌ລະ 15 MB', adNone: 'ຍັງບໍ່ມີເອກະສານເພີ່ມເຕີມ',
     adDone: 'ອັບໂຫຼດເອກະສານແລ້ວ', adRm: 'ລຶບເອກະສານແລ້ວ', adDlDone: 'ດາວໂຫຼດແລ້ວ', adBy: 'ອັບໂຫຼດໂດຍ {by} · {at}'
   });
   var SAMPLE = ['bank-confirmation-letter.pdf', 'board-resolution.pdf', 'shareholder-id-copy.jpg', 'transfer-statement-page2.pdf', 'other-document.png'];
