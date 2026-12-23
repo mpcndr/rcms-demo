@@ -8,7 +8,8 @@
   R('owner-pen-proof-rejected', G.owner, 'ใหม่ 19/11 · Owner · My Invoices ของ ELN-2025-1007 · หลักฐานถูกปฏิเสธ = ป้าย Due + เหตุผล + ปุ่ม Upload proof กลับมา · DEC-212', 'owner', 'mycap', function (S) {
     asOwner(S, 'ELN-2025-1007');
     var iv = S.invs.filter(function (x) { return x.id === 'INV-2026-1201'; })[0];
-    iv.pr = { st: 'REJECTED', by: 'owner', file: 'bank-slip.pdf', note: '', at: '03/08/2026 09:10', reason: 'The slip amount does not match the invoice (500,000 LAK).', rejRole: 'checker', trail: [{ who: 'owner', act: 'up', at: '03/08/2026 09:10' }, { who: 'checker', act: 'reject', at: '03/08/2026 14:00', reason: 'The slip amount does not match the invoice (500,000 LAK).' }] };
+    iv.pr = { st: 'REJECTED', by: 'owner', file: 'bank-slip.pdf', note: '', at: '03/08/2026 09:10', reason: 'The slip amount does not match the invoice (500,000 LAK).', rejRole: 'checker', trail: [{ who: 'owner', act: 'up', at: '03/08/2026 09:10' }, { who: 'checker', act: 'reject', at: '03/08/2026 14:00', name: 'FE0000004', reason: 'The slip amount does not match the invoice (500,000 LAK).' }] };
+    iv.status = 'PENDING'; delete iv.proofFile;   // 23/12: a rejected proof puts the invoice back to Pending Payment (as the Checker's Reject)
     scrollInv();
   });
   R('maker-pen-proof', G.maker, 'ใหม่ 16/11 · Maker · รายละเอียดวิสาหกิจ ELN-2024-1004 · แถวค่าปรับที่ค้างมีปุ่ม "อัปโหลดหลักฐานการชำระ" (walk-in · เป็นการกระทำเดียวของ Maker กับค่าปรับ) (DEC-099)' + PF, 'maker', 'detail', function (S) { S.sel = E1004; });

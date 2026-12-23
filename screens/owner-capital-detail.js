@@ -109,20 +109,37 @@
   X.invActsOf = {};
   /* 21/12 17:02 DEC-395: My Invoices & Receipts - every row has one View button; it opens the invoice detail, whose footer carries what can be done
      (Upload proof of payment, Request waive (Maker), View receipt) + Close. A submission fee opens its own detail (Ref no, slip, reject, View request). */
+  /* 23/12 17:40 DEC-402: the proof of payment of a penalty in the invoice detail - slip, uploaded by / at, Proof result, and when rejected Reject reason / Rejected by / at */
+  /* 23/12 18:32 DEC-402 (as the real screen): after Status - Proof reason (a rejected proof), Waive by (Maker, time, Reason), Waive result (Rejected / Approved by, time, Reason) */
+  function prRows(iv, kv) {
+    if (iv.kind !== 'penalty') return '';
+    var pr = iv.pr, w = iv.wr, out = '';
+    if (pr && pr.st === 'REJECTED') out += kv(t('prReason'), esc(pr.reason || '-'));
+    if (w) {
+      out += kv(t('wvBy'), esc(w.byName || '-') + ' <span class="num">' + esc(w.at || '') + '</span><div>' + t('wvReasonL') + ' ' + esc(w.reason || '-') + '</div>');
+      var d = w.st === 'REJECTED' ? w[w.rejRole || 'checker'] : w.st === 'APPROVED' ? w.approver : w.st === 'CHECKED' ? w.checker : null;
+      var res = w.st === 'REJECTED' ? t('wvRejBy') : w.st === 'APPROVED' ? t('wvApBy') : w.st === 'CHECKED' ? t('wvChkBy') : '';
+      out += kv(t('wvResult'), d ? res + ' ' + esc(d.name || '-') + ' <span class="num">' + esc(d.at || '') + '</span>' + (w.st === 'REJECTED' ? '<div>' + t('wvReasonL') + ' ' + esc(d.note || '-') + '</div>' : '') : t('wvPend'));
+    }
+    return out;
+  }
+  Object.assign(D.en, { prReason: 'Proof reason', wvBy: 'Waive by', wvResult: 'Waive result', wvReasonL: 'Reason:', wvRejBy: 'Rejected by', wvApBy: 'Approved by', wvChkBy: 'Checked by', wvPend: 'Pending review', invStRej: 'Rejected', prResult: 'Proof result', prUpBy: 'Uploaded by', prResPend: 'Pending review', prResChk: 'Checked', prResOk: 'Approved', prResRej: 'Rejected' });
+  Object.assign(D.lo, { prReason: 'ເຫດຜົນ (ຫຼັກຖານ)', wvBy: 'ຂໍຍົກເວັ້ນໂດຍ', wvResult: 'ຜົນການຂໍຍົກເວັ້ນ', wvReasonL: 'ເຫດຜົນ:', wvRejBy: 'ປະຕິເສດໂດຍ', wvApBy: 'ອະນຸມັດໂດຍ', wvChkBy: 'ກວດແລ້ວໂດຍ', wvPend: 'ລໍຖ້າກວດສອບ', invStRej: 'ຖືກປະຕິເສດ', prResult: 'ຜົນການກວດຫຼັກຖານ', prUpBy: 'ອັບໂຫຼດໂດຍ', prResPend: 'ລໍຖ້າກວດສອບ', prResChk: 'ກວດແລ້ວ', prResOk: 'ອະນຸມັດ', prResRej: 'ຖືກປະຕິເສດ' });
   X.invDetail = function (iv) {
     var e = rvEntOf(iv.ent) || ownerEnt(), W = window.__rcmsWr, w = iv.wr;
     var kv = function (k, v, cls) { return '<div><span class="k">' + k + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span></div>'; };
     var pen = iv.kind === 'penalty', pill = W && pen && S.role === 'maker' ? W.pill(iv) : rvInvPill(iv);
+    if (pen && iv.status === 'PENDING' && ((iv.pr && iv.pr.st === 'REJECTED') || (iv.wr && iv.wr.st === 'REJECTED'))) pill = '<span class="pill p-bad">' + t('invStRej') + '</span>';   // as the real screen
     var acts = '';   // 17:08: read-only detail - the actions stay in the row
     return '<div class="veil" id="veil"><div class="modal fs-modal"><h3>' + t('invDetT') + ' <span class="num">' + esc(iv.id) + '</span></h3>' +
       '<div class="kv">' + kv(t('pwInv'), esc(iv.id), 'num') + kv(t('invTyHead'), X.invTypePill(iv)) + kv(t('cItem'), L(iv.title)) +
       (pen && e ? kv(t('pwTranche'), esc(window.__rcmsPw.trLbl(e, iv))) + kv(t('pwTier'), window.__rcmsPw.tierLbl(iv)) : '') +
       (iv.kind === 'certfee' && iv.certNo ? kv(t('invCertNo'), esc(iv.certNo), 'num') : '') +
       kv(t('pwAmt'), fmt(iv.amt) + ' LAK', 'num') + (iv.iss ? kv(t('ppvIssued'), esc(iv.iss), 'num') : '') +
-      kv(t('cDue'), iv.kind === 'certfee' ? '-' : esc(iv.due || '-'), 'num') + kv(t('cStatus'), pill + X.ppRejHint(iv)) +
-      (iv.proofFile ? kv(t('sbfDetSlip'), '<a href="#" class="num slip-lnk" data-slipopen="' + esc(iv.proofFile) + '" title="' + esc(t('fileTipOpen')) + '">' + luSvg('download') + esc(iv.proofFile) + '</a>') + (iv.proofAt ? kv(t('sbfDetAt'), esc(iv.proofAt), 'num') : '') : '') +
+      kv(t('cDue'), iv.kind === 'certfee' ? '-' : esc(iv.due || '-'), 'num') + kv(t('cStatus'), pill) + prRows(iv, kv) +
+      (iv.proofFile && !iv.pr ? kv(t('sbfDetSlip'), '<a href="#" class="num slip-lnk" data-slipopen="' + esc(iv.proofFile) + '" title="' + esc(t('fileTipOpen')) + '">' + luSvg('download') + esc(iv.proofFile) + '</a>') + (iv.proofAt ? kv(t('sbfDetAt'), esc(iv.proofAt), 'num') : '') : '') +
       (iv.receipt ? kv(t('sbfDetRcp'), esc(iv.receipt), 'num') : '') +
-      (w ? kv(t('wrReason'), esc(w.reason || '-')) + kv(t('wrColReqBy'), esc(w.byName || '-') + ' (Maker) <span class="num">' + esc(w.at || '') + '</span>') : '') + '</div>' +
+      '</div>' +
       '<div class="acts" style="margin-top:16px">' + acts + '<button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';
   };
   Object.assign(D.en, { invRcptDl: 'Receipt downloaded', invRcpt: 'Receipt', invView: 'View', invDetT: 'Invoice', invCertNo: 'Certificate no.' });
