@@ -109,6 +109,19 @@
   X.invActsOf = {};
   /* 21/12 17:02 DEC-395: My Invoices & Receipts - every row has one View button; it opens the invoice detail, whose footer carries what can be done
      (Upload proof of payment, Request waive (Maker), View receipt) + Close. A submission fee opens its own detail (Ref no, slip, reject, View request). */
+  /* 23/12 17:40 DEC-402: the proof of payment of a penalty in the invoice detail - slip, uploaded by / at, Proof result, and when rejected Reject reason / Rejected by / at */
+  function prRows(iv, kv) {
+    var pr = iv.pr; if (!pr || iv.kind !== 'penalty') return '';
+    var tr = pr.trail || [], up = tr.filter(function (x) { return x.act === 'up'; }).pop() || {}, rj = tr.filter(function (x) { return x.act === 'reject'; }).pop() || {};
+    var res = { PENDING: ['p-idle', 'prResPend'], CHECKED: ['p-info2', 'prResChk'], APPROVED: ['p-ok', 'prResOk'], REJECTED: ['p-bad', 'prResRej'] }[pr.st] || ['p-idle', 'prResPend'];
+    var role = function (w) { return w === 'owner' ? 'Owner' : w === 'maker' ? 'Maker' : w === 'approver' ? 'Approver' : 'Checker'; };
+    return kv(t('sbfDetSlip'), '<a href="#" class="num slip-lnk" data-slipopen="' + esc(pr.file || 'bank-slip.pdf') + '" title="' + esc(t('fileTipOpen')) + '">' + luSvg('download') + esc(pr.file || 'bank-slip.pdf') + '</a>') +
+      kv(t('prUpBy'), esc(up.name || role(pr.by)) + (up.name ? ' (' + role(pr.by) + ')' : '')) + kv(t('sbfDetAt'), esc(pr.at || up.at || '-'), 'num') +
+      kv(t('prResult'), '<span class="pill ' + res[0] + '">' + t(res[1]) + '</span>') +
+      (pr.st === 'REJECTED' ? kv(t('sbfDetRej'), esc(pr.reason || rj.reason || '-')) + kv(t('sbfDetRjBy'), esc(rj.name || role(rj.who || pr.rejRole || 'checker')), 'num') + kv(t('sbfDetRjAt'), esc(rj.at || '-'), 'num') : '');
+  }
+  Object.assign(D.en, { prResult: 'Proof result', prUpBy: 'Uploaded by', prResPend: 'Pending review', prResChk: 'Checked', prResOk: 'Approved', prResRej: 'Rejected' });
+  Object.assign(D.lo, { prResult: 'ຜົນການກວດຫຼັກຖານ', prUpBy: 'ອັບໂຫຼດໂດຍ', prResPend: 'ລໍຖ້າກວດສອບ', prResChk: 'ກວດແລ້ວ', prResOk: 'ອະນຸມັດ', prResRej: 'ຖືກປະຕິເສດ' });
   X.invDetail = function (iv) {
     var e = rvEntOf(iv.ent) || ownerEnt(), W = window.__rcmsWr, w = iv.wr;
     var kv = function (k, v, cls) { return '<div><span class="k">' + k + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span></div>'; };
@@ -119,8 +132,8 @@
       (pen && e ? kv(t('pwTranche'), esc(window.__rcmsPw.trLbl(e, iv))) + kv(t('pwTier'), window.__rcmsPw.tierLbl(iv)) : '') +
       (iv.kind === 'certfee' && iv.certNo ? kv(t('invCertNo'), esc(iv.certNo), 'num') : '') +
       kv(t('pwAmt'), fmt(iv.amt) + ' LAK', 'num') + (iv.iss ? kv(t('ppvIssued'), esc(iv.iss), 'num') : '') +
-      kv(t('cDue'), iv.kind === 'certfee' ? '-' : esc(iv.due || '-'), 'num') + kv(t('cStatus'), pill + X.ppRejHint(iv)) +
-      (iv.proofFile ? kv(t('sbfDetSlip'), '<a href="#" class="num slip-lnk" data-slipopen="' + esc(iv.proofFile) + '" title="' + esc(t('fileTipOpen')) + '">' + luSvg('download') + esc(iv.proofFile) + '</a>') + (iv.proofAt ? kv(t('sbfDetAt'), esc(iv.proofAt), 'num') : '') : '') +
+      kv(t('cDue'), iv.kind === 'certfee' ? '-' : esc(iv.due || '-'), 'num') + kv(t('cStatus'), pill) + prRows(iv, kv) +
+      (iv.proofFile && !iv.pr ? kv(t('sbfDetSlip'), '<a href="#" class="num slip-lnk" data-slipopen="' + esc(iv.proofFile) + '" title="' + esc(t('fileTipOpen')) + '">' + luSvg('download') + esc(iv.proofFile) + '</a>') + (iv.proofAt ? kv(t('sbfDetAt'), esc(iv.proofAt), 'num') : '') : '') +
       (iv.receipt ? kv(t('sbfDetRcp'), esc(iv.receipt), 'num') : '') +
       (w ? kv(t('wrReason'), esc(w.reason || '-')) + kv(t('wrColReqBy'), esc(w.byName || '-') + ' (Maker) <span class="num">' + esc(w.at || '') + '</span>') : '') + '</div>' +
       '<div class="acts" style="margin-top:16px">' + acts + '<button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';

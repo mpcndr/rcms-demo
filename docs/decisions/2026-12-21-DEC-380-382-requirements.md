@@ -425,3 +425,22 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
 1. หน้าวิสาหกิจของ Maker: Capital & History → **Additional documents** → **My Invoices & Receipts** (กลับเป็นลำดับเดิมของ DEC-381/382)
 2. Checker / Approver: Additional documents ใต้ Capital & History เหมือนเดิม
 
+---
+
+## DEC-402 · My Invoices & Receipts: ผลการตรวจหลักฐานค่าปรับใน modal รายละเอียด (ปรับ 23/12 17:40)
+
+**ที่มา:** ผู้ใช้ 23/12 17:40 · "ตัว proof ใน My receipt & invoice ตอนกดดู modal แล้วมันโดน reject มันเหมือนไม่มีเหตุผลใน modal … Proof result ก็ได้นะ ต้องมี proof by ไหมนะ?"
+
+### FE (Owner และ Maker · กดแถว Penalty ที่เคยส่งหลักฐาน)
+1. ต่อจากแถว Status เพิ่มส่วนหลักฐานการชำระ:
+   - **Payment slip** (ลิงก์เปิดไฟล์)
+   - **Uploaded by** = ผู้ส่งหลักฐาน (Owner / Maker · ชื่อผู้ใช้ถ้ามี) · **Uploaded at**
+   - **Proof result** = ป้าย Pending review / Approved / Rejected
+   - ถ้า Rejected: **Reject reason** · **Rejected by** (รหัสเจ้าหน้าที่) · **Rejected at**
+2. ใช้ชื่อแถวชุดเดียวกับ modal Submission fee (Payment slip / Uploaded at / Reject reason / Rejected by / Rejected at)
+3. **ควรมี Uploaded by:** ค่าปรับแนบหลักฐานได้ทั้ง Owner และ Maker (ที่เคาน์เตอร์) จึงต้องบอกว่าใครส่ง
+4. mockup: สถานะใบแจ้งหนี้ของหลักฐานที่ถูก Reject = Pending Payment (เหมือนตอน Checker กด Reject จริง) · เดิมข้อมูลตัวอย่างค้างเป็น Proof sent
+
+### BE
+1. API รายละเอียดใบแจ้งหนี้ (ค่าปรับ): ส่งหลักฐานล่าสุด (ไฟล์, ผู้ส่ง + role, เวลา, ผลตรวจ, เหตุผล, ผู้ตรวจ, เวลาตรวจ)
+
