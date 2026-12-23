@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261223-1835-nogit">
-<meta name="rcms-build-label" content="2026-12-23 18:35 · nogit">
+<meta name="rcms-build" content="20261223-1903-nogit">
+<meta name="rcms-build-label" content="2026-12-23 19:03 · nogit">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261223-1835-nogit","label":"2026-12-23 18:35 · nogit","short":"23/12 18:35 · nogit"};</script>
+<script>window.__RCMS_BUILD={"id":"20261223-1903-nogit","label":"2026-12-23 19:03 · nogit","short":"23/12 19:03 · nogit"};</script>
 <script>
 (function(){
 'use strict';
@@ -19675,17 +19675,32 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
   // The owner capital-status groups (window.__rcmsRv.caseGroups) are inserted after the 2nd group at runtime.
   // 03/12: a chip may carry a 3rd item: 'new' = flow of today (green badge), 'old' = no longer part of the flow (struck through, disabled; the screen is kept). A group with a 4th item 'new' is highlighted.
   window.RCMS_CASES = [
-    ['flow ใหม่ 21/12: Document Tracking · Additional documents · Invoices ของ Maker · Submission fee · Approve fee (DEC-380 – 389)', 'fileText', [
-      ['owner-doctrack-top', 'Document Tracking · ทุนครบ 100% (Owner)', 'new'], ['owner-doctrack-pending', 'ยังไม่ครบ 100% = ไม่มี Document Tracking', 'new'], ['owner-doctrack-increase', 'มีเพิ่มทุน = Document Tracking หายไป', 'new'], ['maker-doctrack-none', 'Maker ไม่มี Document Tracking', 'new'],
-      ['maker-adddocs-card', 'Additional documents · Maker แนบ / ลบ (ใต้ Capital & History)', 'new'], ['maker-adddocs-empty', 'Additional documents · ยังไม่มีไฟล์', 'new'], ['maker-adddocs-full', 'Additional documents · ครบ 5 ไฟล์', 'new'],
-      ['checker-adddocs', 'Additional documents · Checker ดาวน์โหลด', 'new'], ['approver-adddocs', 'Additional documents · Approver ดาวน์โหลด', 'new'], ['owner-adddocs-none', 'Owner ไม่เห็น Additional documents', 'new'],
-      ['maker-invoices-card', 'Maker · My Invoices & Receipts (Waive + Upload proof)', 'new'], ['maker-invoices-overdue', 'Maker · My Invoices & Receipts (OVERDUE)', 'new'],
-      ['owner-declare-fee-slip', 'Submission fee · กด Submit แล้วขึ้น modal แนบสลิป', 'new'], ['owner-declare-fee-slip-file', 'Submission fee · แนบสลิป + Note', 'new'], ['owner-declare-fee-slip-err', 'Submission fee · ไม่แนบสลิป = error', 'new'],
-      ['maker-declare-fee-slip', 'Submission fee · Maker ที่เคาน์เตอร์', 'new'],
-      ['checker-cert-slips', 'Checker · แท็บ Approve fee + คอลัมน์ Type', 'new'], ['checker-fee-sub-review', 'Approve fee · สลิป Submission fee (Approve / Reject)', 'new'], ['checker-fee-sub-approved', 'Approve fee อนุมัติแล้ว = คำขอไปอยู่ To verify', 'new'],
-      ['checker-fee-sub-rejected', 'Approve fee · Reject สลิป Submission fee', 'new'], ['owner-fee-rejected', 'Owner · ค่าธรรมเนียมถูก Reject = แบนเนอร์ (ไม่มีปุ่ม)', 'new'], ['maker-fee-rejected', 'Maker · ค่าธรรมเนียมถูก Reject', 'new'],
-      ['owner-fee-rej-invoices', 'My Invoices · แถว Submission fee ที่ถูก Reject', 'new'],       ['owner-fee-ret-request', 'หน้าคำขอ · แบนเนอร์ Submission fee slip rejected + Reason', 'new'],
-      ['owner-fee-inv-detail', 'My Invoices · กดแถว Submission fee = รายละเอียด + View request', 'new'], ['owner-fee-ret-edit', 'Reject ค่าธรรมเนียม = แก้ไขคำขอได้ทั้งหมด + ส่งใหม่', 'new'], ['owner-fee-ret-fee', 'Modal Submission fee ตอนส่งใหม่ + Reject reason', 'new']], 'new'],
+    ['flow ใหม่ 23/12: Invoices · Proof / Waive · Approve fee · Ref no (21 – 23/12 · DEC-390 – 402)', 'receipt', [
+      ['maker-invoices-card', 'My Invoices · กดแถว = รายละเอียด · Action มีแต่ปุ่ม · Receipt ดาวน์โหลดเลย · Waive = modal แบบใหม่ (DEC-395 – 397)', 'new'],
+      ['owner-pen-proof-pending', 'My Invoices (Owner) · กดแถวดูรายละเอียด (DEC-395)', 'new'],
+      ['owner-pen-proof-modal', 'Upload proof of payment · หน้าตาแบบ Request certificate (DEC-394)', 'new'],
+      ['owner-pen-proof-rejected', 'รายละเอียดค่าปรับ · หลักฐานถูก Reject = Status Rejected + Proof reason (DEC-402)', 'new'],
+      ['maker-detail-waive-rejected', 'รายละเอียดค่าปรับ · Waive by + Waive result (DEC-402)', 'new'],
+      ['owner-fee-inv-detail', 'รายละเอียด Submission fee · Payment slip เปิดในแท็บใหม่ + Reject reason (DEC-389 – 390)', 'new'],
+      ['owner-declare-fee-slip-file', 'Submission fee · modal ไม่มี Note (DEC-398)', 'new'],
+      ['owner-fee-ret-edit', 'แก้คำขอ · ยอดแยกประเภทของส่วนทุน + Alt+F เติมครบ (DEC-391)', 'new'],
+      ['owner-fee-ret-fee', 'Submission fee ตอนส่งใหม่ · Reject reason (DEC-389)', 'new'],
+      ['checker-fee-sub-review', 'Approve fee · modal ตรวจสลิป Submission fee · Enterprise ก่อน · ไม่มี Type (DEC-399)', 'new'],
+      ['checker-cert-slips', 'Approve fee · สลิป Certificate fee · แถวเดียวกัน Request no. = - (DEC-399)', 'new'],
+      ['owner-mycap-completed', 'Capital & History · คอลัมน์ Ref no + Pending review (DEC-392)', 'new'],
+      ['maker-adddocs-card', 'Additional documents · Documents (optional) · อยู่เหนือ My Invoices (DEC-400 – 401)', 'new'],
+      ['checker-adddocs', 'Additional documents · Checker (DEC-400)', 'new']], 'new'],
+    ['flow 21/12: Document Tracking · Additional documents · Invoices ของ Maker · Submission fee · Approve fee (DEC-380 – 389)', 'fileText', [
+      ['owner-doctrack-top', 'Document Tracking · ทุนครบ 100% (Owner)'], ['owner-doctrack-pending', 'ยังไม่ครบ 100% = ไม่มี Document Tracking'], ['owner-doctrack-increase', 'มีเพิ่มทุน = Document Tracking หายไป'], ['maker-doctrack-none', 'Maker ไม่มี Document Tracking'],
+      ['maker-adddocs-card', 'Additional documents · Maker แนบ / ลบ (ใต้ Capital & History)'], ['maker-adddocs-empty', 'Additional documents · ยังไม่มีไฟล์'], ['maker-adddocs-full', 'Additional documents · ครบ 5 ไฟล์'],
+      ['checker-adddocs', 'Additional documents · Checker ดาวน์โหลด'], ['approver-adddocs', 'Additional documents · Approver ดาวน์โหลด'], ['owner-adddocs-none', 'Owner ไม่เห็น Additional documents'],
+      ['maker-invoices-card', 'Maker · My Invoices & Receipts (Waive + Upload proof)'], ['maker-invoices-overdue', 'Maker · My Invoices & Receipts (OVERDUE)'],
+      ['owner-declare-fee-slip', 'Submission fee · กด Submit แล้วขึ้น modal แนบสลิป'], ['owner-declare-fee-slip-file', 'Submission fee · แนบสลิป'], ['owner-declare-fee-slip-err', 'Submission fee · ไม่แนบสลิป = error'],
+      ['maker-declare-fee-slip', 'Submission fee · Maker ที่เคาน์เตอร์'],
+      ['checker-cert-slips', 'Checker · แท็บ Approve fee + คอลัมน์ Type'], ['checker-fee-sub-review', 'Approve fee · สลิป Submission fee (Approve / Reject)'], ['checker-fee-sub-approved', 'Approve fee อนุมัติแล้ว = คำขอไปอยู่ To verify'],
+      ['checker-fee-sub-rejected', 'Approve fee · Reject สลิป Submission fee'], ['owner-fee-rejected', 'Owner · ค่าธรรมเนียมถูก Reject = แบนเนอร์ (ไม่มีปุ่ม)'], ['maker-fee-rejected', 'Maker · ค่าธรรมเนียมถูก Reject'],
+      ['owner-fee-rej-invoices', 'My Invoices · แถว Submission fee ที่ถูก Reject'],       ['owner-fee-ret-request', 'หน้าคำขอ · แบนเนอร์ Submission fee slip rejected + Reason'],
+      ['owner-fee-inv-detail', 'My Invoices · กดแถว Submission fee = รายละเอียด + View request'], ['owner-fee-ret-edit', 'Reject ค่าธรรมเนียม = แก้ไขคำขอได้ทั้งหมด + ส่งใหม่'], ['owner-fee-ret-fee', 'Modal Submission fee ตอนส่งใหม่ + Reject reason']]],
     ['flow ใหม่ 04/12: History ของคำขอ + Valuation firm + Login (DEC-362 – 364)', 'history', [['owner-tx-history', 'History: แก้ไข / Add / Remove + Checker / ประเมิน (TIN 0020251010)', 'new'], ['owner-tx-multi-items', 'History: คำขอ 5 รายการ + Show more (TIN 0020251010)', 'new'],
       ['owner-tx', 'History: Approver approve บรรทัดเดียวทั้งคำขอ', 'new'], ['owner-declare-docs', 'Valuation firm เป็น dropdown', 'new'], ['login-cred', 'Login ตัด Verify + ตัวเลขสถิติ', 'new'], ['owner-cert-modal', 'Modal Capital certificate แบบใบรับเงิน (Close / Download)', 'new'], ['owner-mycap-completed', 'Document Tracking (ย้ายไปหัว Capital Details 21/12, DEC-380)']], 'new'],
     ['flow ใหม่ 04/12: Report / ISIC / Waive result (DEC-358 – 361)', 'fileText', [['mx-viewer-reports', 'Report: ช่วงเดือนสูงสุด 3 เดือน + Province (i)', 'new'], ['maker-detail-pending', 'ISIC บรรทัดเดียว + View all', 'new'],
@@ -20073,7 +20088,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
     c.innerHTML =
       '<button type="button" class="d2n-x" id="d2-cases-x" aria-label="ปิด">✕</button>' +
       '<h3>เลือกเคสตัวอย่าง</h3><p class="d2c-hint">กดเพื่อเปิดจอของเคสนั้น · ภาษาตามจอที่เปิดอยู่</p>' +
-      '<div class="d2c-today"><b>flow ใหม่วันนี้ (21/12)</b> ป้ายสีเขียว = flow ใหม่ · ขีดฆ่า = ตัดออกแล้ว ยังเก็บไว้ดูแต่กดไม่ได้</div>' +
+      '<div class="d2c-today"><b>flow ใหม่ (21 – 23/12)</b> ป้ายสีเขียว = flow ใหม่ · ขีดฆ่า = ตัดออกแล้ว ยังเก็บไว้ดูแต่กดไม่ได้</div>' +
       caseGroups().map(function (g) {
         // 03/12: e[2] 'new' = flow of today (badge), 'old' = no longer in the flow (struck through, not a link); g[3] 'new' = highlighted group
         return '<div class="d2c-g' + (g[3] === 'new' ? ' d2c-gnew' : '') + '"><div class="d2c-gh">' + icon(g[1]) + esc(g[0]) + '</div><div class="d2c-chips">' +
