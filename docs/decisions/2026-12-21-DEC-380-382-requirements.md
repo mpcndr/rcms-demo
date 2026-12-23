@@ -444,3 +444,17 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
 ### BE
 1. API รายละเอียดใบแจ้งหนี้ (ค่าปรับ): ส่งหลักฐานล่าสุด (ไฟล์, ผู้ส่ง + role, เวลา, ผลตรวจ, เหตุผล, ผู้ตรวจ, เวลาตรวจ)
 
+### ปรับ 23/12 18:32 · ทำตามเว็บจริง (แทนข้อ 1 – 3 ข้างบน)
+**ที่มา:** ผู้ใช้ 18:32 ส่งภาพ modal Invoice ของเว็บจริง (กรณี Waive ถูก Reject และหลักฐานถูก Reject) · "แก้เป็นแบบนี้นะ"
+
+แถวใน modal รายละเอียดค่าปรับ: Invoice · Type · Item · Tranche · Tier · Amount · Issued · Deadline · Status · (ตามกรณี) · Close
+
+| แถว | แสดงเมื่อ | ค่า |
+|---|---|---|
+| **Status** | ทุกครั้ง | ยังไม่จ่าย + หลักฐานล่าสุดหรือคำขอ Waive ถูก Reject = ป้าย **Rejected** (แดง) · กรณีอื่นตามสถานะใบแจ้งหนี้ |
+| **Proof reason** | หลักฐานล่าสุดถูก Reject | เหตุผลที่ Checker ใส่ |
+| **Waive by** | มีคำขอ Waive | `{ชื่อ Maker} {วันเวลา}` + บรรทัด `Reason: {เหตุผลที่ขอ}` |
+| **Waive result** | มีคำขอ Waive | Rejected: `Rejected by {ชื่อ} {วันเวลา}` + `Reason: {เหตุผล}` · Approved: `Approved by {ชื่อ} {วันเวลา}` · Checker ผ่านแล้วรอ Approver: `Checked by {ชื่อ} {วันเวลา}` · ยังไม่มีผล: `Pending review` |
+
+- ตัดแถว Payment slip / Uploaded by / Uploaded at / Proof result / Rejected by / Rejected at ของรอบ 17:40 ออก
+
