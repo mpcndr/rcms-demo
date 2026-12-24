@@ -54,7 +54,8 @@
     var cum = rows.filter(function (r) { return r.paid >= r.cap; }).reduce(function (a, r) { return a + r.cap; }, 0) || e.paid || 0;   // fully paid tranches only
     var no = rec.no || ('CERT-' + e.id.replace(/\D/g, '') + '-ALL');
     var blocked = e.status === 'OVERDUE' || !!(X.penLocked && X.penLocked(e));   // same lock as the Declare button (penLocked) + plain overdue
-    var act = blocked ? '<button class="btn" disabled title="' + esc(t('ocBlock')) + '">' + t('ocReq') + '</button>' : '<button class="btn" data-ocertreq="' + e.id + '">' + t('ocReq') + '</button>';
+    var rqP = X.csReqOf && X.csReqOf(e), waiting = !!(rqP && rqP.cs.st === 'PENDING');   // 24/12 14:11 DEC-405: fee slip waiting for the Checker = button disabled, the status is in My Invoices & Receipts
+    var act = blocked || waiting ? '<button class="btn" disabled title="' + esc(t(waiting ? 'ocWaitTip' : 'ocBlock')) + '">' + t('ocReq') + '</button>' : '<button class="btn" data-ocertreq="' + e.id + '">' + t('ocReq') + '</button>';
     return { act: act, no: no, cum: cum, notes: '' };
   };
   function note(text) { return '<div class="dn-note"><span class="dn-tag">รีวิว 06/11</span><span class="dn-txt">' + text + '</span></div>'; }
@@ -112,8 +113,8 @@
     if (iv.kind !== 'certfee' || !iv.cs || iv.status === 'PAID') return '';
     return iv.cs.st === 'REJECTED' ? '<span class="pill p-bad">' + t('cfRej') + '</span>' : '<span class="pill p-warn">' + t('cfPend') + '</span>';
   };
-  Object.assign(D.en, { cfPend: 'Pending Payment', cfRej: 'Rejected' });   // status.nameEn of the API
-  Object.assign(D.lo, { cfPend: 'ລໍຊຳລະ', cfRej: 'ຖືກປະຕິເສດ' });
+  Object.assign(D.en, { ocWaitTip: 'Your certificate fee slip is waiting for the Checker. See its status in My Invoices & Receipts.', cfPend: 'Pending Payment', cfRej: 'Rejected' });   // status.nameEn of the API
+  Object.assign(D.lo, { ocWaitTip: 'ສະລິບຄ່າທຳນຽມໃບຢັ້ງຢືນລໍຖ້າ Checker ກວດສອບ. ເບິ່ງສະຖານະໃນ My Invoices & Receipts.', cfPend: 'ລໍຊຳລະ', cfRej: 'ຖືກປະຕິເສດ' });
   /* 21/12 17:02 DEC-395: My Invoices & Receipts - every row has one View button; it opens the invoice detail, whose footer carries what can be done
      (Upload proof of payment, Request waive (Maker), View receipt) + Close. A submission fee opens its own detail (Ref no, slip, reject, View request). */
   /* 23/12 17:40 DEC-402: the proof of payment of a penalty in the invoice detail - slip, uploaded by / at, Proof result, and when rejected Reject reason / Rejected by / at */

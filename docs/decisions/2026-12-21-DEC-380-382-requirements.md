@@ -476,3 +476,17 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
 ### BE
 1. API My Invoices: คืนใบแจ้งหนี้ค่าธรรมเนียมใบยืนยันตั้งแต่ส่งสลิป พร้อมสถานะสลิป (PENDING / APPROVED / REJECTED)
 
+---
+
+## DEC-405 · ปุ่ม Request certificate ถูกปิดระหว่างรอ Checker (ปรับ 24/12 14:11)
+
+**ที่มา:** ผู้ใช้ 24/12 14:11 · "ตอน pending เราจะ disabled ปุ่ม request cert ไปเลยได้ไหม แล้วให้มันไปดูจาก list ข้างล่างแทน"
+
+### FE (Owner · หัวการ์ด Capital Details)
+1. ส่งสลิปค่าธรรมเนียมใบยืนยันแล้ว และ Checker ยังไม่ตรวจ → ปุ่ม **Request certificate ถูกปิด (disabled)**
+   - hover: "Your certificate fee slip is waiting for the Checker. See its status in My Invoices & Receipts."
+   - ดูสถานะที่แถว Request certificate ใน My Invoices & Receipts (Pending Payment)
+2. Checker Approve → ปุ่มกดได้อีกครั้ง (เปิดใบยืนยัน) · Checker Reject → ปุ่มกดได้ เพื่อส่งสลิปใหม่
+3. ตัด modal "รอ Checker" (certwait) ที่เคยเปิดจากการกดปุ่มตอนรอ (DEC-377)
+4. ปุ่มยังถูกปิดเหมือนเดิมเมื่อค้างชำระ / มีค่าปรับค้าง (ข้อความ hover เดิม)
+
