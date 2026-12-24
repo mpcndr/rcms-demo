@@ -74,7 +74,7 @@
     }
     if (S.modal && S.modal.type === 'certwait') {   // 17/12 DEC-377: slip sent, the Checker has not approved it yet
       var we = certEnt(S.modal.ent), wq = X.csReqOf(we);
-      return '<div class="veil" id="veil"><div class="modal"><h3>' + t('ocModalTitle') + '</h3><p>' + t('ocWait') + '</p>' +
+      return '<div class="veil" id="veil"><div class="modal"><h3 style="display:flex;align-items:center;gap:10px">' + t('ocModalTitle') + ' <span class="pill p-proof" style="font-size:12px">' + t('ocWaitPill') + '</span></h3><p>' + t('ocWait') + '</p>' +   // 24/12 15:27: as the real screen - Pending review pill beside the title
         (wq ? '<div class="kv"><div><span class="k">' + t('ppvColInv') + '</span><span class="v num">' + wq.id + '</span></div><div><span class="k">' + t('ppvColAt') + '</span><span class="v num">' + wq.cs.at + '</span></div></div>' : '') +
         '<div class="acts" style="margin-top:16px"><button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';
     }
@@ -116,7 +116,7 @@
         if (!S.modal.file) { S.modal.err = true; render(); return; }
         var e = certEnt(S.modal.ent); if (!e) return;
         X.csSubmit(e, S.modal.file, S.modal.note);
-        S.modal = { type: 'certwait', ent: e.id }; render(); toast(t('ocUpDone'), t('ocUpDoneSub'), true);   // 17/12: straight to the waiting modal
+        S.modal = { type: 'certwait', ent: e.id }; render();   // 17/12: straight to the waiting modal · 24/12 15:42: no 'Payment slip sent' toast
       };
     });
     function keepNote() { var n = document.getElementById('certUpNote'); if (n && S.modal) S.modal.note = n.value; }
