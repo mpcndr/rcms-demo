@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261224-1337-nogit">
-<meta name="rcms-build-label" content="2026-12-24 13:37 · nogit">
+<meta name="rcms-build" content="20261224-1343-nogit">
+<meta name="rcms-build-label" content="2026-12-24 13:43 · nogit">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261224-1337-nogit","label":"2026-12-24 13:37 · nogit","short":"24/12 13:37 · nogit"};</script>
+<script>window.__RCMS_BUILD={"id":"20261224-1343-nogit","label":"2026-12-24 13:43 · nogit","short":"24/12 13:43 · nogit"};</script>
 <script>
 (function(){
 'use strict';
@@ -19549,8 +19549,8 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
       });
       return html;
     }
-    function renderList() {
-      var q = filter.trim().toLowerCase(), dq = decQuery(q), html = '';
+    function renderList(keep) {   // 24/12 13:40: keep = a group was opened / closed - stay where the reviewer scrolled
+      var q = filter.trim().toLowerCase(), dq = decQuery(q), html = '', top0 = $list().scrollTop;
       Array.prototype.forEach.call(panel.querySelectorAll('#scr-mode button'), function (b) { b.className = b.getAttribute('data-m') === mode ? 'scr-on' : ''; });
       if (mode === 'dec') html = renderDec(q, dq);
       else GROUP_ORDER.forEach(function (g) {
@@ -19565,8 +19565,12 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
         html += '</div>';
       });
       $list().innerHTML = html || '<div class="scr-empty">ไม่พบจอที่ค้นหา</div>';
-      var cur = $list().querySelector('.scr-cur');
-      if (cur && cur.scrollIntoView && !q) cur.scrollIntoView({ block: 'nearest' });
+      if (keep) { $list().scrollTop = top0; return; }
+      var cur = $list().querySelector('.scr-cur'), L = $list();
+      if (cur && !q) {   // bring the current screen into view inside the list only (scrollIntoView also moved the page)
+        var r = cur.getBoundingClientRect(), lr = L.getBoundingClientRect();
+        if (r.top < lr.top || r.bottom > lr.bottom) L.scrollTop += r.top - lr.top - (lr.height - r.height) / 2;
+      }
     }
     function syncSeg() {
       Array.prototype.forEach.call(panel.querySelectorAll('.scr-seg button'), function (b) {
@@ -19609,9 +19613,9 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
     });
     $list().addEventListener('click', function (ev) {
       var dh = ev.target.closest && ev.target.closest('.scr-dh');
-      if (dh) { if (filter.trim()) return; var k = dh.getAttribute('data-d'); decOpen[k] = dh.querySelector('i').textContent !== '▾'; renderList(); return; }
+      if (dh) { if (filter.trim()) return; var k = dh.getAttribute('data-d'); decOpen[k] = dh.querySelector('i').textContent !== '▾'; renderList(true); return; }
       var g = ev.target.closest && ev.target.closest('.scr-gh');
-      if (g) { var n = g.getAttribute('data-g'); collapsed[n] = !collapsed[n]; renderList(); return; }
+      if (g) { var n = g.getAttribute('data-g'); collapsed[n] = !collapsed[n]; renderList(true); return; }
       var it = ev.target.closest && ev.target.closest('.scr-item');
       if (it && !it.disabled) jump(it.getAttribute('data-id'));
     });

@@ -117,8 +117,8 @@
       });
       return html;
     }
-    function renderList() {
-      var q = filter.trim().toLowerCase(), dq = decQuery(q), html = '';
+    function renderList(keep) {   // 24/12 13:40: keep = a group was opened / closed - stay where the reviewer scrolled
+      var q = filter.trim().toLowerCase(), dq = decQuery(q), html = '', top0 = $list().scrollTop;
       Array.prototype.forEach.call(panel.querySelectorAll('#scr-mode button'), function (b) { b.className = b.getAttribute('data-m') === mode ? 'scr-on' : ''; });
       if (mode === 'dec') html = renderDec(q, dq);
       else GROUP_ORDER.forEach(function (g) {
@@ -133,8 +133,12 @@
         html += '</div>';
       });
       $list().innerHTML = html || '<div class="scr-empty">ไม่พบจอที่ค้นหา</div>';
-      var cur = $list().querySelector('.scr-cur');
-      if (cur && cur.scrollIntoView && !q) cur.scrollIntoView({ block: 'nearest' });
+      if (keep) { $list().scrollTop = top0; return; }
+      var cur = $list().querySelector('.scr-cur'), L = $list();
+      if (cur && !q) {   // bring the current screen into view inside the list only (scrollIntoView also moved the page)
+        var r = cur.getBoundingClientRect(), lr = L.getBoundingClientRect();
+        if (r.top < lr.top || r.bottom > lr.bottom) L.scrollTop += r.top - lr.top - (lr.height - r.height) / 2;
+      }
     }
     function syncSeg() {
       Array.prototype.forEach.call(panel.querySelectorAll('.scr-seg button'), function (b) {
@@ -177,9 +181,9 @@
     });
     $list().addEventListener('click', function (ev) {
       var dh = ev.target.closest && ev.target.closest('.scr-dh');
-      if (dh) { if (filter.trim()) return; var k = dh.getAttribute('data-d'); decOpen[k] = dh.querySelector('i').textContent !== '▾'; renderList(); return; }
+      if (dh) { if (filter.trim()) return; var k = dh.getAttribute('data-d'); decOpen[k] = dh.querySelector('i').textContent !== '▾'; renderList(true); return; }
       var g = ev.target.closest && ev.target.closest('.scr-gh');
-      if (g) { var n = g.getAttribute('data-g'); collapsed[n] = !collapsed[n]; renderList(); return; }
+      if (g) { var n = g.getAttribute('data-g'); collapsed[n] = !collapsed[n]; renderList(true); return; }
       var it = ev.target.closest && ev.target.closest('.scr-item');
       if (it && !it.disabled) jump(it.getAttribute('data-id'));
     });
