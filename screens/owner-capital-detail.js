@@ -22,8 +22,8 @@
   /* 17/12 DEC-377: the card is "My Invoices & Receipts" (it also lists the approved certificate-fee receipts; pending / rejected slips are not listed) */
   Object.assign(D.en, { myInvoices: 'My Invoices & Receipts' });
   Object.assign(D.lo, { myInvoices: 'ໃບແຈ້ງໜີ້ ແລະ ໃບຮັບເງິນຂອງຂ້ອຍ' });
-  Object.assign(D.en, { invTyHead: 'Type', invTyPen: 'Penalty', invTyCert: 'Certificate', invTyErc: 'e-Receipt', invTySvc: 'Service fee', invTySub: 'Submission fee', invSubRej: 'Rejected', invSubReq: 'Ref no' });
-  Object.assign(D.lo, { invTyHead: 'ປະເພດ', invTyPen: 'ຄ່າປັບ', invTyCert: 'ໃບຢັ້ງຢືນ', invTyErc: 'ໃບຮັບເງິນເອເລັກໂຕຣນິກ', invTySvc: 'ຄ່າທຳນຽມ', invTySub: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ', invSubRej: 'ຖືກປະຕິເສດ', invSubReq: 'ເລກອ້າງອີງ' });
+  Object.assign(D.en, { invTyHead: 'Type', invTyPen: 'Penalty', invTyCert: 'Request certificate', invTyErc: 'e-Receipt', invTySvc: 'Service fee', invTySub: 'Submission fee', invSubRej: 'Rejected', invSubReq: 'Ref no' });
+  Object.assign(D.lo, { invTyHead: 'ປະເພດ', invTyPen: 'ຄ່າປັບ', invTyCert: 'ຂໍໃບຢັ້ງຢືນ', invTyErc: 'ໃບຮັບເງິນເອເລັກໂຕຣນິກ', invTySvc: 'ຄ່າທຳນຽມ', invTySub: 'ຄ່າທຳນຽມຍື່ນຄຳຮ້ອງ', invSubRej: 'ຖືກປະຕິເສດ', invSubReq: 'ເລກອ້າງອີງ' });
   Object.assign(D.en, {
     ocReq: 'Request certificate', ocBlock: 'Certificate cannot be requested while the capital is overdue or a penalty is unpaid', ocQrTitle: 'Certificate fee',
     ocModalTitle: 'Capital certificate', ocUpSub: 'Upload payment slip', ocUpLead: 'Pay the one-time certificate issuance fee to download this certificate.', ocFeeLbl: 'Certificate issuance fee', ocTrCov: 'Covered tranches', ocSend: 'Send', ocUpNote: 'Note', ocUpErr: 'Upload the payment slip',
