@@ -138,7 +138,7 @@
         var e = certEnt(iv.ent) || {}, row = function (k, v) { return '<tr><td style="padding:6px 0;color:#666;width:180px">' + k + '</td><td><b>' + v + '</b></td></tr>'; };
         var html = '<!doctype html><meta charset="utf-8"><title>Payment receipt</title><body style="margin:0;font:16px Helvetica,Arial,sans-serif;background:#eee">' +
           '<div style="width:640px;margin:20px auto;background:#fff;box-shadow:0 0 8px #aaa;padding:50px 60px;box-sizing:border-box"><h1 style="text-align:center">Payment receipt</h1><table style="width:100%;margin-top:24px">' +
-          row('Receipt no', iv.receipt) + row('Invoice', iv.id) + row('Item', 'Capital certificate fee') + row('Certificate no', iv.certNo || '-') +
+          row('Receipt no', iv.receipt) + row('Invoice', iv.id) + row('Item', 'Certificate issuance fee') + row('Certificate no', iv.certNo || '-') +
           row('Enterprise', (e.name || '') + ' (' + iv.ent + ')') + row('Amount', fmt(iv.amt) + ' LAK') + row('Paid on', iv.paidAt) + row('Channel', 'APB QR') + '</table></div></body>';
         window.open(URL.createObjectURL(new Blob([html], { type: 'text/html' })), '_blank');
       };

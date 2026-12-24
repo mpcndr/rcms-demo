@@ -9860,8 +9860,8 @@ vModal = function () {
     if (iv.kind !== 'certfee' || !iv.cs || iv.status === 'PAID') return '';
     return iv.cs.st === 'REJECTED' ? '<span class="pill p-bad">' + t('cfRej') + '</span>' : '<span class="pill p-warn">' + t('cfPend') + '</span>';
   };
-  Object.assign(D.en, { cfPend: 'Pending', cfRej: 'Rejected' });
-  Object.assign(D.lo, { cfPend: 'ລໍຖ້າກວດສອບ', cfRej: 'ຖືກປະຕິເສດ' });
+  Object.assign(D.en, { cfPend: 'Pending Payment', cfRej: 'Rejected' });   // status.nameEn of the API
+  Object.assign(D.lo, { cfPend: 'ລໍຊຳລະ', cfRej: 'ຖືກປະຕິເສດ' });
   /* 21/12 17:02 DEC-395: My Invoices & Receipts - every row has one View button; it opens the invoice detail, whose footer carries what can be done
      (Upload proof of payment, Request waive (Maker), View receipt) + Close. A submission fee opens its own detail (Ref no, slip, reject, View request). */
   /* 23/12 17:40 DEC-402: the proof of payment of a penalty in the invoice detail - slip, uploaded by / at, Proof result, and when rejected Reject reason / Rejected by / at */
@@ -9891,7 +9891,7 @@ vModal = function () {
       (pen && e ? kv(t('pwTranche'), esc(window.__rcmsPw.trLbl(e, iv))) + kv(t('pwTier'), window.__rcmsPw.tierLbl(iv)) : '') +
       (iv.kind === 'certfee' && iv.certNo ? kv(t('invCertNo'), esc(iv.certNo), 'num') : '') +
       kv(t('pwAmt'), fmt(iv.amt) + ' LAK', 'num') + (iv.iss ? kv(t('ppvIssued'), esc(iv.iss), 'num') : '') +
-      kv(t('cDue'), iv.kind === 'certfee' ? '-' : esc(iv.due || '-'), 'num') + kv(t('cStatus'), pill) + prRows(iv, kv) +
+      kv(t('cDue'), esc(iv.due || '-'), 'num') + kv(t('cStatus'), pill) + prRows(iv, kv) +
       (iv.proofFile && !iv.pr ? kv(t('sbfDetSlip'), '<a href="#" class="num slip-lnk" data-slipopen="' + esc(iv.proofFile) + '" title="' + esc(t('fileTipOpen')) + '">' + luSvg('download') + esc(iv.proofFile) + '</a>') + (iv.proofAt ? kv(t('sbfDetAt'), esc(iv.proofAt), 'num') : '') : '') +
       (iv.receipt ? kv(t('sbfDetRcp'), esc(iv.receipt), 'num') : '') +
       '</div>' +
@@ -9948,7 +9948,7 @@ vModal = function () {
       var cfp = X.certFeePill(iv);
       var pill = cfp ? cfp : W && iv.kind === 'penalty' ? W.pill(iv) : subRej ? '<span class="pill p-bad">' + t('invSubRej') + '</span>' : rvInvPill(iv);
       return '<tr' + (iv.kind === 'penalty' ? ' data-rvpen="' + (iv.status === 'PENDING' ? 'u' : 'p') + '"' : '') + ' class="inv-row" data-invview="' + iv.id + '" tabindex="0"' + '><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + X.invTypePill(iv) + '</td><td>' + L(iv.title) + sub + '</td>' +
-        '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + (iv.kind === 'certfee' || (iv.kind === 'sysfee' && iv.cs) ? '-' : iv.due) + '</td><td class="r">' + pill + X.ppRejHint(iv) + '</td><td class="r" style="padding-right:16px"><div class="pw-acts">' + act + '</div></td></tr>';
+        '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + (iv.kind === 'sysfee' && iv.cs ? '-' : iv.due) + '</td><td class="r">' + pill + X.ppRejHint(iv) + '</td><td class="r" style="padding-right:16px"><div class="pw-acts">' + act + '</div></td></tr>';
     }).join('');
   };
   X.invCard = function (e, mk) {
@@ -10566,7 +10566,7 @@ vModal = function () {
         var e = certEnt(iv.ent) || {}, row = function (k, v) { return '<tr><td style="padding:6px 0;color:#666;width:180px">' + k + '</td><td><b>' + v + '</b></td></tr>'; };
         var html = '<!doctype html><meta charset="utf-8"><title>Payment receipt</title><body style="margin:0;font:16px Helvetica,Arial,sans-serif;background:#eee">' +
           '<div style="width:640px;margin:20px auto;background:#fff;box-shadow:0 0 8px #aaa;padding:50px 60px;box-sizing:border-box"><h1 style="text-align:center">Payment receipt</h1><table style="width:100%;margin-top:24px">' +
-          row('Receipt no', iv.receipt) + row('Invoice', iv.id) + row('Item', 'Capital certificate fee') + row('Certificate no', iv.certNo || '-') +
+          row('Receipt no', iv.receipt) + row('Invoice', iv.id) + row('Item', 'Certificate issuance fee') + row('Certificate no', iv.certNo || '-') +
           row('Enterprise', (e.name || '') + ' (' + iv.ent + ')') + row('Amount', fmt(iv.amt) + ' LAK') + row('Paid on', iv.paidAt) + row('Channel', 'APB QR') + '</table></div></body>';
         window.open(URL.createObjectURL(new Blob([html], { type: 'text/html' })), '_blank');
       };
@@ -11172,7 +11172,7 @@ docRow = function (f, opt) {
   X.csSubmit = function (e, file, note) {   // Request certificate in the upload modal: new invoice, or the rejected one again
     var iv = X.csReqOf(e), at = TODAY + ' ' + TIME;
     if (!iv || iv.cs.st !== 'REJECTED') {
-      iv = { id: newInvId(), ent: e.id, kind: 'certfee', title: { en: 'Capital certificate fee', lo: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນທຶນ' }, amt: X.CERT_FEE, tr: lastFullTr(e) };
+      iv = { id: newInvId(), ent: e.id, kind: 'certfee', title: { en: 'Certificate issuance fee', lo: 'ຄ່າອອກໃບຢັ້ງຢືນ' }, amt: X.CERT_FEE, tr: lastFullTr(e) };
       feeDates(iv, TODAY); S.invs.push(iv);
     }
     iv.status = 'PROOF_SENT'; iv.proofAt = TODAY;
@@ -11192,7 +11192,7 @@ docRow = function (f, opt) {
       var e = entOf(eid); if (!e || S.invs.some(function (x) { return x.id === id; })) return;
       var why = st === 'REJECTED' ? 'The slip amount does not match the certificate fee (100,000 LAK).' : '';
       var trail = [{ act: 'up', at: at, name: up }].concat(st === 'APPROVED' ? [{ act: 'approve', at: at.slice(0, 10) + ' 16:30', name: ck }] : st === 'REJECTED' ? [{ act: 'reject', at: at.slice(0, 10) + ' 15:20', name: ck, reason: why }] : []);
-      var iv = { id: id, ent: eid, kind: 'certfee', title: { en: 'Capital certificate fee', lo: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນທຶນ' }, amt: X.CERT_FEE, tr: lastFullTr(e),
+      var iv = { id: id, ent: eid, kind: 'certfee', title: { en: 'Certificate issuance fee', lo: 'ຄ່າອອກໃບຢັ້ງຢືນ' }, amt: X.CERT_FEE, tr: lastFullTr(e),
         status: st === 'APPROVED' ? 'PAID' : st === 'REJECTED' ? 'PENDING' : 'PROOF_SENT', proofAt: at.slice(0, 10), cs: { st: st, by: 'owner', name: up, file: file, note: note, at: at, reason: why, dl: st === 'APPROVED', trail: trail } };
       feeDates(iv, at.slice(0, 10));
       if (st === 'APPROVED') { iv.paidAt = at.slice(0, 10); iv.receipt = 'RCP-' + id.slice(4); iv.channel = 'transfer'; iv.certNo = certNo(e); }
@@ -18305,7 +18305,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
   R('owner-cert-history', G.owner, 'ใหม่ 01/12 · Owner · ขอใบยืนยันทุนแล้ว 1 ครั้ง (จ่ายค่าธรรมเนียม 100,000 LAK): แท็บ History มีแถว Certificate requested · My Invoices มีคอลัมน์ Type แยก Penalty / Certificate / e-Receipt / Service fee · แถวค่าธรรมเนียมใบยืนยันมีปุ่ม e-Receipt (DEC-329)', 'owner', 'mycap', function (S) {
     ownCert(S); var e = ent(S, E1005);
     e.certLog = [{ d: '30/07/2026', u: 'ອິນຟີນິເທັກ', inv: 'INV-CRT-2026-0001', no: 'CERT-2025-1005-T1', amt: 100000 }];
-    S.invs.push({ id: 'INV-CRT-2026-0001', ent: E1005, kind: 'certfee', title: { en: 'Capital certificate fee', lo: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນທຶນ' }, amt: 100000, due: '30/07/2026', status: 'PAID', paidAt: '30/07/2026', receipt: 'RCP-CRT-0001', channel: 'qr', certNo: 'CERT-2025-1005-T1' });
+    S.invs.push({ id: 'INV-CRT-2026-0001', ent: E1005, kind: 'certfee', title: { en: 'Certificate issuance fee', lo: 'ຄ່າອອກໃບຢັ້ງຢືນ' }, amt: 100000, due: '30/07/2026', status: 'PAID', paidAt: '30/07/2026', receipt: 'RCP-CRT-0001', channel: 'qr', certNo: 'CERT-2025-1005-T1' });
     S.histTab = 'log';
   });
   R('owner-ereceipt-button', G.owner, 'แก้ 19/11 · Owner · Capital & history มีคอลัมน์ Action ท้ายตาราง: แถวที่อนุมัติแล้ว (ยอด > 0) มีปุ่ม e-Receipt แถวอื่นเป็น – · ไม่มีปุ่มใน Capital Detail แล้ว (DEC-223, DEC-221)', 'owner', 'mycap', function (S) { asOwner(S, E1001); scrollHist(); });
@@ -18740,7 +18740,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
   /* 17/12 DEC-377: capital certificate by payment slip (screens/cert-slips.js). certReq(S, eid, st) puts an open request on the enterprise (ownCert: screens/owner-capital-detail.states.js) */
   function certReq(S, eid, st, reason, no) {
     var id = 'INV-CRT-2026-0050';
-    var iv = { id: id, ent: eid, kind: 'certfee', title: { en: 'Capital certificate fee', lo: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນທຶນ' }, amt: 100000, due: '04/08/2026', proofAt: '04/08/2026',
+    var iv = { id: id, ent: eid, kind: 'certfee', title: { en: 'Certificate issuance fee', lo: 'ຄ່າອອກໃບຢັ້ງຢືນ' }, amt: 100000, due: '04/08/2026', proofAt: '04/08/2026',
       status: st === 'APPROVED' ? 'PAID' : st === 'REJECTED' ? 'PENDING' : 'PROOF_SENT',
       iss: '04/08/2026', due: '03/09/2026', tr: 'T1',
       cs: { st: st, by: 'owner', name: '990000001005', file: 'payment-slip.pdf', note: 'Transferred from BCEL One', at: '04/08/2026 09:30', reason: reason || '',
@@ -18770,7 +18770,7 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
   function certT1Done(S) {
     var e = ent(S, E1005);
     e.certLog = [{ d: '30/07/2026', u: 'ອິນຟີນິເທັກ', inv: 'INV-CRT-2026-0001', no: 'CERT-2025-1005-T1', amt: 100000 }];
-    S.invs.push({ id: 'INV-CRT-2026-0001', ent: E1005, kind: 'certfee', title: { en: 'Capital certificate fee', lo: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນທຶນ' }, amt: 100000, iss: '30/07/2026', due: '30/07/2026', status: 'PAID', paidAt: '30/07/2026', receipt: 'RCP-CRT-0001', channel: 'transfer', certNo: 'CERT-2025-1005-T1',
+    S.invs.push({ id: 'INV-CRT-2026-0001', ent: E1005, kind: 'certfee', title: { en: 'Certificate issuance fee', lo: 'ຄ່າອອກໃບຢັ້ງຢືນ' }, amt: 100000, iss: '30/07/2026', due: '30/07/2026', status: 'PAID', paidAt: '30/07/2026', receipt: 'RCP-CRT-0001', channel: 'transfer', certNo: 'CERT-2025-1005-T1',
       cs: { st: 'APPROVED', by: 'owner', name: '990000001005', file: 'payment-slip.pdf', note: '', at: '30/07/2026 09:10', reason: '', dl: true, trail: [{ act: 'up', at: '30/07/2026 09:10', name: '990000001005' }, { act: 'approve', at: '30/07/2026 10:20', name: 'FE0000004' }] } });
   }
   function certT2Done(S) {   // tranche 2 paid in full, approved and signed: capital completed, certificate record no. 2

@@ -21,7 +21,7 @@
   R('owner-cert-history', G.owner, 'ใหม่ 01/12 · Owner · ขอใบยืนยันทุนแล้ว 1 ครั้ง (จ่ายค่าธรรมเนียม 100,000 LAK): แท็บ History มีแถว Certificate requested · My Invoices มีคอลัมน์ Type แยก Penalty / Certificate / e-Receipt / Service fee · แถวค่าธรรมเนียมใบยืนยันมีปุ่ม e-Receipt (DEC-329)', 'owner', 'mycap', function (S) {
     ownCert(S); var e = ent(S, E1005);
     e.certLog = [{ d: '30/07/2026', u: 'ອິນຟີນິເທັກ', inv: 'INV-CRT-2026-0001', no: 'CERT-2025-1005-T1', amt: 100000 }];
-    S.invs.push({ id: 'INV-CRT-2026-0001', ent: E1005, kind: 'certfee', title: { en: 'Capital certificate fee', lo: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນທຶນ' }, amt: 100000, due: '30/07/2026', status: 'PAID', paidAt: '30/07/2026', receipt: 'RCP-CRT-0001', channel: 'qr', certNo: 'CERT-2025-1005-T1' });
+    S.invs.push({ id: 'INV-CRT-2026-0001', ent: E1005, kind: 'certfee', title: { en: 'Certificate issuance fee', lo: 'ຄ່າອອກໃບຢັ້ງຢືນ' }, amt: 100000, due: '30/07/2026', status: 'PAID', paidAt: '30/07/2026', receipt: 'RCP-CRT-0001', channel: 'qr', certNo: 'CERT-2025-1005-T1' });
     S.histTab = 'log';
   });
   R('owner-ereceipt-button', G.owner, 'แก้ 19/11 · Owner · Capital & history มีคอลัมน์ Action ท้ายตาราง: แถวที่อนุมัติแล้ว (ยอด > 0) มีปุ่ม e-Receipt แถวอื่นเป็น – · ไม่มีปุ่มใน Capital Detail แล้ว (DEC-223, DEC-221)', 'owner', 'mycap', function (S) { asOwner(S, E1001); scrollHist(); });

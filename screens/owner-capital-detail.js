@@ -112,8 +112,8 @@
     if (iv.kind !== 'certfee' || !iv.cs || iv.status === 'PAID') return '';
     return iv.cs.st === 'REJECTED' ? '<span class="pill p-bad">' + t('cfRej') + '</span>' : '<span class="pill p-warn">' + t('cfPend') + '</span>';
   };
-  Object.assign(D.en, { cfPend: 'Pending', cfRej: 'Rejected' });
-  Object.assign(D.lo, { cfPend: 'ລໍຖ້າກວດສອບ', cfRej: 'ຖືກປະຕິເສດ' });
+  Object.assign(D.en, { cfPend: 'Pending Payment', cfRej: 'Rejected' });   // status.nameEn of the API
+  Object.assign(D.lo, { cfPend: 'ລໍຊຳລະ', cfRej: 'ຖືກປະຕິເສດ' });
   /* 21/12 17:02 DEC-395: My Invoices & Receipts - every row has one View button; it opens the invoice detail, whose footer carries what can be done
      (Upload proof of payment, Request waive (Maker), View receipt) + Close. A submission fee opens its own detail (Ref no, slip, reject, View request). */
   /* 23/12 17:40 DEC-402: the proof of payment of a penalty in the invoice detail - slip, uploaded by / at, Proof result, and when rejected Reject reason / Rejected by / at */
@@ -143,7 +143,7 @@
       (pen && e ? kv(t('pwTranche'), esc(window.__rcmsPw.trLbl(e, iv))) + kv(t('pwTier'), window.__rcmsPw.tierLbl(iv)) : '') +
       (iv.kind === 'certfee' && iv.certNo ? kv(t('invCertNo'), esc(iv.certNo), 'num') : '') +
       kv(t('pwAmt'), fmt(iv.amt) + ' LAK', 'num') + (iv.iss ? kv(t('ppvIssued'), esc(iv.iss), 'num') : '') +
-      kv(t('cDue'), iv.kind === 'certfee' ? '-' : esc(iv.due || '-'), 'num') + kv(t('cStatus'), pill) + prRows(iv, kv) +
+      kv(t('cDue'), esc(iv.due || '-'), 'num') + kv(t('cStatus'), pill) + prRows(iv, kv) +
       (iv.proofFile && !iv.pr ? kv(t('sbfDetSlip'), '<a href="#" class="num slip-lnk" data-slipopen="' + esc(iv.proofFile) + '" title="' + esc(t('fileTipOpen')) + '">' + luSvg('download') + esc(iv.proofFile) + '</a>') + (iv.proofAt ? kv(t('sbfDetAt'), esc(iv.proofAt), 'num') : '') : '') +
       (iv.receipt ? kv(t('sbfDetRcp'), esc(iv.receipt), 'num') : '') +
       '</div>' +
@@ -200,7 +200,7 @@
       var cfp = X.certFeePill(iv);
       var pill = cfp ? cfp : W && iv.kind === 'penalty' ? W.pill(iv) : subRej ? '<span class="pill p-bad">' + t('invSubRej') + '</span>' : rvInvPill(iv);
       return '<tr' + (iv.kind === 'penalty' ? ' data-rvpen="' + (iv.status === 'PENDING' ? 'u' : 'p') + '"' : '') + ' class="inv-row" data-invview="' + iv.id + '" tabindex="0"' + '><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + X.invTypePill(iv) + '</td><td>' + L(iv.title) + sub + '</td>' +
-        '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + (iv.kind === 'certfee' || (iv.kind === 'sysfee' && iv.cs) ? '-' : iv.due) + '</td><td class="r">' + pill + X.ppRejHint(iv) + '</td><td class="r" style="padding-right:16px"><div class="pw-acts">' + act + '</div></td></tr>';
+        '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + (iv.kind === 'sysfee' && iv.cs ? '-' : iv.due) + '</td><td class="r">' + pill + X.ppRejHint(iv) + '</td><td class="r" style="padding-right:16px"><div class="pw-acts">' + act + '</div></td></tr>';
     }).join('');
   };
   X.invCard = function (e, mk) {

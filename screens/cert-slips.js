@@ -58,7 +58,7 @@
   X.csSubmit = function (e, file, note) {   // Request certificate in the upload modal: new invoice, or the rejected one again
     var iv = X.csReqOf(e), at = TODAY + ' ' + TIME;
     if (!iv || iv.cs.st !== 'REJECTED') {
-      iv = { id: newInvId(), ent: e.id, kind: 'certfee', title: { en: 'Capital certificate fee', lo: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນທຶນ' }, amt: X.CERT_FEE, tr: lastFullTr(e) };
+      iv = { id: newInvId(), ent: e.id, kind: 'certfee', title: { en: 'Certificate issuance fee', lo: 'ຄ່າອອກໃບຢັ້ງຢືນ' }, amt: X.CERT_FEE, tr: lastFullTr(e) };
       feeDates(iv, TODAY); S.invs.push(iv);
     }
     iv.status = 'PROOF_SENT'; iv.proofAt = TODAY;
@@ -78,7 +78,7 @@
       var e = entOf(eid); if (!e || S.invs.some(function (x) { return x.id === id; })) return;
       var why = st === 'REJECTED' ? 'The slip amount does not match the certificate fee (100,000 LAK).' : '';
       var trail = [{ act: 'up', at: at, name: up }].concat(st === 'APPROVED' ? [{ act: 'approve', at: at.slice(0, 10) + ' 16:30', name: ck }] : st === 'REJECTED' ? [{ act: 'reject', at: at.slice(0, 10) + ' 15:20', name: ck, reason: why }] : []);
-      var iv = { id: id, ent: eid, kind: 'certfee', title: { en: 'Capital certificate fee', lo: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນທຶນ' }, amt: X.CERT_FEE, tr: lastFullTr(e),
+      var iv = { id: id, ent: eid, kind: 'certfee', title: { en: 'Certificate issuance fee', lo: 'ຄ່າອອກໃບຢັ້ງຢືນ' }, amt: X.CERT_FEE, tr: lastFullTr(e),
         status: st === 'APPROVED' ? 'PAID' : st === 'REJECTED' ? 'PENDING' : 'PROOF_SENT', proofAt: at.slice(0, 10), cs: { st: st, by: 'owner', name: up, file: file, note: note, at: at, reason: why, dl: st === 'APPROVED', trail: trail } };
       feeDates(iv, at.slice(0, 10));
       if (st === 'APPROVED') { iv.paidAt = at.slice(0, 10); iv.receipt = 'RCP-' + id.slice(4); iv.channel = 'transfer'; iv.certNo = certNo(e); }

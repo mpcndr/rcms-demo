@@ -3,7 +3,7 @@
   /* 17/12 DEC-377: capital certificate by payment slip (screens/cert-slips.js). certReq(S, eid, st) puts an open request on the enterprise (ownCert: screens/owner-capital-detail.states.js) */
   function certReq(S, eid, st, reason, no) {
     var id = 'INV-CRT-2026-0050';
-    var iv = { id: id, ent: eid, kind: 'certfee', title: { en: 'Capital certificate fee', lo: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນທຶນ' }, amt: 100000, due: '04/08/2026', proofAt: '04/08/2026',
+    var iv = { id: id, ent: eid, kind: 'certfee', title: { en: 'Certificate issuance fee', lo: 'ຄ່າອອກໃບຢັ້ງຢືນ' }, amt: 100000, due: '04/08/2026', proofAt: '04/08/2026',
       status: st === 'APPROVED' ? 'PAID' : st === 'REJECTED' ? 'PENDING' : 'PROOF_SENT',
       iss: '04/08/2026', due: '03/09/2026', tr: 'T1',
       cs: { st: st, by: 'owner', name: '990000001005', file: 'payment-slip.pdf', note: 'Transferred from BCEL One', at: '04/08/2026 09:30', reason: reason || '',
@@ -33,7 +33,7 @@
   function certT1Done(S) {
     var e = ent(S, E1005);
     e.certLog = [{ d: '30/07/2026', u: 'ອິນຟີນິເທັກ', inv: 'INV-CRT-2026-0001', no: 'CERT-2025-1005-T1', amt: 100000 }];
-    S.invs.push({ id: 'INV-CRT-2026-0001', ent: E1005, kind: 'certfee', title: { en: 'Capital certificate fee', lo: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນທຶນ' }, amt: 100000, iss: '30/07/2026', due: '30/07/2026', status: 'PAID', paidAt: '30/07/2026', receipt: 'RCP-CRT-0001', channel: 'transfer', certNo: 'CERT-2025-1005-T1',
+    S.invs.push({ id: 'INV-CRT-2026-0001', ent: E1005, kind: 'certfee', title: { en: 'Certificate issuance fee', lo: 'ຄ່າອອກໃບຢັ້ງຢືນ' }, amt: 100000, iss: '30/07/2026', due: '30/07/2026', status: 'PAID', paidAt: '30/07/2026', receipt: 'RCP-CRT-0001', channel: 'transfer', certNo: 'CERT-2025-1005-T1',
       cs: { st: 'APPROVED', by: 'owner', name: '990000001005', file: 'payment-slip.pdf', note: '', at: '30/07/2026 09:10', reason: '', dl: true, trail: [{ act: 'up', at: '30/07/2026 09:10', name: '990000001005' }, { act: 'approve', at: '30/07/2026 10:20', name: 'FE0000004' }] } });
   }
   function certT2Done(S) {   // tranche 2 paid in full, approved and signed: capital completed, certificate record no. 2
