@@ -62,7 +62,7 @@
       var row = function (k, v, cls) { return '<div><span class="k">' + k + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span></div>'; };
       return '<div class="veil" id="veil"><div class="modal cs-up">' +   // 17/12: no x at the top right
         '<h3>' + t('ocModalTitle') + '</h3><p>' + t('ocUpLead') + '</p>' +
-        (rej ? X.csRejBox(rq) : '') +   // 17/12: the team's red banner (head, Reason, next step)
+        /* 24/12 14:29 DEC-406: no reject banner in this modal - the reason is in My Invoices & Receipts (Proof reason) */
         '<div class="kv">' + row(t('cEnt'), esc(ue ? (lang === 'lo' ? ue.name : ue.nameEn || ue.name) : S.modal.ent)) + row(t('ocTrCov'), coveredTr(ue)) + row(t('ocCum'), fmt(uci ? uci.cum : 0) + ' LAK', 'num') +   // 17/12: plain rows (no grey box), amounts in mono
         row(t('ocFeeLbl'), fmt(X.CERT_FEE) + ' LAK', 'num') + '</div>' +
         '<div class="field" style="margin-top:16px"><label>' + t('ocUpSub') + '</label>' +

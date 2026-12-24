@@ -120,6 +120,7 @@
   /* 23/12 17:40 DEC-402: the proof of payment of a penalty in the invoice detail - slip, uploaded by / at, Proof result, and when rejected Reject reason / Rejected by / at */
   /* 23/12 18:32 DEC-402 (as the real screen): after Status - Proof reason (a rejected proof), Waive by (Maker, time, Reason), Waive result (Rejected / Approved by, time, Reason) */
   function prRows(iv, kv) {
+    if (iv.kind === 'certfee' && iv.cs && iv.cs.st === 'REJECTED' && iv.status !== 'PAID') return kv(t('prReason'), esc(iv.cs.reason || '-'));   // 24/12 14:29 DEC-406: a rejected certificate fee slip shows its reason
     if (iv.kind !== 'penalty') return '';
     var pr = iv.pr, w = iv.wr, out = '';
     if (pr && pr.st === 'REJECTED') out += kv(t('prReason'), esc(pr.reason || '-'));

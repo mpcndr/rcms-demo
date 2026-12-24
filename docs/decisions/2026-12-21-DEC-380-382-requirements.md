@@ -490,3 +490,13 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
 3. **ตัด modal "Capital certificate · รอ Checker" ออกทั้งหมด** (14:24) · ส่งสลิปแล้ว modal แนบสลิปปิด + toast "Payment slip sent · Waiting for the Checker. See the status in My Invoices & Receipts." · ไม่เปิด modal รอ (เดิม DEC-377 เปิดต่อทันที) · ดูสถานะที่แถว Request certificate ใน My Invoices & Receipts
 4. ปุ่มยังถูกปิดเหมือนเดิมเมื่อค้างชำระ / มีค่าปรับค้าง (ข้อความ hover เดิม)
 
+---
+
+## DEC-406 · Request certificate ถูก Reject: เหตุผลอยู่ใน My Invoices · modal ไม่มีแบนเนอร์ (ปรับ 24/12 14:29)
+
+**ที่มา:** ผู้ใช้ 24/12 14:29 · "ถ้า request cert โดน reject ให้มันใส่เหตุผลใน reason ด้วยนะ ส่วน modal Capital certificate ไม่ต้องมีแล้ว banner reject"
+
+### FE
+1. **My Invoices & Receipts · modal รายละเอียด** ของแถว Request certificate ที่ถูก Reject: ต่อจาก Status (Rejected) เพิ่มแถว **Proof reason** = เหตุผลที่ Checker ใส่ (ชื่อแถวเดียวกับค่าปรับ DEC-402)
+2. **Modal Capital certificate (แนบสลิปใหม่หลังถูก Reject):** ตัดแบนเนอร์แดง (Payment slip … was rejected · Reason · ขั้นต่อไป) ออก · เหลือ Enterprise · Covered tranches · Fully paid capital · Certificate issuance fee · Upload payment slip · Note · Close / Request certificate
+
