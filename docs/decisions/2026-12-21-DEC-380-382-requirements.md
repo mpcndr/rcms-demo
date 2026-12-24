@@ -458,3 +458,16 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
 
 - ตัดแถว Payment slip / Uploaded by / Uploaded at / Proof result / Rejected by / Rejected at ของรอบ 17:40 ออก
 
+---
+
+## DEC-403 · ชื่อแถวค่าปรับ: Invoice → Reference · Tier → Late period (ปรับ 24/12 11:08)
+
+**ที่มา:** ผู้ใช้ 24/12 11:08 · "ใน modal Tier เป็น late period invoice เป็น reference นะ"
+
+### FE
+1. ชื่อแถว / หัวคอลัมน์ของค่าปรับ:
+   - **Invoice → Reference** (LO: ເລກອ້າງອີງ) · ตรงกับหัวคอลัมน์ Reference ในตาราง My Invoices & Receipts
+   - **Tier → Late period** (LO: ໄລຍະຊ້າ)
+2. ใช้กับ: modal รายละเอียดใบแจ้งหนี้ (My Invoices & Receipts) · Upload proof of payment · Waive penalty (Maker) · modal ข้อมูลค่าปรับของเจ้าหน้าที่ · ตาราง Penalties ของเจ้าหน้าที่ · modal รายละเอียด Submission fee (แถว Reference)
+3. ไม่เปลี่ยน: Checker · Approve fee ยังเป็น Invoice no. (คนละชุดข้อความ)
+
