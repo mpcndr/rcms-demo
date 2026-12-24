@@ -16,7 +16,7 @@
   X.CERT_FEE = 100000;
   /* DEC-329 (01/12): My Invoices "Type" pill by category */
   X.invTypePill = function (iv) {
-    var m = iv.kind === 'penalty' ? ['invTyPen', 'p-bad'] : iv.kind === 'certfee' ? ['invTyCert', 'p-rev'] : iv.kind === 'sysfee' && iv.cs ? ['invTySub', 'p-proof'] : /^INV-ERC-/.test(iv.id) ? ['invTyErc', 'p-pend'] : ['invTySvc', 'p-idle'];
+    var m = iv.kind === 'penalty' ? ['invTyPen', 'p-bad'] : iv.kind === 'certfee' ? ['invTyCert', 'p-idle'] : iv.kind === 'sysfee' && iv.cs ? ['invTySub', 'p-proof'] : /^INV-ERC-/.test(iv.id) ? ['invTyErc', 'p-pend'] : ['invTySvc', 'p-idle'];
     return '<span class="pill ' + m[1] + '">' + t(m[0]) + '</span>';
   };
   /* 17/12 DEC-377: the card is "My Invoices & Receipts" (it also lists the approved certificate-fee receipts; pending / rejected slips are not listed) */

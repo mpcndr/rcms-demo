@@ -42,3 +42,4 @@
 | 24/12 13:36 | **DEC-404 ตามข้อมูล API:** ชื่อรายการ Certificate issuance fee (ຄ່າອອກໃບຢັ້ງຢືນ) · Deadline = วันออก + 30 วัน · Status Pending Payment (ລໍຊຳລະ) | DEC-404 | `owner-cert-waiting` | `screens/owner-capital-detail.js`, `screens/cert-slips.js` |
 | 24/12 13:40 | **รายการจอ (mockup):** เปิด / ปิดกลุ่มแล้วรายการไม่เด้งขึ้นบน อยู่ตำแหน่งเดิมที่เลื่อนไว้ (ทั้งมุมมอง DEC และตาม role) · ตอนเปิดแผงจะเลื่อนไปหาจอปัจจุบันภายในรายการเท่านั้น ไม่เลื่อนหน้าเว็บ | – | – | `screens.js` |
 | 24/12 13:49 | **My Invoices · Type ของค่าธรรมเนียมใบยืนยัน:** Certificate → **Request certificate** (LO: ຂໍໃບຢັ້ງຢືນ) ทั้งในตารางและ modal รายละเอียด | DEC-404 | `owner-cert-waiting` | `screens/owner-capital-detail.js` |
+| 24/12 13:55 | **My Invoices · ป้าย Type Request certificate เป็นสีเทา** (เดิมสีม่วงอ่อน) | DEC-404 | `owner-cert-waiting` | `screens/owner-capital-detail.js` |

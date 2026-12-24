@@ -466,7 +466,7 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
 
 ### FE (Owner และ Maker · การ์ด My Invoices & Receipts)
 1. กด Request certificate แล้วส่งสลิป → ใบแจ้งหนี้ค่าธรรมเนียมใบยืนยัน**ขึ้นในรายการทันที** (เดิมขึ้นเฉพาะตอนจ่ายแล้ว · แทน DEC-377 ข้อที่ซ่อนไว้)
-   - Type: **Request certificate** (LO: ຂໍໃບຢັ້ງຢືນ · ปรับ 13:49, เดิม Certificate) · Item: **Certificate issuance fee** (LO: ຄ່າອອກໃບຢັ້ງຢືນ) · Amount · **Deadline = วันออก + 30 วัน** (ตาม API: item CERTIFICATE_FEE, deadline)
+   - Type: **Request certificate** (LO: ຂໍໃບຢັ້ງຢືນ · ปรับ 13:49, เดิม Certificate) · ป้ายสีเทา (13:55) · Item: **Certificate issuance fee** (LO: ຄ່າອອກໃບຢັ້ງຢືນ) · Amount · **Deadline = วันออก + 30 วัน** (ตาม API: item CERTIFICATE_FEE, deadline)
 2. Status (ตาม API `status` / `proofStatus`):
    - Checker ยังไม่ตรวจ = **Pending Payment** (ส้ม · LO: ລໍຊຳລະ) · API: status PENDING, proofStatus PAYMENT_PENDING (Proof sent · pending check)
    - Checker Approve = **Paid** (เขียว) + ปุ่ม Receipt (ดาวน์โหลดใบเสร็จ)
