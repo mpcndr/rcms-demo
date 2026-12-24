@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   GENERATED FILE - RCMS role screens - 1 account : many enterprises (DEC-126)
-  generated from nidss/rcms-demo-app @ 2f6d51e on 2026-12-23, by tools/demo-mockup/build.mjs (variant: multi-company).
+  generated from nidss/rcms-demo-app @ 2f6d51e on 2026-12-24, by tools/demo-mockup/build.mjs (variant: multi-company).
   Source of truth is upstream (Repo/FE/rcms-demo-app/src/index.html) + tools/demo-mockup/screens.js|css + variants/multi-company.*
   WARNING: re-running `node tools/demo-mockup/build.mjs` OVERWRITES this file, so new designs added by hand
   here would be lost. Copy your edited version to another name before rebuilding.
@@ -17,8 +17,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<meta name="rcms-build" content="20261223-1835-nogit">
-<meta name="rcms-build-label" content="2026-12-23 18:35 · nogit">
+<meta name="rcms-build" content="20261224-1537-nogit">
+<meta name="rcms-build-label" content="2026-12-24 15:37 · nogit">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 /* ============================================================
@@ -683,7 +683,7 @@ table.tight th,table.tight td{padding-left:8px;padding-right:8px}
 <div id="tip"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>window.__RCMS_BUILD={"id":"20261223-1835-nogit","label":"2026-12-23 18:35 · nogit","short":"23/12 18:35 · nogit"};</script>
+<script>window.__RCMS_BUILD={"id":"20261224-1537-nogit","label":"2026-12-24 15:37 · nogit","short":"24/12 15:37 · nogit"};</script>
 <script>
 (function(){
 'use strict';
@@ -9776,7 +9776,7 @@ vModal = function () {
     ocReq: 'Request certificate', ocBlock: 'Certificate cannot be requested while the capital is overdue or a penalty is unpaid', ocQrTitle: 'Certificate fee',
     ocModalTitle: 'Capital certificate', ocUpSub: 'Upload payment slip', ocUpLead: 'Pay the one-time certificate issuance fee to download this certificate.', ocFeeLbl: 'Certificate issuance fee', ocTrCov: 'Covered tranches', ocSend: 'Send', ocUpNote: 'Note', ocUpErr: 'Upload the payment slip',
     ocUpRej: 'The previous slip was rejected: {why}',
-    ocRejHead: 'Payment slip {inv} was rejected on {date}', ocRejNext: 'Upload a new slip to request the certificate again.', ocUpDone: 'Payment slip sent', ocUpDoneSub: 'Waiting for the Checker to approve',
+    ocRejHead: 'Payment slip {inv} was rejected on {date}', ocRejNext: 'Upload a new slip to request the certificate again.', ocWaitPill: 'Pending review', ocUpDone: 'Payment slip sent', ocUpDoneSub: 'Waiting for the Checker to approve',
     ocWait: 'Your payment slip is waiting for the Checker to approve. The certificate can be downloaded once it is approved.', ocCovers: 'The certificate covers only capital fully paid so far', ocCum: 'Fully paid capital',
     ocScope: 'Coverage', ocPreview: 'Preview', ocDownload: 'Download', ocDlDone: 'Certificate downloaded'
   });
@@ -9784,7 +9784,7 @@ vModal = function () {
     ocReq: 'ຂໍໃບຢັ້ງຢືນ', ocBlock: 'ບໍ່ສາມາດຂໍໃບຢັ້ງຢືນໄດ້ ໃນຂະນະທີ່ທຶນເກີນກຳນົດ ຫຼື ມີຄ່າປັບຄ້າງຊຳລະ', ocQrTitle: 'ຄ່າທຳນຽມໃບຢັ້ງຢືນ',
     ocModalTitle: 'ໃບຢັ້ງຢືນທຶນ', ocUpSub: 'ອັບໂຫຼດສະລິບການຊຳລະ', ocUpLead: 'ຊຳລະຄ່າທຳນຽມອອກໃບຢັ້ງຢືນຄັ້ງດຽວ ເພື່ອດາວໂຫຼດໃບຢັ້ງຢືນນີ້.', ocFeeLbl: 'ຄ່າທຳນຽມອອກໃບຢັ້ງຢືນ', ocTrCov: 'ສ່ວນທຶນທີ່ຄຸ້ມຄອງ', ocSend: 'ສົ່ງ', ocUpNote: 'ໝາຍເຫດ', ocUpErr: 'ກະລຸນາອັບໂຫຼດສະລິບການຊຳລະ',
     ocUpRej: 'ສະລິບກ່ອນໜ້າຖືກປະຕິເສດ: {why}',
-    ocRejHead: 'ສະລິບການຊຳລະ {inv} ຖືກປະຕິເສດ ວັນທີ {date}', ocRejNext: 'ອັບໂຫຼດສະລິບໃໝ່ເພື່ອຂໍໃບຢັ້ງຢືນອີກຄັ້ງ.', ocUpDone: 'ສົ່ງສະລິບການຊຳລະແລ້ວ', ocUpDoneSub: 'ລໍຖ້າ Checker ອະນຸມັດ',
+    ocWaitPill: 'ລໍຖ້າກວດສອບ', ocRejHead: 'ສະລິບການຊຳລະ {inv} ຖືກປະຕິເສດ ວັນທີ {date}', ocRejNext: 'ອັບໂຫຼດສະລິບໃໝ່ເພື່ອຂໍໃບຢັ້ງຢືນອີກຄັ້ງ.', ocUpDone: 'ສົ່ງສະລິບການຊຳລະແລ້ວ', ocUpDoneSub: 'ລໍຖ້າ Checker ອະນຸມັດ',
     ocWait: 'ສະລິບການຊຳລະຂອງທ່ານກຳລັງລໍຖ້າ Checker ອະນຸມັດ. ດາວໂຫຼດໃບຢັ້ງຢືນໄດ້ເມື່ອອະນຸມັດແລ້ວ.', ocCovers: 'ໃບຢັ້ງຢືນຄຸ້ມຄອງສະເພາະທຶນທີ່ຊຳລະຄົບແລ້ວຈົນເຖິງປັດຈຸບັນ', ocCum: 'ທຶນທີ່ຊຳລະຄົບແລ້ວ',
     ocScope: 'ຂອບເຂດ', ocPreview: 'ເບິ່ງຕົວຢ່າງ', ocDownload: 'ດາວໂຫຼດ', ocDlDone: 'ດາວໂຫຼດໃບຢັ້ງຢືນແລ້ວ'
   });
@@ -10494,7 +10494,7 @@ vModal = function () {
     }
     if (S.modal && S.modal.type === 'certwait') {   // 17/12 DEC-377: slip sent, the Checker has not approved it yet
       var we = certEnt(S.modal.ent), wq = X.csReqOf(we);
-      return '<div class="veil" id="veil"><div class="modal"><h3>' + t('ocModalTitle') + '</h3><p>' + t('ocWait') + '</p>' +
+      return '<div class="veil" id="veil"><div class="modal"><h3 style="display:flex;align-items:center;gap:10px">' + t('ocModalTitle') + ' <span class="pill p-proof" style="font-size:12px">' + t('ocWaitPill') + '</span></h3><p>' + t('ocWait') + '</p>' +   // 24/12 15:27: as the real screen - Pending review pill beside the title
         (wq ? '<div class="kv"><div><span class="k">' + t('ppvColInv') + '</span><span class="v num">' + wq.id + '</span></div><div><span class="k">' + t('ppvColAt') + '</span><span class="v num">' + wq.cs.at + '</span></div></div>' : '') +
         '<div class="acts" style="margin-top:16px"><button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';
     }
@@ -19541,8 +19541,8 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
       });
       return html;
     }
-    function renderList() {
-      var q = filter.trim().toLowerCase(), dq = decQuery(q), html = '';
+    function renderList(keep) {   // 24/12 13:40: keep = a group was opened / closed - stay where the reviewer scrolled
+      var q = filter.trim().toLowerCase(), dq = decQuery(q), html = '', top0 = $list().scrollTop;
       Array.prototype.forEach.call(panel.querySelectorAll('#scr-mode button'), function (b) { b.className = b.getAttribute('data-m') === mode ? 'scr-on' : ''; });
       if (mode === 'dec') html = renderDec(q, dq);
       else GROUP_ORDER.forEach(function (g) {
@@ -19557,8 +19557,12 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
         html += '</div>';
       });
       $list().innerHTML = html || '<div class="scr-empty">ไม่พบจอที่ค้นหา</div>';
-      var cur = $list().querySelector('.scr-cur');
-      if (cur && cur.scrollIntoView && !q) cur.scrollIntoView({ block: 'nearest' });
+      if (keep) { $list().scrollTop = top0; return; }
+      var cur = $list().querySelector('.scr-cur'), L = $list();
+      if (cur && !q) {   // bring the current screen into view inside the list only (scrollIntoView also moved the page)
+        var r = cur.getBoundingClientRect(), lr = L.getBoundingClientRect();
+        if (r.top < lr.top || r.bottom > lr.bottom) L.scrollTop += r.top - lr.top - (lr.height - r.height) / 2;
+      }
     }
     function syncSeg() {
       Array.prototype.forEach.call(panel.querySelectorAll('.scr-seg button'), function (b) {
@@ -19601,9 +19605,9 @@ tr.rv-flashhi td{animation:rvFlashHi 5s ease-out}
     });
     $list().addEventListener('click', function (ev) {
       var dh = ev.target.closest && ev.target.closest('.scr-dh');
-      if (dh) { if (filter.trim()) return; var k = dh.getAttribute('data-d'); decOpen[k] = dh.querySelector('i').textContent !== '▾'; renderList(); return; }
+      if (dh) { if (filter.trim()) return; var k = dh.getAttribute('data-d'); decOpen[k] = dh.querySelector('i').textContent !== '▾'; renderList(true); return; }
       var g = ev.target.closest && ev.target.closest('.scr-gh');
-      if (g) { var n = g.getAttribute('data-g'); collapsed[n] = !collapsed[n]; renderList(); return; }
+      if (g) { var n = g.getAttribute('data-g'); collapsed[n] = !collapsed[n]; renderList(true); return; }
       var it = ev.target.closest && ev.target.closest('.scr-item');
       if (it && !it.disabled) jump(it.getAttribute('data-id'));
     });
