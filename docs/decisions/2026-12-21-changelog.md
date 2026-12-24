@@ -40,3 +40,4 @@
 | 24/12 13:40 | **รายการจอ (mockup):** เปิด / ปิดกลุ่มแล้วรายการไม่เด้งขึ้นบน อยู่ตำแหน่งเดิมที่เลื่อนไว้ (ทั้งมุมมอง DEC และตาม role) · ตอนเปิดแผงจะเลื่อนไปหาจอปัจจุบันภายในรายการเท่านั้น | – | – | `screens.js` |
 | 24/12 15:27 | **Modal Capital certificate (รอ Checker) ตามเว็บจริง:** ป้าย Pending review (LO: ລໍຖ້າກວດສອບ) ข้างหัว · ข้อความรอ Checker · Invoice no. · Uploaded at · Close | – | `owner-cert-waiting`, `maker-cert-waiting` | `screens/owner-invoices.js` |
 | 24/12 15:33 | **PR #52 ปิดโดยไม่ merge:** ทิ้งงาน 23 – 24/12 ที่อยู่ใน PR นั้น (เลือกเคส 23/12, DEC-403 – 406) · ขึ้นเว็บเฉพาะสองข้อข้างบน | – | – | – |
+| 24/12 15:42 | **Request certificate:** ส่งสลิปแล้วไม่มี toast "Payment slip sent" (ສົ່ງສະລິບການຊຳລະແລ້ວ) · ขึ้นแค่ modal รอ Checker | – | `owner-cert-upload-file` | `screens/owner-invoices.js` |
