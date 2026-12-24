@@ -44,3 +44,4 @@
 | 24/12 13:49 | **My Invoices · Type ของค่าธรรมเนียมใบยืนยัน:** Certificate → **Request certificate** (LO: ຂໍໃບຢັ້ງຢືນ) ทั้งในตารางและ modal รายละเอียด | DEC-404 | `owner-cert-waiting` | `screens/owner-capital-detail.js` |
 | 24/12 13:55 | **My Invoices · ป้าย Type Request certificate เป็นสีเทา** (เดิมสีม่วงอ่อน) | DEC-404 | `owner-cert-waiting` | `screens/owner-capital-detail.js` |
 | 24/12 14:11 | **ปุ่ม Request certificate ถูกปิดระหว่างรอ Checker** (hover บอกให้ดูใน My Invoices & Receipts) · Approve / Reject แล้วกดได้อีก · ตัด modal รอ Checker | DEC-405 | `owner-cert-waiting` | `screens/owner-capital-detail.js` |
+| 24/12 14:24 | **ตัด modal Capital certificate (รอ Checker) ออก:** ส่งสลิปแล้วปิด modal + toast ให้ดูสถานะใน My Invoices & Receipts · เคส owner-cert-waiting / maker-cert-waiting ไม่มี modal แล้ว | DEC-405 | `owner-cert-waiting`, `maker-cert-waiting`, `owner-cert-upload-file` | `screens/owner-invoices.js`, `screens/cert-slips.states.js` |

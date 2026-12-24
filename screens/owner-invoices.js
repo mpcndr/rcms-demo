@@ -72,7 +72,8 @@
         '<div class="field" style="margin-top:12px"><label for="certUpNote">' + t('ocUpNote') + '</label><textarea id="certUpNote" rows="3" placeholder="' + esc(t('ocUpNote')) + '">' + esc(S.modal.note || '') + '</textarea></div>' +
         '<div class="acts" style="margin-top:16px"><button class="btn" data-certupok="1">' + t('ocReq') + '</button><button class="btn ghost" data-close>' + t('close') + '</button></div></div></div>';   // 17/12: Close / Request certificate
     }
-    if (S.modal && S.modal.type === 'certwait') {   // 17/12 DEC-377: slip sent, the Checker has not approved it yet
+    if (S.modal && S.modal.type === 'certwait') { S.modal = null; }   // 24/12 14:24 DEC-405: no waiting modal - the status is in My Invoices & Receipts
+    if (false) {
       var we = certEnt(S.modal.ent), wq = X.csReqOf(we);
       return '<div class="veil" id="veil"><div class="modal"><h3>' + t('ocModalTitle') + '</h3><p>' + t('ocWait') + '</p>' +
         (wq ? '<div class="kv"><div><span class="k">' + t('ppvColInv') + '</span><span class="v num">' + wq.id + '</span></div><div><span class="k">' + t('ppvColAt') + '</span><span class="v num">' + wq.cs.at + '</span></div></div>' : '') +
@@ -105,7 +106,8 @@
     all('[data-ocertreq]', function (b) {
       b.onclick = function () {
         var id = b.getAttribute('data-ocertreq'), rq = X.csReqOf(certEnt(id)), st = rq ? rq.cs.st : '';
-        S.modal = { type: st === 'PENDING' ? 'certwait' : st === 'APPROVED' ? 'certmodal' : 'certup', ent: id }; render();
+        if (st === 'PENDING') return;   // DEC-405: the button is disabled while the slip waits for the Checker
+        S.modal = { type: st === 'APPROVED' ? 'certmodal' : 'certup', ent: id }; render();
       };
     });
     all('[data-certupdrop]', function (b) { b.onclick = function () { S.modal.file = 'payment-slip.pdf'; S.modal.err = false; keepNote(); render(); }; });   // mock: a click attaches a sample slip
@@ -116,7 +118,7 @@
         if (!S.modal.file) { S.modal.err = true; render(); return; }
         var e = certEnt(S.modal.ent); if (!e) return;
         X.csSubmit(e, S.modal.file, S.modal.note);
-        S.modal = { type: 'certwait', ent: e.id }; render(); toast(t('ocUpDone'), t('ocUpDoneSub'), true);   // 17/12: straight to the waiting modal
+        S.modal = null; render(); toast(t('ocUpDone'), t('ocUpDoneSub'), true);   // 24/12 DEC-405: close; the request shows in My Invoices & Receipts (Pending Payment)
       };
     });
     function keepNote() { var n = document.getElementById('certUpNote'); if (n && S.modal) S.modal.note = n.value; }

@@ -487,6 +487,6 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
    - hover: "Your certificate fee slip is waiting for the Checker. See its status in My Invoices & Receipts."
    - ดูสถานะที่แถว Request certificate ใน My Invoices & Receipts (Pending Payment)
 2. Checker Approve → ปุ่มกดได้อีกครั้ง (เปิดใบยืนยัน) · Checker Reject → ปุ่มกดได้ เพื่อส่งสลิปใหม่
-3. ตัด modal "รอ Checker" (certwait) ที่เคยเปิดจากการกดปุ่มตอนรอ (DEC-377)
+3. **ตัด modal "Capital certificate · รอ Checker" ออกทั้งหมด** (14:24) · ส่งสลิปแล้ว modal แนบสลิปปิด + toast "Payment slip sent · Waiting for the Checker. See the status in My Invoices & Receipts." · ไม่เปิด modal รอ (เดิม DEC-377 เปิดต่อทันที) · ดูสถานะที่แถว Request certificate ใน My Invoices & Receipts
 4. ปุ่มยังถูกปิดเหมือนเดิมเมื่อค้างชำระ / มีค่าปรับค้าง (ข้อความ hover เดิม)
 
