@@ -458,3 +458,21 @@ Mockup: `owner-declare-fee-slip`, `owner-declare-fee-slip-file`, `owner-declare-
 
 - ตัดแถว Payment slip / Uploaded by / Uploaded at / Proof result / Rejected by / Rejected at ของรอบ 17:40 ออก
 
+---
+
+## DEC-404 · Request certificate: ค่าธรรมเนียมใบยืนยันขึ้นใน My Invoices & Receipts ทันที (ปรับ 24/12 13:34)
+
+**ที่มา:** ผู้ใช้ 24/12 13:34 · "เคสที่ request cert ตอนขอ cert ให้เข้าไปอยู่ใน list ของ My Invoices & Receipts หน่อยได้ไหม แล้ว Status เป็น Pending กับเคส Paid เมื่อ checker approve ให้แล้ว" (และยกเลิกการเปลี่ยนชื่อแถว Invoice → Reference / Tier → Late period ของ 24/12 11:08 กลับเป็นเดิม)
+
+### FE (Owner และ Maker · การ์ด My Invoices & Receipts)
+1. กด Request certificate แล้วส่งสลิป → ใบแจ้งหนี้ค่าธรรมเนียมใบยืนยัน**ขึ้นในรายการทันที** (เดิมขึ้นเฉพาะตอนจ่ายแล้ว · แทน DEC-377 ข้อที่ซ่อนไว้)
+   - Type: Certificate · Item: Capital certificate fee · Amount · Deadline: `-`
+2. Status:
+   - Checker ยังไม่ตรวจ = **Pending** (ส้ม)
+   - Checker Approve = **Paid** (เขียว) + ปุ่ม Receipt (ดาวน์โหลดใบเสร็จ)
+   - Checker Reject = **Rejected** (แดง) · ส่งสลิปใหม่ผ่านปุ่ม Request certificate เหมือนเดิม
+3. Pending / Rejected ไม่มีปุ่มในคอลัมน์ Action · กดแถวดูรายละเอียดได้ (Status เดียวกัน)
+
+### BE
+1. API My Invoices: คืนใบแจ้งหนี้ค่าธรรมเนียมใบยืนยันตั้งแต่ส่งสลิป พร้อมสถานะสลิป (PENDING / APPROVED / REJECTED)
+

@@ -101,12 +101,19 @@
      mk (Maker): the same columns and buttons as the Owner (Upload proof of payment / View receipt), plus the Maker's Waive button (DEC-354) on an unpaid penalty
      and its waive pill; a row with an open waive request has no buttons; a penalty row opens the waive info modal (data-wrinfo, shared/waive-request.js). */
   X.myInvList = function (e) {
-    return S.invs.filter(function (x) { return x.ent === e.id && !((x.kind === 'certfee' || x.kind === 'sysfee') && x.cs && x.status !== 'PAID' && !(x.kind === 'sysfee' && (x.cs.trail || []).some(function (r) { return r.act === 'reject'; })))   /* 21/12 DEC-386: a rejected submission fee slip is listed (Upload proof of payment) */; }).sort(function (a, b) {   // P11: unpaid first
+    return S.invs.filter(function (x) { return x.ent === e.id && !(x.kind === 'sysfee' && x.cs && x.status !== 'PAID' &&   /* 24/12 13:34 DEC-404: a requested certificate fee is listed at once (Pending) */ !(x.kind === 'sysfee' && (x.cs.trail || []).some(function (r) { return r.act === 'reject'; })))   /* 21/12 DEC-386: a rejected submission fee slip is listed (Upload proof of payment) */; }).sort(function (a, b) {   // P11: unpaid first
       var ua = a.status === 'PENDING' ? 0 : 1, ub = b.status === 'PENDING' ? 0 : 1;
       return ua - ub || parseD(a.due) - parseD(b.due) || (a.id < b.id ? -1 : 1);
     });
   };
   X.invActsOf = {};
+  /* 24/12 13:34 DEC-404: certificate fee of a Request certificate - Pending while the Checker checks the slip, Paid once approved, Rejected when the slip is rejected */
+  X.certFeePill = function (iv) {
+    if (iv.kind !== 'certfee' || !iv.cs || iv.status === 'PAID') return '';
+    return iv.cs.st === 'REJECTED' ? '<span class="pill p-bad">' + t('cfRej') + '</span>' : '<span class="pill p-warn">' + t('cfPend') + '</span>';
+  };
+  Object.assign(D.en, { cfPend: 'Pending', cfRej: 'Rejected' });
+  Object.assign(D.lo, { cfPend: 'ລໍຖ້າກວດສອບ', cfRej: 'ຖືກປະຕິເສດ' });
   /* 21/12 17:02 DEC-395: My Invoices & Receipts - every row has one View button; it opens the invoice detail, whose footer carries what can be done
      (Upload proof of payment, Request waive (Maker), View receipt) + Close. A submission fee opens its own detail (Ref no, slip, reject, View request). */
   /* 23/12 17:40 DEC-402: the proof of payment of a penalty in the invoice detail - slip, uploaded by / at, Proof result, and when rejected Reject reason / Rejected by / at */
@@ -128,7 +135,7 @@
   X.invDetail = function (iv) {
     var e = rvEntOf(iv.ent) || ownerEnt(), W = window.__rcmsWr, w = iv.wr;
     var kv = function (k, v, cls) { return '<div><span class="k">' + k + '</span><span class="v' + (cls ? ' ' + cls : '') + '">' + v + '</span></div>'; };
-    var pen = iv.kind === 'penalty', pill = W && pen && S.role === 'maker' ? W.pill(iv) : rvInvPill(iv);
+    var pen = iv.kind === 'penalty', pill = X.certFeePill(iv) || (W && pen && S.role === 'maker' ? W.pill(iv) : rvInvPill(iv));
     if (pen && iv.status === 'PENDING' && ((iv.pr && iv.pr.st === 'REJECTED') || (iv.wr && iv.wr.st === 'REJECTED'))) pill = '<span class="pill p-bad">' + t('invStRej') + '</span>';   // as the real screen
     var acts = '';   // 17:08: read-only detail - the actions stay in the row
     return '<div class="veil" id="veil"><div class="modal fs-modal"><h3>' + t('invDetT') + ' <span class="num">' + esc(iv.id) + '</span></h3>' +
@@ -190,7 +197,8 @@
         : iv.status === 'PENDING' ? ''   // DEC-327 (01/12): each penalty invoice is paid on its own (own Upload proof button), not bundled with the submission fee
         : iv.status === 'PAID' ? btn(' ghost', 'data-rcptdl', 'download', t('invRcpt')) : '';   // DEC-329 / 08/12 DEC-369: the certificate-fee row opens the same Payment receipt modal as the other paid rows
       // 21/12 17:12 DEC-395: no View button - the whole row opens the detail; the Action column keeps only the actions
-      var pill = W && iv.kind === 'penalty' ? W.pill(iv) : subRej ? '<span class="pill p-bad">' + t('invSubRej') + '</span>' : rvInvPill(iv);
+      var cfp = X.certFeePill(iv);
+      var pill = cfp ? cfp : W && iv.kind === 'penalty' ? W.pill(iv) : subRej ? '<span class="pill p-bad">' + t('invSubRej') + '</span>' : rvInvPill(iv);
       return '<tr' + (iv.kind === 'penalty' ? ' data-rvpen="' + (iv.status === 'PENDING' ? 'u' : 'p') + '"' : '') + ' class="inv-row" data-invview="' + iv.id + '" tabindex="0"' + '><td style="padding-left:16px" class="num">' + iv.id + '</td><td>' + X.invTypePill(iv) + '</td><td>' + L(iv.title) + sub + '</td>' +
         '<td class="r num">' + fmt(iv.amt) + '</td><td class="num">' + (iv.kind === 'certfee' || (iv.kind === 'sysfee' && iv.cs) ? '-' : iv.due) + '</td><td class="r">' + pill + X.ppRejHint(iv) + '</td><td class="r" style="padding-right:16px"><div class="pw-acts">' + act + '</div></td></tr>';
     }).join('');
